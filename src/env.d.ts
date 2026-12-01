@@ -7,3 +7,5 @@ interface ImportMetaEnv {
 
 // Set from package.json at build time
 declare const __APP_VERSION__: string
+// A fingerprint of public/soundfonts/openstand.sf3, set at build time
+declare const __SOUNDBANK_VERSION__: string

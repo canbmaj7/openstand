@@ -9,6 +9,7 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 - The chart shows sooner on first load: the audio engine now loads after the page (#142).
 
 #### Fixed
+- New versions now reach open tabs and the app installed on a home screen (iPad, iPhone, Android) without clearing the browser: the app checks for updates whenever it comes back to the screen and reloads itself when that interrupts nothing; while playing, editing or in the style lab it shows a Reload button instead. A rebuilt sound bank is downloaded again instead of staying cached for good.
 - iReal Pro imports: repeated bars across a meter change get the new bar's beat count, blank row-padding (including after repeat-end and double barlines) before a new section, repeat, coda or segno is treated as a layout spacer instead of playing an extra bar, and N0 / 2x markings round-trip cleanly.
 - Screen readers name chord cells by the same text shown on the chart (#158).
 - iReal Pro imports: R'n'B plays as Funk, MPB as Bossa Nova, Forró and Xote as Baião, Marchinha as Samba, instead of Medium Swing.

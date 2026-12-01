@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { setUpdateBusyCheck } from './appUpdates'
 import { loadMuted, loadVolumes, saveMuted, saveVolumes } from './audio/mixerState'
 import type { Player } from './audio/player'
 import { loadReverb, REVERB_KEY } from './audio/reverb'
@@ -630,6 +631,8 @@ export default function App() {
 
   // The registered listener uses the latest arrangement without accumulating handlers.
   const editing = draft !== null
+  // A new version never reloads the page in the middle of playing, an edit or the style lab
+  useEffect(() => setUpdateBusyCheck(() => playing || editing || lab !== null), [playing, editing, lab])
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setPicking(null)
