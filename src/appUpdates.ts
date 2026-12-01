@@ -93,12 +93,14 @@ export function startAppUpdates(): void {
   })
 
   const register = async () => {
-    let registration: ServiceWorkerRegistration
+    let registration: ServiceWorkerRegistration | undefined
     try {
       registration = await sw.register('/sw.js', { scope: '/', updateViaCache: 'none' })
     } catch {
-      return // Offline caching is optional; private browsing and restricted contexts disable service workers
+      // Offline caching is optional; private browsing and restricted contexts disable service workers
     }
+    // Some contexts that block service workers resolve with nothing instead of failing
+    if (!registration) return
 
     // Some browsers report the new worker taking over late or not at all; its own activation is the backup
     registration.addEventListener('updatefound', () => {
