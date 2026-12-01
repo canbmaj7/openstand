@@ -5,26 +5,20 @@ import '@fontsource-variable/ibm-plex-sans'
 import '@fontsource/ibm-plex-mono/500.css'
 import './index.css'
 import App from './App.tsx'
+import { startAppUpdates } from './appUpdates'
 import { startErrorReports } from './errorReports'
 import { ErrorBoundary } from './ui/ErrorBoundary'
+import { UpdateBanner } from './ui/UpdateBanner'
 
 startErrorReports()
-
-if (import.meta.env.PROD && 'serviceWorker' in navigator && navigator.serviceWorker) {
-  window.addEventListener('load', () => {
-    try {
-      void navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {})
-    } catch {
-      // Offline caching is optional; private browsing and restricted contexts disable service workers
-    }
-  })
-}
+startAppUpdates()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ErrorBoundary>
       <App />
     </ErrorBoundary>
+    <UpdateBanner />
     {/* Visitor counts for the official site only: no cookies, and the address is cut before ? and #,
         so shared charts are never sent. Copies hosted elsewhere load nothing. */}
     {location.hostname === 'openstand-eta.vercel.app' && (
