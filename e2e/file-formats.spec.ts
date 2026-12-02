@@ -135,3 +135,14 @@ test('imports a ChordPro song with its lyrics, from a file or pasted', async ({ 
   await dialog.getByRole('button', { name: 'Close' }).click()
   await expect(page.locator('[aria-label$="chord chart"]').first()).toHaveAttribute('aria-label', /Pasted Song/)
 })
+
+test('pasting a ChordPro song outside text fields imports it', async ({ page }) => {
+  await page.locator('[aria-label$="chord chart"]').first().click({ position: { x: 5, y: 5 } })
+  await page.evaluate(() => {
+    const data = new DataTransfer()
+    data.setData('text/plain', '{title: Pasted Outside}\n[Am]words [F]more [G]end')
+    document.body.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true }))
+  })
+  await expect(page.locator('[aria-label$="chord chart"]').first()).toHaveAttribute('aria-label', /Pasted Outside/)
+  await expect(page.locator('[data-measure="1"] .bar-lyrics')).toHaveText('more')
+})

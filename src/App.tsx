@@ -887,6 +887,12 @@ export default function App() {
         return
       }
       const current = pasteEditorRef.current
+      // A ChordPro song or MusicXML score pasted outside text fields (and not while editing) is imported too
+      if (!current.editing && !target?.closest('input, textarea, [contenteditable]') && (looksLikeChordPro(text) || looksLikeMusicXml(text))) {
+        e.preventDefault()
+        void importText(text).catch((err: unknown) => setNotice(err instanceof Error ? err.message : String(err)))
+        return
+      }
       if (!current.editing || !current.canPaste) return
       if (isTextInputElement(target) && !isChordInputElement(target)) return
       // In a chord field, text copied from elsewhere is typed in as usual
