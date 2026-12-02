@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { chartToMusicXml } from '../src/formats/musicxml'
-import { looksLikeMusicXml, parseMusicXml } from '../src/formats/musicxmlRead'
+import { harmonyToSymbol, looksLikeMusicXml, parseMusicXml } from '../src/formats/musicxmlRead'
 import { parseXml, childText } from '../src/formats/xml'
 import { chartFromMeasures, type Chart } from '../src/music/chart'
 import { parseChord } from '../src/music/chords'
@@ -113,5 +113,28 @@ describe('parseMusicXml', () => {
     expect(() => parseMusicXml('<score-timewise/>')).toThrow(/partwise/)
     expect(() => parseMusicXml('<score-partwise><part id="P1"><measure/></part></score-partwise>')).toThrow(/No chord/)
     expect(looksLikeMusicXml('{title: x}')).toBe(false)
+  })
+  test('reads chords the way MuseScore writes them: kind text plus <degree>, numerals, bass = root', () => {
+    const h = (inner: string) => parseXml(`<harmony>${inner}</harmony>`)
+    const root = (step: string, alter = '') => `<root><root-step>${step}</root-step>${alter && `<root-alter>${alter}</root-alter>`}</root>`
+    const deg = (v: number, a: number, t: string) => `<degree><degree-value>${v}</degree-value><degree-alter>${a}</degree-alter><degree-type>${t}</degree-type></degree>`
+    expect(harmonyToSymbol(h(root('C') + '<kind text="Maj7">major-seventh</kind>' + deg(5, 1, 'alter')))).toBe('C^7#5')
+    expect(harmonyToSymbol(h(root('D') + '<kind text="6">major-sixth</kind><bass><bass-step>F</bass-step></bass>' + deg(9, -1, 'add')))).toBe('D6b9/F')
+    expect(harmonyToSymbol(h(root('E', '-1') + '<kind text="m">minor</kind>' + deg(9, 0, 'add')))).toBe('Eb-add9')
+    // Added degrees count from a dominant chord: add 7 is the minor seventh
+    expect(harmonyToSymbol(h(root('E', '-1') + '<kind>suspended-fourth</kind>' + deg(7, 0, 'add') + deg(9, 0, 'add')))).toBe('Eb9sus')
+    expect(harmonyToSymbol(h(root('G') + '<kind>suspended-fourth</kind>' + deg(7, 1, 'add')))).toBe('G^7sus')
+    expect(harmonyToSymbol(h(root('F') + '<kind>half-diminished</kind><bass><bass-step>F</bass-step></bass>'))).toBe('Fh7')
+    expect(harmonyToSymbol(h(root('C') + '<kind text="7alt">dominant</kind>' + deg(9, -1, 'add') + deg(5, 1, 'alter')))).toBe('C7alt')
+    expect(harmonyToSymbol(h('<numeral><numeral-root>5</numeral-root></numeral><kind>dominant</kind>'), { key: 2, minor: false })).toBe('A7')
+    expect(harmonyToSymbol(h('<numeral><numeral-root>3</numeral-root></numeral><kind>major</kind>'), { key: 9, minor: true })).toBe('C')
+  })
+
+  test('the exporter writes added sevenths from a dominant chord, as MusicXML defines them', () => {
+    const chart = chartFromMeasures({ title: 'Sus', style: 'medium-swing', key: 0, bpm: 120 }, [['G7sus'], ['G^7sus'], ['Bo^7']])
+    const xml = chartToMusicXml(chart)
+    const sevenths = [...xml.matchAll(/<degree-value>7<\/degree-value>\s*<degree-alter>(-?\d)<\/degree-alter>/g)].map((m) => Number(m[1]))
+    expect(sevenths).toEqual([0, 1, 1])
+    expect(sounds(parseMusicXml(xml))).toEqual(sounds(chart))
   })
 })

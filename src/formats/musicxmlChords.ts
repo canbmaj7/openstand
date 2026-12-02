@@ -106,7 +106,8 @@ function classifyKind(chord: Chord): KindResult {
     case 'sus7': {
       if (/^(7|9|11|13)/.test(s)) {
         implied.add(7)
-        baseDegrees.push({ value: 7, alter: -1, type: 'add' })
+        // Added degrees count from a dominant chord: 7 is the minor seventh (MusicXML <degree-alter>)
+        baseDegrees.push({ value: 7, alter: 0, type: 'add' })
         if (/^9/.test(s)) baseDegrees.push({ value: 9, alter: 0, type: 'add' })
         if (/^11/.test(s)) baseDegrees.push({ value: 11, alter: 0, type: 'add' })
         if (/^13/.test(s)) baseDegrees.push({ value: 13, alter: 0, type: 'add' })
@@ -160,11 +161,11 @@ function classifyKind(chord: Chord): KindResult {
       return { kind: 'suspended-second', implied, baseDegrees }
     case 'dimMaj7':
       implied.add(5).add(7)
-      baseDegrees.push({ value: 7, alter: 0, type: 'add' })
+      baseDegrees.push({ value: 7, alter: 1, type: 'add' }) // major seventh
       return { kind: 'diminished', implied, baseDegrees }
     case 'maj7sus':
       implied.add(7)
-      baseDegrees.push({ value: 7, alter: 0, type: 'add' })
+      baseDegrees.push({ value: 7, alter: 1, type: 'add' }) // major seventh
       return { kind: 'suspended-fourth', implied, baseDegrees }
     case 'augMaj7':
       implied.add(5).add(7)
