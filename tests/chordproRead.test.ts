@@ -94,4 +94,37 @@ Lyrics with no chords are skipped
     expect(looksLikeChordPro('just text [note]')).toBe(false)
     expect(() => parseChordPro('{title: Empty}\nno chords at all')).toThrow(/No chords/)
   })
+  test('{chorus} sings the last chorus again; comments go on the next bar', () => {
+    const chart = parseChordPro(`{title: Song}
+{start_of_verse}
+[C]verse one
+{end_of_verse}
+{start_of_chorus}
+{c: Loud}
+[F]la la [G]la
+{end_of_chorus}
+{start_of_verse}
+[Am]verse two
+{end_of_verse}
+{chorus}
+{start_of_grid}
+{comment: Outro}
+| C . . . |
+{end_of_grid}`)
+    // The grid gives the bars when there is one, so read the lyric part on its own too
+    expect(chart.bars).toHaveLength(1)
+    expect(chart.bars[0].comment).toBe('Outro')
+
+    const lyricsOnly = parseChordPro(`{start_of_chorus}
+{c: Loud}
+[F]la la [G]la
+{end_of_chorus}
+[Am]verse two
+{chorus}`)
+    expect(symbols(lyricsOnly)).toEqual([['F'], ['G'], ['A-'], ['F'], ['G']])
+    expect(lyricsOnly.bars.map((b) => b.section)).toEqual(['C', undefined, undefined, 'C', undefined])
+    expect(lyricsOnly.bars[0].comment).toBe('Loud')
+    expect(lyricsOnly.bars[3].lyrics).toBe('la la')
+    expect(lyricsOnly.bars[3].rowStart).toBe(true)
+  })
 })

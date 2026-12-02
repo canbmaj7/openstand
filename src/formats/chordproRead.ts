@@ -78,12 +78,14 @@ interface LyricBar {
   words: string
   rowStart: boolean
   section?: string
+  comment?: string
 }
 
 interface GridState {
   bars: ChartBar[]
   pendingRepeatStart: boolean
   pendingSection?: string
+  pendingComment?: string
 }
 
 function barlineToken(token: string): boolean {
@@ -131,6 +133,8 @@ function readGridLine(line: string, time: TimeSignature, state: GridState, prevS
     state.pendingRepeatStart = false
     if (state.pendingSection) bar.section = state.pendingSection
     state.pendingSection = undefined
+    if (state.pendingComment) bar.comment = state.pendingComment
+    state.pendingComment = undefined
     if (closing.startsWith(':')) bar.repeatEnd = true
     else if (closing === '||' || closing === ':||') bar.barline = 'double'
     else if (closing === '|.') bar.barline = 'final'
@@ -152,7 +156,10 @@ function readGridLine(line: string, time: TimeSignature, state: GridState, prevS
   }
   // Words after the last barline are a comment on the row's last bar
   const comment = tokens.slice(lastBarline + 1).join(' ')
-  if (comment && rowBars.length) rowBars[rowBars.length - 1].comment = comment
+  if (comment && rowBars.length) {
+    const last = rowBars[rowBars.length - 1]
+    last.comment = last.comment ? `${last.comment} · ${comment}` : comment
+  }
 
   if (rowBars.length === 0) return
   const width = Math.max(1, Math.floor(ROW_CELLS / rowBars.length))
@@ -204,6 +211,9 @@ export function parseChordPro(text: string): Chart {
   const lyrics: LyricBar[] = []
   let mode: string | null = null
   let pendingSection: string | undefined
+  let pendingComment: string | undefined
+  let chorusStart = -1
+  let lastChorus: LyricBar[] = []
 
   const lastGridSymbol = () => {
     for (let i = grid.bars.length - 1; i >= 0; i--) {
@@ -235,9 +245,22 @@ export function parseChordPro(text: string): Chart {
         mode = kind
         pendingSection = sectionFor(kind, directiveLabel(value))
         if (kind === 'grid') grid.pendingSection = pendingSection
+        if (kind === 'chorus') chorusStart = lyrics.length
       } else if (END_RE.test(name)) {
+        if (mode === 'chorus' && chorusStart >= 0) lastChorus = lyrics.slice(chorusStart)
+        chorusStart = -1
         mode = null
         pendingSection = undefined
+      } else if (name === 'chorus') {
+        // Sing the last chorus again
+        const again = lastChorus.map((l, i) => ({ ...l, rowStart: l.rowStart || i === 0 }))
+        if (again.length) {
+          again[0] = { ...again[0], section: sectionFor('chorus', directiveLabel(value)) }
+          lyrics.push(...again)
+        }
+      } else if (/^(comment|c|comment_italic|ci|comment_box|cb|highlight)$/.test(name) && value?.trim()) {
+        if (mode === 'grid') grid.pendingComment = value.trim()
+        else pendingComment = value.trim()
       }
       continue
     }
@@ -248,7 +271,11 @@ export function parseChordPro(text: string): Chart {
     }
     if (!line.includes('[')) continue // lyrics without chords: nothing to place
     const read = readLyricLine(line, mode && mode !== 'grid' ? pendingSection : undefined)
-    if (read.length) pendingSection = undefined
+    if (read.length) {
+      pendingSection = undefined
+      if (pendingComment) read[0].comment = pendingComment
+      pendingComment = undefined
+    }
     lyrics.push(...read)
   }
 
@@ -291,6 +318,7 @@ function barsFromLyrics(lyrics: LyricBar[], time: TimeSignature): ChartBar[] {
     const b: ChartBar = { chords, cells: 4 }
     if (l.rowStart) b.rowStart = true
     if (l.section) b.section = l.section
+    if (l.comment) b.comment = l.comment
     const words = l.words.trim()
     if (words) b.lyrics = words
     return b
