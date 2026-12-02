@@ -142,6 +142,31 @@ function rowNotes(row: GridBar[], includeSection: boolean): string[] {
   return notes
 }
 
+// Lyrics are written after the grid as chords-over-words lines, one line per chart row.
+// A bar's first chord sits before its words, any other chords of the bar follow them.
+function lyricsLines(rows: GridBar[][], keyPc: number, transpose: number): string[] {
+  if (!rows.some((row) => row.some(({ bar }) => bar.lyrics?.trim()))) return []
+  const lines: string[] = []
+  let open = false
+  for (const row of rows) {
+    const section = row[0].bar.section
+    if (!open || section) {
+      if (open) lines.push('{end_of_verse}')
+      lines.push('', section ? `{start_of_verse: ${sectionLabel(section)}}` : '{start_of_verse}')
+      open = true
+    }
+    const parts = row.map(({ bar }) => {
+      const chords = bar.chords.map((c) => `[${formatChord(c.symbol, keyPc, transpose)}]`)
+      const words = bar.lyrics?.trim().replace(/\s+/g, ' ').replace(/[[\]{}]/g, '') ?? ''
+      if (chords.length === 0) return words
+      return chords[0] + words + (chords.length > 1 ? (words ? ' ' : '') + chords.slice(1).join(' ') : '')
+    })
+    lines.push(parts.filter(Boolean).join(' '))
+  }
+  if (open) lines.push('{end_of_verse}')
+  return lines
+}
+
 export function chartToChordPro(chart: Chart, transpose = 0): string {
   const keyPc = (((chart.key + transpose) % 12) + 12) % 12
   const keyName = noteName(keyPc, keyPrefersFlats(keyPc)) + (chart.minor ? 'm' : '')
@@ -170,6 +195,7 @@ export function chartToChordPro(chart: Chart, transpose = 0): string {
     lines.push(formatRow(row))
   }
   if (gridOpen) lines.push('{end_of_grid}')
+  lines.push(...lyricsLines(rows, keyPc, transpose))
 
   return lines.join('\n') + '\n'
 }

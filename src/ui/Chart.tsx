@@ -27,6 +27,7 @@ interface ChartProps {
   sheetRef?: Ref<HTMLElement>
   startAt?: string | null
   hiddenBars?: (barIndex: number) => boolean
+  showLyrics?: boolean // lyrics line under the bars (default on)
   onBarClick?: (index: number, shiftKey?: boolean) => void
   onChordClick?: (chord: Chord, barIndex: number, chordIndex: number) => void
   header?: ReactNode // replaces the title block, e.g. with inputs in the editor
@@ -103,6 +104,7 @@ interface BarProps {
   chordNames?: ChordNames
   startChordIndex?: number | null
   hidden?: boolean
+  showLyrics: boolean
   onClick?: (index: number, shiftKey?: boolean) => void
   onChordClick?: (chord: Chord, barIndex: number, chordIndex: number) => void
   barRef?: (el: HTMLDivElement | null) => void
@@ -126,6 +128,7 @@ function Bar({
   chordNames,
   startChordIndex,
   hidden = false,
+  showLyrics,
   onClick,
   onChordClick,
   barRef,
@@ -147,6 +150,8 @@ function Bar({
   if (inSelection) classes.push('bar-selected-range')
   if (selected) classes.push('bar-selected')
   if (onClick && !bar.spacer) classes.push('bar-clickable')
+  const lyrics = showLyrics && !bar.spacer ? bar.lyrics?.trim() : undefined
+  if (lyrics) classes.push('bar-has-lyrics')
   const interactive = onClick && !bar.spacer
 
   const style: CSSProperties = {
@@ -235,7 +240,13 @@ function Bar({
           {GLYPH.fermata}
         </span>
       )}
-      {note && <span className="mark-text">{note}</span>}
+      {note && !lyrics && <span className="mark-text">{note}</span>}
+      {lyrics && (
+        <span className="bar-lyrics" title={lyrics}>
+          {note && <span className="bar-lyrics-note">{note}</span>}
+          {lyrics}
+        </span>
+      )}
     </div>
   )
 }
@@ -251,10 +262,11 @@ function findScrollContainer(el: HTMLElement): HTMLElement | null {
 }
 
 export function Chart(props: ChartProps) {
-  const { chart, style, transpose, activeMeasure, activeSub = false, beatInBar, barBeats, range, selectedBar, selectedRange, plain, chordNames = 'letters', scale = 100, fitScale, sheetRef, startAt, hiddenBars, onBarClick, onChordClick, header } = props
+  const { chart, style, transpose, activeMeasure, activeSub = false, beatInBar, barBeats, range, selectedBar, selectedRange, plain, chordNames = 'letters', scale = 100, fitScale, sheetRef, startAt, hiddenBars, showLyrics = true, onBarClick, onChordClick, header } = props
   const keyPc = (chart.key + transpose + 12) % 12
   const minor = Boolean(chart.minor)
   const layout = useMemo(() => rows(chart, transpose), [chart, transpose])
+  const hasLyrics = showLyrics && chart.bars.some((b) => !b.spacer && b.lyrics?.trim())
   const keyName = prettyKey(noteName(keyPc, keyPrefersFlats(keyPc))) + (chart.minor ? '−' : '')
   const [startBar, startChord] = startAt ? startAt.split(':').map(Number) : [-1, -1]
 
@@ -319,7 +331,7 @@ export function Chart(props: ChartProps) {
   return (
     <article
       ref={sheetRef}
-      className="sheet"
+      className={hasLyrics ? 'sheet sheet-lyrics' : 'sheet'}
       data-chord-names={chordNames === 'letters' ? undefined : chordNames}
       style={
         {
@@ -363,6 +375,7 @@ export function Chart(props: ChartProps) {
                   chordNames={chordNames}
                   startChordIndex={placed.index === startBar ? startChord : null}
                   hidden={Boolean(hiddenBars?.(placed.index))}
+                  showLyrics={showLyrics}
                   onClick={onBarClick}
                   onChordClick={onChordClick}
                 />

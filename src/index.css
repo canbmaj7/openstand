@@ -419,6 +419,8 @@ button:disabled {
   --mark-text-size: 16px;
   --mark-text-bottom: -22px;
   --mark-text-left: 8px;
+  --lyrics-size: 17px;
+  --lyrics-room: 46px; /* two lines of lyrics under a row */
   --timesig-size: 26px;
   --timesig-left: 12px;
   --timesig-groups-size: 10px;
@@ -621,6 +623,33 @@ button:disabled {
   left: calc(var(--mark-text-left) * var(--sheet-scale));
   font-size: calc(var(--mark-text-size) * var(--sheet-scale));
   white-space: nowrap;
+  color: var(--ink-2);
+}
+
+/* Lyrics or practice notes on a line under the bar (up to two lines) */
+.sheet-lyrics .rows {
+  row-gap: calc((var(--row-gap) + var(--lyrics-room)) * var(--sheet-scale));
+}
+
+.bar-lyrics {
+  position: absolute;
+  top: calc(100% + 4px * var(--sheet-scale));
+  left: calc(var(--mark-text-left) * var(--sheet-scale));
+  right: calc(4px * var(--sheet-scale));
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  font-size: calc(var(--lyrics-size) * var(--sheet-scale));
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+/* The bar's text note leads the lyrics line instead of sitting on top of it */
+.bar-lyrics-note {
+  margin-right: 0.5em;
   color: var(--ink-2);
 }
 
@@ -1381,6 +1410,11 @@ input[type='range']::-moz-range-thumb {
   max-width: 220px;
 }
 
+.field-lyrics {
+  min-width: 200px;
+  max-width: 360px;
+}
+
 .field-text .text-input {
   width: 100%;
 }
@@ -1863,6 +1897,8 @@ input.fader::-moz-range-thumb {
     --mark-sign-size: 15px;
     --mark-text-bottom: -20px;
     --mark-text-size: 13px;
+    --lyrics-size: 13px;
+    --lyrics-room: 34px;
     --timesig-left: 6px;
     --timesig-size: 18px;
     --timesig-groups-size: 8px;

@@ -35,6 +35,7 @@ import { labFromStyle, styleFromLab, styleSource, labId, STEPS_PER_BEAT, type La
 import { loadSounds, saveSounds, withSounds, type SoundChoice } from './styles/sounds'
 import { Chart } from './ui/Chart'
 import { ChordDisplay } from './ui/ChordDisplay'
+import { loadShowLyrics, saveShowLyrics } from './ui/lyricsSetting'
 import { ChordHelper } from './ui/ChordHelper'
 import { downloadBackup, downloadChartFile, downloadChordPro, downloadMidi, downloadMusicXml } from './ui/download'
 import { AUDIO_EXPORT_OPTIONS, audioExportLabel, useAudioExport } from './ui/useAudioExport'
@@ -281,6 +282,7 @@ export default function App() {
   const [mode, setMode] = useState<ModeOption>('original')
   const [chordFont, setChordFont] = useState<ChordFont>(loadChordFont)
   const [chordNames, setChordNames] = useState<ChordNames>(loadChordNames)
+  const [showLyrics, setShowLyrics] = useState(loadShowLyrics)
   const [chartScale, setChartScale] = useState<ChartScale>(loadChartScale)
 
   const tune = tunes.find((t) => t.id === songId) ?? tunes[0] ?? EXAMPLES[0]
@@ -311,7 +313,7 @@ export default function App() {
     active: fullscreen,
     stageRef,
     sheetRef,
-    deps: [chart, viewTranspose, chartScale, chordNames, chordFont, style.name],
+    deps: [chart, viewTranspose, chartScale, chordNames, chordFont, showLyrics, style.name],
   })
   const exportRamp = practice.ramp > 0 ? { bpm: practice.ramp, every: practice.rampEvery } : undefined
   const hiddenBars = !draft && playing && hideChords !== 'off' ? (i: number) => isBarHidden(i, hiddenFraction(hideChords, chorus)) : undefined
@@ -433,6 +435,10 @@ export default function App() {
   useEffect(() => {
     saveChordNames(chordNames)
   }, [chordNames])
+
+  useEffect(() => {
+    saveShowLyrics(showLyrics)
+  }, [showLyrics])
 
   useEffect(() => {
     saveChartScale(chartScale)
@@ -1237,6 +1243,8 @@ export default function App() {
           onChordFont={setChordFont}
           chordNames={chordNames}
           onChordNames={setChordNames}
+          showLyrics={showLyrics}
+          onShowLyrics={setShowLyrics}
         />
         <button className="tunes-toggle" aria-expanded={libraryOpen} onClick={() => setLibraryOpen(!libraryOpen)}>
           Tunes
@@ -1318,6 +1326,7 @@ export default function App() {
             sheetRef={sheetRef}
             startAt={!playing ? selectedChordAt : null}
             hiddenBars={hiddenBars}
+            showLyrics={draft ? true : showLyrics}
             onBarClick={draft ? editor.selectBar : picking ? pickBar : undefined}
             onChordClick={
               !draft && !picking

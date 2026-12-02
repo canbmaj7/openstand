@@ -56,6 +56,7 @@ accompaniment engine reads. The TypeScript types live in [`src/music/chart.ts`](
 | `fermata` | boolean | |
 | `directive` | string | `D.C. al Coda`, `D.C. al Fine`, `D.S. al Coda`, `D.S. al Fine`, `D.C. al 2nd End.`, `Fine` |
 | `comment` | string | Free text shown on the chart |
+| `lyrics` | string | Lyrics or practice notes shown on a line under the bar. Not part of iReal Pro links; written as lyrics in ChordPro and MusicXML |
 | `end` | boolean | The player stops here after a jump |
 | `spacer` | boolean | Blank room on the row (e.g. before a coda). Shown, not played |
 
