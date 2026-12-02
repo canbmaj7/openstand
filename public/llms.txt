@@ -1,0 +1,18 @@
+# OpenStand
+
+> OpenStand is a free, open-source (AGPL-3.0) practice app that runs in the browser: open a chord chart and a generated band (bass, piano or guitar, drums) plays along in any key and tempo. It reads iReal Pro links and ChordPro songs, has a chart editor, practice modes, a style lab, and exports to WAV, MP3, MIDI, ChordPro, MusicXML and PDF. Everything runs on the device; there are no accounts and no server.
+
+## Use
+
+- [App](https://openstand-eta.vercel.app/): the app itself. Charts can be shared as links; the chart is stored in the link's `#` fragment.
+- [What's new](https://github.com/canbmaj7/openstand/blob/main/CHANGELOG.md): changes by release.
+
+## Docs
+
+- [README](https://github.com/canbmaj7/openstand/blob/main/README.md): features, privacy, how to run it.
+- [Chart format](https://github.com/canbmaj7/openstand/blob/main/docs/chart-format.md): the OpenStand chart format (`.openstand.json`).
+- [Contributing](https://github.com/canbmaj7/openstand/blob/main/CONTRIBUTING.md): how to write a style and send it.
+
+## Source
+
+- [GitHub repository](https://github.com/canbmaj7/openstand)
