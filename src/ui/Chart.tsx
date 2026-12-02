@@ -306,26 +306,34 @@ export function Chart(props: ChartProps) {
     const visibleTop = Math.max(containerRect.top, topBarBottom, 0)
     const visibleBottom = Math.min(containerRect.bottom, transportTop, window.innerHeight)
 
-    const barRect = barEl.getBoundingClientRect()
+    // Page-turn scrolling: while the row after the playing one is on screen, stay put; once it is
+    // not, bring the playing row to the top so the next rows are always readable ahead of time.
+    const rowEl = (barEl.closest('.row') as HTMLElement | null) ?? barEl
+    const nextRow = rowEl === barEl ? null : (rowEl.nextElementSibling as HTMLElement | null)
     const computed = window.getComputedStyle(barEl)
     const marginTop = parseFloat(computed.scrollMarginTop) || 0
     const marginBottom = parseFloat(computed.scrollMarginBottom) || 0
 
-    const fitsWithMargins = visibleBottom - visibleTop >= barRect.height + marginTop + marginBottom
-    const isFullyVisible = fitsWithMargins
-      ? barRect.top - marginTop >= visibleTop - 1 && barRect.bottom + marginBottom <= visibleBottom + 1
-      : barRect.top >= visibleTop - 1 && barRect.bottom <= visibleBottom + 1
+    const rowRect = rowEl.getBoundingClientRect()
+    const rowVisible = rowRect.top - marginTop >= visibleTop - 1 && rowRect.bottom <= visibleBottom + 1
+    let nextVisible = true
+    if (nextRow) {
+      // Lyrics and notes hang below a row; count them as part of it
+      let nextBottom = nextRow.getBoundingClientRect().bottom
+      nextRow.querySelectorAll('.bar-lyrics, .mark-text').forEach((el) => {
+        nextBottom = Math.max(nextBottom, el.getBoundingClientRect().bottom)
+      })
+      nextVisible = nextBottom + marginBottom <= visibleBottom + 1
+    }
+    if (rowVisible && nextVisible) return
 
-    if (isFullyVisible || (!fitsWithMargins && barRect.top >= visibleTop - 1 && barRect.top <= visibleTop + 10)) return
+    const delta = rowRect.top - marginTop - visibleTop
+    if (Math.abs(delta) < 2) return
 
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const behavior: ScrollBehavior = prefersReduced ? 'auto' : 'smooth'
-
-    barEl.scrollIntoView({
-      block: 'nearest',
-      inline: 'nearest',
-      behavior,
-    })
+    if (container) container.scrollBy({ top: delta, behavior })
+    else window.scrollBy({ top: delta, behavior })
   }, [activeMeasure])
 
   return (
