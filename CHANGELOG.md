@@ -5,6 +5,8 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 
 ## Unreleased
 
+## 0.3.0 — 2026-12-02
+
 #### Added
 - MusicXML import: open a `.musicxml` or compressed `.mxl` lead sheet from MuseScore, Finale, Dorico or Sibelius and its chord symbols become a chart, with time signatures, repeats, endings, rehearsal marks, D.C./D.S., line breaks and the words of the first lyric line. Chords that MuseScore writes as a kind plus added or altered notes (7#5, 6b9, 9sus, add9) and Roman-numeral chords are read too.
 - ChordPro import: open a `.cho` file, paste a ChordPro song in Import, or paste it anywhere outside a text field. Chord grids come in bar by bar with repeats and barlines; chords over lyrics (`[C]words [G]more`) become one bar per chord with the words as the bar's lyrics.
