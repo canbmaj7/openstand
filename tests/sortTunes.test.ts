@@ -134,4 +134,23 @@ describe('tuneMatchesQuery', () => {
     expect(tuneMatchesQuery(overrideTune, 'aksak', resolveStyle)).toBe(true)
     expect(tuneMatchesQuery(bossaTune, 'reggae', resolveStyle)).toBe(false)
   })
+
+  test('finds a tune by its lyrics, across bars, from three letters on', () => {
+    const base = makeTune('song', 'Porch Song')
+    const tune: Tune = {
+      ...base,
+      chart: {
+        ...base.chart,
+        bars: [
+          { ...base.chart.bars[0], lyrics: 'Sitting on the' },
+          { ...base.chart.bars[0], lyrics: 'Pórch  all day' },
+          { ...base.chart.bars[0] },
+        ],
+      },
+    }
+    expect(tuneMatchesQuery(tune, 'the porch', styleOf)).toBe(true)
+    expect(tuneMatchesQuery(tune, 'all day', styleOf)).toBe(true)
+    expect(tuneMatchesQuery(tune, 'si', styleOf)).toBe(false)
+    expect(tuneMatchesQuery(tune, 'rainy', styleOf)).toBe(false)
+  })
 })

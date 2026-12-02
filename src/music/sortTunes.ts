@@ -14,7 +14,27 @@ const fold = (s: string) =>
 export function tuneMatchesQuery(tune: Tune, query: string, styleNameOf: (t: Tune) => string): boolean {
   const q = fold(query.trim())
   if (!q) return true
-  return fold(`${tune.chart.title} ${tune.chart.composer ?? ''} ${styleNameOf(tune)}`).includes(q)
+  if (fold(`${tune.chart.title} ${tune.chart.composer ?? ''} ${styleNameOf(tune)}`).includes(q)) return true
+  // A few letters or more also find a tune by its words, even across bars
+  return q.length >= 3 && lyricsText(tune).includes(q)
+}
+
+const lyricsCache = new WeakMap<object, string>()
+
+function lyricsText(tune: Tune): string {
+  const { chart } = tune
+  let text = lyricsCache.get(chart)
+  if (text === undefined) {
+    text = fold(
+      chart.bars
+        .map((b) => b.lyrics?.trim() ?? '')
+        .filter(Boolean)
+        .join(' ')
+        .replace(/\s+/g, ' '),
+    )
+    lyricsCache.set(chart, text)
+  }
+  return text
 }
 
 /** Normalize an untrusted sort value (e.g. from localStorage) to a valid TuneSort. */
