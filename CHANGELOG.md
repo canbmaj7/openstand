@@ -15,6 +15,7 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 
 #### Fixed
 - ChordPro export writes 6/8, 7/8 and other eighth-note meters one cell per eighth, so chords that change mid-bar land on the right beat.
+- MIDI downloads carry the tune's time signature (and its changes) instead of always 4/4, so 3/4, 6/8 and 7/8 tunes line up with the bars in a DAW. Lyrics and rehearsal marks go along as MIDI lyric and marker events.
 - New versions now reach open tabs and the app installed on a home screen (iPad, iPhone, Android) without clearing the browser: the app checks for updates whenever it comes back to the screen and reloads itself when that interrupts nothing; while playing, editing or in the style lab it shows a Reload button instead. A rebuilt sound bank is downloaded again instead of staying cached for good.
 - iReal Pro imports: repeated bars across a meter change get the new bar's beat count, blank row-padding (including after repeat-end and double barlines) before a new section, repeat, coda or segno is treated as a layout spacer instead of playing an extra bar, and N0 / 2x markings round-trip cleanly.
 - Screen readers name chord cells by the same text shown on the chart (#158).

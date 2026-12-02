@@ -6,7 +6,8 @@ import { CLICK_CHANNEL, generateClicks } from './click'
 import { generateComp, pedalChanges } from './comp'
 import { DRUM_CHANNEL, generateDrums } from './drums'
 import { toTicks } from './events'
-import { writeMidi, type TempoChange, type TrackSpec } from './midiWriter'
+import { timeAt } from '../music/edit'
+import { writeMidi, type ConductorEvent, type TempoChange, type TrackSpec } from './midiWriter'
 import { buildTimeline, type PracticeOptions, type Timeline } from './timeline'
 
 // Channel layout, shared with the mixer
@@ -45,6 +46,30 @@ function buildTempoChanges(timeline: Timeline, baseBpm: number, ramp?: RampOptio
     }
   }
   return changes.length > 0 ? changes : undefined
+}
+
+const SECTION_NAMES: Record<string, string> = { i: 'Intro', v: 'Verse' }
+
+// Time signature at the start and wherever it changes, rehearsal marks and lyrics on every pass
+function buildConductor(chart: Chart, timeline: Timeline): ConductorEvent[] {
+  const events: ConductorEvent[] = [{ tick: 0, time: chart.time }]
+  let current = chart.time
+  for (const bar of timeline.bars) {
+    if (bar.measure < 0) continue
+    const tick = toTicks(bar.start)
+    const written = chart.bars[bar.measure]
+    const time = timeAt(chart, bar.measure)
+    const event: ConductorEvent = { tick }
+    if (time[0] !== current[0] || time[1] !== current[1]) {
+      event.time = time
+      current = time
+    }
+    if (written?.section) event.marker = SECTION_NAMES[written.section] ?? written.section
+    const lyric = written?.lyrics?.trim().replace(/\s+/g, ' ')
+    if (lyric) event.lyric = lyric
+    if (event.time || event.marker || event.lyric) events.push(event)
+  }
+  return events
 }
 
 export interface Arrangement {
@@ -109,6 +134,6 @@ export function arrange(
       events: generateClicks(timeline),
     })
   }
-  const midi = writeMidi(bpm, tracks, buildTempoChanges(timeline, bpm, options.ramp))
+  const midi = writeMidi(bpm, tracks, buildTempoChanges(timeline, bpm, options.ramp), buildConductor(chart, timeline))
   return { midi, timeline }
 }

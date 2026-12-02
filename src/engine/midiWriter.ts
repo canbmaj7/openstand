@@ -81,27 +81,67 @@ export interface TempoChange {
   bpm: number
 }
 
+// Events on the tempo track besides tempo: time signatures, lyrics and rehearsal marks
+export interface ConductorEvent {
+  tick: number
+  time?: [beats: number, unit: number]
+  lyric?: string
+  marker?: string
+}
+
+function metaText(type: number, s: string): number[] {
+  const bytes = text(s)
+  return [0xff, type, ...varLen(bytes.length), ...bytes]
+}
+
+// FF 58: numerator, log2(denominator), MIDI clocks per metronome click, 32nds per quarter
+function timeSignatureBytes([beats, unit]: [number, number]): number[] {
+  const log2 = Math.max(0, Math.round(Math.log2(unit)))
+  const compound = unit === 8 && beats % 3 === 0 && beats > 3
+  const clocks = compound ? 36 : Math.round((24 * 4) / unit)
+  return [0xff, 0x58, 4, beats & 0xff, log2, clocks & 0xff, 8]
+}
+
+function conductorEvents(events: readonly ConductorEvent[]): RawEvent[] {
+  const out: RawEvent[] = []
+  for (const e of events) {
+    const tick = Math.max(0, Math.round(e.tick))
+    if (e.time) out.push({ tick, order: 0, bytes: timeSignatureBytes(e.time) })
+    if (e.marker) out.push({ tick, order: 0, bytes: metaText(0x06, e.marker) })
+    if (e.lyric) out.push({ tick, order: 0, bytes: metaText(0x05, e.lyric) })
+  }
+  return out
+}
+
 function tempoEvent(tick: number, bpm: number): RawEvent {
   const mpqn = Math.round(60_000_000 / bpm)
   return { tick, order: 0, bytes: [0xff, 0x51, 3, (mpqn >> 16) & 0xff, (mpqn >> 8) & 0xff, mpqn & 0xff] }
 }
 
-export function writeMidi(bpm: number, tracks: TrackSpec[], tempoChanges?: TempoChange[]): Uint8Array {
+export function writeMidi(
+  bpm: number,
+  tracks: TrackSpec[],
+  tempoChanges?: TempoChange[],
+  conductor: readonly ConductorEvent[] = [],
+): Uint8Array {
   const extraTempos = (tempoChanges ?? [])
     .map((c) => ({ tick: Math.round(c.tick), bpm: c.bpm }))
     .filter((c) => c.tick > 0 && Number.isFinite(c.bpm) && c.bpm > 0)
     .sort((a, b) => a.tick - b.tick)
     .map((c) => tempoEvent(c.tick, c.bpm))
+  // 4/4 unless the conductor events set a meter at the start
+  const startsWithTime = conductor.some((e) => e.time && Math.round(e.tick) <= 0)
   const tempoTrack = encodeTrack([
     tempoEvent(0, bpm),
-    { tick: 0, order: 0, bytes: [0xff, 0x58, 4, 4, 2, 24, 8] }, // 4/4
+    ...(startsWithTime ? [] : [{ tick: 0, order: 0, bytes: timeSignatureBytes([4, 4]) }]),
+    ...conductorEvents(conductor),
     ...extraTempos,
   ])
 
   const noteTracks = tracks.map((t) => {
     const name = text(t.name)
     const setup: RawEvent[] = [
-      { tick: 0, order: 0, bytes: [0xff, 0x03, name.length, ...name] },
+      { tick: 0, order: 0, bytes: [0xff, 0x03, ...varLen(name.length), ...name] },
       ...(t.drums && t.channel !== 9 ? [{ tick: 0, order: 0, bytes: gsDrumSysEx(t.channel) }] : []),
       { tick: 0, order: 0, bytes: [0xc0 | t.channel, t.program] },
       { tick: 0, order: 0, bytes: [0xb0 | t.channel, 10, t.pan ?? 64] },
