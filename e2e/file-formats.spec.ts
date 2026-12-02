@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises'
+import { deflateRawSync } from 'node:zlib'
 import { expect, test, type Download } from '@playwright/test'
 
 async function downloadText(download: Download): Promise<string> {
@@ -66,10 +67,10 @@ test('downloads MusicXML with score-partwise', async ({ page }) => {
   await expect(page.locator('[aria-label$="chord chart"]').first()).toHaveAttribute('aria-label', /Round Trip/)
   await expect(page.locator('[data-measure="0"] .chord .sr-only').first()).toHaveText(firstChord ?? '')
 
-  // Compressed MusicXML gets a clear message
+  // A damaged .mxl (compressed MusicXML) gets a clear message
   await page.getByRole('button', { name: 'Import', exact: true }).click()
   await dialog.locator('input[type="file"]').setInputFiles({ name: 'song.mxl', mimeType: 'application/zip', buffer: Buffer.from('PK') })
-  await expect(dialog.locator('.dialog-status')).toContainText('.mxl')
+  await expect(dialog.locator('.dialog-status')).toContainText('Not a ZIP file')
 })
 
 test('saves .openstand.json and re-opens it via Import dialog', async ({ page }) => {
@@ -145,4 +146,48 @@ test('pasting a ChordPro song outside text fields imports it', async ({ page }) 
   })
   await expect(page.locator('[aria-label$="chord chart"]').first()).toHaveAttribute('aria-label', /Pasted Outside/)
   await expect(page.locator('[data-measure="1"] .bar-lyrics')).toHaveText('more')
+})
+
+// A one-file .mxl built by hand: the score deflated, no container (the reader takes the first score)
+function mxl(name: string, xml: string): Buffer {
+  const data = deflateRawSync(Buffer.from(xml, 'utf8'))
+  const raw = Buffer.byteLength(xml)
+  const fname = Buffer.from(name)
+  const head = Buffer.alloc(30)
+  head.writeUInt32LE(0x04034b50, 0)
+  head.writeUInt16LE(20, 4)
+  head.writeUInt16LE(8, 8)
+  head.writeUInt32LE(data.length, 18)
+  head.writeUInt32LE(raw, 22)
+  head.writeUInt16LE(fname.length, 26)
+  const cen = Buffer.alloc(46)
+  cen.writeUInt32LE(0x02014b50, 0)
+  cen.writeUInt16LE(8, 10)
+  cen.writeUInt32LE(data.length, 20)
+  cen.writeUInt32LE(raw, 24)
+  cen.writeUInt16LE(fname.length, 28)
+  cen.writeUInt32LE(0, 42)
+  const local = Buffer.concat([head, fname, data])
+  const central = Buffer.concat([cen, fname])
+  const end = Buffer.alloc(22)
+  end.writeUInt32LE(0x06054b50, 0)
+  end.writeUInt16LE(1, 8)
+  end.writeUInt16LE(1, 10)
+  end.writeUInt32LE(central.length, 12)
+  end.writeUInt32LE(local.length, 16)
+  return Buffer.concat([local, central, end])
+}
+
+test('imports a compressed MusicXML (.mxl) file', async ({ page }) => {
+  await page.getByRole('button', { name: 'Share' }).click()
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /Download MusicXML/ }).click()])
+  const xml = (await downloadText(download)).replace(/<work-title>[^<]*</, '<work-title>Zipped Tune<')
+  await page.keyboard.press('Escape')
+
+  await page.getByRole('button', { name: 'Import', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'Import tunes' })
+  await dialog.locator('input[type="file"]').setInputFiles({ name: 'zipped.mxl', mimeType: 'application/vnd.recordare.musicxml', buffer: mxl('score.musicxml', xml) })
+  await expect(dialog.locator('.dialog-status')).toContainText('Added 1 tune')
+  await dialog.getByRole('button', { name: 'Close' }).click()
+  await expect(page.locator('[aria-label$="chord chart"]').first()).toHaveAttribute('aria-label', /Zipped Tune/)
 })

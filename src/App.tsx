@@ -841,9 +841,6 @@ export default function App() {
         showTune(added)
         return { kind: 'tunes', tunes: 1, playlists: ['Imported tunes'] }
       }
-      if (/\.mxl$/i.test(filename ?? '')) {
-        throw new Error('Compressed MusicXML (.mxl) is not supported yet. Export the score as uncompressed .musicxml and import that.')
-      }
       const isMusicXml = /\.(musicxml|xml)$/i.test(filename ?? '') || looksLikeMusicXml(text)
       if (isMusicXml || /\.(cho|chordpro|chopro|crd|pro)$/i.test(filename ?? '') || looksLikeChordPro(text)) {
         const imported = isMusicXml ? parseMusicXml(text) : parseChordPro(text)

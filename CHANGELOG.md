@@ -6,7 +6,7 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 ## Unreleased
 
 #### Added
-- MusicXML import: open an uncompressed `.musicxml` lead sheet from MuseScore, Finale, Dorico or Sibelius and its chord symbols become a chart, with time signatures, repeats, endings, rehearsal marks, D.C./D.S., line breaks and the words of the first lyric line.
+- MusicXML import: open a `.musicxml` or compressed `.mxl` lead sheet from MuseScore, Finale, Dorico or Sibelius and its chord symbols become a chart, with time signatures, repeats, endings, rehearsal marks, D.C./D.S., line breaks and the words of the first lyric line.
 - ChordPro import: open a `.cho` file, paste a ChordPro song in Import, or paste it anywhere outside a text field. Chord grids come in bar by bar with repeats and barlines; chords over lyrics (`[C]words [G]more`) become one bar per chord with the words as the bar's lyrics.
 - A lyrics line under the bars, for the words of a song or practice notes. Type it per bar in the editor (Lyrics); it shows in the chart and in Print / PDF, is hidden or shown from the Aa menu, and goes out as lyrics in ChordPro and MusicXML. iReal Pro links leave it out (#162). In the Lyrics field, Enter goes on to the next bar and Shift+Enter back, so a verse can be typed in one go.
 - The library search also finds tunes by their lyrics (three letters or more, across bars).
