@@ -6,6 +6,7 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 ## Unreleased
 
 #### Added
+- ChordPro import: open a `.cho` file or paste a ChordPro song in Import. Chord grids come in bar by bar with repeats and barlines; chords over lyrics (`[C]words [G]more`) become one bar per chord with the words as the bar's lyrics.
 - A lyrics line under the bars, for the words of a song or practice notes. Type it per bar in the editor (Lyrics); it shows in the chart and in Print / PDF, is hidden or shown from the Aa menu, and goes out as lyrics in ChordPro and MusicXML. iReal Pro links leave it out (#162).
 
 #### Changed
@@ -13,6 +14,7 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 - The chart shows sooner on first load: the audio engine now loads after the page (#142).
 
 #### Fixed
+- ChordPro export writes 6/8, 7/8 and other eighth-note meters one cell per eighth, so chords that change mid-bar land on the right beat.
 - New versions now reach open tabs and the app installed on a home screen (iPad, iPhone, Android) without clearing the browser: the app checks for updates whenever it comes back to the screen and reloads itself when that interrupts nothing; while playing, editing or in the style lab it shows a Reload button instead. A rebuilt sound bank is downloaded again instead of staying cached for good.
 - iReal Pro imports: repeated bars across a meter change get the new bar's beat count, blank row-padding (including after repeat-end and double barlines) before a new section, repeat, coda or segno is treated as a layout spacer instead of playing an extra bar, and N0 / 2x markings round-trip cleanly.
 - Screen readers name chord cells by the same text shown on the chart (#158).

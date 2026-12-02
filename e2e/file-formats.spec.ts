@@ -89,3 +89,29 @@ test('shows an error in Import dialog for a corrupt JSON file', async ({ page })
   await expect(dialog.locator('.dialog-status-error')).toBeVisible()
   await expect(dialog.locator('.dialog-status-error')).toContainText(/Invalid JSON/i)
 })
+
+test('imports a ChordPro song with its lyrics, from a file or pasted', async ({ page }) => {
+  const song = '{title: Porch Song}\n{key: G}\n{start_of_verse}\n[G]Sitting on the [C]porch, [D7]all day\n{end_of_verse}\n'
+
+  await page.getByRole('button', { name: 'Import', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'Import tunes' })
+  await dialog.locator('input[type="file"]').setInputFiles({
+    name: 'porch-song.cho',
+    mimeType: 'text/plain',
+    buffer: Buffer.from(song, 'utf8'),
+  })
+  await expect(dialog.locator('.dialog-status')).toContainText('Added 1 tune')
+  await dialog.getByRole('button', { name: 'Close' }).click()
+
+  await expect(page.locator('[aria-label$="chord chart"]').first()).toHaveAttribute('aria-label', /Porch Song/)
+  await expect(page.locator('[data-measure="0"] .bar-lyrics')).toHaveText('Sitting on the')
+  await expect(page.locator('[data-measure="2"] .chord .sr-only').first()).toHaveText('D7')
+
+  // Pasted text works the same way
+  await page.getByRole('button', { name: 'Import', exact: true }).click()
+  await dialog.getByRole('textbox').fill(song.replace('Porch Song', 'Pasted Song'))
+  await dialog.getByRole('button', { name: 'Import', exact: true }).click()
+  await expect(dialog.locator('.dialog-status')).toContainText('Added 1 tune')
+  await dialog.getByRole('button', { name: 'Close' }).click()
+  await expect(page.locator('[aria-label$="chord chart"]').first()).toHaveAttribute('aria-label', /Pasted Song/)
+})

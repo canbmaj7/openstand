@@ -40,17 +40,20 @@ function barCells(
   hasPrevChord: boolean,
 ): string[] {
   const barBeats = beatsPerBar(time)
-  const total = Math.max(1, Math.round(barBeats))
+  // One cell per beat; eighth-note meters (6/8, 7/8…) get one cell per eighth
+  const cell = time[1] === 8 ? 0.5 : 1
+  const total = Math.max(1, Math.round(barBeats / cell))
   if (bar.chords.length === 0) {
     return [hasPrevChord ? '%' : 'N.C.', ...Array.from({ length: total - 1 }, () => '.')]
   }
 
-  const allWhole = bar.chords.every((c) => Math.abs(c.beats - Math.round(c.beats)) < 1e-4 && c.beats >= 1)
-  const wholeSum = bar.chords.reduce((sum, c) => sum + Math.round(c.beats), 0)
+  const cellsOf = (beats: number) => beats / cell
+  const allWhole = bar.chords.every((c) => Math.abs(cellsOf(c.beats) - Math.round(cellsOf(c.beats))) < 1e-4 && cellsOf(c.beats) >= 1)
+  const wholeSum = bar.chords.reduce((sum, c) => sum + Math.round(cellsOf(c.beats)), 0)
   if (allWhole && wholeSum === total) {
     const out: string[] = []
     for (const c of bar.chords) {
-      const len = Math.max(1, Math.round(c.beats))
+      const len = Math.max(1, Math.round(cellsOf(c.beats)))
       out.push(formatChord(c.symbol, keyPc, transpose))
       for (let i = 1; i < len; i++) out.push('.')
     }

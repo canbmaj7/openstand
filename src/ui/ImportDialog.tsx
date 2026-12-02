@@ -53,7 +53,7 @@ export function ImportDialog({ open, onClose, onImport, onBackup }: ImportDialog
         return
       }
       if (result.tunes === 0) {
-        setStatus({ kind: 'error', message: 'No iReal Pro links found. Paste a link that starts with irealb://' })
+        setStatus({ kind: 'error', message: 'No tunes found. Paste a link that starts with irealb://, or a ChordPro song with chords in [brackets].' })
         return
       }
       setText('')
@@ -79,23 +79,24 @@ export function ImportDialog({ open, onClose, onImport, onBackup }: ImportDialog
           Import tunes
         </h2>
         <p className="dialog-text">
-          Paste an iReal Pro link (<code>irealb://…</code>) or a whole playlist, or choose an iReal Pro HTML export,{' '}
-          <code>.openstand.json</code> chart file, or library backup. Tunes are stored in this browser only.
+          Paste an iReal Pro link (<code>irealb://…</code>), a whole playlist or a ChordPro song, or choose an iReal Pro HTML
+          export, ChordPro file (<code>.cho</code>), <code>.openstand.json</code> chart file, or library backup. Tunes are
+          stored in this browser only.
         </p>
         <textarea
           className="dialog-input"
           rows={5}
-          placeholder="irealb://…"
+          placeholder="irealb://… or {title: …} [C]words"
           value={text}
           onChange={(e) => setText(e.target.value)}
-          aria-label="iReal Pro link"
+          aria-label="iReal Pro link or ChordPro"
         />
         <div className="dialog-row">
           <label className="file-button">
             Choose file
             <input
               type="file"
-              accept=".html,.htm,.txt,.json,.openstand.json"
+              accept=".html,.htm,.txt,.json,.openstand.json,.cho,.chordpro,.chopro,.crd,.pro"
               onChange={async (e) => {
                 const file = e.target.files?.[0]
                 if (file) await run(await file.text(), file.name)

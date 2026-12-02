@@ -10,6 +10,7 @@ import { warmUpMidi } from './engine/warmup'
 import { chorusKeyOffset, slotAtBeat, type Timeline } from './engine/timeline'
 import { parseBackup } from './formats/backup'
 import { parseChartFile } from './formats/chartFile'
+import { looksLikeChordPro, parseChordPro } from './formats/chordproRead'
 import { parseIrealLinks } from './formats/ireal'
 import { irealLink } from './formats/irealWrite'
 import { reportError } from './errorReports'
@@ -811,7 +812,7 @@ export default function App() {
 
   const importText = useCallback(
     async (text: string, filename?: string): Promise<ImportResult> => {
-      if (filename?.toLowerCase().endsWith('.json') || text.trimStart().startsWith('{')) {
+      if (filename?.toLowerCase().endsWith('.json') || /^\s*\{\s*"/.test(text)) {
         let isBackup = false
         try {
           const parsed = JSON.parse(text) as unknown
@@ -833,6 +834,14 @@ export default function App() {
           return { kind: 'backup', summary }
         }
         const imported = parseChartFile(text)
+        const [added] = await addTunes([imported], 'import', 'Imported tunes', setNotice)
+        setTunes((all) => [...all.filter((t) => t.id !== added.id), added])
+        clearSetlist()
+        showTune(added)
+        return { kind: 'tunes', tunes: 1, playlists: ['Imported tunes'] }
+      }
+      if (/\.(cho|chordpro|chopro|crd|pro)$/i.test(filename ?? '') || looksLikeChordPro(text)) {
+        const imported = parseChordPro(text)
         const [added] = await addTunes([imported], 'import', 'Imported tunes', setNotice)
         setTunes((all) => [...all.filter((t) => t.id !== added.id), added])
         clearSetlist()
