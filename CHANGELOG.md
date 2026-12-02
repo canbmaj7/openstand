@@ -9,6 +9,7 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 - A lyrics line under the bars, for the words of a song or practice notes. Type it per bar in the editor (Lyrics); it shows in the chart and in Print / PDF, is hidden or shown from the Aa menu, and goes out as lyrics in ChordPro and MusicXML. iReal Pro links leave it out (#162).
 
 #### Changed
+- While playing, the chart turns like a page: once the row after the playing one is no longer on screen, the playing row moves to the top, so the next lines are always readable before you get there. Before, the chart only scrolled when the last visible line had already started.
 - The chart shows sooner on first load: the audio engine now loads after the page (#142).
 
 #### Fixed
