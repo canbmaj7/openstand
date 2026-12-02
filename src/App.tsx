@@ -11,6 +11,7 @@ import { chorusKeyOffset, slotAtBeat, type Timeline } from './engine/timeline'
 import { parseBackup } from './formats/backup'
 import { parseChartFile } from './formats/chartFile'
 import { looksLikeChordPro, parseChordPro } from './formats/chordproRead'
+import { looksLikeMusicXml, parseMusicXml } from './formats/musicxmlRead'
 import { parseIrealLinks } from './formats/ireal'
 import { irealLink } from './formats/irealWrite'
 import { reportError } from './errorReports'
@@ -840,8 +841,9 @@ export default function App() {
         showTune(added)
         return { kind: 'tunes', tunes: 1, playlists: ['Imported tunes'] }
       }
-      if (/\.(cho|chordpro|chopro|crd|pro)$/i.test(filename ?? '') || looksLikeChordPro(text)) {
-        const imported = parseChordPro(text)
+      const isMusicXml = /\.(musicxml|xml)$/i.test(filename ?? '') || looksLikeMusicXml(text)
+      if (isMusicXml || /\.(cho|chordpro|chopro|crd|pro)$/i.test(filename ?? '') || looksLikeChordPro(text)) {
+        const imported = isMusicXml ? parseMusicXml(text) : parseChordPro(text)
         const [added] = await addTunes([imported], 'import', 'Imported tunes', setNotice)
         setTunes((all) => [...all.filter((t) => t.id !== added.id), added])
         clearSetlist()
@@ -882,6 +884,12 @@ export default function App() {
         return
       }
       const current = pasteEditorRef.current
+      // A ChordPro song or MusicXML score pasted outside text fields (and not while editing) is imported too
+      if (!current.editing && !target?.closest('input, textarea, [contenteditable]') && (looksLikeChordPro(text) || looksLikeMusicXml(text))) {
+        e.preventDefault()
+        void importText(text).catch((err: unknown) => setNotice(err instanceof Error ? err.message : String(err)))
+        return
+      }
       if (!current.editing || !current.canPaste) return
       if (isTextInputElement(target) && !isChordInputElement(target)) return
       // In a chord field, text copied from elsewhere is typed in as usual
