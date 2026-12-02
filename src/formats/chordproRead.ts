@@ -68,7 +68,8 @@ function directiveLabel(value: string | undefined): string | undefined {
   return v || undefined
 }
 
-const DIRECTIVE_RE = /^\s*\{\s*([a-z_]+)\s*(?::\s*(.*?))?\s*\}\s*$/i
+// `{name: value}`, and also `{name value}` (ChordPro allows a space instead of the colon)
+const DIRECTIVE_RE = /^\s*\{\s*([a-z_]+)(?:\s*:\s*|\s+)?(.*?)\s*\}\s*$/i
 const START_RE = /^(start_of_|so)(grid|g|verse|v|chorus|c|bridge|b|tab|t)$/
 const END_RE = /^(end_of_|eo)(grid|g|verse|v|chorus|c|bridge|b|tab|t)$/
 const KIND: Record<string, string> = { g: 'grid', v: 'verse', c: 'chorus', b: 'bridge', t: 'tab' }
@@ -244,7 +245,12 @@ export function parseChordPro(text: string): Chart {
         const kind = KIND[START_RE.exec(name)![2][0]]
         mode = kind
         pendingSection = sectionFor(kind, directiveLabel(value))
-        if (kind === 'grid') grid.pendingSection = pendingSection
+        if (kind === 'grid') {
+          grid.pendingSection = pendingSection
+          // A comment just before the grid marks its first bar
+          if (pendingComment) grid.pendingComment = pendingComment
+          pendingComment = undefined
+        }
         if (kind === 'chorus') chorusStart = lyrics.length
       } else if (END_RE.test(name)) {
         if (mode === 'chorus' && chorusStart >= 0) lastChorus = lyrics.slice(chorusStart)

@@ -53,20 +53,53 @@ function noteText(stepEl: XmlElement | undefined, alterEl: XmlElement | undefine
   return step + (alter > 0 ? '#'.repeat(alter) : 'b'.repeat(-alter))
 }
 
+const PC_NAMES = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B']
+const MAJOR_STEPS = [0, 2, 4, 5, 7, 9, 11]
+const MINOR_STEPS = [0, 2, 3, 5, 7, 8, 10]
+
+// A Roman-numeral harmony (<numeral>, MusicXML 4): its root from the degree in the key
+function numeralRoot(numeral: XmlElement, key: { key: number; minor: boolean } | null): string {
+  const degree = Math.round(Number(childText(numeral, 'numeral-root')))
+  if (!(degree >= 1 && degree <= 7)) return ''
+  const alter = Math.round(Number(childText(numeral, 'numeral-alter')) || 0)
+  const keyEl = child(numeral, 'numeral-key')
+  let tonic = key?.key ?? 0
+  let minor = key?.minor ?? false
+  if (keyEl) {
+    const sig = FIFTHS_PC(Math.round(Number(childText(keyEl, 'numeral-fifths')) || 0))
+    minor = /minor/.test(childText(keyEl, 'numeral-mode'))
+    tonic = minor ? (sig + 9) % 12 : sig
+  }
+  const pc = (tonic + (minor ? MINOR_STEPS : MAJOR_STEPS)[degree - 1] + alter + 24) % 12
+  return PC_NAMES[pc]
+}
+
 /** A <harmony> as a chord symbol in chart notation; null for N.C.; undefined if unreadable. */
-export function harmonyToSymbol(h: XmlElement): string | null | undefined {
+export function harmonyToSymbol(h: XmlElement, key: { key: number; minor: boolean } | null = null): string | null | undefined {
   const kindEl = child(h, 'kind')
   const kind = textOf(kindEl)
   if (kind === 'none') return null
-  const root = noteText(child(h, 'root', 'root-step'), child(h, 'root', 'root-alter'))
+  const numeral = child(h, 'numeral')
+  const root = numeral ? numeralRoot(numeral, key) : noteText(child(h, 'root', 'root-step'), child(h, 'root', 'root-alter'))
   if (!root || root.length > 2) return undefined
   const bassStep = child(h, 'bass', 'bass-step')
   const bass = bassStep ? noteText(bassStep, child(h, 'bass', 'bass-alter')) : ''
-  const slash = bass && bass.length <= 2 ? `/${bass}` : ''
+  // A bass note that is the root itself is no slash chord
+  const slash = bass && bass.length <= 2 && pcOf(bass) !== pcOf(root) ? `/${bass}` : ''
 
-  // The display text usually names the chord as written (m7b5, maj7, 7sus4, m(maj7))
-  const shown = kindEl?.attrs.text
-  if (shown !== undefined && shown.trim() && kind !== 'other') {
+  const degrees = kids(h, 'degree')
+    .map((d) => ({
+      value: Number(childText(d, 'degree-value')),
+      alter: Math.round(Number(childText(d, 'degree-alter')) || 0),
+      type: childText(d, 'degree-type'),
+    }))
+    .filter((d) => Number.isFinite(d.value) && d.value > 0 && d.type !== 'subtract')
+
+  // The display text names the chord as written (m7b5, maj7, 7sus4, m(maj7)), but programs such as
+  // MuseScore put only the kind there and the added or altered notes in <degree>: then build it
+  const shown = numeral ? undefined : kindEl?.attrs.text
+  const coversDegrees = (text: string) => /alt/.test(text) || degrees.every((d) => new RegExp(`(^|\\D)${d.value}(\\D|$)`).test(text))
+  if (shown !== undefined && shown.trim() && kind !== 'other' && coversDegrees(shown)) {
     const fromText = toChartSymbol(root + shown.trim() + slash)
     if (fromText) return fromText
   }
@@ -75,17 +108,30 @@ export function harmonyToSymbol(h: XmlElement): string | null | undefined {
     const fromText = shown ? toChartSymbol(root + shown.trim() + slash) : null
     return fromText ?? undefined
   }
-  for (const d of kids(h, 'degree')) {
-    const value = Number(childText(d, 'degree-value'))
-    const alter = Math.round(Number(childText(d, 'degree-alter')) || 0)
-    const type = childText(d, 'degree-type')
-    if (!Number.isFinite(value) || type === 'subtract') continue
-    if (alter < 0) suffix += 'b'.repeat(-alter) + value
-    else if (alter > 0) suffix += '#'.repeat(alter) + value
-    else if (type === 'add') suffix += `add${value}`
+  // sus chords with an added seventh (and ninth) are 7sus / 9sus; a raised added 7 is a major seventh
+  const added = (n: number, alter = 0) => degrees.findIndex((d) => d.type === 'add' && d.alter === alter && d.value === n)
+  if ((kind === 'suspended-fourth' || kind === 'diminished') && added(7, 1) >= 0) {
+    degrees.splice(added(7, 1), 1)
+    suffix = kind === 'diminished' ? 'o^7' : '^7sus'
+  } else if (kind === 'suspended-fourth' && added(7) >= 0) {
+    degrees.splice(added(7), 1)
+    suffix = '7sus'
+    if (added(9) >= 0) {
+      degrees.splice(added(9), 1)
+      suffix = '9sus'
+    }
+  }
+  for (const d of degrees) {
+    if (d.alter < 0) suffix += 'b'.repeat(-d.alter) + d.value
+    else if (d.alter > 0) suffix += '#'.repeat(d.alter) + d.value
+    else if (d.type === 'add') suffix += `add${d.value}`
   }
   const symbol = root + suffix + slash
-  return parseChord(symbol) ? symbol : (toChartSymbol(symbol) ?? undefined)
+  return toChartSymbol(symbol) ?? (parseChord(symbol) ? symbol : undefined)
+}
+
+function pcOf(name: string): number {
+  return (STEP_PC[name[0]] + (name.match(/#/g)?.length ?? 0) - (name.match(/b/g)?.length ?? 0) + 24) % 12
 }
 
 const SECTION_FOR: [RegExp, string][] = [
@@ -169,7 +215,7 @@ export function parseMusicXml(text: string): Chart {
           break
         }
         case 'harmony': {
-          const symbol = harmonyToSymbol(el)
+          const symbol = harmonyToSymbol(el, key)
           if (symbol === undefined) break
           const offset = Number(childText(el, 'offset')) || 0
           harmonies.push({ at: Math.max(0, cursor + offset), symbol })

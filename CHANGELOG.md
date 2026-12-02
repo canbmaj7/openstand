@@ -6,7 +6,7 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 ## Unreleased
 
 #### Added
-- MusicXML import: open a `.musicxml` or compressed `.mxl` lead sheet from MuseScore, Finale, Dorico or Sibelius and its chord symbols become a chart, with time signatures, repeats, endings, rehearsal marks, D.C./D.S., line breaks and the words of the first lyric line.
+- MusicXML import: open a `.musicxml` or compressed `.mxl` lead sheet from MuseScore, Finale, Dorico or Sibelius and its chord symbols become a chart, with time signatures, repeats, endings, rehearsal marks, D.C./D.S., line breaks and the words of the first lyric line. Chords that MuseScore writes as a kind plus added or altered notes (7#5, 6b9, 9sus, add9) and Roman-numeral chords are read too.
 - ChordPro import: open a `.cho` file, paste a ChordPro song in Import, or paste it anywhere outside a text field. Chord grids come in bar by bar with repeats and barlines; chords over lyrics (`[C]words [G]more`) become one bar per chord with the words as the bar's lyrics.
 - A lyrics line under the bars, for the words of a song or practice notes. Type it per bar in the editor (Lyrics); it shows in the chart and in Print / PDF, is hidden or shown from the Aa menu, and goes out as lyrics in ChordPro and MusicXML. iReal Pro links leave it out (#162). In the Lyrics field, Enter goes on to the next bar and Shift+Enter back, so a verse can be typed in one go.
 - The library search also finds tunes by their lyrics (three letters or more, across bars).
@@ -16,6 +16,8 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 - The chart shows sooner on first load: the audio engine now loads after the page (#142).
 
 #### Fixed
+- MusicXML export: 7sus, ^7sus and o^7 chords carried the wrong seventh for other programs (an added 7 counts from a dominant chord in MusicXML), so MuseScore read G7sus as Gsus with a flat seventh added on top.
+- ChordPro import reads directives written with a space instead of a colon (`{title My Song}`, `{start_of_grid 4x6}`) and keeps a comment written just before a grid on its first bar.
 - ChordPro export writes 6/8, 7/8 and other eighth-note meters one cell per eighth, so chords that change mid-bar land on the right beat.
 - MIDI downloads carry the tune's time signature (and its changes) instead of always 4/4, so 3/4, 6/8 and 7/8 tunes line up with the bars in a DAW. Lyrics and rehearsal marks go along as MIDI lyric and marker events.
 - New versions now reach open tabs and the app installed on a home screen (iPad, iPhone, Android) without clearing the browser: the app checks for updates whenever it comes back to the screen and reloads itself when that interrupts nothing; while playing, editing or in the style lab it shows a Reload button instead. A rebuilt sound bank is downloaded again instead of staying cached for good.

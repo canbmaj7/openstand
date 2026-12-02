@@ -127,4 +127,17 @@ Lyrics with no chords are skipped
     expect(lyricsOnly.bars[3].lyrics).toBe('la la')
     expect(lyricsOnly.bars[3].rowStart).toBe(true)
   })
+  test('directives with a space instead of a colon, and a comment just before a grid', () => {
+    const chart = parseChordPro(`{title a68}
+{time: 6/8}
+{comment: A}
+{start_of_grid 4x6}
+| C . . . . . | F . . . . . |
+| . . . . . . | G . . . Am . |
+{end_of_grid}`)
+    expect(chart.title).toBe('a68')
+    expect(symbols(chart)).toEqual([['C'], ['F'], ['F'], ['G', 'A-']])
+    expect(chart.bars.map((b) => b.chords.map((c) => c.beats))).toEqual([[3], [3], [3], [2, 1]])
+    expect(chart.bars[0].comment).toBe('A')
+  })
 })
