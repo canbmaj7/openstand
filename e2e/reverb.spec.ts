@@ -11,7 +11,8 @@ test('mixer has a reverb fader that defaults to 64, updates live, persists acros
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(String(e)))
   page.on('console', (msg) => {
-    if (msg.type() === 'error') errors.push(msg.text())
+    // Firefox sometimes reports this, with no details, for the page being torn down by reload()
+    if (msg.type() === 'error' && msg.text() !== '[JavaScript Error: "uncaught exception: undefined"]') errors.push(msg.text())
   })
 
   await page.getByRole('button', { name: /Mixer/ }).click()
