@@ -151,6 +151,7 @@ function lyricsLines(rows: GridBar[][], keyPc: number, transpose: number): strin
   if (!rows.some((row) => row.some(({ bar }) => bar.lyrics?.trim()))) return []
   const lines: string[] = []
   let open = false
+  let held = 'N.C.'
   for (const row of rows) {
     const section = row[0].bar.section
     if (!open || section) {
@@ -159,9 +160,12 @@ function lyricsLines(rows: GridBar[][], keyPc: number, transpose: number): strin
       open = true
     }
     const parts = row.map(({ bar }) => {
-      const chords = bar.chords.map((c) => `[${formatChord(c.symbol, keyPc, transpose)}]`)
+      // A bar that holds the previous chord shows that chord again, so its words keep their bar
+      const chords = bar.chords.length
+        ? bar.chords.map((c) => `[${formatChord(c.symbol, keyPc, transpose)}]`)
+        : [`[${held}]`]
+      if (bar.chords.length) held = formatChord(bar.chords[bar.chords.length - 1].symbol, keyPc, transpose)
       const words = bar.lyrics?.trim().replace(/\s+/g, ' ').replace(/[[\]{}]/g, '') ?? ''
-      if (chords.length === 0) return words
       return chords[0] + words + (chords.length > 1 ? (words ? ' ' : '') + chords.slice(1).join(' ') : '')
     })
     lines.push(parts.filter(Boolean).join(' '))

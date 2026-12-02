@@ -80,11 +80,11 @@ Lyrics with no chords are skipped
       expect(back.time, example.title).toEqual(example.time)
     }
 
-    const base = chartFromMeasures({ title: 'Lyric Test', style: 'pop-rock', key: 0, bpm: 100 }, [['C'], ['A-', 'F'], ['G7'], ['C']])
-    const chart = updateBar(updateBar(base, 0, { lyrics: 'Some words' }), 1, { lyrics: 'more words' })
+    const base = chartFromMeasures({ title: 'Lyric Test', style: 'pop-rock', key: 0, bpm: 100 }, [['C'], ['A-', 'F'], [], ['G7'], ['C']])
+    const chart = updateBar(updateBar(updateBar(base, 0, { lyrics: 'Some words' }), 1, { lyrics: 'more words' }), 2, { lyrics: 'held on' })
     const back = parseChordPro(chartToChordPro(chart))
-    expect(symbols(back)).toEqual([['C'], ['A-', 'F'], ['G7'], ['C']])
-    expect(back.bars.map((b) => b.lyrics)).toEqual(['Some words', 'more words', undefined, undefined])
+    expect(symbols(back)).toEqual([['C'], ['A-', 'F'], [], ['G7'], ['C']])
+    expect(back.bars.map((b) => b.lyrics)).toEqual(['Some words', 'more words', 'held on', undefined, undefined])
   })
 
   test('detects ChordPro and rejects files without chords', () => {

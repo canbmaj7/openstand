@@ -106,6 +106,7 @@ function readGridLine(line: string, time: TimeSignature, state: GridState, prevS
     let repeatPrev = false
     for (const cell of cells) {
       if (cell === '.' || cell === '/' || cell === '~' || cell === '-') {
+        if (repeatPrev && symbols.length === 0) continue // `% . . .` holds the whole bar
         if (symbols.length === 0) symbols.push({ symbol: prevSymbol(), count: 1 })
         else symbols[symbols.length - 1].count++
         continue
@@ -299,8 +300,9 @@ function barsFromLyrics(lyrics: LyricBar[], time: TimeSignature): ChartBar[] {
 // Grid and lyrics together: walk the grid's chords in order and give each lyric chord's words to
 // the bar that chord is in. Words before any chord join the bar of the previous chord.
 function withLyricsOnGrid(bars: ChartBar[], lyrics: LyricBar[]): ChartBar[] {
+  // Each chord is a slot; a bar holding the previous chord is one slot too (written as that chord again)
   const slots: number[] = []
-  bars.forEach((b, i) => b.chords.forEach(() => slots.push(i)))
+  bars.forEach((b, i) => (b.chords.length ? b.chords.forEach(() => slots.push(i)) : slots.push(i)))
   let k = 0
   let lastBar = -1
   for (const l of lyrics) {
