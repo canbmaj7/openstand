@@ -7,7 +7,7 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 
 #### Added
 - ChordPro import: open a `.cho` file or paste a ChordPro song in Import. Chord grids come in bar by bar with repeats and barlines; chords over lyrics (`[C]words [G]more`) become one bar per chord with the words as the bar's lyrics.
-- A lyrics line under the bars, for the words of a song or practice notes. Type it per bar in the editor (Lyrics); it shows in the chart and in Print / PDF, is hidden or shown from the Aa menu, and goes out as lyrics in ChordPro and MusicXML. iReal Pro links leave it out (#162).
+- A lyrics line under the bars, for the words of a song or practice notes. Type it per bar in the editor (Lyrics); it shows in the chart and in Print / PDF, is hidden or shown from the Aa menu, and goes out as lyrics in ChordPro and MusicXML. iReal Pro links leave it out (#162). In the Lyrics field, Enter goes on to the next bar and Shift+Enter back, so a verse can be typed in one go.
 
 #### Changed
 - While playing, the chart turns like a page: once the row after the playing one is no longer on screen, the playing row moves to the top, so the next lines are always readable before you get there. Before, the chart only scrolled when the last visible line had already started.

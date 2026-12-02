@@ -124,6 +124,8 @@ export function Editor({
   const shownBar = useRef(-1)
   const selfChartRef = useRef<Chart | null>(null)
   const lastFocusTick = useRef(0)
+  // Moving bar to bar from the Lyrics field keeps typing there instead of jumping to the chords
+  const stayInLyrics = useRef(false)
   useEffect(() => {
     const barChanged = shownBar.current !== index
     const externalChartChange = selfChartRef.current !== chart
@@ -134,7 +136,8 @@ export function Editor({
       shownBar.current = index
       setText(barToInput(chart.bars[index].chords, timeAt(chart, index)))
       setError('')
-      if (focusInputOnSelect) inputRef.current?.focus({ preventScroll: true })
+      if (focusInputOnSelect && !stayInLyrics.current) inputRef.current?.focus({ preventScroll: true })
+      stayInLyrics.current = false
       document.querySelector('.bar-selected')?.scrollIntoView({ block: 'nearest' })
     } else {
       if (externalChartChange) {
@@ -266,6 +269,11 @@ export function Editor({
         onOnlyThisBarChange={setOnlyThisBar}
         onPatch={patch}
         onApplyTimeChange={applyTimeChange}
+        onLyricsStep={(dir) => {
+          if (dir < 0 && index === 0) return
+          stayInLyrics.current = true
+          go(index + dir)
+        }}
       />
 
       <EditorTune

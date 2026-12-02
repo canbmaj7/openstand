@@ -41,3 +41,24 @@ test('lyrics typed in the editor show under the bar and can be hidden from the A
 
   expect(errors).toEqual([])
 })
+
+test('Enter in the Lyrics field moves on to the next bar and keeps typing words', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('[aria-label$="chord chart"]').first()).toBeVisible()
+  await page.getByRole('button', { name: 'Edit', exact: true }).click()
+  await page.locator('[data-measure="0"]').click()
+
+  const lyrics = page.getByRole('textbox', { name: 'Lyrics' })
+  await lyrics.fill('one')
+  await lyrics.press('Enter')
+  await expect(page.locator('[data-measure="1"]')).toHaveClass(/bar-selected/)
+  await expect(lyrics).toBeFocused()
+  await page.keyboard.type('two')
+  await lyrics.press('Shift+Enter')
+  await expect(page.locator('[data-measure="0"]')).toHaveClass(/bar-selected/)
+  await expect(lyrics).toHaveValue('one')
+  await expect(lyrics).toBeFocused()
+
+  await expect(page.locator('[data-measure="0"] .bar-lyrics')).toHaveText('one')
+  await expect(page.locator('[data-measure="1"] .bar-lyrics')).toHaveText('two')
+})
