@@ -80,8 +80,8 @@ export function ImportDialog({ open, onClose, onImport, onBackup }: ImportDialog
         </h2>
         <p className="dialog-text">
           Paste an iReal Pro link (<code>irealb://…</code>), a whole playlist or a ChordPro song, or choose an iReal Pro HTML
-          export, ChordPro file (<code>.cho</code>), <code>.openstand.json</code> chart file, or library backup. Tunes are
-          stored in this browser only.
+          export, ChordPro file (<code>.cho</code>), MusicXML lead sheet (<code>.musicxml</code>),{' '}
+          <code>.openstand.json</code> chart file, or library backup. Tunes are stored in this browser only.
         </p>
         <textarea
           className="dialog-input"
@@ -96,7 +96,7 @@ export function ImportDialog({ open, onClose, onImport, onBackup }: ImportDialog
             Choose file
             <input
               type="file"
-              accept=".html,.htm,.txt,.json,.openstand.json,.cho,.chordpro,.chopro,.crd,.pro"
+              accept=".html,.htm,.txt,.json,.openstand.json,.cho,.chordpro,.chopro,.crd,.pro,.musicxml,.xml,.mxl"
               onChange={async (e) => {
                 const file = e.target.files?.[0]
                 if (file) await run(await file.text(), file.name)

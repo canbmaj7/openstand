@@ -50,6 +50,26 @@ test('downloads MusicXML with score-partwise', async ({ page }) => {
   expect(download.suggestedFilename()).toMatch(/\.musicxml$/)
   const text = await downloadText(download)
   expect(text).toContain('<score-partwise')
+
+  // The same file comes back in through Import, with the same chords
+  const firstChord = await page.locator('[data-measure="0"] .chord .sr-only').first().textContent()
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'Import', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'Import tunes' })
+  await dialog.locator('input[type="file"]').setInputFiles({
+    name: 'Copy.musicxml',
+    mimeType: 'application/vnd.recordare.musicxml+xml',
+    buffer: Buffer.from(text.replace(/<work-title>[^<]*</, '<work-title>Round Trip<'), 'utf8'),
+  })
+  await expect(dialog.locator('.dialog-status')).toContainText('Added 1 tune')
+  await dialog.getByRole('button', { name: 'Close' }).click()
+  await expect(page.locator('[aria-label$="chord chart"]').first()).toHaveAttribute('aria-label', /Round Trip/)
+  await expect(page.locator('[data-measure="0"] .chord .sr-only').first()).toHaveText(firstChord ?? '')
+
+  // Compressed MusicXML gets a clear message
+  await page.getByRole('button', { name: 'Import', exact: true }).click()
+  await dialog.locator('input[type="file"]').setInputFiles({ name: 'song.mxl', mimeType: 'application/zip', buffer: Buffer.from('PK') })
+  await expect(dialog.locator('.dialog-status')).toContainText('.mxl')
 })
 
 test('saves .openstand.json and re-opens it via Import dialog', async ({ page }) => {
