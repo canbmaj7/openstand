@@ -40,6 +40,7 @@ npm run build      # type-check and build
 npm run lint       # oxlint
 npm test           # unit tests (Vitest)
 npm run test:e2e   # browser tests (Playwright); run `npx playwright install chromium` once first
+npm run test:e2e:firefox   # the same tests in Firefox (optional); run `npx playwright install firefox` once first
 ```
 
 All four run on every pull request.
