@@ -138,12 +138,19 @@ test('imports a ChordPro song with its lyrics, from a file or pasted', async ({ 
 })
 
 test('pasting a ChordPro song outside text fields imports it', async ({ page }) => {
-  await page.locator('[aria-label$="chord chart"]').first().click({ position: { x: 5, y: 5 } })
+  // A real copy and paste (Firefox drops the data of a scripted paste event): copy from a scratch
+  // text area, remove it, then paste with the keyboard while nothing editable has focus
   await page.evaluate(() => {
-    const data = new DataTransfer()
-    data.setData('text/plain', '{title: Pasted Outside}\n[Am]words [F]more [G]end')
-    document.body.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true }))
+    const area = document.createElement('textarea')
+    area.id = 'copy-source'
+    area.value = '{title: Pasted Outside}\n[Am]words [F]more [G]end'
+    document.body.append(area)
   })
+  await page.locator('#copy-source').selectText()
+  await page.keyboard.press('ControlOrMeta+c')
+  await page.evaluate(() => document.getElementById('copy-source')?.remove())
+  await page.locator('[aria-label$="chord chart"]').first().click({ position: { x: 5, y: 5 } })
+  await page.keyboard.press('ControlOrMeta+v')
   await expect(page.locator('[aria-label$="chord chart"]').first()).toHaveAttribute('aria-label', /Pasted Outside/)
   await expect(page.locator('[data-measure="1"] .bar-lyrics')).toHaveText('more')
 })
