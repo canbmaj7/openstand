@@ -13,6 +13,7 @@ interface EditorMarksProps {
   onOnlyThisBarChange: (checked: boolean) => void
   onPatch: (patch: Partial<ChartBar>) => void
   onApplyTimeChange: (next: Chart) => void
+  onLyricsStep: (dir: 1 | -1) => void // Enter / Shift+Enter in the Lyrics field
 }
 
 /** Per-bar markings row in the chart editor (section, repeats, endings, time, text, lyrics, fermata, new line). */
@@ -25,6 +26,7 @@ export function EditorMarks({
   onOnlyThisBarChange,
   onPatch,
   onApplyTimeChange,
+  onLyricsStep,
 }: EditorMarksProps) {
   const sign = bar.segno ? 'segno' : bar.coda ? 'coda' : ''
   const barline = bar.repeatEnd ? 'repeat' : (bar.barline ?? '')
@@ -142,7 +144,14 @@ export function EditorMarks({
           className="text-input"
           value={bar.lyrics ?? ''}
           placeholder="Words or notes under this bar"
+          title="Enter: next bar · Shift+Enter: previous bar"
+          enterKeyHint="next"
           onChange={(e) => onPatch({ lyrics: e.target.value || undefined })}
+          onKeyDown={(e) => {
+            if (e.key !== 'Enter' || e.nativeEvent.isComposing) return
+            e.preventDefault()
+            onLyricsStep(e.shiftKey ? -1 : 1)
+          }}
         />
       </label>
       <label className="check">
