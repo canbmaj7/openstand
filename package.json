@@ -11,6 +11,7 @@
     "test": "vitest run tests",
     "soundbank": "node scripts/build-soundbank.mjs",
     "test:e2e": "playwright test",
+    "test:e2e:firefox": "PW_FIREFOX=1 playwright test --project=firefox",
     "build:engine": "vite build --config packages/engine/vite.config.ts && tsc -p packages/engine/tsconfig.json && node packages/engine/scripts/finish-types.mjs",
     "pack:engine": "npm pack ./packages/engine --dry-run",
     "test:engine": "npm run build:engine && node packages/engine/scripts/smoke.mjs"
