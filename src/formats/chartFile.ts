@@ -33,7 +33,7 @@ function validateBarChord(raw: unknown, barIndex: number, chordIndex: number): B
 }
 
 const BOOL_BAR_FIELDS = ['rowStart', 'repeatStart', 'repeatEnd', 'segno', 'coda', 'fermata', 'end', 'spacer'] as const
-const STR_BAR_FIELDS = ['section', 'directive', 'comment'] as const
+const STR_BAR_FIELDS = ['section', 'directive', 'comment', 'lyrics'] as const
 
 function validateBar(raw: unknown, index: number): ChartBar {
   if (!isRecord(raw)) throw new Error(`Invalid bar ${index + 1}: expected an object.`)

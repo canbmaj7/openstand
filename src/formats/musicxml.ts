@@ -73,9 +73,9 @@ function splitDuration(total: number, divisions: number): NoteChunk[] {
   return parts.map((p, idx) => ({ ...p, tieStop: idx > 0, tieStart: idx < parts.length - 1 }))
 }
 
-function renderSlashNotes(duration: number, divisions: number, indent: string): string[] {
+function renderSlashNotes(duration: number, divisions: number, indent: string, lyric?: string): string[] {
   const lines: string[] = []
-  for (const n of splitDuration(duration, divisions)) {
+  splitDuration(duration, divisions).forEach((n, idx) => {
     lines.push(
       `${indent}<note>`,
       `${indent}  <pitch><step>B</step><octave>4</octave></pitch>`,
@@ -92,8 +92,16 @@ function renderSlashNotes(duration: number, divisions: number, indent: string): 
       if (n.tieStart) lines.push(`${indent}    <tied type="start"/>`)
       lines.push(`${indent}  </notations>`)
     }
+    if (lyric && idx === 0) {
+      lines.push(
+        `${indent}  <lyric number="1">`,
+        `${indent}    <syllabic>single</syllabic>`,
+        `${indent}    <text>${escapeXml(lyric)}</text>`,
+        `${indent}  </lyric>`,
+      )
+    }
     lines.push(`${indent}</note>`)
-  }
+  })
   return lines
 }
 
@@ -203,8 +211,10 @@ export function chartToMusicXml(chart: Chart, transpose = 0): string {
     if (bar.coda && !isToCoda) lines.push(...directionXml('<coda/>', indent, '<sound coda="coda"/>'))
     if (bar.comment) lines.push(...directionXml(`<words>${escapeXml(bar.comment)}</words>`, indent))
 
+    // A bar's lyrics go on its first note, as one lyric line
+    const lyric = bar.lyrics?.trim().replace(/\s+/g, ' ') || undefined
     if (bar.chords.length === 0) {
-      lines.push(...renderSlashNotes(barDuration, divisions, indent))
+      lines.push(...renderSlashNotes(barDuration, divisions, indent, lyric))
     } else {
       let beatCursor = 0
       let divCursor = 0
@@ -214,7 +224,7 @@ export function chartToMusicXml(chart: Chart, transpose = 0): string {
         const dur = Math.max(1, nextDiv - divCursor)
         divCursor = nextDiv
         lines.push(...renderHarmonyXml(chordToHarmony(chord.symbol, keyPc, transpose), indent))
-        lines.push(...renderSlashNotes(dur, divisions, indent))
+        lines.push(...renderSlashNotes(dur, divisions, indent, cIdx === 0 ? lyric : undefined))
       })
     }
 

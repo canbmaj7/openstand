@@ -7,6 +7,8 @@ interface ChordDisplayProps {
   onChordFont: (font: ChordFont) => void
   chordNames: ChordNames
   onChordNames: (names: ChordNames) => void
+  showLyrics: boolean
+  onShowLyrics: (show: boolean) => void
 }
 
 const FONT_OPTIONS: readonly { value: ChordFont; label: string }[] = [
@@ -20,7 +22,7 @@ const NAME_OPTIONS: readonly { value: ChordNames; label: string }[] = [
   { value: 'numbers', label: 'Numbers' },
 ]
 
-export function ChordDisplay({ chordFont, onChordFont, chordNames, onChordNames }: ChordDisplayProps) {
+export function ChordDisplay({ chordFont, onChordFont, chordNames, onChordNames, showLyrics, onShowLyrics }: ChordDisplayProps) {
   return (
     <Popover
       id="chord-display"
@@ -63,6 +65,24 @@ export function ChordDisplay({ chordFont, onChordFont, chordNames, onChordNames 
                   onClick={() => onChordNames(opt.value)}
                 >
                   {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="chord-display-row">
+            <span className="label" id="lyrics-label">
+              Lyrics
+            </span>
+            <div className="chord-display-options" role="group" aria-labelledby="lyrics-label">
+              {[true, false].map((show) => (
+                <button
+                  key={String(show)}
+                  type="button"
+                  className="chip"
+                  aria-pressed={showLyrics === show}
+                  onClick={() => onShowLyrics(show)}
+                >
+                  {show ? 'Show' : 'Hide'}
                 </button>
               ))}
             </div>

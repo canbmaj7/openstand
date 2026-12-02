@@ -32,6 +32,7 @@ export interface ChartBar {
   fermata?: boolean
   directive?: string // D.C. al Coda, D.S. al Fine, Fine…
   comment?: string
+  lyrics?: string // lyrics or practice notes shown under the bar
   end?: boolean // the player stops here (iReal "U")
   spacer?: boolean // blank room on the row (e.g. before a coda); not played
 }

@@ -15,7 +15,7 @@ interface EditorMarksProps {
   onApplyTimeChange: (next: Chart) => void
 }
 
-/** Per-bar markings row in the chart editor (section, repeats, endings, time, text, fermata, new line). */
+/** Per-bar markings row in the chart editor (section, repeats, endings, time, text, lyrics, fermata, new line). */
 export function EditorMarks({
   chart,
   index,
@@ -135,6 +135,15 @@ export function EditorMarks({
       <label className="field field-text">
         <span className="label">Text</span>
         <input className="text-input" value={bar.comment ?? ''} onChange={(e) => onPatch({ comment: e.target.value || undefined })} />
+      </label>
+      <label className="field field-text field-lyrics">
+        <span className="label">Lyrics</span>
+        <input
+          className="text-input"
+          value={bar.lyrics ?? ''}
+          placeholder="Words or notes under this bar"
+          onChange={(e) => onPatch({ lyrics: e.target.value || undefined })}
+        />
       </label>
       <label className="check">
         <input type="checkbox" checked={!!bar.fermata} onChange={(e) => onPatch({ fermata: e.target.checked || undefined })} />
