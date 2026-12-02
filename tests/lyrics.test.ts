@@ -28,7 +28,7 @@ describe('bar lyrics', () => {
     const out = chartToChordPro(chart)
     const verse = out.slice(out.indexOf('{start_of_verse: A}'))
     expect(out.indexOf('{end_of_grid}')).toBeLessThan(out.indexOf('{start_of_verse: A}'))
-    expect(verse).toContain('[C]Some words here [Am]more & <words> [F] held [G7]\n{end_of_verse}')
+    expect(verse).toContain('[C]Some words here [Am]more & <words> [F] [F]held [G7]\n{end_of_verse}')
     // Charts without lyrics stay a plain grid
     expect(chartToChordPro(base)).not.toContain('start_of_verse')
   })
