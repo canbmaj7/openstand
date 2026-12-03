@@ -7,7 +7,7 @@ import { loadTuning, saveTuning } from './audio/tuning'
 import { arrange, BASE_BPM, CHANNELS, type Part } from './engine/arrange'
 import { auditionMidi } from './engine/audition'
 import { warmUpMidi } from './engine/warmup'
-import { chorusKeyOffset, slotAtBeat, type Timeline } from './engine/timeline'
+import { chorusKeyOffset, shouldUseSubstitution, slotAtBeat, type Timeline } from './engine/timeline'
 import { parseBackup } from './formats/backup'
 import { parseChartFile } from './formats/chartFile'
 import { looksLikeChordPro, parseChordPro } from './formats/chordproRead'
@@ -1375,7 +1375,9 @@ export default function App() {
             style={style}
             transpose={draft ? 0 : viewTranspose}
             activeMeasure={position && position.measure >= 0 ? position.measure : null}
-            activeSub={position?.sub ?? false}
+            activeSubstitution={
+              playing ? (measure, chordIndex) => shouldUseSubstitution(practice.subs, chorus, measure, chordIndex) : undefined
+            }
             beatInBar={position?.beatInBar ?? 0}
             barBeats={position?.barBeats ?? 4}
             range={picking && picking !== 'first' ? [picking.from, picking.from] : draft ? null : practice.loop}
