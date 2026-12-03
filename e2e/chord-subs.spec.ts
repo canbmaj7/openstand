@@ -1,4 +1,16 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
+
+async function useNextSubstitutionSeed(page: Page, seed: number) {
+  await page.evaluate((nextSeed) => {
+    const random = Math.random
+    let first = true
+    Math.random = () => {
+      if (!first) return random()
+      first = false
+      return (nextSeed + 0.5) / 0x7fffffff
+    }
+  }, seed)
+}
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
@@ -50,6 +62,7 @@ test('chord substitutions render above the chord, enable in Practice, and play c
 
   // Random choices for the upcoming chorus are known before their chords play.
   await subsSelect.selectOption('random')
+  await useNextSubstitutionSeed(page, 0)
 
   // Preference persists across reload
   await page.reload()
@@ -71,6 +84,14 @@ test('chord substitutions render above the chord, enable in Practice, and play c
   await page.getByRole('button', { name: 'Stop' }).click()
   await expect(page.getByRole('button', { name: 'Play' })).toBeVisible()
   await expect(page.locator('.chord-sub-active')).toHaveCount(0)
+
+  // A new playback gets a fresh random pattern.
+  await useNextSubstitutionSeed(page, 4)
+  await page.getByRole('button', { name: 'Play' }).click()
+  await expect(page.getByRole('button', { name: 'Stop' })).toBeVisible()
+  await expect(previewed).toHaveCount(2)
+  await expect(page.locator('[data-measure="11"] .chord-sub-active')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Stop' }).click()
 
   expect(errors).toEqual([])
 })
