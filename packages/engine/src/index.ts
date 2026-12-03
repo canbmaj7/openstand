@@ -31,6 +31,10 @@ export { parseIrealLinks, unknownChords, type IrealPlaylist } from '../../../src
 export { chartToIrealSong, chartToMusic, irealLink } from '../../../src/formats/irealWrite'
 export { chartToFile, parseChartFile, validateChart } from '../../../src/formats/chartFile'
 export { chartToChordPro } from '../../../src/formats/chordpro'
+export { looksLikeChordPro, parseChordPro } from '../../../src/formats/chordproRead'
+export { chartToMusicXml } from '../../../src/formats/musicxml'
+export { looksLikeMusicXml, parseMusicXml } from '../../../src/formats/musicxmlRead'
+export { mxlToXml } from '../../../src/formats/zip'
 
 export { getStyle, STYLES } from '../../../src/styles/index'
 export type { DrumName } from '../../../src/styles/drums'
