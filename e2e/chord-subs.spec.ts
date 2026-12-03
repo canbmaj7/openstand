@@ -47,6 +47,12 @@ test('chord substitutions render above the chord, enable in Practice, and play c
   await expect(subsSelect).toHaveValue('alternate')
   await expect(practiceBtn).toHaveClass(/band-toggle-active/)
 
+  // Preference persists across reload
+  await page.reload()
+  await expect(page.locator('[aria-label$="chord chart"]').first()).toHaveAttribute('aria-label', /Jazz Blues/)
+  await page.getByRole('button', { name: 'Practice' }).click()
+  await expect(page.getByLabel('Substitutions')).toHaveValue('alternate')
+
   await page.getByRole('button', { name: 'Play' }).click()
   await expect(page.getByRole('button', { name: 'Stop' })).toBeVisible()
   await page.waitForTimeout(1000)
