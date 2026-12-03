@@ -1,3 +1,4 @@
+import { useT } from '../i18n'
 import type { Chart, ChartBar, TimeSignature } from '../music/chart'
 import { BarTimeField } from './BarTimeField'
 
@@ -28,35 +29,36 @@ export function EditorMarks({
   onApplyTimeChange,
   onLyricsStep,
 }: EditorMarksProps) {
+  const t = useT()
   const sign = bar.segno ? 'segno' : bar.coda ? 'coda' : ''
   const barline = bar.repeatEnd ? 'repeat' : (bar.barline ?? '')
 
   return (
     <div className="editor-row editor-marks">
       <label className="field">
-        <span className="label">Section</span>
+        <span className="label">{t('editor.section')}</span>
         <select className="select" value={bar.section ?? ''} onChange={(e) => onPatch({ section: e.target.value || undefined })}>
           <option value="">–</option>
           {SECTIONS.map((s) => (
             <option key={s} value={s}>
-              {s === 'i' ? 'Intro' : s === 'v' ? 'Verse' : s}
+              {s === 'i' ? t('chart.section.intro') : s === 'v' ? t('chart.section.verse') : s}
             </option>
           ))}
         </select>
       </label>
       <label className="field">
-        <span className="label">Start</span>
+        <span className="label">{t('editor.start')}</span>
         <select
           className="select"
           value={bar.repeatStart ? 'repeat' : ''}
           onChange={(e) => onPatch({ repeatStart: e.target.value === 'repeat' || undefined })}
         >
-          <option value="">Barline</option>
-          <option value="repeat">Repeat from here</option>
+          <option value="">{t('editor.barline')}</option>
+          <option value="repeat">{t('editor.repeatFromHere')}</option>
         </select>
       </label>
       <label className="field">
-        <span className="label">End</span>
+        <span className="label">{t('editor.end')}</span>
         <select
           className="select"
           value={barline}
@@ -69,15 +71,15 @@ export function EditorMarks({
             })
           }}
         >
-          <option value="">Barline</option>
-          <option value="double">Double barline</option>
-          <option value="final">Final barline</option>
-          <option value="repeat">Repeat back</option>
+          <option value="">{t('editor.barline')}</option>
+          <option value="double">{t('editor.doubleBarline')}</option>
+          <option value="final">{t('editor.finalBarline')}</option>
+          <option value="repeat">{t('editor.repeatBack')}</option>
         </select>
       </label>
       {bar.repeatEnd && (
         <label className="field">
-          <span className="label">Times</span>
+          <span className="label">{t('editor.times')}</span>
           <select
             className="select"
             value={bar.repeatTimes ?? 2}
@@ -92,7 +94,7 @@ export function EditorMarks({
         </label>
       )}
       <label className="field">
-        <span className="label">Ending</span>
+        <span className="label">{t('editor.ending')}</span>
         <select className="select" value={bar.ending ?? ''} onChange={(e) => onPatch({ ending: Number(e.target.value) || undefined })}>
           <option value="">–</option>
           {[1, 2, 3].map((n) => (
@@ -103,19 +105,19 @@ export function EditorMarks({
         </select>
       </label>
       <label className="field">
-        <span className="label">Sign</span>
+        <span className="label">{t('editor.sign')}</span>
         <select
           className="select"
           value={sign}
           onChange={(e) => onPatch({ segno: e.target.value === 'segno' || undefined, coda: e.target.value === 'coda' || undefined })}
         >
           <option value="">–</option>
-          <option value="segno">Segno</option>
-          <option value="coda">Coda</option>
+          <option value="segno">{t('chart.segnoAria')}</option>
+          <option value="coda">{t('chart.codaAria')}</option>
         </select>
       </label>
       <label className="field">
-        <span className="label">Jump</span>
+        <span className="label">{t('editor.jump')}</span>
         <select className="select" value={bar.directive ?? ''} onChange={(e) => onPatch({ directive: e.target.value || undefined })}>
           <option value="">–</option>
           {DIRECTIVES.map((d) => (
@@ -135,16 +137,16 @@ export function EditorMarks({
         onApply={onApplyTimeChange}
       />
       <label className="field field-text">
-        <span className="label">Text</span>
+        <span className="label">{t('editor.text')}</span>
         <input className="text-input" value={bar.comment ?? ''} onChange={(e) => onPatch({ comment: e.target.value || undefined })} />
       </label>
       <label className="field field-text field-lyrics">
-        <span className="label">Lyrics</span>
+        <span className="label">{t('editor.lyrics')}</span>
         <input
           className="text-input"
           value={bar.lyrics ?? ''}
-          placeholder="Words or notes under this bar"
-          title="Enter: next bar · Shift+Enter: previous bar"
+          placeholder={t('editor.lyricsPlaceholder')}
+          title={t('editor.lyricsTitle')}
           enterKeyHint="next"
           onChange={(e) => onPatch({ lyrics: e.target.value || undefined })}
           onKeyDown={(e) => {
@@ -156,7 +158,7 @@ export function EditorMarks({
       </label>
       <label className="check">
         <input type="checkbox" checked={!!bar.fermata} onChange={(e) => onPatch({ fermata: e.target.checked || undefined })} />
-        Fermata
+        {t('editor.fermata')}
       </label>
       <label className="check">
         <input
@@ -165,7 +167,7 @@ export function EditorMarks({
           disabled={index === 0}
           onChange={(e) => onPatch({ rowStart: e.target.checked || undefined })}
         />
-        New line
+        {t('editor.newLine')}
       </label>
     </div>
   )

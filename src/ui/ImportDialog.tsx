@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { RestoreSummary } from '../formats/backup'
+import { useT, type TranslateFn } from '../i18n'
+import { playlistLabel } from './playlistLabel'
 
 export type ImportResult =
   | { kind: 'tunes'; tunes: number; playlists: string[] }
@@ -12,21 +14,40 @@ interface ImportDialogProps {
   onBackup: () => void
 }
 
-const plural = (n: number, word: string) => `${n} ${n === 1 ? word : `${word}s`}`
+const CODE_TOKENS: Record<string, string> = {
+  '{ireal}': 'irealb://…',
+  '{cho}': '.cho',
+  '{musicxml}': '.musicxml',
+  '{mxl}': '.mxl',
+  '{json}': '.openstand.json',
+}
 
-function formatRestoreSummary({ tunes, setlists, styles }: RestoreSummary): string {
-  const parts = [`Restored ${plural(tunes.added, 'tune')}, ${plural(setlists.added, 'setlist')}, ${plural(styles.added, 'style')}.`]
+function renderDescription(template: string): ReactNode[] {
+  return template.split(/(\{(?:ireal|cho|musicxml|mxl|json)\})/).map((part, i) =>
+    part in CODE_TOKENS ? <code key={i}>{CODE_TOKENS[part]}</code> : part,
+  )
+}
+
+function formatRestoreSummary({ tunes, setlists, styles }: RestoreSummary, t: TranslateFn): string {
+  const tunesText = t(tunes.added === 1 ? 'import.restore.tune.one' : 'import.restore.tune.other', { count: tunes.added })
+  const setlistsText = t(setlists.added === 1 ? 'import.restore.setlist.one' : 'import.restore.setlist.other', { count: setlists.added })
+  const stylesText = t(styles.added === 1 ? 'import.restore.style.one' : 'import.restore.style.other', { count: styles.added })
+  const parts = [t('import.restore.summary', { tunes: tunesText, setlists: setlistsText, styles: stylesText })]
   const alreadyHere = tunes.skipped + setlists.skipped + styles.skipped
   if (alreadyHere > 0) {
-    parts.push(`${alreadyHere} ${alreadyHere === 1 ? 'was' : 'were'} already here.`)
+    parts.push(t(alreadyHere === 1 ? 'import.restore.alreadyHere.one' : 'import.restore.alreadyHere.other', { count: alreadyHere }))
   }
   if (tunes.invalid > 0) {
-    parts.push(`${plural(tunes.invalid, 'invalid tune')} skipped.`)
+    const invalidText = t(tunes.invalid === 1 ? 'import.restore.invalidTune.one' : 'import.restore.invalidTune.other', {
+      count: tunes.invalid,
+    })
+    parts.push(t('import.restore.invalidSkipped', { tunes: invalidText }))
   }
   return parts.join(' ')
 }
 
 export function ImportDialog({ open, onClose, onImport, onBackup }: ImportDialogProps) {
+  const t = useT()
   const ref = useRef<HTMLDialogElement>(null)
   const [text, setText] = useState('')
   const [status, setStatus] = useState<{ kind: 'idle' | 'busy' | 'done' | 'error'; message?: string }>({
@@ -49,17 +70,20 @@ export function ImportDialog({ open, onClose, onImport, onBackup }: ImportDialog
       const result = await onImport(input, filename)
       if (result.kind === 'backup') {
         setText('')
-        setStatus({ kind: 'done', message: formatRestoreSummary(result.summary) })
+        setStatus({ kind: 'done', message: formatRestoreSummary(result.summary, t) })
         return
       }
       if (result.tunes === 0) {
-        setStatus({ kind: 'error', message: 'No tunes found. Paste a link that starts with irealb://, or a ChordPro song with chords in [brackets].' })
+        setStatus({ kind: 'error', message: t('import.noneFound') })
         return
       }
       setText('')
       setStatus({
         kind: 'done',
-        message: `Added ${result.tunes} ${result.tunes === 1 ? 'tune' : 'tunes'} to ${result.playlists.join(', ')}.`,
+        message: t(result.tunes === 1 ? 'import.added.one' : 'import.added.other', {
+          count: result.tunes,
+          playlists: result.playlists.map((p) => playlistLabel(p, t)).join(', '),
+        }),
       })
     } catch (err) {
       setStatus({ kind: 'error', message: err instanceof Error ? err.message : String(err) })
@@ -76,24 +100,20 @@ export function ImportDialog({ open, onClose, onImport, onBackup }: ImportDialog
         }}
       >
         <h2 id="import-title" className="dialog-title">
-          Import tunes
+          {t('import.title')}
         </h2>
-        <p className="dialog-text">
-          Paste an iReal Pro link (<code>irealb://…</code>), a whole playlist or a ChordPro song, or choose an iReal Pro HTML
-          export, ChordPro file (<code>.cho</code>), MusicXML lead sheet (<code>.musicxml</code>, <code>.mxl</code>),{' '}
-          <code>.openstand.json</code> chart file, or library backup. Tunes are stored in this browser only.
-        </p>
+        <p className="dialog-text">{renderDescription(t('import.description'))}</p>
         <textarea
           className="dialog-input"
           rows={5}
-          placeholder="irealb://… or {title: …} [C]words"
+          placeholder={t('import.inputPlaceholder')}
           value={text}
           onChange={(e) => setText(e.target.value)}
-          aria-label="iReal Pro link or ChordPro"
+          aria-label={t('import.inputAria')}
         />
         <div className="dialog-row">
           <label className="file-button">
-            Choose file
+            {t('import.chooseFile')}
             <input
               type="file"
               accept=".html,.htm,.txt,.json,.openstand.json,.cho,.chordpro,.chopro,.crd,.pro,.musicxml,.xml,.mxl"
@@ -118,16 +138,16 @@ export function ImportDialog({ open, onClose, onImport, onBackup }: ImportDialog
           </label>
           <span className="dialog-spacer" />
           <button type="button" className="button" onClick={onClose}>
-            Close
+            {t('common.close')}
           </button>
           <button type="submit" className="button button-primary" disabled={!text.trim() || status.kind === 'busy'}>
-            Import
+            {t('import.submit')}
           </button>
         </div>
         <div className="dialog-backup">
-          <span className="dialog-backup-text">Save tunes, setlists and custom styles to one file.</span>
+          <span className="dialog-backup-text">{t('import.backupDesc')}</span>
           <button type="button" className="button" onClick={onBackup}>
-            Back up library
+            {t('import.backupButton')}
           </button>
         </div>
         {status.message && (

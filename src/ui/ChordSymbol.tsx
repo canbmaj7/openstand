@@ -1,3 +1,4 @@
+import { useT } from '../i18n'
 import type { Chord } from '../music/chords'
 import { plainChordParts } from '../music/chordText'
 import { formatChordRoot, type ChordNames, type RootParts } from '../music/degrees'
@@ -132,10 +133,13 @@ export function ChordSymbol({
   hidden?: boolean
   onSelect?: (chord: Chord) => void
 }) {
+  const t = useT()
   const interactive = Boolean(onSelect && !hidden)
   const baseLabel = chordAriaLabel(chord, keyPc, minor, chordNames, chordNames !== 'letters')
   const altLabel = alt ? chordAriaLabel(alt, keyPc, minor, chordNames, true) : ''
-  const label = hidden ? 'Hidden chord' : [baseLabel, altLabel && `or ${altLabel}`, isStart && 'start point'].filter(Boolean).join(', ')
+  const label = hidden
+    ? t('chart.chordHidden')
+    : [baseLabel, altLabel && t('chart.chordOr', { chord: altLabel }), isStart && t('chart.chordStartPoint')].filter(Boolean).join(', ')
 
   return (
     <span
@@ -215,6 +219,7 @@ export function BarChord({
   hidden?: boolean
   onSelect?: (chord: Chord) => void
 }) {
+  const t = useT()
   if (chord) {
     return (
       <ChordSymbol
@@ -238,7 +243,7 @@ export function BarChord({
   if (hidden) {
     return (
       <span className={`${baseClass} chord-hidden`}>
-        <span className="sr-only">Hidden chord</span>
+        <span className="sr-only">{t('chart.chordHidden')}</span>
         <span className="chord-hidden-content" aria-hidden="true">
           {symbol === null ? 'N.C.' : symbol}
         </span>
@@ -252,7 +257,7 @@ export function BarChord({
     return <span className={baseClass}>N.C.</span>
   }
   return (
-    <span className={baseClass} title="Unrecognized chord">
+    <span className={baseClass} title={t('chart.chordUnknown')}>
       {symbol}
     </span>
   )

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, type CSSProperties, type ReactNode, type Ref } from 'react'
+import { useT } from '../i18n'
 import { ROW_CELLS, type Chart as ChartData, type ChartBar, type TimeSignature } from '../music/chart'
 import { keyPrefersFlats, noteName, parseChord, transposeChord, type Chord } from '../music/chords'
 import type { ChordNames } from '../music/degrees'
@@ -76,7 +77,10 @@ function rows(chart: ChartData, transpose: number): PlacedBar[][] {
 }
 
 function TimeSig({ time, groups }: { time: TimeSignature; groups?: number[] }) {
-  const label = groups ? `${time[0]}/${time[1]} time, ${groups.join('+')}` : `${time[0]}/${time[1]} time`
+  const t = useT()
+  const label = groups
+    ? t('chart.timeSigGroupedAria', { num: time[0], den: time[1], groups: groups.join('+') })
+    : t('chart.timeSigAria', { num: time[0], den: time[1] })
   return (
     <span className="timesig" aria-label={label}>
       <span>{time[0]}</span>
@@ -133,6 +137,7 @@ function Bar({
   onChordClick,
   barRef,
 }: BarProps) {
+  const t = useT()
   const { bar, chords, column, closesRow, index } = placed
   const classes = ['bar']
   if (bar.spacer) classes.push('bar-spacer')
@@ -183,7 +188,7 @@ function Bar({
       style={style}
       role={interactive ? 'button' : undefined}
       tabIndex={interactive ? 0 : undefined}
-      aria-label={interactive ? `Bar ${index + 1}` : undefined}
+      aria-label={interactive ? t('chart.barAria', { n: index + 1 }) : undefined}
       aria-pressed={interactive ? selected || inSelection : undefined}
       onClick={interactive ? (e) => onClick(index, e.shiftKey) : undefined}
       onKeyDown={
@@ -198,11 +203,13 @@ function Bar({
     >
       {bar.rowStart && !bar.spacer && <span className="bar-number">{index + 1}</span>}
       {bar.section && (
-        <span className="mark-section">{bar.section === 'i' ? 'Intro' : bar.section === 'v' ? 'Verse' : bar.section}</span>
+        <span className="mark-section">
+          {bar.section === 'i' ? t('chart.section.intro') : bar.section === 'v' ? t('chart.section.verse') : bar.section}
+        </span>
       )}
       {bar.ending && <span className="mark-ending">{bar.ending}.</span>}
       {(bar.segno || bar.coda) && (
-        <span className="mark-sign" aria-label={bar.segno ? 'Segno' : 'Coda'}>
+        <span className="mark-sign" aria-label={bar.segno ? t('chart.segnoAria') : t('chart.codaAria')}>
           {bar.segno ? GLYPH.segno : GLYPH.coda}
         </span>
       )}
@@ -236,7 +243,7 @@ function Bar({
         />
       ))}
       {bar.fermata && (
-        <span className="mark-fermata" aria-label="Fermata">
+        <span className="mark-fermata" aria-label={t('chart.fermataAria')}>
           {GLYPH.fermata}
         </span>
       )}
@@ -262,6 +269,7 @@ function findScrollContainer(el: HTMLElement): HTMLElement | null {
 }
 
 export function Chart(props: ChartProps) {
+  const t = useT()
   const { chart, style, transpose, activeMeasure, activeSub = false, beatInBar, barBeats, range, selectedBar, selectedRange, plain, chordNames = 'letters', scale = 100, fitScale, sheetRef, startAt, hiddenBars, showLyrics = true, onBarClick, onChordClick, header } = props
   const keyPc = (chart.key + transpose + 12) % 12
   const minor = Boolean(chart.minor)
@@ -347,13 +355,13 @@ export function Chart(props: ChartProps) {
           ...(fitScale !== undefined ? { '--fit-scale': String(fitScale) } : {}),
         } as CSSProperties
       }
-      aria-label={`${chart.title} chord chart`}
+      aria-label={t('chart.sheetAria', { title: chart.title })}
     >
       {header ?? (
         <header className="sheet-head">
           <span className="sheet-meta">({style.id === chart.style && chart.sourceStyle ? chart.sourceStyle : style.name})</span>
           <h1 className="sheet-title">{chart.title}</h1>
-          <span className="sheet-meta sheet-meta-right">{chart.composer ?? `Key of ${keyName}`}</span>
+          <span className="sheet-meta sheet-meta-right">{chart.composer ?? t('chart.keyOf', { key: keyName })}</span>
         </header>
       )}
 

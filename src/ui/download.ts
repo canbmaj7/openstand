@@ -9,6 +9,7 @@ import { makeBackup } from '../formats/backup'
 import { chartToFile } from '../formats/chartFile'
 import { chartToChordPro } from '../formats/chordpro'
 import { chartToMusicXml } from '../formats/musicxml'
+import { t } from '../i18n'
 import type { Chart } from '../music/chart'
 import { keyPrefersFlats, noteName } from '../music/chords'
 import type { Setlist } from '../music/setlist'
@@ -62,7 +63,7 @@ function backingTrackFilename(chart: Chart, transpose: number, bpm: number, ext:
 
 async function fetchSoundBank(signal?: AbortSignal): Promise<ArrayBuffer> {
   const res = await fetch(SOUNDFONT_URL, { signal })
-  if (!res.ok) throw new Error(`Could not download the sound bank (${res.status})`)
+  if (!res.ok) throw new Error(t('audio.soundBankDownloadError', { status: res.status }))
   return res.arrayBuffer()
 }
 
