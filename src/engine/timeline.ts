@@ -122,11 +122,16 @@ export interface PracticeOptions {
   randomKeys?: { seed: number } // deterministic shuffled keys per 12-chorus block
   keyEvery?: number // choruses played in each key before moving on (1–4, default 1)
   subs?: SubMode // whether to play optional substitution chords ('off' by default)
+  substitutionSeed?: number // varies random substitution choices between arrangements
   countIn?: CountInMode // count-in bars: 'auto' (default), 'off', 1, or 2
 }
 
-function shouldSubRandom(chorus: number, measure: number, chordIndex: number): boolean {
-  let h = Math.imul(chorus + 1, 0x9e3779b1) ^ Math.imul(measure + 1, 0x85ebca6b) ^ Math.imul(chordIndex + 1, 0xc2b2ae35)
+function shouldSubRandom(chorus: number, measure: number, chordIndex: number, seed: number): boolean {
+  let h =
+    Math.imul(seed + 1, 0x27d4eb2d) ^
+    Math.imul(chorus + 1, 0x9e3779b1) ^
+    Math.imul(measure + 1, 0x85ebca6b) ^
+    Math.imul(chordIndex + 1, 0xc2b2ae35)
   h ^= h >>> 16
   h = Math.imul(h, 0x85ebca6b)
   h ^= h >>> 13
@@ -135,9 +140,15 @@ function shouldSubRandom(chorus: number, measure: number, chordIndex: number): b
   return (h & 1) === 1
 }
 
-function shouldUseSub(subs: SubMode, chorus: number, measure: number, chordIndex: number): boolean {
+export function shouldUseSubstitution(
+  subs: SubMode,
+  chorus: number,
+  measure: number,
+  chordIndex: number,
+  seed = 0,
+): boolean {
   if (subs === 'alternate') return chorus % 2 === 1
-  if (subs === 'random') return shouldSubRandom(chorus, measure, chordIndex)
+  if (subs === 'random') return shouldSubRandom(chorus, measure, chordIndex, seed)
   return false
 }
 
@@ -171,7 +182,11 @@ export function buildTimeline(chart: Chart, transpose: number, choruses: number,
   }
   const resolveBarChord = (c: BarChord, chorus: number, measure: number, chordIndex: number): { chord: Chord | null; sub: boolean } => {
     if (!c.symbol) return { chord: null, sub: false }
-    if (c.alt && shouldUseSub(subs, chorus, measure, chordIndex) && parseChord(c.alt)) {
+    if (
+      c.alt &&
+      shouldUseSubstitution(subs, chorus, measure, chordIndex, practice.substitutionSeed) &&
+      parseChord(c.alt)
+    ) {
       return { chord: toChord(c.alt, chorus), sub: true }
     }
     return { chord: toChord(c.symbol, chorus), sub: false }

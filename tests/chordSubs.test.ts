@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { buildTimeline } from '../src/engine/timeline'
+import { buildTimeline, shouldUseSubstitution } from '../src/engine/timeline'
 import { parseChartFile, validateChart } from '../src/formats/chartFile'
 import { chartToChordPro } from '../src/formats/chordpro'
 import { MUSIC_PREFIX, parseIrealLinks, parseMusic, swapBlocks } from '../src/formats/ireal'
@@ -22,6 +22,19 @@ function makeChart(bars: Chart['bars']): Chart {
 }
 
 describe('chord substitutions', () => {
+  test('exposes every substitution choice before its chord plays', () => {
+    expect(shouldUseSubstitution('off', 1, 7, 1)).toBe(false)
+    expect(shouldUseSubstitution('alternate', 0, 7, 1)).toBe(false)
+    expect(shouldUseSubstitution('alternate', 1, 7, 1)).toBe(true)
+
+    const first = shouldUseSubstitution('random', 3, 7, 1)
+    expect(shouldUseSubstitution('random', 3, 7, 1)).toBe(first)
+
+    const seedA = [7, 9, 11].map((measure) => shouldUseSubstitution('random', 0, measure, 0, 3))
+    const seedB = [7, 9, 11].map((measure) => shouldUseSubstitution('random', 0, measure, 0, 4))
+    expect(seedA).not.toEqual(seedB)
+  })
+
   test('notation parses and formats C7(Gb7) with optional beat lengths', () => {
     expect(parseBarInput('C7(Gb7)', [4, 4])).toEqual({
       ok: true,

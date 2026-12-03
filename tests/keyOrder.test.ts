@@ -99,6 +99,13 @@ describe('KEY_STEPS and chorusBpm', () => {
       subs: 'off',
       countIn: 'auto',
     })
+    expect(practiceOptions(NO_PRACTICE, 42)).toEqual({
+      loop: null,
+      keyStep: 0,
+      subs: 'off',
+      substitutionSeed: 42,
+      countIn: 'auto',
+    })
   })
 })
 

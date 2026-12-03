@@ -7,7 +7,7 @@ import { loadTuning, saveTuning } from './audio/tuning'
 import { arrange, BASE_BPM, CHANNELS, type Part } from './engine/arrange'
 import { auditionMidi } from './engine/audition'
 import { warmUpMidi } from './engine/warmup'
-import { chorusKeyOffset, slotAtBeat, type Timeline } from './engine/timeline'
+import { chorusKeyOffset, shouldUseSubstitution, slotAtBeat, type Timeline } from './engine/timeline'
 import { parseBackup } from './formats/backup'
 import { parseChartFile } from './formats/chartFile'
 import { looksLikeChordPro, parseChordPro } from './formats/chordproRead'
@@ -55,6 +55,7 @@ import {
   chorusBpm,
   loadCountIn,
   loadSubstitutions,
+  newSubstitutionSeed,
   NO_PRACTICE,
   practiceOptions,
   saveCountIn,
@@ -180,6 +181,7 @@ export default function App() {
   const tapTempoRef = useRef<TapTempo | null>(null)
   const pointerFocusedButtonRef = useRef<HTMLElement | null>(null)
   const pendingTurnScrollRef = useRef<1 | -1 | null>(null)
+  const substitutionSeedRef = useRef(0)
   const userStoppedRef = useRef(false)
   const previewingRef = useRef(false)
   const auditionSeqRef = useRef(0)
@@ -508,7 +510,7 @@ export default function App() {
       resolvePlayStyle(opts.styleId, opts.swing),
       opts.transpose,
       opts.choruses,
-      practiceOptions(opts.practice),
+      practiceOptions(opts.practice, substitutionSeedRef.current),
       undefined,
       { click: true },
     )
@@ -624,7 +626,14 @@ export default function App() {
     changeArrangement(nextChoruses !== choruses ? { practice: next, choruses: nextChoruses } : { practice: next })
   }
 
-  const toggle = () => (playing ? stop() : void start({ styleId, transpose, choruses, practice, swing }, 0, chart, true))
+  const toggle = () => {
+    if (playing) {
+      stop()
+      return
+    }
+    substitutionSeedRef.current = newSubstitutionSeed()
+    void start({ styleId, transpose, choruses, practice, swing }, 0, chart, true)
+  }
   const shortcuts: PracticeShortcuts = {
     toggle: () => {
       if (readiness.kind === 'ready') toggle()
@@ -777,6 +786,7 @@ export default function App() {
       void setlists.onTrackEnded()
     }
     startNextRef.current = () => {
+      substitutionSeedRef.current = newSubstitutionSeed()
       void start({ styleId, transpose, choruses, practice, swing }, 0, chart, false)
     }
   })
@@ -1375,7 +1385,12 @@ export default function App() {
             style={style}
             transpose={draft ? 0 : viewTranspose}
             activeMeasure={position && position.measure >= 0 ? position.measure : null}
-            activeSub={position?.sub ?? false}
+            activeSubstitution={
+              playing
+                ? (measure, chordIndex) =>
+                    shouldUseSubstitution(practice.subs, chorus, measure, chordIndex, substitutionSeedRef.current)
+                : undefined
+            }
             beatInBar={position?.beatInBar ?? 0}
             barBeats={position?.barBeats ?? 4}
             range={picking && picking !== 'first' ? [picking.from, picking.from] : draft ? null : practice.loop}
