@@ -14,7 +14,7 @@ interface ChartProps {
   style: StyleDefinition
   transpose: number
   activeMeasure: number | null
-  activeSub?: boolean
+  activeSubstitution?: (measure: number, chordIndex: number) => boolean
   beatInBar: number
   barBeats: number
   range?: [number, number] | null // looped bars
@@ -92,8 +92,7 @@ interface BarProps {
   keyPc: number
   minor: boolean
   active: boolean
-  activeSub: boolean
-  beatInBar: number
+  activeSubstitution?: (measure: number, chordIndex: number) => boolean
   progress: number
   showTime: TimeSignature | null
   showGroups?: number[]
@@ -116,8 +115,7 @@ function Bar({
   keyPc,
   minor,
   active,
-  activeSub,
-  beatInBar,
+  activeSubstitution,
   progress,
   showTime,
   showGroups,
@@ -162,18 +160,6 @@ function Bar({
   const note = [bar.comment, bar.directive, bar.repeatTimes && bar.repeatTimes > 2 ? `${bar.repeatTimes}x` : '']
     .filter(Boolean)
     .join(' · ')
-
-  let activeChordIdx = -1
-  if (active && chords.length > 0) {
-    let at = 0
-    for (let k = 0; k < chords.length; k++) {
-      at += chords[k].beats
-      if (beatInBar < at || k === chords.length - 1) {
-        activeChordIdx = k
-        break
-      }
-    }
-  }
 
   return (
     <div
@@ -225,7 +211,7 @@ function Bar({
           altChord={altChord}
           symbol={symbol}
           small={small}
-          subActive={Boolean(active && activeSub && activeChordIdx === j && altChord)}
+          subActive={Boolean(altChord && activeSubstitution?.(index, j))}
           keyPc={keyPc}
           minor={minor}
           plain={plain}
@@ -262,7 +248,7 @@ function findScrollContainer(el: HTMLElement): HTMLElement | null {
 }
 
 export function Chart(props: ChartProps) {
-  const { chart, style, transpose, activeMeasure, activeSub = false, beatInBar, barBeats, range, selectedBar, selectedRange, plain, chordNames = 'letters', scale = 100, fitScale, sheetRef, startAt, hiddenBars, showLyrics = true, onBarClick, onChordClick, header } = props
+  const { chart, style, transpose, activeMeasure, activeSubstitution, beatInBar, barBeats, range, selectedBar, selectedRange, plain, chordNames = 'letters', scale = 100, fitScale, sheetRef, startAt, hiddenBars, showLyrics = true, onBarClick, onChordClick, header } = props
   const keyPc = (chart.key + transpose + 12) % 12
   const minor = Boolean(chart.minor)
   const layout = useMemo(() => rows(chart, transpose), [chart, transpose])
@@ -370,8 +356,7 @@ export function Chart(props: ChartProps) {
                   keyPc={keyPc}
                   minor={minor}
                   active={activeMeasure === placed.index}
-                  activeSub={activeMeasure === placed.index && activeSub}
-                  beatInBar={activeMeasure === placed.index ? beatInBar : 0}
+                  activeSubstitution={activeSubstitution}
                   barRef={activeMeasure === placed.index ? (el) => { activeBarRef.current = el } : undefined}
                   progress={Math.min(1, beatInBar / barBeats)}
                   showTime={showTime}

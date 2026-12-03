@@ -46,12 +46,25 @@ test('chord substitutions render above the chord, enable in Practice, and play c
   await subsSelect.selectOption('alternate')
   await expect(subsSelect).toHaveValue('alternate')
   await expect(practiceBtn).toHaveClass(/band-toggle-active/)
+  await expect(page.locator('.chord-sub-active')).toHaveCount(0)
+
+  // Random choices for the upcoming chorus are known before their chords play.
+  await subsSelect.selectOption('random')
 
   await page.getByRole('button', { name: 'Play' }).click()
   await expect(page.getByRole('button', { name: 'Stop' })).toBeVisible()
-  await page.waitForTimeout(1000)
+  const previewed = page.locator('.chord-sub-active')
+  await expect(previewed).toHaveCount(3)
+  await expect(page.locator('[data-measure="7"] .chord-sub-active')).toHaveCount(1)
+  const previewOpacity = await previewed.first().evaluate((el) => ({
+    main: getComputedStyle(el.querySelector('.chord-main')!).opacity,
+    alt: getComputedStyle(el.querySelector('.chord-alt')!).opacity,
+  }))
+  expect(previewOpacity).toEqual({ main: '0.35', alt: '1' })
+
   await page.getByRole('button', { name: 'Stop' }).click()
   await expect(page.getByRole('button', { name: 'Play' })).toBeVisible()
+  await expect(page.locator('.chord-sub-active')).toHaveCount(0)
 
   expect(errors).toEqual([])
 })

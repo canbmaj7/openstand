@@ -135,7 +135,7 @@ function shouldSubRandom(chorus: number, measure: number, chordIndex: number): b
   return (h & 1) === 1
 }
 
-function shouldUseSub(subs: SubMode, chorus: number, measure: number, chordIndex: number): boolean {
+export function shouldUseSubstitution(subs: SubMode, chorus: number, measure: number, chordIndex: number): boolean {
   if (subs === 'alternate') return chorus % 2 === 1
   if (subs === 'random') return shouldSubRandom(chorus, measure, chordIndex)
   return false
@@ -171,7 +171,7 @@ export function buildTimeline(chart: Chart, transpose: number, choruses: number,
   }
   const resolveBarChord = (c: BarChord, chorus: number, measure: number, chordIndex: number): { chord: Chord | null; sub: boolean } => {
     if (!c.symbol) return { chord: null, sub: false }
-    if (c.alt && shouldUseSub(subs, chorus, measure, chordIndex) && parseChord(c.alt)) {
+    if (c.alt && shouldUseSubstitution(subs, chorus, measure, chordIndex) && parseChord(c.alt)) {
       return { chord: toChord(c.alt, chorus), sub: true }
     }
     return { chord: toChord(c.symbol, chorus), sub: false }
