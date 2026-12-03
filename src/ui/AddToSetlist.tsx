@@ -26,8 +26,8 @@ export function AddToSetlist({ tuneId, tunes, setlists, onAdd, onCreateAndAdd }:
       title={t('setlist.addTitle')}
       label={
         <>
-          <span className="topbar-long">{t('setlist.addPrefix')}</span>
-          {t('setlist.addShort')}
+          <span className="topbar-long">{t('setlist.addLabel')}</span>
+          <span className="topbar-short">{t('setlist.addShort')}</span>
         </>
       }
       onOpenChange={(open) => {

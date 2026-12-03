@@ -1,6 +1,7 @@
-import { useT, type Lang, type TranslationKey } from '../i18n'
+import { useT, type TranslationKey } from '../i18n'
 import type { ChordFont } from '../music/chordText'
 import type { ChordNames } from '../music/degrees'
+import type { ReactNode } from 'react'
 import { Popover } from './Popover'
 
 interface ChordDisplayProps {
@@ -10,8 +11,8 @@ interface ChordDisplayProps {
   onChordNames: (names: ChordNames) => void
   showLyrics: boolean
   onShowLyrics: (show: boolean) => void
-  lang: Lang
-  onLang: (lang: Lang) => void
+  /** The language menu, shown here on phones where the top bar has no room for it */
+  language?: ReactNode
 }
 
 const FONT_OPTIONS: readonly { value: ChordFont; labelKey: TranslationKey }[] = [
@@ -25,11 +26,6 @@ const NAME_OPTIONS: readonly { value: ChordNames; labelKey: TranslationKey }[] =
   { value: 'numbers', labelKey: 'display.names.numbers' },
 ]
 
-const LANG_OPTIONS: readonly { value: Lang; label: string }[] = [
-  { value: 'en', label: 'English' },
-  { value: 'tr', label: 'Türkçe' },
-]
-
 export function ChordDisplay({
   chordFont,
   onChordFont,
@@ -37,8 +33,7 @@ export function ChordDisplay({
   onChordNames,
   showLyrics,
   onShowLyrics,
-  lang,
-  onLang,
+  language,
 }: ChordDisplayProps) {
   const t = useT()
   const menuLabel = t('display.menuAria')
@@ -107,24 +102,12 @@ export function ChordDisplay({
               ))}
             </div>
           </div>
-          <div className="chord-display-row">
-            <span className="label" id="language-label">
-              {t('display.language')}
-            </span>
-            <div className="chord-display-options" role="group" aria-labelledby="language-label">
-              {LANG_OPTIONS.map((opt) => (
-                <button
-                  key={opt.value}
-                  type="button"
-                  className="chip"
-                  aria-pressed={lang === opt.value}
-                  onClick={() => onLang(opt.value)}
-                >
-                  {opt.label}
-                </button>
-              ))}
+          {language && (
+            <div className="chord-display-row chord-display-language">
+              <span className="label">{t('display.language')}</span>
+              {language}
             </div>
-          </div>
+          )}
         </div>
       )}
     </Popover>
