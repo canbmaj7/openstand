@@ -39,6 +39,30 @@ export function chorusBpm(bpm: number, ramp: number, rampEvery: number, chorus: 
 }
 
 export const COUNT_IN_KEY = 'openstand:count-in'
+export const SUBSTITUTIONS_KEY = 'openstand:substitutions'
+
+export function parseSubstitutions(value: unknown): SubMode {
+  if (value === 'alternate') return 'alternate'
+  if (value === 'random') return 'random'
+  return 'off'
+}
+
+export function loadSubstitutions(): SubMode {
+  try {
+    if (typeof localStorage === 'undefined') return 'off'
+    return parseSubstitutions(localStorage.getItem(SUBSTITUTIONS_KEY))
+  } catch {
+    return 'off'
+  }
+}
+
+export function saveSubstitutions(mode: SubMode): void {
+  try {
+    localStorage.setItem(SUBSTITUTIONS_KEY, mode)
+  } catch {
+    // Storage may be disabled in private browsing
+  }
+}
 
 export function parseCountIn(value: unknown): CountInMode {
   if (value === 'off') return 'off'

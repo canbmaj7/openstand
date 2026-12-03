@@ -49,7 +49,17 @@ import { Mixer } from './ui/Mixer'
 import { Popover } from './ui/Popover'
 import { AddToSetlist } from './ui/AddToSetlist'
 import { useSetlists } from './ui/useSetlists'
-import { chorusBpm, loadCountIn, NO_PRACTICE, practiceOptions, saveCountIn, startBeatFor, type PracticeSettings } from './music/practice'
+import {
+  chorusBpm,
+  loadCountIn,
+  loadSubstitutions,
+  NO_PRACTICE,
+  practiceOptions,
+  saveCountIn,
+  saveSubstitutions,
+  startBeatFor,
+  type PracticeSettings,
+} from './music/practice'
 import { createTapTempo, type TapTempo } from './music/tapTempo'
 import { Practice } from './ui/Practice'
 import { StyleLab } from './ui/StyleLab'
@@ -268,7 +278,11 @@ export default function App() {
   })
   const [notice, setNotice] = useState<string | null>(null)
   const outputLevel = useCallback(() => playerRef.current?.level() ?? { peak: -100, rms: -100 }, [])
-  const [practice, setPractice] = useState<PracticeSettings>(() => ({ ...NO_PRACTICE, countIn: loadCountIn() }))
+  const [practice, setPractice] = useState<PracticeSettings>(() => ({
+    ...NO_PRACTICE,
+    subs: loadSubstitutions(),
+    countIn: loadCountIn(),
+  }))
   const [hideChords, setHideChords] = useState<HideChords>(loadHideChords)
   const hideChordsRef = useRef(hideChords)
   const [picking, setPicking] = useState<null | 'first' | { from: number }>(null)
@@ -453,6 +467,10 @@ export default function App() {
   useEffect(() => {
     saveCountIn(practice.countIn)
   }, [practice.countIn])
+
+  useEffect(() => {
+    saveSubstitutions(practice.subs)
+  }, [practice.subs])
 
   useEffect(() => {
     hideChordsRef.current = hideChords
