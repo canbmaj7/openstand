@@ -371,9 +371,22 @@ export default function App() {
     }
   }, [])
 
+  // Mixer settings: saved when they change, and applied to the player when it is ready.
+  // Saving stays out of the effects that wait for the player, so the player becoming ready
+  // never writes the settings again (over a newer value from another tab, for example).
+  const store = (key: string, value: string) => {
+    try {
+      localStorage.setItem(key, value)
+    } catch {
+      // Storage may be disabled in private browsing
+    }
+  }
+
   useEffect(() => {
     saveVolumes(volumes)
     saveMuted(muted)
+  }, [volumes, muted])
+  useEffect(() => {
     const player = playerRef.current
     if (!player || readiness.kind !== 'ready') return
     for (const part of Object.keys(CHANNELS) as Part[]) {
@@ -381,35 +394,23 @@ export default function App() {
     }
   }, [volumes, muted, readiness.kind])
 
+  useEffect(() => store(MASTER_KEY, String(master)), [master])
   useEffect(() => {
-    try {
-      localStorage.setItem(MASTER_KEY, String(master))
-    } catch {
-      // Storage may be disabled in private browsing
-    }
     playerRef.current?.setMasterVolume(masterMuted ? 0 : master)
   }, [master, masterMuted, readiness.kind])
 
+  useEffect(() => store(REVERB_KEY, String(reverb)), [reverb])
   useEffect(() => {
-    try {
-      localStorage.setItem(REVERB_KEY, String(reverb))
-    } catch {
-      // Storage may be disabled in private browsing
-    }
     if (readiness.kind === 'ready') playerRef.current?.setReverb(reverb)
   }, [reverb, readiness.kind])
 
+  useEffect(() => saveTuning(tuning), [tuning])
   useEffect(() => {
-    saveTuning(tuning)
     if (readiness.kind === 'ready') playerRef.current?.setTuning(tuning)
   }, [tuning, readiness.kind])
 
+  useEffect(() => store(LATENCY_KEY, String(latencyOffset)), [latencyOffset])
   useEffect(() => {
-    try {
-      localStorage.setItem(LATENCY_KEY, String(latencyOffset))
-    } catch {
-      // Storage may be disabled in private browsing
-    }
     playerRef.current?.setLatencyOffset(latencyOffset)
   }, [latencyOffset, readiness.kind])
 
