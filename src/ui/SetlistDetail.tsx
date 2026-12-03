@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { irealLink } from '../formats/irealWrite'
+import { useT } from '../i18n'
 import { keyPrefersFlats, noteName } from '../music/chords'
 import type { Setlist } from '../music/setlist'
 import type { Tune } from '../music/songs'
@@ -28,6 +29,7 @@ export interface SetlistDetailProps {
 }
 
 export function SetlistDetail(props: SetlistDetailProps) {
+  const t = useT()
   const { setlist, items, selectedId, activeSetlistId, playThrough, shuffle, repeat, styleOverrides, styleNames } = props
   const [renaming, setRenaming] = useState(false)
   const [renameText, setRenameText] = useState('')
@@ -58,8 +60,8 @@ export function SetlistDetail(props: SetlistDetailProps) {
   return (
     <>
       <div className="setlist-detail-head">
-        <button type="button" className="library-import" aria-label="Back to setlists" onClick={props.onBack}>
-          ← All
+        <button type="button" className="library-import" aria-label={t('setlist.backAria')} onClick={props.onBack}>
+          {t('setlist.back')}
         </button>
         <span className="library-actions">
           <button
@@ -71,7 +73,7 @@ export function SetlistDetail(props: SetlistDetailProps) {
               setConfirmDelete(false)
             }}
           >
-            Rename
+            {t('setlist.rename')}
           </button>
           <button
             type="button"
@@ -81,14 +83,14 @@ export function SetlistDetail(props: SetlistDetailProps) {
               setRenaming(false)
             }}
           >
-            Delete
+            {t('common.delete')}
           </button>
         </span>
       </div>
 
       {confirmDelete && (
         <div className="setlist-confirm" role="alert">
-          <span>Delete?</span>
+          <span>{t('setlist.deleteConfirm')}</span>
           <button
             type="button"
             className="chip chip-danger"
@@ -97,10 +99,10 @@ export function SetlistDetail(props: SetlistDetailProps) {
               setConfirmDelete(false)
             }}
           >
-            Yes
+            {t('common.yes')}
           </button>
           <button type="button" className="chip" onClick={() => setConfirmDelete(false)}>
-            No
+            {t('common.no')}
           </button>
         </div>
       )}
@@ -118,7 +120,7 @@ export function SetlistDetail(props: SetlistDetailProps) {
           <input
             type="text"
             className="library-search"
-            aria-label="Rename setlist"
+            aria-label={t('setlist.renameAria')}
             value={renameText}
             autoFocus
             onChange={(e) => setRenameText(e.target.value)}
@@ -128,10 +130,10 @@ export function SetlistDetail(props: SetlistDetailProps) {
           />
           <div className="setlist-inline-actions">
             <button type="submit" className="chip chip-primary" disabled={!renameText.trim()}>
-              Save
+              {t('common.save')}
             </button>
             <button type="button" className="chip" onClick={() => setRenaming(false)}>
-              Cancel
+              {t('common.cancel')}
             </button>
           </div>
         </form>
@@ -144,27 +146,27 @@ export function SetlistDetail(props: SetlistDetailProps) {
 
       <div className="setlist-actions">
         <button type="button" className="chip" aria-pressed={playThrough} onClick={props.onTogglePlayThrough}>
-          Play through
+          {t('setlist.playThrough')}
         </button>
         <button
           type="button"
           className="chip"
           aria-pressed={shuffle}
           disabled={!playThrough}
-          title="Play the setlist in random order"
+          title={t('setlist.shuffleTitle')}
           onClick={props.onToggleShuffle}
         >
-          Shuffle
+          {t('setlist.shuffle')}
         </button>
         <button
           type="button"
           className="chip"
           aria-pressed={repeat}
           disabled={!playThrough}
-          title="Start the setlist over after the last tune"
+          title={t('setlist.repeatTitle')}
           onClick={props.onToggleRepeat}
         >
-          Repeat
+          {t('setlist.repeat')}
         </button>
         <button
           type="button"
@@ -172,10 +174,10 @@ export function SetlistDetail(props: SetlistDetailProps) {
           disabled={setlist.tuneIds.includes(selectedId)}
           onClick={() => props.onAddTune(setlist.id, selectedId)}
         >
-          Add this tune
+          {t('setlist.addThisTune')}
         </button>
         <button type="button" className="chip" disabled={items.length === 0} onClick={() => void copyIreal()}>
-          {linkState === 'copied' ? 'Link copied' : linkState === 'failed' ? 'Copy failed' : 'Copy iReal Pro link'}
+          {linkState === 'copied' ? t('share.linkCopied') : linkState === 'failed' ? t('share.copyFailed') : t('share.copyIreal')}
         </button>
       </div>
 
@@ -207,7 +209,7 @@ export function SetlistDetail(props: SetlistDetailProps) {
                 <button
                   type="button"
                   className="setlist-move"
-                  aria-label="Move up"
+                  aria-label={t('setlist.moveUpAria')}
                   disabled={pos === 0}
                   onClick={() => props.onMoveTune(setlist.id, item.rawIndex, items[pos - 1].rawIndex)}
                 >
@@ -216,7 +218,7 @@ export function SetlistDetail(props: SetlistDetailProps) {
                 <button
                   type="button"
                   className="setlist-move"
-                  aria-label="Move down"
+                  aria-label={t('setlist.moveDownAria')}
                   disabled={pos === items.length - 1}
                   onClick={() => props.onMoveTune(setlist.id, item.rawIndex, items[pos + 1].rawIndex)}
                 >
@@ -225,7 +227,7 @@ export function SetlistDetail(props: SetlistDetailProps) {
                 <button
                   type="button"
                   className="setlist-move"
-                  aria-label="Remove from setlist"
+                  aria-label={t('setlist.removeTuneAria')}
                   onClick={() => props.onRemoveTune(setlist.id, item.rawIndex)}
                 >
                   ×
@@ -237,7 +239,7 @@ export function SetlistDetail(props: SetlistDetailProps) {
       </ul>
 
       {items.length === 0 && (
-        <p className="library-more">No tunes in this setlist. Open a tune and use Add to setlist.</p>
+        <p className="library-more">{t('setlist.detailEmpty')}</p>
       )}
     </>
   )

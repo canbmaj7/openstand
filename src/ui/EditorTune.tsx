@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useT } from '../i18n'
 import type { Chart, TimeSignature } from '../music/chart'
 import { keyPrefersFlats, noteName } from '../music/chords'
 import { setGroups, setTime } from '../music/edit'
@@ -36,14 +37,15 @@ export function EditorTune({
   onCancel,
   onDelete,
 }: EditorTuneProps) {
+  const t = useT()
   const [moveChords, setMoveChords] = useState(true)
   const changeKey = (key: number) => onChange(moveChords ? transposeChart(chart, key) : { ...chart, key })
   return (
     <div className="editor-row editor-tune">
       <label className="field">
-        <span className="label">Key</span>
+        <span className="label">{t('transport.key')}</span>
         <span className="field-pair">
-          <select className="select" aria-label="Key" value={chart.key} onChange={(e) => changeKey(Number(e.target.value))}>
+          <select className="select" aria-label={t('transport.key')} value={chart.key} onChange={(e) => changeKey(Number(e.target.value))}>
             {Array.from({ length: 12 }, (_, pc) => (
               <option key={pc} value={pc}>
                 {noteName(pc, keyPrefersFlats(pc))}
@@ -52,39 +54,39 @@ export function EditorTune({
           </select>
           <select
             className="select"
-            aria-label="Mode"
+            aria-label={t('editor.modeAria')}
             value={chart.minor ? 'minor' : 'major'}
             onChange={(e) => onChange({ ...chart, minor: e.target.value === 'minor' || undefined })}
           >
-            <option value="major">major</option>
-            <option value="minor">minor</option>
+            <option value="major">{t('editor.mode.major')}</option>
+            <option value="minor">{t('editor.mode.minor')}</option>
           </select>
         </span>
       </label>
-      <label className="check editor-move-chords" title="Changing the key moves every chord to the new key">
+      <label className="check editor-move-chords" title={t('editor.moveChordsTitle')}>
         <input type="checkbox" checked={moveChords} onChange={(e) => setMoveChords(e.target.checked)} />
-        Move chords
+        {t('editor.moveChords')}
       </label>
       <label className="field">
-        <span className="label">Time</span>
+        <span className="label">{t('editor.time')}</span>
         <select
           className="select"
           value={chart.time.join('/')}
           onChange={(e) => {
-            const t = times.find((x) => x.join('/') === e.target.value)
-            if (t && !sameTime(t, chart.time)) onApplyTimeChange(setTime(chart, t))
+            const found = times.find((x) => x.join('/') === e.target.value)
+            if (found && !sameTime(found, chart.time)) onApplyTimeChange(setTime(chart, found))
           }}
         >
-          {times.map((t) => (
-            <option key={t.join('/')} value={t.join('/')}>
-              {t.join('/')}
+          {times.map((ts) => (
+            <option key={ts.join('/')} value={ts.join('/')}>
+              {ts.join('/')}
             </option>
           ))}
         </select>
       </label>
       <GroupingField time={chart.time} groups={chart.groups} onChange={(g) => onChange(setGroups(chart, g))} />
       <label className="field">
-        <span className="label">Style</span>
+        <span className="label">{t('transport.style')}</span>
         <select
           className="select"
           value={chart.style}
@@ -98,7 +100,7 @@ export function EditorTune({
         </select>
       </label>
       <label className="field">
-        <span className="label">Tempo</span>
+        <span className="label">{t('transport.tempo')}</span>
         <input
           className="text-input text-input-number"
           type="number"
@@ -117,11 +119,11 @@ export function EditorTune({
           onClick={() => (confirmDelete ? onDelete() : onConfirmDeleteChange(true))}
           onBlur={() => onConfirmDeleteChange(false)}
         >
-          {confirmDelete ? 'Delete tune?' : 'Delete tune'}
+          {confirmDelete ? t('editor.deleteTuneConfirm') : t('editor.deleteTune')}
         </button>
       )}
       <button type="button" className="chip" onClick={onCancel}>
-        Cancel
+        {t('common.cancel')}
       </button>
       <button type="button" className="chip chip-primary" onClick={onSave}>
         {saveLabel}

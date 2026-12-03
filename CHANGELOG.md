@@ -6,6 +6,7 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 ## Unreleased
 
 #### Added
+- Turkish: the whole interface in Turkish (Türkçe), chosen from the Aa menu under Language and remembered; browsers set to Turkish open in it. Chord symbols, style names and tune titles stay as they are.
 - `@openstand/engine` also reads and writes ChordPro and MusicXML (`parseChordPro`, `chartToMusicXml`, `parseMusicXml`, `mxlToXml`); its README lists the styles from `STYLES`.
 
 #### Fixed

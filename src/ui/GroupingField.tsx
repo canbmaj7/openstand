@@ -1,3 +1,4 @@
+import { useT } from '../i18n'
 import type { TimeSignature } from '../music/chart'
 import { groupingOptions, groupsFor } from '../music/meter'
 
@@ -10,6 +11,7 @@ interface GroupingFieldProps {
 
 /** Beat-grouping selector shown when the active time signature supports aksak/odd groupings. */
 export function GroupingField({ time, groups, ariaLabel, onChange }: GroupingFieldProps) {
+  const t = useT()
   const options = groupingOptions(time)
   if (options.length === 0) return null
 
@@ -19,7 +21,7 @@ export function GroupingField({ time, groups, ariaLabel, onChange }: GroupingFie
 
   return (
     <label className="field">
-      <span className="label">Grouping</span>
+      <span className="label">{t('editor.grouping')}</span>
       <select
         className="select"
         aria-label={ariaLabel}
@@ -33,7 +35,7 @@ export function GroupingField({ time, groups, ariaLabel, onChange }: GroupingFie
           const key = opt.groups ? opt.groups.join('+') : ''
           return (
             <option key={key || 'compound'} value={key}>
-              {opt.label}
+              {opt.groups ? opt.label : t('editor.grouping.compound98')}
             </option>
           )
         })}

@@ -1,10 +1,17 @@
 import { useRef, type ReactNode } from 'react'
+import { useT, type TranslationKey } from '../i18n'
 import { keyPrefersFlats, noteName } from '../music/chords'
 import { INSTRUMENTS, type InstrumentId } from '../music/instrument'
 import { createTapTempo, type TapTempo } from '../music/tapTempo'
 import { STYLES } from '../styles'
 
 const RING = 2 * Math.PI * 27 // circumference of the loading ring
+
+const INSTRUMENT_KEYS: Record<InstrumentId, TranslationKey> = {
+  C: 'transport.instrument.C',
+  Bb: 'transport.instrument.Bb',
+  Eb: 'transport.instrument.Eb',
+}
 
 export type Readiness = { kind: 'loading'; progress: number } | { kind: 'ready' } | { kind: 'error'; message: string }
 export type ModeOption = 'original' | 'major' | 'minor'
@@ -40,6 +47,7 @@ interface TransportProps {
 }
 
 export function Transport(props: TransportProps) {
+  const t = useT()
   const { readiness, playing, bpm, bpmRange, choruses } = props
   const loading = readiness.kind === 'loading'
   const clampBpm = (v: number) => Math.max(bpmRange[0], Math.min(bpmRange[1], v))
@@ -56,14 +64,14 @@ export function Transport(props: TransportProps) {
   }
 
   return (
-    <section className="transport" aria-label="Playback">
+    <section className="transport" aria-label={t('transport.playbackAria')}>
       <div className="transport-main">
         <button
           className="play"
           disabled={readiness.kind !== 'ready'}
           onClick={props.onToggle}
-          aria-label={loading ? 'Loading sounds' : playing ? 'Stop' : 'Play'}
-          title={readiness.kind === 'ready' ? 'Play / stop (Space)' : undefined}
+          aria-label={loading ? t('transport.loadingSoundsAria') : playing ? t('transport.stop') : t('transport.play')}
+          title={readiness.kind === 'ready' ? t('transport.playTitle') : undefined}
         >
           {loading && (
             <svg className="play-ring" viewBox="0 0 60 60" aria-hidden="true">
@@ -77,7 +85,7 @@ export function Transport(props: TransportProps) {
         </button>
 
         <div className="readout">
-          {readiness.kind === 'loading' && <>Loading sounds {Math.round(readiness.progress * 100)}%</>}
+          {readiness.kind === 'loading' && t('transport.loadingSounds', { percent: Math.round(readiness.progress * 100) })}
           {readiness.kind === 'error' ? (
             <span className="readout-error">{readiness.message}</span>
           ) : props.notice ? (
@@ -95,7 +103,7 @@ export function Transport(props: TransportProps) {
 
       <div className="controls">
       <label className="control">
-        <span className="label">Style</span>
+        <span className="label">{t('transport.style')}</span>
         <select className="select" value={props.styleId} onChange={(e) => props.onStyle(e.target.value)}>
           {[...STYLES, ...(props.extraStyles ?? [])].map((s) => (
             <option key={s.id} value={s.id}>
@@ -106,7 +114,7 @@ export function Transport(props: TransportProps) {
       </label>
 
       <label className="control control-key">
-        <span className="label">Key</span>
+        <span className="label">{t('transport.key')}</span>
         <select className="select" value={props.keyPc} onChange={(e) => props.onKey(Number(e.target.value))}>
           {Array.from({ length: 12 }, (_, pc) => (
             <option key={pc} value={pc}>
@@ -114,24 +122,24 @@ export function Transport(props: TransportProps) {
             </option>
           ))}
         </select>
-        {props.instrument !== 'C' && <span className="control-hint">Band plays in {concertKey}</span>}
+        {props.instrument !== 'C' && <span className="control-hint">{t('transport.bandPlaysIn', { key: concertKey })}</span>}
       </label>
 
       <label className="control">
-        <span className="label">Mode</span>
+        <span className="label">{t('transport.mode')}</span>
         <select
           className="select"
           value={props.mode}
           onChange={(e) => props.onMode(e.target.value as ModeOption)}
         >
-          <option value="original">Original</option>
-          <option value="major">{props.originalMinor ? 'Major' : 'Major (original)'}</option>
-          <option value="minor">{props.originalMinor ? 'Minor (original)' : 'Minor'}</option>
+          <option value="original">{t('transport.mode.original')}</option>
+          <option value="major">{props.originalMinor ? t('transport.mode.major') : t('transport.mode.majorOriginal')}</option>
+          <option value="minor">{props.originalMinor ? t('transport.mode.minorOriginal') : t('transport.mode.minor')}</option>
         </select>
       </label>
 
       <label className="control">
-        <span className="label">Reads in</span>
+        <span className="label">{t('transport.readsIn')}</span>
         <select
           className="select"
           value={props.instrument}
@@ -139,7 +147,7 @@ export function Transport(props: TransportProps) {
         >
           {INSTRUMENTS.map((i) => (
             <option key={i.id} value={i.id}>
-              {i.label}
+              {t(INSTRUMENT_KEYS[i.id])}
             </option>
           ))}
         </select>
@@ -147,10 +155,10 @@ export function Transport(props: TransportProps) {
 
       <div className="control control-tempo">
         <span className="label" id="tempo-label">
-          Tempo
+          {t('transport.tempo')}
         </span>
         <div className="stepper">
-          <button aria-label="Slower" onClick={() => props.onBpm(clampBpm(bpm - 5))}>
+          <button aria-label={t('transport.slower')} onClick={() => props.onBpm(clampBpm(bpm - 5))}>
             −
           </button>
           <input
@@ -161,14 +169,14 @@ export function Transport(props: TransportProps) {
             value={bpm}
             onChange={(e) => props.onBpm(Number(e.target.value))}
           />
-          <button aria-label="Faster" onClick={() => props.onBpm(clampBpm(bpm + 5))}>
+          <button aria-label={t('transport.faster')} onClick={() => props.onBpm(clampBpm(bpm + 5))}>
             +
           </button>
           <button
             type="button"
             className="stepper-value"
-            aria-label={`Tap tempo, ${bpm} BPM`}
-            title="Tap to set the tempo (T)"
+            aria-label={t('transport.tapTempoAria', { bpm })}
+            title={t('transport.tapTempoTitle')}
             onClick={handleTapTempo}
           >
             {bpm}
@@ -178,14 +186,14 @@ export function Transport(props: TransportProps) {
 
       <div className="control">
         <span className="label" id="chorus-label">
-          Choruses
+          {t('transport.choruses')}
         </span>
         <div className="stepper" role="group" aria-labelledby="chorus-label">
-          <button aria-label="Fewer choruses" disabled={choruses <= 1} onClick={() => props.onChoruses(choruses - 1)}>
+          <button aria-label={t('transport.fewerChoruses')} disabled={choruses <= 1} onClick={() => props.onChoruses(choruses - 1)}>
             −
           </button>
           <output className="stepper-value">{choruses}</output>
-          <button aria-label="More choruses" disabled={choruses >= props.maxChoruses} onClick={() => props.onChoruses(choruses + 1)}>
+          <button aria-label={t('transport.moreChoruses')} disabled={choruses >= props.maxChoruses} onClick={() => props.onChoruses(choruses + 1)}>
             +
           </button>
         </div>
@@ -195,8 +203,8 @@ export function Transport(props: TransportProps) {
         <button
           type="button"
           className="chip control-reset"
-          aria-label="Reset to the tune's own tempo, key and repeats"
-          title="Reset to the tune's own tempo, key and repeats"
+          aria-label={t('transport.resetTune')}
+          title={t('transport.resetTune')}
           onClick={props.onResetTune}
         >
           <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -213,14 +221,14 @@ export function Transport(props: TransportProps) {
         <button
           type="button"
           className="transport-exit-fullscreen"
-          aria-label="Exit full screen"
-          title="Exit full screen (F / Esc)"
+          aria-label={t('transport.exitFullscreenAria')}
+          title={t('transport.exitFullscreenTitle')}
           onClick={props.onExitFullscreen}
         >
           <svg viewBox="0 0 16 16" aria-hidden="true">
             <path d="M5.5 2.5v3h-3M10.5 2.5v3h3M5.5 13.5v-3h-3M10.5 13.5v-3h3" />
           </svg>
-          <span className="transport-exit-label">Exit</span>
+          <span className="transport-exit-label">{t('transport.exit')}</span>
         </button>
       )}
     </section>

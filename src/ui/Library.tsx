@@ -1,8 +1,10 @@
 import { useCallback, useMemo, useState } from 'react'
+import { useT } from '../i18n'
 import { keyPrefersFlats, noteName } from '../music/chords'
 import type { Tune } from '../music/songs'
 import { parseTuneSort, sortTunes, tuneMatchesQuery, type TuneSort } from '../music/sortTunes'
 import { getStyle } from '../styles'
+import { playlistLabel } from './playlistLabel'
 import { Setlists, type SetlistsProps } from './Setlists'
 
 interface LibraryProps {
@@ -41,13 +43,14 @@ function saveTuneSort(sort: TuneSort): void {
 }
 
 export function Library({ tunes, selectedId, styleOverrides, styleNames, onSelect, onImport, onNew, disabled, onRemovePlaylist, setlists }: LibraryProps) {
+  const t = useT()
   const [tab, setTab] = useState<'tunes' | 'setlists'>('tunes')
   const [query, setQuery] = useState('')
   const [playlist, setPlaylist] = useState(ALL)
   const [sort, setSort] = useState<TuneSort>(loadTuneSort)
   const [confirming, setConfirming] = useState(false)
 
-  const playlists = useMemo(() => [...new Set(tunes.map((t) => t.playlist ?? 'Tunes'))], [tunes])
+  const playlists = useMemo(() => [...new Set(tunes.map((tune) => tune.playlist ?? 'Tunes'))], [tunes])
   const activePlaylist = playlists.includes(playlist) ? playlist : ALL
 
   const styleNameOf = useCallback(
@@ -57,16 +60,16 @@ export function Library({ tunes, selectedId, styleOverrides, styleNames, onSelec
 
   const matches = useMemo(() => {
     const filtered = tunes
-      .filter((t) => activePlaylist === ALL || t.playlist === activePlaylist)
-      .filter((t) => tuneMatchesQuery(t, query, styleNameOf))
+      .filter((tune) => activePlaylist === ALL || tune.playlist === activePlaylist)
+      .filter((tune) => tuneMatchesQuery(tune, query, styleNameOf))
     return sortTunes(filtered, sort, styleNameOf)
   }, [tunes, query, activePlaylist, sort, styleNameOf])
 
   const canRemove = activePlaylist !== ALL && !BUILTIN_PLAYLISTS.has(activePlaylist)
 
   return (
-    <nav className="library" aria-label="Tunes" inert={disabled}>
-      <div className="library-tabs" role="tablist" aria-label="Library">
+    <nav className="library" aria-label={t('library.navAria')} inert={disabled}>
+      <div className="library-tabs" role="tablist" aria-label={t('library.tabsAria')}>
         <button
           type="button"
           role="tab"
@@ -74,7 +77,7 @@ export function Library({ tunes, selectedId, styleOverrides, styleNames, onSelec
           aria-selected={tab === 'tunes'}
           onClick={() => setTab('tunes')}
         >
-          Tunes
+          {t('library.tab.tunes')}
         </button>
         <button
           type="button"
@@ -83,7 +86,7 @@ export function Library({ tunes, selectedId, styleOverrides, styleNames, onSelec
           aria-selected={tab === 'setlists'}
           onClick={() => setTab('setlists')}
         >
-          Setlists
+          {t('library.tab.setlists')}
         </button>
       </div>
 
@@ -99,14 +102,14 @@ export function Library({ tunes, selectedId, styleOverrides, styleNames, onSelec
         <>
           <div className="library-head">
         <h2 className="label">
-          Tunes <span className="library-count">{matches.length}</span>
+          {t('library.heading')} <span className="library-count">{matches.length}</span>
         </h2>
         <span className="library-actions">
           <button className="library-import" onClick={onNew}>
-            New
+            {t('library.new')}
           </button>
           <button className="library-import" onClick={onImport}>
-            Import
+            {t('library.import')}
           </button>
         </span>
       </div>
@@ -114,17 +117,17 @@ export function Library({ tunes, selectedId, styleOverrides, styleNames, onSelec
       <input
         className="library-search"
         type="search"
-        placeholder="Title, composer, style or lyrics"
-        aria-label="Search tunes"
+        placeholder={t('library.searchPlaceholder')}
+        aria-label={t('library.searchAria')}
         value={query}
         onChange={(e) => setQuery(e.target.value)}
       />
 
       <label className="library-filter">
-        <span className="label">Sort</span>
+        <span className="label">{t('library.sort')}</span>
         <select
           className="select"
-          aria-label="Sort tunes"
+          aria-label={t('library.sortAria')}
           value={sort}
           onChange={(e) => {
             const next = parseTuneSort(e.target.value)
@@ -132,10 +135,10 @@ export function Library({ tunes, selectedId, styleOverrides, styleNames, onSelec
             saveTuneSort(next)
           }}
         >
-          <option value="title">Title</option>
-          <option value="composer">Composer</option>
-          <option value="style">Style</option>
-          <option value="key">Key</option>
+          <option value="title">{t('library.sort.title')}</option>
+          <option value="composer">{t('library.sort.composer')}</option>
+          <option value="style">{t('library.sort.style')}</option>
+          <option value="key">{t('library.sort.key')}</option>
         </select>
       </label>
 
@@ -143,17 +146,17 @@ export function Library({ tunes, selectedId, styleOverrides, styleNames, onSelec
         <div className="library-filter">
           <select
             className="select"
-            aria-label="Playlist"
+            aria-label={t('library.playlistAria')}
             value={activePlaylist}
             onChange={(e) => {
               setPlaylist(e.target.value)
               setConfirming(false)
             }}
           >
-            <option value={ALL}>All playlists</option>
+            <option value={ALL}>{t('library.allPlaylists')}</option>
             {playlists.map((p) => (
               <option key={p} value={p}>
-                {p}
+                {playlistLabel(p, t)}
               </option>
             ))}
           </select>
@@ -168,7 +171,7 @@ export function Library({ tunes, selectedId, styleOverrides, styleNames, onSelec
               }}
               onBlur={() => setConfirming(false)}
             >
-              {confirming ? 'Remove?' : 'Remove'}
+              {confirming ? t('library.removeConfirm') : t('library.remove')}
             </button>
           )}
         </div>
@@ -196,9 +199,9 @@ export function Library({ tunes, selectedId, styleOverrides, styleNames, onSelec
         })}
       </ul>
       {matches.length > LIMIT && (
-        <p className="library-more">{matches.length - LIMIT} more. Search to narrow the list.</p>
+        <p className="library-more">{t('library.more', { count: matches.length - LIMIT })}</p>
       )}
-      {matches.length === 0 && <p className="library-more">No tunes match.</p>}
+      {matches.length === 0 && <p className="library-more">{t('library.empty')}</p>}
         </>
       )}
     </nav>

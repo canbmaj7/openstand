@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useT, type TranslationKey } from '../i18n'
 import { chordKey, chordSpellLabel, chordToneData, type Chord } from '../music/chords'
 import { guitarShapes, ukuleleShapes } from '../music/fretboard'
 import { scaleNoteNames, scalesForChord } from '../music/scales'
@@ -55,11 +56,11 @@ interface ChordHelperProps {
   onAudition: (chord: Chord, scale?: number[]) => void
 }
 
-const VIEW_OPTIONS: { value: HelperView; label: string }[] = [
-  { value: 'both', label: 'Both' },
-  { value: 'keyboard', label: 'Keyboard' },
-  { value: 'guitar', label: 'Guitar' },
-  { value: 'ukulele', label: 'Ukulele' },
+const VIEW_OPTIONS: { value: HelperView; labelKey: TranslationKey }[] = [
+  { value: 'both', labelKey: 'chords.view.both' },
+  { value: 'keyboard', labelKey: 'chords.view.keyboard' },
+  { value: 'guitar', labelKey: 'chords.view.guitar' },
+  { value: 'ukulele', labelKey: 'chords.view.ukulele' },
 ]
 
 export function ChordHelper({
@@ -74,6 +75,7 @@ export function ChordHelper({
   canAudition,
   onAudition,
 }: ChordHelperProps) {
+  const t = useT()
   const key = chordKey(chord)
   const [picked, setPicked] = useState<{ chordKey: string; scaleId: string } | null>(null)
   const [view, setView] = useState<HelperView>(() => loadSetting(HELPER_VIEW_KEY, 'both', isHelperView))
@@ -105,7 +107,7 @@ export function ChordHelper({
   const shapes = instrument === 'ukulele' ? ukuleleShapes(chord) : guitarShapes(chord)
 
   const viewBar = (
-    <div className="chords-view" role="group" aria-label="Show">
+    <div className="chords-view" role="group" aria-label={t('chords.showAria')}>
       {VIEW_OPTIONS.map((opt) => (
         <button
           key={opt.value}
@@ -114,7 +116,7 @@ export function ChordHelper({
           aria-pressed={view === opt.value}
           onClick={() => handleViewChange(opt.value)}
         >
-          {opt.label}
+          {t(opt.labelKey)}
         </button>
       ))}
     </div>
@@ -133,20 +135,20 @@ export function ChordHelper({
             <rect x="1.5" y="2.5" width="13" height="11" rx="1.5" />
             <path d="M6 2.5v11M10 2.5v11M4.5 2.5v6.5M8.5 2.5v6.5" />
           </svg>
-          Chords
+          {t('chords.button')}
         </>
       }
     >
       {() => (
-        <div className="chords-panel" aria-label="Chord helper">
-          <div className="chords-view chords-scope" role="group" aria-label="Scope">
+        <div className="chords-panel" aria-label={t('chords.panelAria')}>
+          <div className="chords-view chords-scope" role="group" aria-label={t('chords.scopeAria')}>
             <button
               type="button"
               className="chords-view-btn"
               aria-pressed={scope === 'chord'}
               onClick={() => handleScopeChange('chord')}
             >
-              This chord
+              {t('chords.scope.chord')}
             </button>
             <button
               type="button"
@@ -154,7 +156,7 @@ export function ChordHelper({
               aria-pressed={scope === 'tune'}
               onClick={() => handleScopeChange('tune')}
             >
-              This tune
+              {t('chords.scope.tune')}
             </button>
           </div>
 
@@ -172,11 +174,11 @@ export function ChordHelper({
                   <button
                     type="button"
                     className="chords-hear"
-                    aria-label="Hear chord"
+                    aria-label={t('chords.hearAria')}
                     disabled={!canAudition}
                     onClick={() => onAudition(chord)}
                   >
-                    <span aria-hidden="true">▶</span> Hear
+                    <span aria-hidden="true">▶</span> {t('chords.hear')}
                   </button>
                 </div>
                 <label className="check chords-follow">
@@ -185,7 +187,7 @@ export function ChordHelper({
                     checked={following}
                     onChange={(e) => onFollowChange(e.target.checked)}
                   />
-                  Follow playing chord
+                  {t('chords.follow')}
                 </label>
               </div>
 

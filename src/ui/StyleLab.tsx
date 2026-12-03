@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useT, type TranslationKey } from '../i18n'
 import type { DrumName } from '../styles/drums'
 import { STYLES } from '../styles'
 import {
@@ -15,48 +16,48 @@ import {
 } from '../styles/lab'
 import type { BassTone } from '../styles/types'
 
-const DRUM_LABELS: Record<DrumName, string> = {
-  kick: 'Kick',
-  sidestick: 'Cross-stick',
-  snare: 'Snare',
-  clap: 'Clap',
-  snare2: 'Snare 2',
-  tomLow: 'Low tom',
-  hhClosed: 'Hi-hat',
-  hhPedal: 'Hi-hat foot',
-  hhOpen: 'Open hi-hat',
-  tomMid: 'Mid tom',
-  tomHigh: 'High tom',
-  crash: 'Crash',
-  ride: 'Ride',
-  rideBell: 'Ride bell',
-  tambourine: 'Tambourine',
-  cowbell: 'Cowbell',
-  bongoHigh: 'Bongo high',
-  bongoLow: 'Bongo low',
-  congaMute: 'Conga slap',
-  congaHigh: 'Conga high',
-  congaLow: 'Conga low',
-  timbaleHigh: 'Timbale high',
-  timbaleLow: 'Timbale low',
-  cabasa: 'Cabasa',
-  shaker: 'Shaker',
-  guiroShort: 'Guiro short',
-  guiroLong: 'Guiro long',
-  claves: 'Claves',
-  triangleMute: 'Triangle mute',
-  triangleOpen: 'Triangle open',
+const DRUM_LABEL_KEYS: Record<DrumName, TranslationKey> = {
+  kick: 'styleLab.drum.kick',
+  sidestick: 'styleLab.drum.sidestick',
+  snare: 'styleLab.drum.snare',
+  clap: 'styleLab.drum.clap',
+  snare2: 'styleLab.drum.snare2',
+  tomLow: 'styleLab.drum.tomLow',
+  hhClosed: 'styleLab.drum.hhClosed',
+  hhPedal: 'styleLab.drum.hhPedal',
+  hhOpen: 'styleLab.drum.hhOpen',
+  tomMid: 'styleLab.drum.tomMid',
+  tomHigh: 'styleLab.drum.tomHigh',
+  crash: 'styleLab.drum.crash',
+  ride: 'styleLab.drum.ride',
+  rideBell: 'styleLab.drum.rideBell',
+  tambourine: 'styleLab.drum.tambourine',
+  cowbell: 'styleLab.drum.cowbell',
+  bongoHigh: 'styleLab.drum.bongoHigh',
+  bongoLow: 'styleLab.drum.bongoLow',
+  congaMute: 'styleLab.drum.congaMute',
+  congaHigh: 'styleLab.drum.congaHigh',
+  congaLow: 'styleLab.drum.congaLow',
+  timbaleHigh: 'styleLab.drum.timbaleHigh',
+  timbaleLow: 'styleLab.drum.timbaleLow',
+  cabasa: 'styleLab.drum.cabasa',
+  shaker: 'styleLab.drum.shaker',
+  guiroShort: 'styleLab.drum.guiroShort',
+  guiroLong: 'styleLab.drum.guiroLong',
+  claves: 'styleLab.drum.claves',
+  triangleMute: 'styleLab.drum.triangleMute',
+  triangleOpen: 'styleLab.drum.triangleOpen',
 }
 
-const BASS_LABELS: Record<BassTone, string> = {
-  '8': 'Octave',
-  '7': '7th',
-  '6': '6th',
-  '5': '5th',
-  '3': '3rd',
-  R: 'Root',
-  '5-': '5th below',
-  app: 'Lead-in',
+const BASS_LABEL_KEYS: Record<BassTone, TranslationKey> = {
+  '8': 'styleLab.bass.8',
+  '7': 'styleLab.bass.7',
+  '6': 'styleLab.bass.6',
+  '5': 'styleLab.bass.5',
+  '3': 'styleLab.bass.3',
+  R: 'styleLab.bass.R',
+  '5-': 'styleLab.bass.5-',
+  app: 'styleLab.bass.app',
 }
 
 // A click goes from nothing to a normal hit, an accent, a soft (ghost) hit and back to nothing
@@ -79,29 +80,31 @@ const level = (vel: number) => (vel < 66 ? 'soft' : vel < 104 ? 'normal' : 'acce
 // Pattern A, and B when there is one: the band switches between the two as it plays
 function Variations(props: {
   noun: string
+  nounLower: string
   hasB: boolean
   onB: boolean
   onSelect: (b: boolean) => void
   onAdd: () => void
   onRemove: () => void
 }) {
+  const t = useT()
   return (
     <>
       <button className="chip" aria-pressed={!props.onB} onClick={() => props.onSelect(false)}>
-        {props.hasB ? `${props.noun} A` : props.noun}
+        {props.hasB ? t('styleLab.variation.a', { noun: props.noun }) : props.noun}
       </button>
       {props.hasB ? (
         <button className="chip" aria-pressed={props.onB} onClick={() => props.onSelect(true)}>
-          {props.noun} B
+          {t('styleLab.variation.b', { noun: props.noun })}
         </button>
       ) : (
-        <button className="chip" onClick={props.onAdd} title="A second pattern; the band switches between the two">
-          + Variation B
+        <button className="chip" onClick={props.onAdd} title={t('styleLab.variation.addTitle')}>
+          {t('styleLab.variation.add')}
         </button>
       )}
       {props.onB && (
         <button className="chip" onClick={props.onRemove}>
-          Remove {props.noun.toLowerCase()} B
+          {t('styleLab.variation.remove', { noun: props.nounLower })}
         </button>
       )}
     </>
@@ -140,6 +143,7 @@ interface StyleLabProps {
 type CopyState = 'idle' | 'copied' | 'failed'
 
 export function StyleLab(props: StyleLabProps) {
+  const t = useT()
   const { lab, onChange, onStartFrom, canUndo, onUndo, step, onCopy, copyState, onSend, onClose } = props
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [tab, setTab] = useState<Tab>('drums')
@@ -195,15 +199,19 @@ export function StyleLab(props: StyleLabProps) {
         .join(' '),
     )
 
+  const feelPercent = Math.round(lab.swing * 100)
+  const levelText = (vel: number) =>
+    vel < 66 ? t('styleLab.state.soft') : vel < 104 ? t('styleLab.state.normal') : t('styleLab.state.accent')
+
   return (
-    <section className="lab" aria-label="Style lab">
+    <section className="lab" aria-label={t('styleLab.title')}>
       <div className="lab-head">
-        <h2 className="lab-title">Style lab</h2>
-        {props.dirty && <span className="lab-unsaved">Unsaved changes</span>}
+        <h2 className="lab-title">{t('styleLab.title')}</h2>
+        {props.dirty && <span className="lab-unsaved">{t('styleLab.unsaved')}</span>}
         <label className="field">
-          <span className="label">Start from</span>
+          <span className="label">{t('styleLab.startFrom')}</span>
           <select className="select" value={props.startFromId} onChange={(e) => onStartFrom(e.target.value)}>
-            <optgroup label="Styles">
+            <optgroup label={t('styleLab.stylesGroup')}>
               {STYLES.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.name}
@@ -211,7 +219,7 @@ export function StyleLab(props: StyleLabProps) {
               ))}
             </optgroup>
             {props.myStyles.length > 0 && (
-              <optgroup label="My styles">
+              <optgroup label={t('styleLab.myStylesGroup')}>
                 {props.myStyles.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.name}
@@ -223,43 +231,45 @@ export function StyleLab(props: StyleLabProps) {
         </label>
         {canUndo && (
           <button className="chip" onClick={onUndo}>
-            Undo
+            {t('common.undo')}
           </button>
         )}
         <label className="field field-text">
-          <span className="label">Name</span>
+          <span className="label">{t('styleLab.name')}</span>
           <input className="text-input" value={lab.name} onChange={(e) => onChange({ ...lab, name: e.target.value })} />
         </label>
         <label className="field">
-          <span className="label">Feel</span>
+          <span className="label">{t('styleLab.feel')}</span>
           <span className="lab-swing">
             <input
               type="range"
               min={50}
               max={75}
-              value={Math.round(lab.swing * 100)}
-              aria-valuetext={lab.swing > 0.5 ? `swing ${Math.round(lab.swing * 100)}%` : 'straight'}
+              value={feelPercent}
+              aria-valuetext={
+                lab.swing > 0.5 ? t('styleLab.feelSwingAria', { percent: feelPercent }) : t('styleLab.feelStraightAria')
+              }
               onChange={(e) => onChange({ ...lab, swing: Number(e.target.value) / 100 })}
             />
-            <output>{lab.swing > 0.5 ? `Swing ${Math.round(lab.swing * 100)}%` : 'Straight'}</output>
+            <output>{lab.swing > 0.5 ? t('styleLab.feelSwing', { percent: feelPercent }) : t('styleLab.feelStraight')}</output>
           </span>
         </label>
         <span className="editor-spacer" />
         <div
           className="lab-actions"
           role={props.confirmClose ? 'alert' : undefined}
-          aria-label={props.confirmClose ? 'Unsaved changes' : undefined}
+          aria-label={props.confirmClose ? t('styleLab.unsaved') : undefined}
         >
           {props.confirmClose ? (
             <>
               <button className="chip chip-primary" onClick={props.onSaveAndClose}>
-                Save &amp; close
+                {t('styleLab.saveAndClose')}
               </button>
               <button className="chip chip-danger" onClick={props.onDiscardClose}>
-                Discard
+                {t('styleLab.discard')}
               </button>
               <button className="chip" onClick={props.onKeepEditing}>
-                Keep editing
+                {t('styleLab.keepEditing')}
               </button>
             </>
           ) : (
@@ -270,27 +280,35 @@ export function StyleLab(props: StyleLabProps) {
                   onClick={() => (confirmDelete ? props.onDelete() : setConfirmDelete(true))}
                   onBlur={() => setConfirmDelete(false)}
                 >
-                  {confirmDelete ? 'Delete style?' : 'Delete'}
+                  {confirmDelete ? t('styleLab.deleteConfirm') : t('common.delete')}
                 </button>
               )}
               <button
                 className="chip"
                 onClick={props.onShare}
-                title="Copy a link that opens this style in OpenStand, with the tune on screen to hear it on"
+                title={t('styleLab.shareTitle')}
               >
-                {props.shareState === 'copied' ? 'Link copied' : props.shareState === 'failed' ? 'Copy failed' : 'Share link'}
+                {props.shareState === 'copied'
+                  ? t('share.linkCopied')
+                  : props.shareState === 'failed'
+                    ? t('share.copyFailed')
+                    : t('styleLab.shareLink')}
               </button>
               <button className="chip" onClick={onCopy}>
-                {copyState === 'copied' ? 'Copied' : copyState === 'failed' ? 'Copy failed' : 'Copy code'}
+                {copyState === 'copied'
+                  ? t('styleLab.copied')
+                  : copyState === 'failed'
+                    ? t('share.copyFailed')
+                    : t('styleLab.copyCode')}
               </button>
               <button
                 className="chip chip-primary"
                 onClick={onSend}
-                title="Copies the code and opens GitHub, where you can propose it as a new style"
+                title={t('styleLab.sendTitle')}
               >
-                Send to OpenStand
+                {t('styleLab.send')}
               </button>
-              <button className="icon-button lab-close" aria-label="Close the style lab" onClick={onClose}>
+              <button className="icon-button lab-close" aria-label={t('styleLab.closeAria')} onClick={onClose}>
                 ×
               </button>
             </>
@@ -299,82 +317,89 @@ export function StyleLab(props: StyleLabProps) {
       </div>
 
       <div className="lab-tabs" role="tablist">
-        {(['drums', 'bass', 'chords'] as Tab[]).map((t) => (
-          <button key={t} role="tab" className="chip" aria-selected={tab === t} aria-pressed={tab === t} onClick={() => setTab(t)}>
-            {t === 'drums' ? 'Drums' : t === 'bass' ? 'Bass' : 'Chords'}
+        {(['drums', 'bass', 'chords'] as Tab[]).map((tabItem) => (
+          <button
+            key={tabItem}
+            role="tab"
+            className="chip"
+            aria-selected={tab === tabItem}
+            aria-pressed={tab === tabItem}
+            onClick={() => setTab(tabItem)}
+          >
+            {tabItem === 'drums' ? t('styleLab.tab.drums') : tabItem === 'bass' ? t('styleLab.tab.bass') : t('styleLab.tab.chords')}
           </button>
         ))}
         <span className="lab-hint">
           {tab === 'drums'
             ? maybeMode
-              ? 'Click a hit to make it play only sometimes (hatched), or always again.'
+              ? t('styleLab.hint.maybe')
               : layer === 'B'
-                ? 'The band switches between grooves A and B as it plays. Click: hit, accent, soft, off.'
+                ? t('styleLab.hint.drumsB')
                 : layer === 'fill'
-                  ? 'Plays in the last bar of each time through the form. Click: hit, accent, soft, off.'
-                  : 'Click: hit, accent, soft, off. Right-click or Sometimes: plays only sometimes.'
+                  ? t('styleLab.hint.fill')
+                  : t('styleLab.hint.drumsA')
             : tab === 'bass'
-              ? 'One bar of a four-beat chord. Notes are chord tones, so the line follows the changes.'
-              : 'When the piano or guitar plays on a chord that lasts a bar. Each hit lasts until the next.'}
+              ? t('styleLab.hint.bass')
+              : t('styleLab.hint.chords')}
         </span>
       </div>
 
       {tab === 'drums' && (
         <>
-          <div className="lab-options" role="group" aria-label="Drum part">
+          <div className="lab-options" role="group" aria-label={t('styleLab.drumPartAria')}>
             <button className="chip" aria-pressed={layer === 'A'} onClick={() => setLayer('A')}>
-              {lab.drumsB ? 'Groove A' : 'Groove'}
+              {lab.drumsB ? t('styleLab.grooveA') : t('styleLab.groove')}
             </button>
             {lab.drumsB ? (
               <button className="chip" aria-pressed={layer === 'B'} onClick={() => setLayer('B')}>
-                Groove B
+                {t('styleLab.grooveB')}
               </button>
             ) : (
-              <button className="chip" onClick={() => addLayer('B')} title="A second groove; the band switches between the two">
-                + Variation B
+              <button className="chip" onClick={() => addLayer('B')} title={t('styleLab.grooveBTitle')}>
+                {t('styleLab.variation.add')}
               </button>
             )}
             {lab.fill ? (
               <button className="chip" aria-pressed={layer === 'fill'} onClick={() => setLayer('fill')}>
-                Fill
+                {t('styleLab.fill')}
               </button>
             ) : (
               <button
                 className="chip"
                 onClick={() => addLayer('fill')}
-                title="A bar the drummer plays at the end of each time through the form"
+                title={t('styleLab.fillTitle')}
               >
-                + Fill
+                {t('styleLab.addFill')}
               </button>
             )}
             {layer !== 'A' && (
               <button className="chip" onClick={removeLayer}>
-                Remove {layer === 'B' ? 'groove B' : 'fill'}
+                {layer === 'B' ? t('styleLab.removeGrooveB') : t('styleLab.removeFill')}
               </button>
             )}
           </div>
           <div className="lab-options">
             {layer !== 'fill' && (
               <>
-                <span className="label">Length</span>
+                <span className="label">{t('styleLab.length')}</span>
                 {([1, 2] as const).map((n) => (
                   <button key={n} className="chip" aria-pressed={lab.bars === n} onClick={() => onChange(setBars(lab, n))}>
-                    {n} bar{n === 2 ? 's' : ''}
+                    {t(n === 1 ? 'styleLab.bars.one' : 'styleLab.bars.other', { count: n })}
                   </button>
                 ))}
               </>
             )}
             <button className="chip" aria-pressed={maybeMode} onClick={() => setMaybeMode(!maybeMode)}>
-              Sometimes
+              {t('styleLab.sometimes')}
             </button>
             <label className="check">
               <input type="checkbox" checked={lab.fills} onChange={(e) => onChange({ ...lab, fills: e.target.checked })} />
-              Crash on each chorus
+              {t('styleLab.crashEachChorus')}
             </label>
             {otherDrums.length > 0 && (
               <select
                 className="select"
-                aria-label="Add a drum"
+                aria-label={t('styleLab.addDrumAria')}
                 value=""
                 onChange={(e) => {
                   const drum = e.target.value as DrumName
@@ -385,10 +410,10 @@ export function StyleLab(props: StyleLabProps) {
                     })
                 }}
               >
-                <option value="">Add a drum…</option>
+                <option value="">{t('styleLab.addDrumOption')}</option>
                 {otherDrums.map((d) => (
                   <option key={d} value={d}>
-                    {DRUM_LABELS[d]}
+                    {t(DRUM_LABEL_KEYS[d])}
                   </option>
                 ))}
               </select>
@@ -397,13 +422,15 @@ export function StyleLab(props: StyleLabProps) {
           <div className="lab-grid-wrap">
             <table className="lab-grid">
               <tbody>
-                {shownDrums.map((drum) => (
+                {shownDrums.map((drum) => {
+                  const drumLabel = t(DRUM_LABEL_KEYS[drum])
+                  return (
                   <tr key={drum}>
                     <th scope="row">
                       <button
                         className="lab-row-remove"
-                        aria-label={`Remove ${DRUM_LABELS[drum]}`}
-                        title="Remove this drum"
+                        aria-label={t('styleLab.removeDrumAria', { drum: drumLabel })}
+                        title={t('styleLab.removeDrumTitle')}
                         onClick={() => {
                           const next = { ...drums }
                           delete next[drum]
@@ -412,7 +439,7 @@ export function StyleLab(props: StyleLabProps) {
                       >
                         ×
                       </button>
-                      {DRUM_LABELS[drum]}
+                      {drumLabel}
                     </th>
                     {columns(steps).map((cls, i) => {
                       const cell = drums[drum]?.[i] ?? null
@@ -422,7 +449,12 @@ export function StyleLab(props: StyleLabProps) {
                             className="lab-hit"
                             data-level={cell ? level(cell.vel) : undefined}
                             data-maybe={cell?.chance !== undefined && cell.chance < 1 ? '' : undefined}
-                            aria-label={`${DRUM_LABELS[drum]}, beat ${Math.floor(i / STEPS_PER_BEAT) + 1}, step ${(i % STEPS_PER_BEAT) + 1}: ${cell ? level(cell.vel) : 'off'}`}
+                            aria-label={t('styleLab.cellAria', {
+                              item: drumLabel,
+                              beat: Math.floor(i / STEPS_PER_BEAT) + 1,
+                              step: (i % STEPS_PER_BEAT) + 1,
+                              state: cell ? levelText(cell.vel) : t('styleLab.state.off'),
+                            })}
                             onClick={() => setDrum(drum, i, maybeMode ? toggleMaybe(cell) : nextCell(cell))}
                             onContextMenu={(e) => {
                               e.preventDefault()
@@ -433,7 +465,8 @@ export function StyleLab(props: StyleLabProps) {
                       )
                     })}
                   </tr>
-                ))}
+                  )
+                })}
               </tbody>
             </table>
           </div>
@@ -448,20 +481,21 @@ export function StyleLab(props: StyleLabProps) {
               aria-pressed={lab.bass.walking}
               onClick={() => onChange({ ...lab, bass: { ...lab.bass, walking: true } })}
             >
-              Walking (automatic)
+              {t('styleLab.bass.walking')}
             </button>
             <button
               className="chip"
               aria-pressed={!lab.bass.walking}
               onClick={() => onChange({ ...lab, bass: { ...lab.bass, walking: false } })}
             >
-              Written
+              {t('styleLab.bass.written')}
             </button>
             {!lab.bass.walking && (
               <>
                 <span className="lab-divider" />
                 <Variations
-                  noun="Line"
+                  noun={t('styleLab.variation.line')}
+                  nounLower={t('styleLab.variation.lineLower')}
                   hasB={!!lab.bassB}
                   onB={bassOnB}
                   onSelect={setBassPickB}
@@ -478,16 +512,16 @@ export function StyleLab(props: StyleLabProps) {
             )}
           </div>
           {lab.bass.walking ? (
-            <p className="lab-note">
-              The bass walks in quarter notes and picks its own line through the changes. Choose Written to write a bass part.
-            </p>
+            <p className="lab-note">{t('styleLab.bass.walkingNote')}</p>
           ) : (
             <div className="lab-grid-wrap">
               <table className="lab-grid">
                 <tbody>
-                  {BASS_ROWS.map((tone) => (
+                  {BASS_ROWS.map((tone) => {
+                    const toneLabel = t(BASS_LABEL_KEYS[tone])
+                    return (
                     <tr key={tone}>
-                      <th scope="row">{BASS_LABELS[tone]}</th>
+                      <th scope="row">{toneLabel}</th>
                       {columns(one).map((cls, i) => {
                         const on = bassSteps[i] === tone
                         return (
@@ -495,7 +529,12 @@ export function StyleLab(props: StyleLabProps) {
                             <button
                               className="lab-hit"
                               data-level={on ? 'normal' : undefined}
-                              aria-label={`${BASS_LABELS[tone]}, beat ${Math.floor(i / STEPS_PER_BEAT) + 1}, step ${(i % STEPS_PER_BEAT) + 1}: ${on ? 'on' : 'off'}`}
+                              aria-label={t('styleLab.cellAria', {
+                                item: toneLabel,
+                                beat: Math.floor(i / STEPS_PER_BEAT) + 1,
+                                step: (i % STEPS_PER_BEAT) + 1,
+                                state: on ? t('styleLab.state.on') : t('styleLab.state.off'),
+                              })}
                               onClick={() => {
                                 const next = bassSteps.slice()
                                 next[i] = on ? null : tone
@@ -506,7 +545,8 @@ export function StyleLab(props: StyleLabProps) {
                         )
                       })}
                     </tr>
-                  ))}
+                    )
+                  })}
                 </tbody>
               </table>
             </div>
@@ -518,7 +558,8 @@ export function StyleLab(props: StyleLabProps) {
         <>
           <div className="lab-options">
             <Variations
-              noun="Pattern"
+              noun={t('styleLab.variation.pattern')}
+              nounLower={t('styleLab.variation.patternLower')}
               hasB={!!lab.compB}
               onB={compOnB}
               onSelect={setCompPickB}
@@ -536,13 +577,18 @@ export function StyleLab(props: StyleLabProps) {
             <table className="lab-grid">
               <tbody>
                 <tr>
-                  <th scope="row">Chord</th>
+                  <th scope="row">{t('styleLab.chords.row')}</th>
                   {columns(one).map((cls, i) => (
                     <td key={i} className={cls}>
                       <button
                         className="lab-hit"
                         data-level={compSteps[i] ? 'normal' : undefined}
-                        aria-label={`Chord, beat ${Math.floor(i / STEPS_PER_BEAT) + 1}, step ${(i % STEPS_PER_BEAT) + 1}: ${compSteps[i] ? 'on' : 'off'}`}
+                        aria-label={t('styleLab.cellAria', {
+                          item: t('styleLab.chords.row'),
+                          beat: Math.floor(i / STEPS_PER_BEAT) + 1,
+                          step: (i % STEPS_PER_BEAT) + 1,
+                          state: compSteps[i] ? t('styleLab.state.on') : t('styleLab.state.off'),
+                        })}
                         onClick={() => {
                           const next = compSteps.slice()
                           next[i] = !next[i]

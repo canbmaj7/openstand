@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { useT } from '../i18n'
 import { chordKey, chordSpellLabel, chordToneData, type Chord } from '../music/chords'
 import { guitarShapes, ukuleleShapes } from '../music/fretboard'
 import type { HelperView } from './ChordHelper'
@@ -15,6 +16,7 @@ interface ChordHelperTuneProps {
 
 /** Grid of every distinct chord in the current tune with compact diagrams. */
 export function ChordHelperTune({ chords, keyPc, view, onPickChord }: ChordHelperTuneProps) {
+  const t = useT()
   const showKeyboard = view === 'keyboard'
   const instrument = view === 'ukulele' ? 'ukulele' : 'guitar'
 
@@ -31,13 +33,13 @@ export function ChordHelperTune({ chords, keyPc, view, onPickChord }: ChordHelpe
   )
 
   if (items.length === 0) {
-    return <p className="chords-tune-empty">No chords in this tune.</p>
+    return <p className="chords-tune-empty">{t('chords.tuneEmpty')}</p>
   }
 
   return (
     <div
       className={showKeyboard ? 'chords-tune-grid chords-tune-grid-keyboard' : 'chords-tune-grid'}
-      aria-label="Chords in this tune"
+      aria-label={t('chords.tuneGridAria')}
     >
       {items.map(({ chord, key, label, piano, shape }) => (
         <button

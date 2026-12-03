@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { AudioFormat } from '../audio/renderWav'
 import type { RampOptions } from '../engine/arrange'
 import type { PracticeOptions } from '../engine/timeline'
+import { t, type TranslateFn, type TranslationKey } from '../i18n'
 import type { Chart } from '../music/chart'
 import type { StyleDefinition } from '../styles/types'
 import { downloadAudio, type WavMixerState } from './download'
@@ -23,14 +24,21 @@ export interface AudioExportRequest {
   ramp?: RampOptions
 }
 
-export const AUDIO_EXPORT_OPTIONS: readonly { format: AudioFormat; label: string; desc: string }[] = [
-  { format: 'wav', label: 'Download audio (WAV)', desc: 'The backing track at the current key, tempo and mixer levels.' },
-  { format: 'mp3', label: 'Download audio (MP3)', desc: 'Smaller file for phones and sharing.' },
+export const AUDIO_EXPORT_OPTIONS: readonly { format: AudioFormat; labelKey: TranslationKey; descKey: TranslationKey }[] = [
+  { format: 'wav', labelKey: 'share.downloadWav', descKey: 'share.downloadWavDesc' },
+  { format: 'mp3', labelKey: 'share.downloadMp3', descKey: 'share.downloadMp3Desc' },
 ]
 
-export function audioExportLabel(state: AudioExportState, format: AudioFormat, defaultLabel: string): string {
-  if (state.kind === 'rendering' && state.format === format) return `Rendering… ${Math.round(state.progress * 100)}%`
-  if (state.kind === 'failed' && state.format === format) return 'Export failed'
+export function audioExportLabel(
+  state: AudioExportState,
+  format: AudioFormat,
+  defaultLabel: string,
+  translate: TranslateFn = t,
+): string {
+  if (state.kind === 'rendering' && state.format === format) {
+    return translate('share.rendering', { percent: Math.round(state.progress * 100) })
+  }
+  if (state.kind === 'failed' && state.format === format) return translate('share.exportFailed')
   return defaultLabel
 }
 

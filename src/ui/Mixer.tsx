@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { DEFAULT_REVERB } from '../audio/reverb'
 import { A4_RANGE, clampA4, DEFAULT_A4 } from '../audio/tuning'
 import type { Part } from '../engine/arrange'
+import { useT, type TranslationKey } from '../i18n'
 import { SOUND_OPTIONS, type SoundChoice, type SoundPart } from '../styles/sounds'
 import { Popover } from './Popover'
 
@@ -29,10 +30,38 @@ interface MixerProps {
 const PARTS: Part[] = ['bass', 'comp', 'drums', 'click']
 const SOUND_PARTS: SoundPart[] = ['bass', 'comp', 'drums']
 
-const SOUND_LABELS: Record<SoundPart, string> = {
-  bass: 'Bass sound',
-  comp: 'Comping sound',
-  drums: 'Drum kit',
+const SOUND_LABEL_KEYS: Record<SoundPart, TranslationKey> = {
+  bass: 'mixer.sound.bass',
+  comp: 'mixer.sound.comp',
+  drums: 'mixer.sound.drums',
+}
+
+const SOUND_OPTION_KEYS: Record<SoundPart, Record<number, TranslationKey>> = {
+  bass: {
+    32: 'mixer.soundOption.bass.32',
+    33: 'mixer.soundOption.bass.33',
+    34: 'mixer.soundOption.bass.34',
+    35: 'mixer.soundOption.bass.35',
+    38: 'mixer.soundOption.bass.38',
+  },
+  comp: {
+    0: 'mixer.soundOption.comp.0',
+    1: 'mixer.soundOption.comp.1',
+    4: 'mixer.soundOption.comp.4',
+    24: 'mixer.soundOption.comp.24',
+    26: 'mixer.soundOption.comp.26',
+    27: 'mixer.soundOption.comp.27',
+    16: 'mixer.soundOption.comp.16',
+    18: 'mixer.soundOption.comp.18',
+    11: 'mixer.soundOption.comp.11',
+  },
+  drums: {
+    0: 'mixer.soundOption.drums.0',
+    8: 'mixer.soundOption.drums.8',
+    16: 'mixer.soundOption.drums.16',
+    32: 'mixer.soundOption.drums.32',
+    40: 'mixer.soundOption.drums.40',
+  },
 }
 
 const isSoundPart = (part: Part): part is SoundPart => part !== 'click'
@@ -57,6 +86,8 @@ export function Mixer({
   onSync,
   level,
 }: MixerProps) {
+  const t = useT()
+
   return (
     <Popover
       id="mixer"
@@ -74,12 +105,12 @@ export function Mixer({
             <path d="M3 2v12M8 2v12M13 2v12" />
             <path d="M1.5 10h3M6.5 5h3M11.5 8h3" strokeWidth="2.4" />
           </svg>
-          Mixer
+          {t('mixer.button')}
         </>
       }
     >
       {() => (
-        <div aria-label="Mixer">
+        <div aria-label={t('mixer.button')}>
           <div className="mixer">
             {PARTS.map((part) => (
               <div key={part} className={`strip${muted[part] ? ' strip-muted' : ''}`}>
@@ -87,16 +118,19 @@ export function Mixer({
                 {isSoundPart(part) ? (
                   <select
                     className="select strip-sound"
-                    aria-label={SOUND_LABELS[part]}
+                    aria-label={t(SOUND_LABEL_KEYS[part])}
                     value={sounds[part] === null ? '' : String(sounds[part])}
                     onChange={(e) => onSound(part, e.target.value === '' ? null : Number(e.target.value))}
                   >
-                    <option value="">Style</option>
-                    {SOUND_OPTIONS[part].map((opt) => (
-                      <option key={opt.program} value={opt.program}>
-                        {opt.label}
-                      </option>
-                    ))}
+                    <option value="">{t('mixer.sound.styleDefault')}</option>
+                    {SOUND_OPTIONS[part].map((opt) => {
+                      const optKey = SOUND_OPTION_KEYS[part][opt.program]
+                      return (
+                        <option key={opt.program} value={opt.program}>
+                          {optKey ? t(optKey) : opt.label}
+                        </option>
+                      )
+                    })}
                   </select>
                 ) : (
                   <span className="strip-sound strip-sound-spacer" aria-hidden="true" />
@@ -107,18 +141,18 @@ export function Mixer({
                   min={0}
                   max={127}
                   value={volumes[part]}
-                  aria-label={`${labels[part]} volume`}
+                  aria-label={t('mixer.partVolumeAria', { part: labels[part] })}
                   onChange={(e) => onVolume(part, Number(e.target.value))}
                 />
                 <span className="strip-value">{volumes[part]}</span>
                 <button className="mute" aria-pressed={muted[part]} onClick={() => onMute(part)}>
-                  Mute
+                  {t('mixer.mute')}
                 </button>
               </div>
             ))}
             <span className="mixer-divider" aria-hidden="true" />
             <div className={`strip strip-master${masterMuted ? ' strip-muted' : ''}`}>
-              <span className="label">Master</span>
+              <span className="label">{t('mixer.master')}</span>
               <div className="master-controls">
                 <input
                   className="fader"
@@ -126,21 +160,21 @@ export function Mixer({
                   min={0}
                   max={127}
                   value={master}
-                  aria-label="Master volume"
+                  aria-label={t('mixer.masterVolumeAria')}
                   onChange={(e) => onMaster(Number(e.target.value))}
                 />
-                <Meter level={level} />
+                <Meter level={level} ariaLabel={t('mixer.outputLevelAria')} />
               </div>
               <span className="strip-value">{master}</span>
               <button className="mute" aria-pressed={masterMuted} onClick={onMasterMute}>
-                Mute
+                {t('mixer.mute')}
               </button>
             </div>
           </div>
           <div className="mixer-sync">
             <div className="mixer-sync-head">
               <label className="label" htmlFor="mixer-reverb">
-                Reverb
+                {t('mixer.reverb')}
               </label>
               <output className="strip-value" htmlFor="mixer-reverb">
                 {reverb}
@@ -152,21 +186,21 @@ export function Mixer({
               min={0}
               max={127}
               value={reverb}
-              aria-label="Reverb"
+              aria-label={t('mixer.reverb')}
               onChange={(e) => onReverb(Number(e.target.value))}
             />
           </div>
           <div className="mixer-sync">
             <div className="mixer-sync-head">
               <span className="label" id="mixer-tuning-label">
-                Tuning
+                {t('mixer.tuning')}
               </span>
               <div className="stepper mixer-tuning" role="group" aria-labelledby="mixer-tuning-label">
                 {tuning !== DEFAULT_A4 && (
                   <button
                     type="button"
                     className="mixer-tuning-reset"
-                    aria-label="Reset tuning to 440 Hz"
+                    aria-label={t('mixer.tuningResetAria')}
                     onClick={() => onTuning(DEFAULT_A4)}
                   >
                     440
@@ -174,7 +208,7 @@ export function Mixer({
                 )}
                 <button
                   type="button"
-                  aria-label="Lower tuning"
+                  aria-label={t('mixer.tuningLowerAria')}
                   disabled={tuning <= A4_RANGE[0]}
                   onClick={() => onTuning(clampA4(tuning - 1))}
                 >
@@ -183,13 +217,13 @@ export function Mixer({
                 <output
                   className="stepper-value mixer-tuning-value"
                   onDoubleClick={() => onTuning(DEFAULT_A4)}
-                  title={tuning !== DEFAULT_A4 ? 'Double-click to reset to 440 Hz' : undefined}
+                  title={tuning !== DEFAULT_A4 ? t('mixer.tuningResetTitle') : undefined}
                 >
-                  A4 = {tuning} Hz
+                  {t('mixer.tuningValue', { hz: tuning })}
                 </output>
                 <button
                   type="button"
-                  aria-label="Raise tuning"
+                  aria-label={t('mixer.tuningRaiseAria')}
                   disabled={tuning >= A4_RANGE[1]}
                   onClick={() => onTuning(clampA4(tuning + 1))}
                 >
@@ -201,10 +235,10 @@ export function Mixer({
           <div className="mixer-sync">
             <div className="mixer-sync-head">
               <label className="label" htmlFor="mixer-sync">
-                Sync
+                {t('mixer.sync')}
               </label>
               <output className="strip-value" htmlFor="mixer-sync">
-                {sync > 0 ? `+${sync}` : sync} ms
+                {t('mixer.syncMs', { ms: sync > 0 ? `+${sync}` : sync })}
               </output>
             </div>
             <input
@@ -214,10 +248,10 @@ export function Mixer({
               max={300}
               step={10}
               value={sync}
-              aria-label="Sync"
+              aria-label={t('mixer.sync')}
               onChange={(e) => onSync(Number(e.target.value))}
             />
-            <p className="mixer-hint">If the highlight runs ahead of the sound (Bluetooth), raise this.</p>
+            <p className="mixer-hint">{t('mixer.syncHint')}</p>
           </div>
         </div>
       )}
@@ -230,7 +264,7 @@ const toHeight = (db: number) => `${Math.max(0, Math.min(1, (db - FLOOR) / -FLOO
 
 // Output level: the bar is the average level, the line the recent peak (held, then falling).
 // It turns red when the peak comes within 1 dB of full scale.
-function Meter({ level }: { level: MixerProps['level'] }) {
+function Meter({ level, ariaLabel }: { level: MixerProps['level']; ariaLabel: string }) {
   const bar = useRef<HTMLSpanElement>(null)
   const peak = useRef<HTMLSpanElement>(null)
 
@@ -258,7 +292,7 @@ function Meter({ level }: { level: MixerProps['level'] }) {
   }, [level])
 
   return (
-    <span className="meter" role="img" aria-label="Output level">
+    <span className="meter" role="img" aria-label={ariaLabel}>
       <span className="meter-bar" ref={bar} />
       <span className="meter-peak" ref={peak} />
     </span>

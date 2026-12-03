@@ -1,5 +1,6 @@
 import { Component, type ReactNode } from 'react'
 import { reportError } from '../errorReports'
+import { t } from '../i18n'
 
 interface Props {
   children: ReactNode
@@ -24,9 +25,9 @@ export class ErrorBoundary extends Component<Props, State> {
     if (!this.state.failed) return this.props.children
     return (
       <div className="error-boundary" role="alert">
-        <p>Something went wrong. Reload the page.</p>
+        <p>{t('errorBoundary.message')}</p>
         <button className="button button-primary" onClick={() => window.location.reload()}>
-          Reload
+          {t('common.reload')}
         </button>
       </div>
     )
