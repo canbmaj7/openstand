@@ -2,19 +2,31 @@ import { useCallback, useSyncExternalStore } from 'react'
 import { en } from './en'
 import { tr } from './tr'
 
-export type Lang = 'en' | 'tr'
 export type TranslationKey = keyof typeof en
+
+/**
+ * The interface languages, in the order the language menu lists them. English is the default and
+ * the source text. To add a language: copy tr.ts to <code>.ts, translate it, and add it here.
+ */
+export const LANGUAGES = [
+  { code: 'en', name: 'English', strings: en },
+  { code: 'tr', name: 'Türkçe', strings: tr },
+] as const satisfies readonly { code: string; name: string; strings: Record<TranslationKey, string> }[]
+
+export type Lang = (typeof LANGUAGES)[number]['code']
+export const DEFAULT_LANG: Lang = 'en'
 export type TranslationVars = Record<string, string | number>
 export type TranslateFn = (key: TranslationKey, vars?: TranslationVars) => string
 
 export const LANG_KEY = 'openstand:lang'
 
-const dictionaries: Record<Lang, Record<TranslationKey, string>> = { en, tr }
+const dictionaries = Object.fromEntries(LANGUAGES.map((l) => [l.code, l.strings])) as Record<Lang, Record<TranslationKey, string>>
 
-function isLang(value: unknown): value is Lang {
-  return value === 'en' || value === 'tr'
+export function isLang(value: unknown): value is Lang {
+  return LANGUAGES.some((l) => l.code === value)
 }
 
+/** The language chosen in the language menu; English until someone picks another one. */
 export function loadLang(): Lang {
   try {
     if (typeof localStorage !== 'undefined') {
@@ -24,10 +36,7 @@ export function loadLang(): Lang {
   } catch {
     // Storage may be disabled in private browsing
   }
-  if (typeof navigator !== 'undefined' && typeof navigator.language === 'string') {
-    if (navigator.language.toLowerCase().startsWith('tr')) return 'tr'
-  }
-  return 'en'
+  return DEFAULT_LANG
 }
 
 export function saveLang(lang: Lang): void {
@@ -75,6 +84,6 @@ export function t(key: TranslationKey, vars?: TranslationVars): string {
 }
 
 export function useT(): TranslateFn {
-  const lang = useSyncExternalStore(subscribe, getLang, () => 'en' as const)
+  const lang = useSyncExternalStore(subscribe, getLang, () => DEFAULT_LANG)
   return useCallback((key: TranslationKey, vars?: TranslationVars) => formatMessage(dictionaries[lang][key], vars), [lang])
 }

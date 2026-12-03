@@ -165,7 +165,25 @@ button:disabled {
 }
 
 .topbar-tag {
+  min-width: 0;
+  overflow: hidden;
   color: var(--muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Top-bar buttons keep their label on one line; the short label is for narrow screens */
+.topbar > * {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.topbar > .topbar-tag {
+  flex-shrink: 1;
+}
+
+.topbar-short {
+  display: none;
 }
 
 .topbar-spacer {
@@ -233,6 +251,50 @@ button:disabled {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+}
+
+.topbar-language {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--ink-2);
+}
+
+.topbar-language:hover,
+.topbar-language:focus-within {
+  color: var(--ink);
+  border-color: var(--ink-2);
+}
+
+.topbar-language svg {
+  position: absolute;
+  left: 10px;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  pointer-events: none;
+}
+
+.topbar-language select {
+  height: 100%;
+  padding: 0 10px 0 30px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  appearance: none;
+}
+
+.chord-display-language {
+  display: none;
 }
 
 .topbar-link svg {
@@ -1785,8 +1847,23 @@ input.fader::-moz-range-thumb {
   }
 }
 
+@media (max-width: 1340px) {
+  /* Only the globe; the open menu still lists every language by name */
+  .topbar-language select {
+    width: 32px;
+    padding: 0 0 0 30px;
+    color: transparent;
+  }
+
+  .topbar-language option {
+    color: var(--ink);
+    background: var(--paper);
+  }
+}
+
 @media (max-width: 1100px) {
-  .topbar-tag {
+  .topbar-tag,
+  .topbar-whatsnew {
     display: none;
   }
 
@@ -2039,6 +2116,15 @@ input.fader::-moz-range-thumb {
   .topbar {
     gap: 4px;
     padding: 0 8px;
+  }
+
+  /* No room in the top bar on phones: the language is chosen in the Aa menu */
+  .topbar-language {
+    display: none;
+  }
+
+  .chord-display-language {
+    display: grid;
   }
 
   .topbar-link,
@@ -2502,6 +2588,10 @@ input.fader::-moz-range-thumb {
     display: none;
   }
 
+  .topbar-short {
+    display: inline;
+  }
+
   .topbar-lab {
     text-transform: capitalize;
   }
@@ -2575,4 +2665,11 @@ input.fader::-moz-range-thumb {
   background: var(--ink);
   color: var(--on-ink);
   font-weight: 600;
+}
+
+/* Turkish labels are longer: on the narrowest phones the GitHub link gives way */
+@media (max-width: 420px) {
+  html:lang(tr) .topbar-github {
+    display: none;
+  }
 }

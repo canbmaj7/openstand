@@ -1,7 +1,6 @@
 import { describe, expect, test } from 'vitest'
-import { LANG_KEY, loadLang, saveLang, setLang, t } from '../src/i18n'
+import { DEFAULT_LANG, isLang, LANG_KEY, LANGUAGES, loadLang, saveLang, setLang, t } from '../src/i18n'
 import { en } from '../src/i18n/en'
-import { tr } from '../src/i18n/tr'
 
 function placeholders(text: string): string[] {
   return [...new Set([...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]))].sort()
@@ -52,16 +51,25 @@ function memoryStorage(initial: Record<string, string> = {}) {
 }
 
 describe('i18n dictionaries', () => {
-  test('tr has exactly the keys of en', () => {
-    expect(Object.keys(tr).sort()).toEqual(Object.keys(en).sort())
+  test('English is the default and first; every language has a unique code and its own name', () => {
+    expect(DEFAULT_LANG).toBe('en')
+    expect(LANGUAGES[0].code).toBe('en')
+    expect(LANGUAGES[0].strings).toBe(en)
+    expect(new Set(LANGUAGES.map((l) => l.code)).size).toBe(LANGUAGES.length)
+    expect(LANGUAGES.map((l) => l.name)).toContain('Türkçe')
+    expect(isLang('tr')).toBe(true)
+    expect(isLang('fr')).toBe(false)
   })
 
-  test('every placeholder in en appears in tr and vice versa', () => {
-    for (const key of Object.keys(en) as (keyof typeof en)[]) {
-      expect(placeholders(tr[key]), `placeholder mismatch for key "${key}"`).toEqual(placeholders(en[key]))
-      expect(tr[key].trim().length, `empty translation for key "${key}"`).toBeGreaterThan(0)
-    }
-  })
+  for (const lang of LANGUAGES.slice(1)) {
+    test(`${lang.name} has exactly the keys of English, none empty, same placeholders`, () => {
+      expect(Object.keys(lang.strings).sort()).toEqual(Object.keys(en).sort())
+      for (const key of Object.keys(en) as (keyof typeof en)[]) {
+        expect(placeholders(lang.strings[key]), `placeholder mismatch for key "${key}"`).toEqual(placeholders(en[key]))
+        expect(lang.strings[key].trim().length, `empty translation for key "${key}"`).toBeGreaterThan(0)
+      }
+    })
+  }
 })
 
 describe('loadLang and store', () => {
@@ -73,16 +81,15 @@ describe('loadLang and store', () => {
     expect(withEnv(storage, 'tr-TR', loadLang)).toBe('en')
   })
 
-  test('falls back to navigator.language when nothing is stored', () => {
-    expect(withEnv(memoryStorage(), 'tr-TR', loadLang)).toBe('tr')
-    expect(withEnv(memoryStorage(), 'tr', loadLang)).toBe('tr')
+  test('opens in English unless a language was chosen, whatever the browser language', () => {
+    expect(withEnv(memoryStorage(), 'tr-TR', loadLang)).toBe('en')
     expect(withEnv(memoryStorage(), 'de', loadLang)).toBe('en')
-    expect(withEnv(memoryStorage(), 'en-US', loadLang)).toBe('en')
+    expect(withEnv(memoryStorage(), undefined, loadLang)).toBe('en')
   })
 
-  test('falls back to navigator.language when stored value is invalid', () => {
-    expect(withEnv(memoryStorage({ [LANG_KEY]: 'fr' }), 'tr-TR', loadLang)).toBe('tr')
-    expect(withEnv(memoryStorage({ [LANG_KEY]: 'invalid' }), 'de', loadLang)).toBe('en')
+  test('an unknown stored value falls back to English', () => {
+    expect(withEnv(memoryStorage({ [LANG_KEY]: 'fr' }), 'tr-TR', loadLang)).toBe('en')
+    expect(withEnv(memoryStorage({ [LANG_KEY]: '' }), 'tr-TR', loadLang)).toBe('en')
   })
 
   test('handles localStorage throwing without crashing', () => {
@@ -94,8 +101,7 @@ describe('loadLang and store', () => {
         throw new Error('blocked')
       },
     }
-    expect(withEnv(throwingStorage, 'tr-TR', loadLang)).toBe('tr')
-    expect(withEnv(throwingStorage, 'de', loadLang)).toBe('en')
+    expect(withEnv(throwingStorage, 'tr-TR', loadLang)).toBe('en')
     expect(() => withEnv(throwingStorage, 'en', () => saveLang('tr'))).not.toThrow()
   })
 
