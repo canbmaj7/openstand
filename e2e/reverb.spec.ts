@@ -11,7 +11,8 @@ test('mixer has a reverb fader that defaults to 64, updates live, persists acros
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(String(e)))
   page.on('console', (msg) => {
-    // Firefox sometimes reports this, with no details, for the page being torn down by reload()
+    // Firefox reports this, with no details, when a page is left within ~0.2 s of opening, while the
+    // sound engine starts (measured: 9 of 10 at 0.2 s, none at 0.6 s or later). Users never see it.
     if (msg.type() === 'error' && msg.text() !== '[JavaScript Error: "uncaught exception: undefined"]') errors.push(msg.text())
   })
 

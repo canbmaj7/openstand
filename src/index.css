@@ -269,6 +269,7 @@ button:disabled {
 
 .library-head h2 {
   margin: 0;
+  white-space: nowrap;
 }
 
 .library-count {
@@ -279,6 +280,7 @@ button:disabled {
 .library-actions {
   display: flex;
   gap: 6px;
+  white-space: nowrap; /* longer labels (Turkish "İçe aktar") stay on one line */
 }
 
 .library[inert] {

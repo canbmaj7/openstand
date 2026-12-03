@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useT } from '../i18n'
 import type { Setlist } from '../music/setlist'
 import type { Tune } from '../music/songs'
 import { SetlistDetail } from './SetlistDetail'
@@ -29,11 +30,12 @@ export interface SetlistsProps {
 }
 
 export function Setlists(props: SetlistsProps) {
+  const t = useT()
   const { setlists, tunes, openSetlistId, activeSetlistId } = props
   const [creating, setCreating] = useState(false)
   const [newName, setNewName] = useState('')
 
-  const tuneMap = useMemo(() => new Map(tunes.map((t) => [t.id, t])), [tunes])
+  const tuneMap = useMemo(() => new Map(tunes.map((tune) => [tune.id, tune])), [tunes])
   const openSetlist = setlists.find((s) => s.id === openSetlistId) ?? null
 
   if (openSetlist) {
@@ -70,11 +72,11 @@ export function Setlists(props: SetlistsProps) {
     <>
       <div className="library-head">
         <h2 className="label">
-          Setlists <span className="library-count">{setlists.length}</span>
+          {t('setlist.heading')} <span className="library-count">{setlists.length}</span>
         </h2>
         <span className="library-actions">
           <button type="button" className="library-import" onClick={() => setCreating(true)}>
-            New setlist
+            {t('setlist.new')}
           </button>
         </span>
       </div>
@@ -93,8 +95,8 @@ export function Setlists(props: SetlistsProps) {
           <input
             type="text"
             className="library-search"
-            aria-label="Setlist name"
-            placeholder="Setlist name"
+            aria-label={t('setlist.nameAria')}
+            placeholder={t('setlist.namePlaceholder')}
             value={newName}
             autoFocus
             onChange={(e) => setNewName(e.target.value)}
@@ -107,7 +109,7 @@ export function Setlists(props: SetlistsProps) {
           />
           <div className="setlist-inline-actions">
             <button type="submit" className="chip chip-primary" disabled={!newName.trim()}>
-              Create
+              {t('setlist.create')}
             </button>
             <button
               type="button"
@@ -117,7 +119,7 @@ export function Setlists(props: SetlistsProps) {
                 setNewName('')
               }}
             >
-              Cancel
+              {t('common.cancel')}
             </button>
           </div>
         </form>
@@ -136,14 +138,14 @@ export function Setlists(props: SetlistsProps) {
               >
                 <span className="tune-title">{setlist.name}</span>
                 <span className="tune-meta">
-                  {count} {count === 1 ? 'tune' : 'tunes'}
+                  {t(count === 1 ? 'setlist.tuneCount.one' : 'setlist.tuneCount.other', { count })}
                 </span>
               </button>
             </li>
           )
         })}
       </ul>
-      {setlists.length === 0 && !creating && <p className="library-more">No setlists yet.</p>}
+      {setlists.length === 0 && !creating && <p className="library-more">{t('setlist.empty')}</p>}
     </>
   )
 }

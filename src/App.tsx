@@ -14,6 +14,7 @@ import { looksLikeChordPro, parseChordPro } from './formats/chordproRead'
 import { looksLikeMusicXml, parseMusicXml } from './formats/musicxmlRead'
 import { parseIrealLinks } from './formats/ireal'
 import { irealLink } from './formats/irealWrite'
+import { loadLang, saveLang, setLang, useT, type Lang, type TranslationKey } from './i18n'
 import { reportError } from './errorReports'
 import { chartFromHash, labFromHash, shareUrl, styleShareUrl } from './formats/share'
 import { addTunes, loadTunes, removePlaylist, removeTune, restoreBackup, saveTune } from './library/db'
@@ -110,7 +111,7 @@ const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a)
 
 const noteNameFor = (pc: number) => noteName(pc, keyPrefersFlats(pc)).replace('b', '♭').replace('#', '♯')
 
-const compLabel = (program: number) => (program >= 24 && program <= 31 ? 'Guitar' : 'Piano')
+const compLabelKey = (program: number): TranslationKey => (program >= 24 && program <= 31 ? 'mixer.part.guitar' : 'mixer.part.piano')
 
 function firstChord(chart: ChartData, transpose: number): Chord {
   for (const bar of chart.bars) {
@@ -170,6 +171,7 @@ function positionAt(timeline: Timeline, beat: number): Position | null {
 }
 
 export default function App() {
+  const t = useT()
   const playerRef = useRef<Player | null>(null)
   const stageRef = useRef<HTMLElement | null>(null)
   const sheetRef = useRef<HTMLElement | null>(null)
@@ -299,6 +301,7 @@ export default function App() {
   const [chordFont, setChordFont] = useState<ChordFont>(loadChordFont)
   const [chordNames, setChordNames] = useState<ChordNames>(loadChordNames)
   const [showLyrics, setShowLyrics] = useState(loadShowLyrics)
+  const [lang, setLangState] = useState<Lang>(loadLang)
   const [chartScale, setChartScale] = useState<ChartScale>(loadChartScale)
 
   const tune = tunes.find((t) => t.id === songId) ?? tunes[0] ?? EXAMPLES[0]
@@ -329,7 +332,7 @@ export default function App() {
     active: fullscreen,
     stageRef,
     sheetRef,
-    deps: [chart, viewTranspose, chartScale, chordNames, chordFont, showLyrics, style.name],
+    deps: [chart, viewTranspose, chartScale, chordNames, chordFont, showLyrics, style.name, lang],
   })
   const exportRamp = practice.ramp > 0 ? { bpm: practice.ramp, every: practice.rampEvery } : undefined
   const hiddenBars = !draft && playing && hideChords !== 'off' ? (i: number) => isBarHidden(i, hiddenFraction(hideChords, chorus)) : undefined
@@ -385,9 +388,22 @@ export default function App() {
     }
   }, [])
 
+  // Mixer settings: saved when they change, and applied to the player when it is ready.
+  // Saving stays out of the effects that wait for the player, so the player becoming ready
+  // never writes the settings again (over a newer value from another tab, for example).
+  const store = (key: string, value: string) => {
+    try {
+      localStorage.setItem(key, value)
+    } catch {
+      // Storage may be disabled in private browsing
+    }
+  }
+
   useEffect(() => {
     saveVolumes(volumes)
     saveMuted(muted)
+  }, [volumes, muted])
+  useEffect(() => {
     const player = playerRef.current
     if (!player || readiness.kind !== 'ready') return
     for (const part of Object.keys(CHANNELS) as Part[]) {
@@ -395,35 +411,23 @@ export default function App() {
     }
   }, [volumes, muted, readiness.kind])
 
+  useEffect(() => store(MASTER_KEY, String(master)), [master])
   useEffect(() => {
-    try {
-      localStorage.setItem(MASTER_KEY, String(master))
-    } catch {
-      // Storage may be disabled in private browsing
-    }
     playerRef.current?.setMasterVolume(masterMuted ? 0 : master)
   }, [master, masterMuted, readiness.kind])
 
+  useEffect(() => store(REVERB_KEY, String(reverb)), [reverb])
   useEffect(() => {
-    try {
-      localStorage.setItem(REVERB_KEY, String(reverb))
-    } catch {
-      // Storage may be disabled in private browsing
-    }
     if (readiness.kind === 'ready') playerRef.current?.setReverb(reverb)
   }, [reverb, readiness.kind])
 
+  useEffect(() => saveTuning(tuning), [tuning])
   useEffect(() => {
-    saveTuning(tuning)
     if (readiness.kind === 'ready') playerRef.current?.setTuning(tuning)
   }, [tuning, readiness.kind])
 
+  useEffect(() => store(LATENCY_KEY, String(latencyOffset)), [latencyOffset])
   useEffect(() => {
-    try {
-      localStorage.setItem(LATENCY_KEY, String(latencyOffset))
-    } catch {
-      // Storage may be disabled in private browsing
-    }
     playerRef.current?.setLatencyOffset(latencyOffset)
   }, [latencyOffset, readiness.kind])
 
@@ -455,6 +459,11 @@ export default function App() {
   useEffect(() => {
     saveShowLyrics(showLyrics)
   }, [showLyrics])
+
+  useEffect(() => {
+    saveLang(lang)
+    setLang(lang)
+  }, [lang])
 
   useEffect(() => {
     saveChartScale(chartScale)
@@ -520,7 +529,7 @@ export default function App() {
       setPlaying(false)
       setPosition(null)
       setHelperPosition(null)
-      setNotice(err instanceof Error ? err.message : "Couldn't start the audio. Check your sound output and try Play again.")
+      setNotice(err instanceof Error ? err.message : t('audio.startError'))
     }
   }
 
@@ -554,7 +563,7 @@ export default function App() {
       player.setRate(1)
     } catch (err) {
       if (auditionSeqRef.current === seqId) previewingRef.current = false
-      setNotice(err instanceof Error ? err.message : "Couldn't start the audio. Check your sound output and try Play again.")
+      setNotice(err instanceof Error ? err.message : t('audio.startError'))
     }
   }
 
@@ -1044,7 +1053,7 @@ export default function App() {
 
   const saveDraft = async () => {
     if (!draft || !draftChart) return
-    const chart = { ...draftChart, title: draftChart.title.trim() || 'Untitled' }
+    const chart = { ...draftChart, title: draftChart.title.trim() || t('editor.untitled') }
     let saved: Tune
     if (draft.from && draft.from.source !== 'example') {
       saved = { ...draft.from, chart }
@@ -1080,23 +1089,29 @@ export default function App() {
 
   const loopLabel = practice.loop
     ? practice.loop[0] === practice.loop[1]
-      ? `Bar ${practice.loop[0] + 1}`
-      : `Bars ${practice.loop[0] + 1}–${practice.loop[1] + 1}`
+      ? t('practice.barSingle', { n: practice.loop[0] + 1 })
+      : t('practice.barRange', { from: practice.loop[0] + 1, to: practice.loop[1] + 1 })
     : null
 
   const readout = (() => {
-    if (picking) return picking === 'first' ? 'Tap the first bar of the loop' : 'Now tap the last bar'
+    if (picking) return picking === 'first' ? t('transport.pickLoopFirst') : t('transport.pickLoopLast')
     const extras = [
-      (practice.keyStep || practice.randomKeys) && position && !position.countIn ? `in\u00a0${noteNameFor((chart.key + shownTranspose + 12) % 12)}` : '',
-      practice.ramp && position ? `${liveBpm}\u00a0bpm` : '',
+      (practice.keyStep || practice.randomKeys) && position && !position.countIn
+        ? t('transport.inKey', { key: noteNameFor((chart.key + shownTranspose + 12) % 12) })
+        : '',
+      practice.ramp && position ? t('transport.bpmValue', { bpm: liveBpm }) : '',
     ]
       .filter(Boolean)
       .join('  ')
-    if (!position) return `${loopLabel ?? `${chart.bars.filter((b) => !b.spacer).length} bars`} × ${choruses}`
-    if (position.countIn) return `Count-in  ${position.countIn}`
-    if (position.ending) return 'Ending'
+    if (!position) {
+      const rangeText = loopLabel ?? t('transport.barsCount', { count: chart.bars.filter((b) => !b.spacer).length })
+      return t('transport.readoutIdle', { range: rangeText, choruses })
+    }
+    if (position.countIn) return t('transport.countInReadout', { count: position.countIn })
+    if (position.ending) return t('transport.ending')
     // Non-breaking spaces keep each part on one line when the readout wraps on phones
-    return `Chorus\u00a0${position.chorus + 1}/${choruses}  Bar\u00a0${position.measure + 1}${extras ? `  ${extras}` : ''}`
+    const base = t('transport.playingReadout', { chorus: position.chorus + 1, total: choruses, bar: position.measure + 1 })
+    return `${base}${extras ? `  ${extras}` : ''}`
   })()
 
   return (
@@ -1106,7 +1121,7 @@ export default function App() {
       data-fullscreen={fullscreen ? 'true' : undefined}
     >
       <header className="topbar">
-        <a className="wordmark" href="/" aria-label="OpenStand home">
+        <a className="wordmark" href="/" aria-label={t('topbar.homeAria')}>
           <svg viewBox="0 0 32 32" aria-hidden="true">
             <path d="M6 4h20l-2 11H8z" />
             <path d="M5 15h22" />
@@ -1114,7 +1129,7 @@ export default function App() {
           </svg>
           <span className="wordmark-name">OpenStand</span>
         </a>
-        <span className="topbar-tag">Practice with a band in your browser</span>
+        <span className="topbar-tag">{t('topbar.tagline')}</span>
         <span className="topbar-spacer" />
         {!editing && (
           <>
@@ -1122,12 +1137,13 @@ export default function App() {
               className="topbar-button topbar-lab"
               aria-pressed={!!lab}
               onClick={() => (lab ? requestCloseLab() : openLab())}
-              title="Make your own style: edit the drums, bass and chords and hear them as you go"
+              title={t('topbar.styleLabTitle')}
             >
-              <span className="topbar-long">Style </span>lab
+              <span className="topbar-long">{t('topbar.styleLabPrefix')}</span>
+              {t('topbar.styleLabShort')}
             </button>
-            <button className="topbar-button" onClick={() => startEditing(tune)} title="Edit this chart">
-              Edit
+            <button className="topbar-button" onClick={() => startEditing(tune)} title={t('topbar.editTitle')}>
+              {t('topbar.edit')}
             </button>
             <AddToSetlist
               tuneId={tune.id}
@@ -1138,20 +1154,28 @@ export default function App() {
                 setlists.create(name, id)
               }}
             />
-            <Popover id="share" className="share" label="Share">
+            <Popover id="share" className="share" label={t('share.button')}>
               {(close) => (
                 <div className="share-panel">
                   <button className="share-option" onClick={() => void copy(() => shareUrl(baseChart), setShareState)}>
                     <span className="share-name">
-                      {shareState === 'copied' ? 'Link copied' : shareState === 'failed' ? 'Copy failed' : 'Copy OpenStand link'}
+                      {shareState === 'copied'
+                        ? t('share.linkCopied')
+                        : shareState === 'failed'
+                          ? t('share.copyFailed')
+                          : t('share.copyOpenStand')}
                     </span>
-                    <span className="share-desc">Opens this chart in OpenStand. Nothing is uploaded.</span>
+                    <span className="share-desc">{t('share.copyOpenStandDesc')}</span>
                   </button>
                   <button className="share-option" onClick={() => void copy(() => irealLink([baseChart]), setIrealState)}>
                     <span className="share-name">
-                      {irealState === 'copied' ? 'Link copied' : irealState === 'failed' ? 'Copy failed' : 'Copy iReal Pro link'}
+                      {irealState === 'copied'
+                        ? t('share.linkCopied')
+                        : irealState === 'failed'
+                          ? t('share.copyFailed')
+                          : t('share.copyIreal')}
                     </span>
-                    <span className="share-desc">An irealb:// link that opens in iReal Pro.</span>
+                    <span className="share-desc">{t('share.copyIrealDesc')}</span>
                   </button>
                   <button
                     className="share-option"
@@ -1163,10 +1187,10 @@ export default function App() {
                       close()
                     }}
                   >
-                    <span className="share-name">Download MIDI</span>
-                    <span className="share-desc">Bass, piano and drums on separate tracks, at the current tempo.</span>
+                    <span className="share-name">{t('share.downloadMidi')}</span>
+                    <span className="share-desc">{t('share.downloadMidiDesc')}</span>
                   </button>
-                  {AUDIO_EXPORT_OPTIONS.map(({ format, label, desc }) => (
+                  {AUDIO_EXPORT_OPTIONS.map(({ format, labelKey, descKey }) => (
                     <button
                       key={format}
                       className="share-option"
@@ -1189,8 +1213,8 @@ export default function App() {
                         )
                       }}
                     >
-                      <span className="share-name">{audioExportLabel(audioState, format, label)}</span>
-                      <span className="share-desc">{desc}</span>
+                      <span className="share-name">{audioExportLabel(audioState, format, t(labelKey), t)}</span>
+                      <span className="share-desc">{t(descKey)}</span>
                     </button>
                   ))}
                   <button
@@ -1200,8 +1224,8 @@ export default function App() {
                       close()
                     }}
                   >
-                    <span className="share-name">Download ChordPro</span>
-                    <span className="share-desc">A chord grid for songbook apps (OnSong, SongbookPro).</span>
+                    <span className="share-name">{t('share.downloadChordPro')}</span>
+                    <span className="share-desc">{t('share.downloadChordProDesc')}</span>
                   </button>
                   <button
                     className="share-option"
@@ -1210,8 +1234,8 @@ export default function App() {
                       close()
                     }}
                   >
-                    <span className="share-name">Download MusicXML</span>
-                    <span className="share-desc">Opens in MuseScore, Finale, Dorico and Sibelius.</span>
+                    <span className="share-name">{t('share.downloadMusicXml')}</span>
+                    <span className="share-desc">{t('share.downloadMusicXmlDesc')}</span>
                   </button>
                   <button
                     className="share-option"
@@ -1221,8 +1245,8 @@ export default function App() {
                       window.setTimeout(() => window.print(), 50)
                     }}
                   >
-                    <span className="share-name">Print or save as PDF</span>
-                    <span className="share-desc">The chart on a clean page, in the key you see.</span>
+                    <span className="share-name">{t('share.print')}</span>
+                    <span className="share-desc">{t('share.printDesc')}</span>
                   </button>
                   <button
                     className="share-option"
@@ -1231,20 +1255,20 @@ export default function App() {
                       close()
                     }}
                   >
-                    <span className="share-name">Save as file</span>
-                    <span className="share-desc">An OpenStand chart file you can open again or send to someone.</span>
+                    <span className="share-name">{t('share.saveFile')}</span>
+                    <span className="share-desc">{t('share.saveFileDesc')}</span>
                   </button>
                 </div>
               )}
             </Popover>
           </>
         )}
-        <div className="topbar-scale" role="group" aria-label="Chart size">
+        <div className="topbar-scale" role="group" aria-label={t('topbar.chartSizeAria')}>
           <button
             type="button"
             className="topbar-button topbar-scale-button"
-            aria-label="Smaller chart"
-            title={`Smaller chart (${chartScale}%)`}
+            aria-label={t('topbar.smallerChart')}
+            title={t('topbar.smallerChartTitle', { scale: chartScale })}
             disabled={chartScale <= CHART_SCALES[0]}
             onClick={() => setChartScale((s) => stepScale(s, -1))}
           >
@@ -1253,8 +1277,8 @@ export default function App() {
           <button
             type="button"
             className="topbar-button topbar-scale-button"
-            aria-label="Larger chart"
-            title={`Larger chart (${chartScale}%)`}
+            aria-label={t('topbar.largerChart')}
+            title={t('topbar.largerChartTitle', { scale: chartScale })}
             disabled={chartScale >= CHART_SCALES[CHART_SCALES.length - 1]}
             onClick={() => setChartScale((s) => stepScale(s, 1))}
           >
@@ -1264,8 +1288,8 @@ export default function App() {
         <button
           type="button"
           className="topbar-button topbar-fullscreen"
-          aria-label="Full screen"
-          title="Full screen (F)"
+          aria-label={t('topbar.fullscreen')}
+          title={t('topbar.fullscreenTitle')}
           disabled={editing}
           onClick={enterFullscreen}
         >
@@ -1280,9 +1304,11 @@ export default function App() {
           onChordNames={setChordNames}
           showLyrics={showLyrics}
           onShowLyrics={setShowLyrics}
+          lang={lang}
+          onLang={setLangState}
         />
         <button className="tunes-toggle" aria-expanded={libraryOpen} onClick={() => setLibraryOpen(!libraryOpen)}>
-          Tunes
+          {t('topbar.tunes')}
         </button>
         <a
           className="topbar-link topbar-whatsnew"
@@ -1290,7 +1316,7 @@ export default function App() {
           target="_blank"
           rel="noreferrer"
         >
-          What's new
+          {t('topbar.whatsNew')}
         </a>
         <a className="topbar-link" href="https://github.com/canbmaj7/openstand" target="_blank" rel="noreferrer" aria-label="GitHub">
           <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -1402,7 +1428,7 @@ export default function App() {
           onCopyBars={editor.copySelected}
           onPasteBars={editor.pasteAtSelection}
           onRegisterUncommitted={editor.registerUncommittedCheck}
-          saveLabel={draft.from && draft.from.source !== 'example' ? 'Save' : 'Save to My tunes'}
+          saveLabel={draft.from && draft.from.source !== 'example' ? t('editor.save') : t('editor.saveToMyTunes')}
           canDelete={!!draft.from && draft.from.source !== 'example'}
           onSave={() => void saveDraft()}
           onCancel={editor.close}
@@ -1477,14 +1503,20 @@ export default function App() {
         setlistStatus={
           setlists.activePosition
             ? `${setlists.activePosition.name} · ${setlists.activePosition.index + 1}/${setlists.activePosition.total}${
-                setlists.playThrough && setlists.shuffle ? ' · shuffle' : setlists.playThrough && setlists.repeat ? ' · repeat' : ''
+                setlists.playThrough && setlists.shuffle
+                  ? t('setlist.statusShuffle')
+                  : setlists.playThrough && setlists.repeat
+                    ? t('setlist.statusRepeat')
+                    : ''
               }`
             : null
         }
         notice={notice}
         styleId={styleId}
         extraStyles={[
-          ...(lab ? [{ id: LAB_STYLE, name: `${lab.name.trim() || 'My style'} (style lab)` }] : []),
+          ...(lab
+            ? [{ id: LAB_STYLE, name: t('styleLab.activeSuffix', { name: lab.name.trim() || t('styleLab.defaultName') }) }]
+            : []),
           ...myStyles.map((m) => ({ id: myStyleId(m), name: m.name })),
         ]}
         onStyle={(id) => {
@@ -1542,7 +1574,12 @@ export default function App() {
           onAudition={(c, scale) => void audition(c, scale)}
         />
         <Mixer
-          labels={{ bass: 'Bass', comp: compLabel(style.comp.program), drums: 'Drums', click: 'Click' }}
+          labels={{
+            bass: t('mixer.part.bass'),
+            comp: t(compLabelKey(style.comp.program)),
+            drums: t('mixer.part.drums'),
+            click: t('mixer.part.click'),
+          }}
           volumes={volumes}
           muted={muted}
           sounds={sounds}

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useT } from '../i18n'
 import type { Setlist } from '../music/setlist'
 import type { Tune } from '../music/songs'
 import { Popover } from './Popover'
@@ -12,6 +13,7 @@ interface AddToSetlistProps {
 }
 
 export function AddToSetlist({ tuneId, tunes, setlists, onAdd, onCreateAndAdd }: AddToSetlistProps) {
+  const t = useT()
   const [creating, setCreating] = useState(false)
   const [name, setName] = useState('')
   const tuneIds = useMemo(() => new Set(tunes.map((t) => t.id)), [tunes])
@@ -20,11 +22,12 @@ export function AddToSetlist({ tuneId, tunes, setlists, onAdd, onCreateAndAdd }:
     <Popover
       id="add-to-setlist"
       className="share add-to-setlist"
-      ariaLabel="Add to setlist"
-      title="Add current tune to a setlist"
+      ariaLabel={t('setlist.addAria')}
+      title={t('setlist.addTitle')}
       label={
         <>
-          <span className="topbar-long">Add to </span>setlist
+          <span className="topbar-long">{t('setlist.addPrefix')}</span>
+          {t('setlist.addShort')}
         </>
       }
       onOpenChange={(open) => {
@@ -51,7 +54,9 @@ export function AddToSetlist({ tuneId, tunes, setlists, onAdd, onCreateAndAdd }:
               >
                 <span className="share-name">{setlist.name}</span>
                 <span className="share-desc">
-                  {has ? 'Already in setlist' : `${count} ${count === 1 ? 'tune' : 'tunes'}`}
+                  {has
+                    ? t('setlist.alreadyIn')
+                    : t(count === 1 ? 'setlist.tuneCount.one' : 'setlist.tuneCount.other', { count })}
                 </span>
               </button>
             )
@@ -72,8 +77,8 @@ export function AddToSetlist({ tuneId, tunes, setlists, onAdd, onCreateAndAdd }:
               <input
                 type="text"
                 className="library-search"
-                aria-label="New setlist name"
-                placeholder="Setlist name"
+                aria-label={t('setlist.newNameAria')}
+                placeholder={t('setlist.namePlaceholder')}
                 value={name}
                 autoFocus
                 onChange={(e) => setName(e.target.value)}
@@ -86,7 +91,7 @@ export function AddToSetlist({ tuneId, tunes, setlists, onAdd, onCreateAndAdd }:
               />
               <div className="setlist-inline-actions">
                 <button type="submit" className="chip chip-primary" disabled={!name.trim()}>
-                  Create &amp; add
+                  {t('setlist.createAndAdd')}
                 </button>
                 <button
                   type="button"
@@ -96,13 +101,13 @@ export function AddToSetlist({ tuneId, tunes, setlists, onAdd, onCreateAndAdd }:
                     setName('')
                   }}
                 >
-                  Cancel
+                  {t('common.cancel')}
                 </button>
               </div>
             </form>
           ) : (
             <button type="button" className="share-option" onClick={() => setCreating(true)}>
-              <span className="share-name">New setlist…</span>
+              <span className="share-name">{t('setlist.newEllipsis')}</span>
             </button>
           )}
         </div>

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useT } from '../i18n'
 import { type BarChord, type Chart, type ChartBar, type TimeSignature } from '../music/chart'
 import { deleteBar, insertBar, timeAt, updateBar } from '../music/edit'
 import { barToInput, parseBarInput, preserveSmall } from '../music/notation'
@@ -36,20 +37,21 @@ function sameChords(a: BarChord[], b: BarChord[]): boolean {
 
 // Title and composer, written on the sheet itself
 export function EditorHeader({ chart, onChange }: { chart: Chart; onChange: (c: Chart) => void }) {
+  const t = useT()
   return (
     <header className="sheet-head sheet-head-edit">
       <span className="sheet-meta">({STYLES.find((s) => s.id === chart.style)?.name})</span>
       <input
         className="sheet-title sheet-input"
-        aria-label="Title"
-        placeholder="Title"
+        aria-label={t('editor.title')}
+        placeholder={t('editor.title')}
         value={chart.title}
         onChange={(e) => onChange({ ...chart, title: e.target.value })}
       />
       <input
         className="sheet-meta sheet-meta-right sheet-input"
-        aria-label="Composer"
-        placeholder="Composer"
+        aria-label={t('editor.composer')}
+        placeholder={t('editor.composer')}
         value={chart.composer ?? ''}
         onChange={(e) => onChange({ ...chart, composer: e.target.value || undefined })}
       />
@@ -102,6 +104,7 @@ export function Editor({
   onCancel,
   onDelete,
 }: EditorProps) {
+  const t = useT()
   const index = Math.min(selected, chart.bars.length - 1)
   const bar = chart.bars[index]
   const time = timeAt(chart, index)
@@ -179,21 +182,21 @@ export function Editor({
 
   const rangeLabel =
     selectionRange && selectionRange[0] !== selectionRange[1]
-      ? `Bars ${selectionRange[0] + 1}–${selectionRange[1] + 1}`
-      : `Bar ${index + 1}`
+      ? t('practice.barRange', { from: selectionRange[0] + 1, to: selectionRange[1] + 1 })
+      : t('practice.barSingle', { n: index + 1 })
 
   return (
-    <section className="editor" aria-label="Chart editor">
+    <section className="editor" aria-label={t('editor.aria')}>
       <div className="editor-row">
         <div className="editor-nav">
-          <button type="button" className="icon-button" aria-label="Previous bar" disabled={index === 0} onClick={() => go(index - 1)}>
+          <button type="button" className="icon-button" aria-label={t('editor.prevBarAria')} disabled={index === 0} onClick={() => go(index - 1)}>
             ‹
           </button>
           <span className="editor-barno">
             {rangeLabel}
             <span className="editor-of">/{chart.bars.length}</span>
           </span>
-          <button type="button" className="icon-button" aria-label="Next bar" onClick={() => go(index + 1)}>
+          <button type="button" className="icon-button" aria-label={t('editor.nextBarAria')} onClick={() => go(index + 1)}>
             ›
           </button>
         </div>
@@ -202,7 +205,7 @@ export function Editor({
             ref={inputRef}
             data-editor-chord-input="true"
             className={error ? 'editor-input editor-input-error' : 'editor-input'}
-            aria-label={`Chords in bar ${index + 1}`}
+            aria-label={t('editor.chordsInBarAria', { n: index + 1 })}
             aria-invalid={!!error}
             aria-describedby="editor-hint"
             autoComplete="off"
@@ -219,7 +222,7 @@ export function Editor({
             }}
           />
           <span id="editor-hint" className={error ? 'editor-hint editor-hint-error' : 'editor-hint'}>
-            {error || 'Enter: next bar · empty: hold the chord · NC: no chord · C:3 G7:1 sets beats'}
+            {error || t('editor.chordHint')}
           </span>
         </div>
         <div className="editor-buttons">
@@ -231,7 +234,7 @@ export function Editor({
               onSelect(index + 1)
             }}
           >
-            Insert bar
+            {t('editor.insertBar')}
           </button>
           <button
             type="button"
@@ -243,19 +246,19 @@ export function Editor({
               shownBar.current = -1
             }}
           >
-            Delete bar
+            {t('editor.deleteBar')}
           </button>
-          <button type="button" className="chip" aria-label="Copy bars" onClick={onCopyBars}>
-            Copy bars
+          <button type="button" className="chip" aria-label={t('editor.copyBars')} onClick={onCopyBars}>
+            {t('editor.copyBars')}
           </button>
-          <button type="button" className="chip" aria-label="Paste bars" disabled={!canPaste} onClick={onPasteBars}>
-            Paste bars
+          <button type="button" className="chip" aria-label={t('editor.pasteBars')} disabled={!canPaste} onClick={onPasteBars}>
+            {t('editor.pasteBars')}
           </button>
-          <button type="button" className="chip" aria-label="Undo" disabled={!canUndo} onClick={onUndo}>
-            Undo
+          <button type="button" className="chip" aria-label={t('common.undo')} disabled={!canUndo} onClick={onUndo}>
+            {t('common.undo')}
           </button>
-          <button type="button" className="chip" aria-label="Redo" disabled={!canRedo} onClick={onRedo}>
-            Redo
+          <button type="button" className="chip" aria-label={t('common.redo')} disabled={!canRedo} onClick={onRedo}>
+            {t('common.redo')}
           </button>
         </div>
       </div>

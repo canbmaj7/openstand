@@ -1,3 +1,4 @@
+import { useT } from '../i18n'
 import type { FretShape } from '../music/fretboard'
 
 const WHITE_PCS = [0, 2, 4, 5, 7, 9, 11] as const
@@ -20,6 +21,7 @@ export function PianoKeyboard({
   chordKeys: Set<number>
   scaleKeys: Set<number>
 }) {
+  const t = useT()
   const whites: { semi: number; x: number }[] = []
   const blacks: { semi: number; x: number }[] = []
   for (let oct = 0; oct < 2; oct++) {
@@ -28,7 +30,12 @@ export function PianoKeyboard({
   }
 
   return (
-    <svg className="chords-piano" viewBox="0 0 280 74" role="img" aria-label={`${label} on piano: ${toneNames.join(' ')}`}>
+    <svg
+      className="chords-piano"
+      viewBox="0 0 280 74"
+      role="img"
+      aria-label={t('chords.pianoAria', { chord: label, tones: toneNames.join(' ') })}
+    >
       {whites.map(({ semi, x }) => {
         const isChord = chordKeys.has(semi)
         const isScale = scaleKeys.has(semi)
@@ -73,23 +80,25 @@ export function FretDiagram({
   shape: FretShape
   position: number
 }) {
+  const t = useT()
   const strings = shape.frets.length
   const step = 14
   const left = 26 + ((6 - strings) * step) / 2
   const right = left + (strings - 1) * step
   const bassString = instrument === 'guitar' ? shape.frets.findIndex((f) => f !== null) : -1
   const fretsLabel = shape.frets.map((f) => f ?? 'x').join(' ')
+  const instrumentName = t(instrument === 'ukulele' ? 'chords.instrument.ukulele' : 'chords.instrument.guitar')
 
   return (
     <svg
       className="chords-guitar"
       viewBox="0 0 116 108"
       role="img"
-      aria-label={`${label} on ${instrument}, position ${position}: ${fretsLabel}`}
+      aria-label={t('chords.fretAria', { chord: label, instrument: instrumentName, position, frets: fretsLabel })}
     >
       {shape.baseFret > 1 && (
         <text x={left - 6} y={33} textAnchor="end" className="guitar-fret-num">
-          {shape.baseFret}fr
+          {t('chords.fretNum', { fret: shape.baseFret })}
         </text>
       )}
       {[1, 2, 3, 4].map((row) => (
