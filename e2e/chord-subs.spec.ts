@@ -60,15 +60,15 @@ test('chord substitutions render above the chord, enable in Practice, and play c
   await expect(practiceBtn).toHaveClass(/band-toggle-active/)
   await expect(page.locator('.chord-sub-active')).toHaveCount(0)
 
-  // Random choices for the upcoming chorus are known before their chords play.
-  await subsSelect.selectOption('random')
-  await useNextSubstitutionSeed(page, 0)
-
   // Preference persists across reload
   await page.reload()
   await expect(page.locator('[aria-label$="chord chart"]').first()).toHaveAttribute('aria-label', /Jazz Blues/)
   await page.getByRole('button', { name: 'Practice' }).click()
   await expect(page.getByLabel('Substitutions')).toHaveValue('alternate')
+
+  // Random choices for the upcoming chorus are known before their chords play.
+  await subsSelect.selectOption('random')
+  await useNextSubstitutionSeed(page, 0)
 
   await page.getByRole('button', { name: 'Play' }).click()
   await expect(page.getByRole('button', { name: 'Stop' })).toBeVisible()
