@@ -2,29 +2,27 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 
 const tapButton = (page: Page) => page.getByRole('button', { name: /Tap tempo/ })
 
+// Taps on a fake clock: the time between taps is exact, however busy the machine running the test is
 async function paceClicks(button: Locator, count: number, intervalMs: number) {
-  await button.click()
-  const start = Date.now()
-  for (let i = 1; i < count; i++) {
-    const wait = start + i * intervalMs - Date.now()
-    if (wait > 0) await button.page().waitForTimeout(wait)
+  for (let i = 0; i < count; i++) {
+    if (i > 0) await button.page().clock.runFor(intervalMs)
     await button.click()
   }
 }
 
 async function paceKeys(page: Page, keys: string[], intervalMs: number) {
-  await page.keyboard.press(keys[0])
-  const start = Date.now()
-  for (let i = 1; i < keys.length; i++) {
-    const wait = start + i * intervalMs - Date.now()
-    if (wait > 0) await page.waitForTimeout(wait)
+  for (let i = 0; i < keys.length; i++) {
+    if (i > 0) await page.clock.runFor(intervalMs)
     await page.keyboard.press(keys[i])
   }
 }
 
 test.beforeEach(async ({ page }) => {
+  await page.clock.install()
   await page.goto('/')
   await expect(page.locator('[aria-label$="chord chart"]').first()).toBeVisible()
+  // The installed clock still runs with real time; stop it, so only runFor() moves it
+  await page.clock.pauseAt(Date.now() + 5000)
 })
 
 test('tapping the tempo button 4 times sets the tempo from the tap interval', async ({ page }) => {
@@ -35,10 +33,8 @@ test('tapping the tempo button 4 times sets the tempo from the tap interval', as
 
   await paceClicks(button, 4, 400)
 
-  const bpm = Number(await button.textContent())
-  expect(bpm).toBeGreaterThanOrEqual(140)
-  expect(bpm).toBeLessThanOrEqual(160)
-  await expect(button).toHaveAttribute('aria-label', `Tap tempo, ${bpm} BPM`)
+  await expect(button).toHaveText('150')
+  await expect(button).toHaveAttribute('aria-label', 'Tap tempo, 150 BPM')
 })
 
 test('pressing T sets tap tempo outside text inputs and ignores typing in inputs', async ({ page }) => {
@@ -47,15 +43,13 @@ test('pressing T sets tap tempo outside text inputs and ignores typing in inputs
 
   await paceKeys(page, ['t', 'T', 't', 'T'], 500)
 
-  const tappedBpm = Number(await button.textContent())
-  expect(tappedBpm).toBeGreaterThanOrEqual(110)
-  expect(tappedBpm).toBeLessThanOrEqual(130)
+  await expect(button).toHaveText('120')
 
   // Typing "t" inside the search input must not trigger tap tempo
   const search = page.getByLabel('Search tunes')
   await search.focus()
   await paceKeys(page, ['t', 't', 't', 't'], 350)
-  await expect(button).toHaveText(String(tappedBpm))
+  await expect(button).toHaveText('120')
 })
 
 test('tap tempo button fits without horizontal overflow at 1366, 1280 and 390 px', async ({ page }) => {
