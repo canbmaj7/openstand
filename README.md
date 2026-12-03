@@ -114,7 +114,7 @@ soundbank-src/  Full GeneralUser GS bank the app's sound bank is built from
 tests/          Unit tests
 ```
 
-The engine (`src/engine`, `src/music`, `src/styles`, `src/formats`) does not touch the DOM, so it can be split into its own package for other projects.
+The engine (`src/engine`, `src/music`, `src/styles`, `src/formats`) does not touch the DOM. It is published on npm as [`@openstand/engine`](https://www.npmjs.com/package/@openstand/engine) (MPL-2.0) for other projects: `npm install @openstand/engine`, see [its README](packages/engine/README.md).
 
 ### Use the engine in your own project
 
