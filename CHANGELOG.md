@@ -5,6 +5,9 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 
 ## Unreleased
 
+#### Added
+- `@openstand/engine` also reads and writes ChordPro and MusicXML (`parseChordPro`, `chartToMusicXml`, `parseMusicXml`, `mxlToXml`); its README lists the styles from `STYLES`.
+
 ## 0.3.0 — 2026-12-02
 
 #### Added

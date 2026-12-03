@@ -35,23 +35,15 @@ writeFileSync('tune.mid', midi)
 | `chartFromMeasures(meta, measures)` | Builds a `Chart` from per-bar chord lists |
 | `parseIrealLinks(input)` / `irealLink(charts, playlist?)` | Parse and write `irealb://` and `irealbook://` links |
 | `parseChartFile(json)` / `chartToFile(chart)` / `validateChart(data)` | Read, serialize, and validate `.openstand.json` charts |
-| `chartToChordPro(chart, transpose?)` | Export a chart as a ChordPro chord grid |
+| `chartToChordPro(chart, transpose?)` / `parseChordPro(text)` | Write a chart as a ChordPro chord grid (with lyrics); read a ChordPro song (grid or chords over lyrics) |
+| `chartToMusicXml(chart)` / `parseMusicXml(xml)` | Write a chart as a MusicXML lead sheet; read the chord symbols, repeats, time signatures and lyrics of a MusicXML score |
+| `mxlToXml(bytes)` | Unzip a compressed `.mxl` score to MusicXML text (needs `DecompressionStream`: Node 22+ or a browser) |
 | `STYLES` / `getStyle(id)` | Built-in style list and lookup by style ID |
 | `parseChord` / `transposeChord` / `chordTones` / `chordLabel` | Chord symbol parsing, transposition, and voicing helpers |
 
 ## Style IDs
 
-- `medium-swing`
-- `up-tempo-swing`
-- `ballad`
-- `jazz-waltz`
-- `bossa-nova`
-- `samba`
-- `afro-cuban`
-- `pop-rock`
-- `funk`
-- `shuffle`
-- `reggae`
+`STYLES` lists every built-in style with its `id` and name (36 styles, from `medium-swing`, `bossa-nova` and `funk` to `aksak`, `second-line` and `bachata`). Pass the `id` as `style`.
 
 ## License
 
