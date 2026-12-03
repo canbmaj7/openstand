@@ -29,6 +29,10 @@ describe('chord substitutions', () => {
 
     const first = shouldUseSubstitution('random', 3, 7, 1)
     expect(shouldUseSubstitution('random', 3, 7, 1)).toBe(first)
+
+    const seedA = [7, 9, 11].map((measure) => shouldUseSubstitution('random', 0, measure, 0, 3))
+    const seedB = [7, 9, 11].map((measure) => shouldUseSubstitution('random', 0, measure, 0, 4))
+    expect(seedA).not.toEqual(seedB)
   })
 
   test('notation parses and formats C7(Gb7) with optional beat lengths', () => {

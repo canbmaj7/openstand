@@ -17,18 +17,23 @@ export interface PracticeSettings {
 
 export const NO_PRACTICE: PracticeSettings = { loop: null, keyStep: 0, keyEvery: 1, ramp: 0, rampEvery: 1, subs: 'off', countIn: 'auto' }
 
-export function practiceOptions(settings: PracticeSettings): PracticeOptions {
+export function practiceOptions(settings: PracticeSettings, substitutionSeed?: number): PracticeOptions {
   return {
     loop: settings.loop,
     keyStep: settings.keyStep,
     ...(settings.randomKeys ? { randomKeys: settings.randomKeys } : {}),
     ...(settings.keyEvery > 1 ? { keyEvery: settings.keyEvery } : {}),
     subs: settings.subs,
+    ...(substitutionSeed !== undefined ? { substitutionSeed } : {}),
     countIn: settings.countIn,
   }
 }
 
 export function newRandomKeySeed(): number {
+  return Math.floor(Math.random() * 0x7fffffff)
+}
+
+export function newSubstitutionSeed(): number {
   return Math.floor(Math.random() * 0x7fffffff)
 }
 
