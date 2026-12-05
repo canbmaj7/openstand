@@ -9,16 +9,10 @@ test('Hide chords = All hides all chords while playing, restores them on stop, a
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(String(e)))
 
-  const practiceBtn = page.getByRole('button', { name: 'Practice' })
-  await practiceBtn.click()
   const hideSelect = page.getByLabel('Hide chords')
   await expect(hideSelect).toHaveValue('off')
   await hideSelect.selectOption('all')
   await expect(hideSelect).toHaveValue('all')
-  await expect(practiceBtn).toHaveClass(/band-toggle-active/)
-
-  // Close Practice popover before playback assertions
-  await practiceBtn.click()
 
   const playBtn = page.getByRole('button', { name: 'Play', exact: true })
   await expect(playBtn).toBeEnabled({ timeout: 20_000 })
@@ -44,7 +38,6 @@ test('Hide chords = All hides all chords while playing, restores them on stop, a
   // Setting persists after page reload
   await page.reload()
   await expect(page.getByRole('img', { name: /chord chart$/ }).or(page.locator('[aria-label$="chord chart"]')).first()).toBeVisible()
-  await page.getByRole('button', { name: 'Practice' }).click()
   await expect(page.getByLabel('Hide chords')).toHaveValue('all')
 
   expect(errors).toEqual([])

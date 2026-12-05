@@ -8,8 +8,10 @@ import App from './App.tsx'
 import { startAppUpdates } from './appUpdates'
 import { startErrorReports } from './errorReports'
 import { ErrorBoundary } from './ui/ErrorBoundary'
+import { applyTheme, loadAccent, loadTheme } from './ui/themeSetting'
 import { UpdateBanner } from './ui/UpdateBanner'
 
+applyTheme(loadTheme(), loadAccent())
 startErrorReports()
 startAppUpdates()
 

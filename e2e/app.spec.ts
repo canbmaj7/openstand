@@ -36,20 +36,20 @@ test('a tune plays and the bar counter moves', async ({ page }) => {
 })
 
 test('Space toggles playback after a pointer click but keeps keyboard button activation', async ({ page }) => {
-  const chordDisplay = page.getByRole('button', { name: 'Chord names and font' })
+  const shareButton = page.getByRole('button', { name: 'Share' })
 
-  await chordDisplay.focus()
-  await chordDisplay.press('Space')
-  await expect(chordDisplay).toHaveAttribute('aria-expanded', 'true')
+  await shareButton.focus()
+  await shareButton.press('Space')
+  await expect(shareButton).toHaveAttribute('aria-expanded', 'true')
   await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible()
-  await chordDisplay.press('Space')
-  await expect(chordDisplay).toHaveAttribute('aria-expanded', 'false')
+  await shareButton.press('Space')
+  await expect(shareButton).toHaveAttribute('aria-expanded', 'false')
 
-  await chordDisplay.click()
-  await expect(chordDisplay).toHaveAttribute('aria-expanded', 'true')
-  await chordDisplay.press('Space')
+  await shareButton.click()
+  await expect(shareButton).toHaveAttribute('aria-expanded', 'true')
+  await shareButton.press('Space')
   await expect(page.getByRole('button', { name: 'Stop' })).toBeVisible()
-  await expect(chordDisplay).toHaveAttribute('aria-expanded', 'true')
+  await expect(shareButton).toHaveAttribute('aria-expanded', 'true')
   await page.keyboard.press('Space')
   await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible()
 })
@@ -251,7 +251,6 @@ test('on a phone nothing scrolls sideways', async ({ page }) => {
 
 test('the mixer has a master volume that is kept, and a level meter that moves', async ({ page }) => {
   await play(page)
-  await page.getByRole('button', { name: /Mixer/ }).click()
   const master = page.getByRole('slider', { name: 'Master volume' })
   await expect(master).toHaveValue('100')
   // The meter's level bar rises while the band plays
@@ -260,7 +259,6 @@ test('the mixer has a master volume that is kept, and a level meter that moves',
   await master.fill('80')
   await stop(page)
   await page.reload()
-  await page.getByRole('button', { name: /Mixer/ }).click()
   await expect(page.getByRole('slider', { name: 'Master volume' })).toHaveValue('80')
 })
 

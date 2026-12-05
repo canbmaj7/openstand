@@ -1,36 +1,11 @@
 import type { CountInMode, SubMode } from '../engine/timeline'
-import { useT, type TranslationKey } from '../i18n'
+import { useT } from '../i18n'
 import type { Chart } from '../music/chart'
 import { parseHideChords, type HideChords } from '../music/hideChords'
 import { KEY_STEPS, newRandomKeySeed, parseCountIn, RAMP_INTERVALS, sections, type PracticeSettings } from '../music/practice'
-import { closestSwingFeel, SWING_FEELS, swingRatioForId, type SwingFeelId } from '../music/swingFeel'
+import { closestSwingFeel, SWING_FEELS, swingRatioForId } from '../music/swingFeel'
 import { Popover } from './Popover'
-
-const KEY_STEP_KEYS: Record<string | number, TranslationKey> = {
-  0: 'practice.keyStep.0',
-  5: 'practice.keyStep.5',
-  7: 'practice.keyStep.7',
-  1: 'practice.keyStep.1',
-  11: 'practice.keyStep.11',
-  2: 'practice.keyStep.2',
-  3: 'practice.keyStep.3',
-  4: 'practice.keyStep.4',
-  random: 'practice.keyStep.random',
-}
-
-const INTERVAL_KEYS: Record<number, TranslationKey> = {
-  1: 'practice.interval.1',
-  2: 'practice.interval.2',
-  3: 'practice.interval.3',
-  4: 'practice.interval.4',
-}
-
-const SWING_FEEL_KEYS: Record<SwingFeelId, TranslationKey> = {
-  straight: 'practice.swing.straight',
-  light: 'practice.swing.light',
-  medium: 'practice.swing.medium',
-  heavy: 'practice.swing.heavy',
-}
+import { INTERVAL_KEYS, KEY_STEP_KEYS, SWING_FEEL_KEYS } from './practiceLabels'
 
 interface PracticeProps {
   chart: Chart

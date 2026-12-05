@@ -11,6 +11,9 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 - Interface languages: English (the default) and Turkish (Türkçe), chosen from the language menu (globe) in the top bar, or in the Aa menu on phones, and remembered. The app always opens in English until you pick another language. Chord symbols, style names and tune titles stay as they are. New languages are one file each (see CONTRIBUTING).
 - `@openstand/engine` also reads and writes ChordPro and MusicXML (`parseChordPro`, `chartToMusicXml`, `parseMusicXml`, `mxlToXml`); its README lists the styles from `STYLES`.
 
+#### Changed
+- New look: a dark **Stage** theme and the light **Paper** theme (System, Stage or Paper, plus an accent colour, in Settings). On wide screens the player moved to a panel on the right: play, tempo, choruses and key, style, mixer with Substitutions, practice rows and Chords & scales. Less-used preferences (chart size, chord font and names, lyrics, reads in, swing, count-in, click, sounds, tuning, Bluetooth sync, language) are in the new Settings screen (the sliders icon in the top bar). Nothing was removed; on phones the bottom bar stays for now.
+
 #### Fixed
 - Practice > Substitutions is remembered after a reload, like Count-in. Thanks @zerotraceme. [#180, #181]
 - The mixer saves a setting only when it changes. Before, the sound engine becoming ready saved them all again, which could put back an older value over one changed in another tab.

@@ -82,10 +82,8 @@ test('practice ramp and key cycle do not overwrite saved tempo or key, and lab s
   await page.getByRole('button', { name: 'Faster' }).click()
   await expect(tempoValue(page)).toHaveText('145')
 
-  await page.getByRole('button', { name: 'Practice' }).click()
   await page.getByRole('button', { name: 'More', exact: true }).click()
   await page.getByLabel('Keys').selectOption('5')
-  await page.getByRole('button', { name: 'Practice' }).click()
 
   await page.getByRole('button', { name: 'Play', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Stop' })).toBeVisible()
@@ -106,9 +104,6 @@ test('random keys sets at least 12 choruses and speed-up interval select changes
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(String(e)))
 
-  const practiceBtn = page.getByRole('button', { name: 'Practice' })
-  await practiceBtn.click()
-
   const rampInterval = page.getByLabel('Speed up interval')
   await expect(rampInterval).toBeVisible()
   await expect(rampInterval).toBeDisabled()
@@ -122,7 +117,6 @@ test('random keys sets at least 12 choruses and speed-up interval select changes
 
   await page.getByLabel('Keys').selectOption('random')
   await expect(page.getByLabel('Keys')).toHaveValue('random')
-  await expect(practiceBtn).toHaveClass(/band-toggle-active/)
   await expect(chorusesValue(page)).toHaveText('12')
 
   await page.getByRole('button', { name: 'Play', exact: true }).click()

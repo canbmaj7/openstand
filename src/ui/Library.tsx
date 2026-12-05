@@ -18,6 +18,9 @@ interface LibraryProps {
   disabled?: boolean // while a chart is being edited
   onRemovePlaylist: (playlist: string) => void
   setlists: Omit<SetlistsProps, 'tunes' | 'selectedId' | 'styleOverrides' | 'styleNames'>
+  query?: string
+  onQueryChange?: (q: string) => void
+  hideSearch?: boolean
 }
 
 const ALL = ''
@@ -42,10 +45,26 @@ function saveTuneSort(sort: TuneSort): void {
   }
 }
 
-export function Library({ tunes, selectedId, styleOverrides, styleNames, onSelect, onImport, onNew, disabled, onRemovePlaylist, setlists }: LibraryProps) {
+export function Library({
+  tunes,
+  selectedId,
+  styleOverrides,
+  styleNames,
+  onSelect,
+  onImport,
+  onNew,
+  disabled,
+  onRemovePlaylist,
+  setlists,
+  query: controlledQuery,
+  onQueryChange,
+  hideSearch = false,
+}: LibraryProps) {
   const t = useT()
   const [tab, setTab] = useState<'tunes' | 'setlists'>('tunes')
-  const [query, setQuery] = useState('')
+  const [uncontrolledQuery, setUncontrolledQuery] = useState('')
+  const query = controlledQuery ?? uncontrolledQuery
+  const setQuery = onQueryChange ?? setUncontrolledQuery
   const [playlist, setPlaylist] = useState(ALL)
   const [sort, setSort] = useState<TuneSort>(loadTuneSort)
   const [confirming, setConfirming] = useState(false)
@@ -90,7 +109,7 @@ export function Library({ tunes, selectedId, styleOverrides, styleNames, onSelec
         </button>
       </div>
 
-      {tab === 'setlists' ? (
+      {tab === 'setlists' && !query.trim() ? (
         <Setlists
           {...setlists}
           tunes={tunes}
@@ -114,14 +133,16 @@ export function Library({ tunes, selectedId, styleOverrides, styleNames, onSelec
         </span>
       </div>
 
-      <input
-        className="library-search"
-        type="search"
-        placeholder={t('library.searchPlaceholder')}
-        aria-label={t('library.searchAria')}
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-      />
+      {!hideSearch && (
+        <input
+          className="library-search"
+          type="search"
+          placeholder={t('library.searchPlaceholder')}
+          aria-label={t('library.searchAria')}
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+      )}
 
       <label className="library-filter">
         <span className="label">{t('library.sort')}</span>

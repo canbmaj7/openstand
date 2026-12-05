@@ -4,6 +4,16 @@ const smaller = (page: Page) => page.getByRole('button', { name: 'Smaller chart'
 const larger = (page: Page) => page.getByRole('button', { name: 'Larger chart' })
 const firstChord = (page: Page) => page.locator('.chord:not(.chord-nc)').first()
 
+async function openSettings(page: Page) {
+  await page.getByRole('button', { name: 'Settings' }).click()
+  await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible()
+}
+
+async function closeSettings(page: Page) {
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog', { name: 'Settings' })).not.toBeVisible()
+}
+
 // Bars grow with the chart size at every step; chords grow only as far as the bar has room
 const firstBar = (page: Page) => page.locator('.bar').first()
 const barMinHeight = (page: Page) => firstBar(page).evaluate((el) => parseFloat(getComputedStyle(el).minHeight))
@@ -20,15 +30,17 @@ test.beforeEach(async ({ page }) => {
 })
 
 test('chart size grows with A+, persists across reload, shrinks with A−, and disables at bounds', async ({ page }) => {
+  const baseHeight = await chordBoxHeight(page)
+
+  await openSettings(page)
   await expect(smaller(page)).toHaveAttribute('title', /100%/)
   await expect(larger(page)).toHaveAttribute('title', /100%/)
-
-  const baseHeight = await chordBoxHeight(page)
 
   // Grow twice: 100% -> 115% -> 130%
   await larger(page).click()
   await larger(page).click()
   await expect(larger(page)).toHaveAttribute('title', /130%/)
+  await closeSettings(page)
 
   const grownHeight = await chordBoxHeight(page)
   expect(grownHeight).toBeGreaterThan(baseHeight)
@@ -36,15 +48,18 @@ test('chart size grows with A+, persists across reload, shrinks with A−, and d
   // Persists after reload
   await page.reload()
   await expect(firstChord(page)).toBeVisible()
-  await expect(larger(page)).toHaveAttribute('title', /130%/)
   expect(await chordBoxHeight(page)).toBeCloseTo(grownHeight, 0)
+  await openSettings(page)
+  await expect(larger(page)).toHaveAttribute('title', /130%/)
 
   // Shrink with A−: 130% -> 115% -> 100% -> 85%
   await smaller(page).click()
   await expect(smaller(page)).toHaveAttribute('title', /115%/)
+  await closeSettings(page)
   const shrunkHeight = await chordBoxHeight(page)
   expect(shrunkHeight).toBeLessThan(grownHeight)
 
+  await openSettings(page)
   await smaller(page).click()
   await smaller(page).click()
   await expect(smaller(page)).toHaveAttribute('title', /85%/)
@@ -59,29 +74,32 @@ test('chart size grows with A+, persists across reload, shrinks with A−, and d
   await expect(larger(page)).toHaveAttribute('title', /150%/)
   await expect(larger(page)).toBeDisabled()
   await expect(smaller(page)).toBeEnabled()
+  await closeSettings(page)
 })
 
 test('keyboard shortcuts - and =/+ adjust chart size except in text inputs', async ({ page }) => {
   const search = page.getByLabel('Search tunes')
   await search.focus()
   await page.keyboard.press('=')
-  await expect(larger(page)).toHaveAttribute('title', /100%/)
+  await expect(page.locator('.sheet')).toHaveAttribute('style', /--chart-scale:\s*1;/)
   await search.blur()
 
   await page.keyboard.press('=')
-  await expect(larger(page)).toHaveAttribute('title', /115%/)
+  await expect(page.locator('.sheet')).toHaveAttribute('style', /--chart-scale:\s*1\.15/)
   await page.keyboard.press('+')
-  await expect(larger(page)).toHaveAttribute('title', /130%/)
+  await expect(page.locator('.sheet')).toHaveAttribute('style', /--chart-scale:\s*1\.3/)
   await page.keyboard.press('-')
-  await expect(smaller(page)).toHaveAttribute('title', /115%/)
+  await expect(page.locator('.sheet')).toHaveAttribute('style', /--chart-scale:\s*1\.15/)
 })
 
 test('print caps chart scale at 115% while preserving smaller scales', async ({ page }) => {
   // Set scale to 150%
+  await openSettings(page)
   await larger(page).click()
   await larger(page).click()
   await larger(page).click()
   await expect(larger(page)).toHaveAttribute('title', /150%/)
+  await closeSettings(page)
 
   const screenSize150 = await barMinHeight(page)
 
@@ -91,27 +109,33 @@ test('print caps chart scale at 115% while preserving smaller scales', async ({ 
 
   // Compare against 115% in print: should match 115%
   await page.emulateMedia({ media: 'screen' })
+  await openSettings(page)
   await smaller(page).click()
   await smaller(page).click()
   await expect(larger(page)).toHaveAttribute('title', /115%/)
+  await closeSettings(page)
   await page.emulateMedia({ media: 'print' })
   const printSizeAt115 = await barMinHeight(page)
   expect(printSizeAt150).toBeCloseTo(printSizeAt115, 1)
 
   // Compare against 85% in print: should keep 85%
   await page.emulateMedia({ media: 'screen' })
+  await openSettings(page)
   await smaller(page).click()
   await smaller(page).click()
   await expect(smaller(page)).toHaveAttribute('title', /85%/)
+  await closeSettings(page)
   await page.emulateMedia({ media: 'print' })
   const printSizeAt85 = await barMinHeight(page)
   expect(printSizeAt85).toBeLessThan(printSizeAt115)
 })
 
 test('scale works with editor open and during playback', async ({ page }) => {
+  await openSettings(page)
   await larger(page).click()
   await larger(page).click()
   await expect(larger(page)).toHaveAttribute('title', /130%/)
+  await closeSettings(page)
 
   await page.getByRole('button', { name: 'Edit', exact: true }).click()
   await expect(page.getByRole('region', { name: 'Chart editor' })).toBeVisible()

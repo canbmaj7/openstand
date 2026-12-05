@@ -24,19 +24,24 @@ test('lyrics typed in the editor show under the bar and can be hidden from the A
   await page.getByRole('button', { name: 'Save to My tunes' }).click()
   await expect(lyric).toHaveText('Practice the guide tones')
 
-  // Hide from the Aa menu; the choice is kept after a reload
-  await page.getByRole('button', { name: 'Chord names and font' }).click()
-  const popover = page.locator('#chord-display')
-  await popover.getByRole('group', { name: 'Lyrics' }).getByRole('button', { name: 'Hide' }).click()
+  // Hide from Settings; the choice is kept after a reload
+  await page.getByRole('button', { name: 'Settings' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Settings' })
+  const lyricsSwitch = dialog.getByRole('switch', { name: 'Lyrics' })
+  await expect(lyricsSwitch).toHaveAttribute('aria-checked', 'true')
+  await lyricsSwitch.click()
+  await expect(lyricsSwitch).toHaveAttribute('aria-checked', 'false')
+  await page.keyboard.press('Escape')
   await expect(page.locator('.bar-lyrics')).toHaveCount(0)
   await expect(sheet).not.toHaveClass(/sheet-lyrics/)
-  await page.keyboard.press('Escape')
 
   await page.reload()
   await expect(sheet).toBeVisible()
   await expect(page.locator('.bar-lyrics')).toHaveCount(0)
-  await page.getByRole('button', { name: 'Chord names and font' }).click()
-  await popover.getByRole('group', { name: 'Lyrics' }).getByRole('button', { name: 'Show' }).click()
+  await page.getByRole('button', { name: 'Settings' }).click()
+  await expect(dialog.getByRole('switch', { name: 'Lyrics' })).toHaveAttribute('aria-checked', 'false')
+  await dialog.getByRole('switch', { name: 'Lyrics' }).click()
+  await page.keyboard.press('Escape')
   await expect(lyric).toHaveText('Practice the guide tones')
 
   expect(errors).toEqual([])

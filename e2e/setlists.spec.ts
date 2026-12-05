@@ -106,9 +106,9 @@ test('play-through persists and advances to the next tune when the first finishe
   await page.locator('.setlist-row').nth(0).locator('.setlist-tune').click()
   await expect(page.locator('[aria-label$="chord chart"]').first()).toHaveAttribute('aria-label', /Rhythm Changes/)
 
-  await page.getByRole('button', { name: 'Practice' }).click()
+  await page.getByRole('button', { name: 'Settings' }).click()
   await page.getByLabel('Count-in').selectOption('off')
-  await page.getByRole('button', { name: 'Practice' }).click()
+  await page.keyboard.press('Escape')
 
   const fewer = page.getByRole('button', { name: 'Fewer choruses' })
   await fewer.click()

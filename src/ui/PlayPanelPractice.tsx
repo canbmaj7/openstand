@@ -1,0 +1,189 @@
+import { useT } from '../i18n'
+import type { Chart } from '../music/chart'
+import { parseHideChords, type HideChords } from '../music/hideChords'
+import { KEY_STEPS, newRandomKeySeed, RAMP_INTERVALS, sections, type PracticeSettings } from '../music/practice'
+import { INTERVAL_KEYS, KEY_STEP_KEYS } from './practiceLabels'
+import type { ModeOption } from './Transport'
+
+interface PlayPanelPracticeProps {
+  chart: Chart
+  practice: PracticeSettings
+  onPracticeChange: (next: PracticeSettings) => void
+  onPickLoop: () => void
+  hideChords: HideChords
+  onHideChords: (mode: HideChords) => void
+  mode: ModeOption
+  originalMinor?: boolean
+  onMode: (mode: ModeOption) => void
+}
+
+export function PlayPanelPractice({
+  chart,
+  practice,
+  onPracticeChange,
+  onPickLoop,
+  hideChords,
+  onHideChords,
+  mode,
+  originalMinor,
+  onMode,
+}: PlayPanelPracticeProps) {
+  const t = useT()
+  const marks = sections(chart)
+  const barRange = ([a, b]: [number, number]) =>
+    a === b ? t('practice.barSingle', { n: a + 1 }) : t('practice.barRange', { from: a + 1, to: b + 1 })
+  const sectionLabel = (name: string) =>
+    name === 'Intro' ? t('chart.section.intro') : name === 'Verse' ? t('chart.section.verse') : name
+
+  return (
+    <div className="panel-practice">
+      <div className="prow">
+        <span className="prow-label" id="ramp-label">
+          {t('practice.speedUp')}
+        </span>
+        <div className="prow-controls" role="group" aria-labelledby="ramp-label">
+          <button
+            type="button"
+            className="prow-step"
+            aria-label={t('practice.less')}
+            disabled={practice.ramp <= 0}
+            onClick={() => onPracticeChange({ ...practice, ramp: practice.ramp - 2 })}
+          >
+            −
+          </button>
+          <output className={practice.ramp > 0 ? 'prow-val prow-val-on' : 'prow-val'}>
+            +{practice.ramp} {t('practice.bpmUnit')}
+          </output>
+          <button
+            type="button"
+            className="prow-step"
+            aria-label={t('practice.more')}
+            disabled={practice.ramp >= 20}
+            onClick={() => onPracticeChange({ ...practice, ramp: practice.ramp + 2 })}
+          >
+            +
+          </button>
+          <select
+            className="prow-select"
+            aria-label={t('practice.speedUpIntervalAria')}
+            disabled={practice.ramp === 0}
+            value={practice.rampEvery}
+            onChange={(e) => onPracticeChange({ ...practice, rampEvery: Number(e.target.value) })}
+          >
+            {RAMP_INTERVALS.map((r) => (
+              <option key={r.every} value={r.every}>
+                {t(INTERVAL_KEYS[r.every])}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <div className="prow">
+        <label className="prow-label" htmlFor="panel-keys">
+          {t('practice.keys')}
+        </label>
+        <div className="prow-controls">
+          <select
+            id="panel-keys"
+            className={practice.keyStep !== 0 || practice.randomKeys ? 'prow-select prow-select-on' : 'prow-select'}
+            value={practice.randomKeys ? 'random' : String(practice.keyStep)}
+            onChange={(e) => {
+              if (e.target.value === 'random') {
+                onPracticeChange({ ...practice, keyStep: 0, randomKeys: { seed: newRandomKeySeed() } })
+              } else {
+                onPracticeChange({ ...practice, keyStep: Number(e.target.value), randomKeys: undefined })
+              }
+            }}
+          >
+            {KEY_STEPS.map((k) => (
+              <option key={k.step} value={String(k.step)}>
+                {t(KEY_STEP_KEYS[k.step])}
+              </option>
+            ))}
+          </select>
+          <select
+            className="prow-select"
+            aria-label={t('practice.keyIntervalAria')}
+            disabled={practice.keyStep === 0 && !practice.randomKeys}
+            value={practice.keyEvery}
+            onChange={(e) => onPracticeChange({ ...practice, keyEvery: Number(e.target.value) })}
+          >
+            {RAMP_INTERVALS.map((r) => (
+              <option key={r.every} value={r.every}>
+                {t(INTERVAL_KEYS[r.every])}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <div className="prow">
+        <span className="prow-label">{t('practice.loop')}</span>
+        <div className="prow-controls">
+          {practice.loop ? (
+            <>
+              <span className="prow-val prow-val-on">{barRange(practice.loop)}</span>
+              <button type="button" className="panel-text-btn" onClick={() => onPracticeChange({ ...practice, loop: null })}>
+                {t('practice.clear')}
+              </button>
+            </>
+          ) : (
+            <span className="prow-val">{t('practice.wholeTune')}</span>
+          )}
+          <button type="button" className="panel-text-btn" onClick={onPickLoop}>
+            {t('practice.chooseBars')}
+          </button>
+        </div>
+      </div>
+      {marks.length > 1 && (
+        <div className="prow-sections">
+          {marks.map((s) => {
+            const on = practice.loop?.[0] === s.from && practice.loop?.[1] === s.to
+            return (
+              <button
+                key={s.from}
+                type="button"
+                className="chip"
+                aria-pressed={on}
+                title={barRange([s.from, s.to])}
+                onClick={() => onPracticeChange({ ...practice, loop: on ? null : [s.from, s.to] })}
+              >
+                {sectionLabel(s.name)}
+                <span className="chip-meta">{s.from + 1}</span>
+              </button>
+            )
+          })}
+        </div>
+      )}
+
+      <label className="prow">
+        <span className="prow-label">{t('practice.hideChords')}</span>
+        <select
+          className={hideChords !== 'off' ? 'prow-select prow-select-on' : 'prow-select'}
+          aria-label={t('practice.hideChords')}
+          value={hideChords}
+          onChange={(e) => onHideChords(parseHideChords(e.target.value))}
+        >
+          <option value="off">{t('practice.hideChords.off')}</option>
+          <option value="gradual">{t('practice.hideChords.gradual')}</option>
+          <option value="all">{t('practice.hideChords.all')}</option>
+        </select>
+      </label>
+
+      <label className="prow">
+        <span className="prow-label">{t('transport.mode')}</span>
+        <select
+          className={mode !== 'original' ? 'prow-select prow-select-on' : 'prow-select'}
+          aria-label={t('transport.mode')}
+          value={mode}
+          onChange={(e) => onMode(e.target.value as ModeOption)}
+        >
+          <option value="original">{t('transport.mode.original')}</option>
+          <option value="major">{originalMinor ? t('transport.mode.major') : t('transport.mode.majorOriginal')}</option>
+          <option value="minor">{originalMinor ? t('transport.mode.minorOriginal') : t('transport.mode.minor')}</option>
+        </select>
+      </label>
+    </div>
+  )
+}
