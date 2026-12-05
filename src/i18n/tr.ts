@@ -169,6 +169,10 @@ export const tr: Record<keyof typeof en, string> = {
   'practice.hideChords.off': 'Kapalı',
   'practice.hideChords.gradual': 'Aşamalı',
   'practice.hideChords.all': 'Tümü',
+  'practice.barLength': 'Ölçü uzunluğu',
+  'practice.barLength.half': 'Yarım',
+  'practice.barLength.normal': 'Normal',
+  'practice.barLength.double': 'Çift',
 
   'mixer.button': 'Mikser',
   'mixer.part.bass': 'Bas',

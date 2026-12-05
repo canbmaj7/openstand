@@ -62,7 +62,7 @@ test('create, add tunes, reorder, open, copy iReal link, persist, rename, and de
 
   await page.getByRole('button', { name: 'Delete' }).click()
   await expect(page.getByText('Delete?')).toBeVisible()
-  await page.getByRole('button', { name: 'No' }).click()
+  await page.getByRole('button', { name: 'No', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Saturday Gig' })).toBeVisible()
 
   await page.getByRole('button', { name: 'Delete' }).click()

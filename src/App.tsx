@@ -7,7 +7,7 @@ import { DEFAULT_A4, loadTuning, saveTuning } from './audio/tuning'
 import { arrange, BASE_BPM, CHANNELS, type Part } from './engine/arrange'
 import { auditionMidi } from './engine/audition'
 import { warmUpMidi } from './engine/warmup'
-import { chorusKeyOffset, shouldUseSubstitution, type Timeline } from './engine/timeline'
+import { chorusKeyOffset, shouldUseSubstitution, type BarLength, type Timeline } from './engine/timeline'
 import { parseBackup } from './formats/backup'
 import { parseChartFile } from './formats/chartFile'
 import { looksLikeChordPro, parseChordPro } from './formats/chordproRead'
@@ -84,6 +84,7 @@ interface ArrangeOptions {
   choruses: number
   practice: PracticeSettings
   swing?: number
+  barLength: BarLength
 }
 
 // Keeps the transposition within -5..+6 so the band's register doesn't drift
@@ -185,6 +186,7 @@ export default function App() {
   const [shareState, setShareState] = useState<'idle' | 'copied' | 'failed'>('idle')
   const [choruses, setChoruses] = useState(() => initialSaved?.choruses ?? DEFAULT_CHORUSES)
   const [swing, setSwing] = useState<number | undefined>(() => initialSaved?.swing)
+  const [barLength, setBarLength] = useState<BarLength>(() => initialSaved?.barLength ?? 'normal')
   const chorusesRef = useRef(choruses)
   useEffect(() => {
     chorusesRef.current = choruses
@@ -456,7 +458,7 @@ export default function App() {
       resolvePlayStyle(opts.styleId, opts.swing),
       opts.transpose,
       opts.choruses,
-      practiceOptions(opts.practice, substitutionSeedRef.current),
+      practiceOptions(opts.practice, substitutionSeedRef.current, opts.barLength),
       undefined,
       { click: true },
     )
@@ -520,17 +522,19 @@ export default function App() {
   // Changing style, key or choruses while playing continues from the same spot with a new arrangement;
   // a new loop starts over
   const changeArrangement = (patch: Partial<ArrangeOptions>) => {
-    const next = { styleId, transpose, choruses, practice, swing, ...patch }
+    const next = { styleId, transpose, choruses, practice, swing, barLength, ...patch }
     setStyleId(next.styleId)
     setTranspose(next.transpose)
     setChoruses(next.choruses)
     setPractice(next.practice)
     setSwing(next.swing)
+    setBarLength(next.barLength)
     const settingsPatch: Partial<TuneSettings> = {}
     if (patch.styleId && patch.styleId !== LAB_STYLE) settingsPatch.style = patch.styleId
     if (patch.transpose !== undefined) settingsPatch.transpose = patch.transpose
     if (patch.choruses !== undefined) settingsPatch.choruses = patch.choruses
     if ('swing' in patch) settingsPatch.swing = patch.swing
+    if (patch.barLength !== undefined) settingsPatch.barLength = patch.barLength
     if (Object.keys(settingsPatch).length > 0) {
       updateSavedTune(tune.id, settingsPatch, { style: tune.chart.style, bpm: tune.chart.bpm })
     }
@@ -559,7 +563,7 @@ export default function App() {
     const nextChart = !draft && nextMode !== 'original' ? switchMode(baseChart, nextMode) : baseChart
     const player = playerRef.current
     if (playing && player) {
-      void start({ styleId, transpose, choruses, practice, swing }, player.position, nextChart)
+      void start({ styleId, transpose, choruses, practice, swing, barLength }, player.position, nextChart)
     }
   }
 
@@ -579,7 +583,7 @@ export default function App() {
       return
     }
     substitutionSeedRef.current = newSubstitutionSeed()
-    void start({ styleId, transpose, choruses, practice, swing }, 0, chart, true)
+    void start({ styleId, transpose, choruses, practice, swing, barLength }, 0, chart, true)
   }
   const shortcuts: PracticeShortcuts = {
     toggle: () => {
@@ -691,6 +695,7 @@ export default function App() {
     tapTempoRef.current?.reset()
     if (saved?.choruses !== undefined) setChoruses(saved.choruses)
     setSwing(saved?.swing)
+    setBarLength(saved?.barLength ?? 'normal')
     setPractice((p) => ({ ...p, loop: null }))
     setPicking(null)
     setSelectedChord(null)
@@ -715,9 +720,10 @@ export default function App() {
     tapTempoRef.current?.reset()
     setChoruses(DEFAULT_CHORUSES)
     setSwing(undefined)
+    setBarLength('normal')
     const player = playerRef.current
     if (playing && player) {
-      void start({ styleId: nextStyleId, transpose: 0, choruses: DEFAULT_CHORUSES, practice, swing: undefined }, player.position)
+      void start({ styleId: nextStyleId, transpose: 0, choruses: DEFAULT_CHORUSES, practice, swing: undefined, barLength: 'normal' }, player.position)
     }
   }
 
@@ -735,7 +741,7 @@ export default function App() {
     }
     startNextRef.current = () => {
       substitutionSeedRef.current = newSubstitutionSeed()
-      void start({ styleId, transpose, choruses, practice, swing }, 0, chart, false)
+      void start({ styleId, transpose, choruses, practice, swing, barLength }, 0, chart, false)
     }
   })
 
@@ -977,7 +983,8 @@ export default function App() {
     if (!lab || !position || position.countIn || position.ending) return null
     const groovebar = position.barNumber - (lab.fills ? 1 : 0)
     if (groovebar < 0) return null
-    return Math.floor(((groovebar % lab.bars) * lab.beats + position.beatInBar) * STEPS_PER_BEAT)
+    const beatInPlayed = position.playedBeatInBar ?? position.beatInBar
+    return Math.floor(((groovebar % lab.bars) * lab.beats + beatInPlayed) * STEPS_PER_BEAT)
   })()
 
   // Copies the style as a file and opens GitHub's new-file page in the style folder.
@@ -1081,7 +1088,14 @@ export default function App() {
       ? 1
       : position.countIn > 0
         ? 0
-        : Math.max(0, Math.min(1, (position.barNumber + position.beatInBar / Math.max(1, position.barBeats)) / Math.max(1, totalTimelineBars)))
+        : Math.max(
+            0,
+            Math.min(
+              1,
+              (position.barNumber + (position.playedBeatInBar ?? position.beatInBar) / Math.max(1, position.playedBarBeats ?? position.barBeats)) /
+                Math.max(1, totalTimelineBars),
+            ),
+          )
 
   const setlistStatusText = setlists.activePosition
     ? `${setlists.activePosition.name} · ${setlists.activePosition.index + 1}/${setlists.activePosition.total}${
@@ -1183,6 +1197,7 @@ export default function App() {
             transpose={transpose}
             choruses={choruses}
             practice={practice}
+            barLength={barLength}
             bpm={bpm}
             clickOn={!muted.click}
             exportRamp={exportRamp}
@@ -1331,6 +1346,8 @@ export default function App() {
             onChoruses={(n) => changeArrangement({ choruses: n })}
             hasTuneSettings={Boolean(tuneSettings[tune.id])}
             onResetTune={resetTune}
+            barLength={barLength}
+            onBarLength={(next) => changeArrangement({ barLength: next })}
             mixer={{
               labels: {
                 bass: t('mixer.part.bass'),
@@ -1491,6 +1508,8 @@ export default function App() {
           styleSwing={style.swing}
           swingDisabled={styleId === LAB_STYLE}
           onSwing={(nextSwing) => changeArrangement({ swing: nextSwing })}
+          barLength={barLength}
+          onBarLength={(next) => changeArrangement({ barLength: next })}
         />
         {renderChordHelper(false)}
         <Mixer

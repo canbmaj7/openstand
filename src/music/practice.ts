@@ -1,6 +1,6 @@
 // Practice settings: loop part of a tune, go round the keys, speed up each chorus
 
-import type { CountInMode, PracticeOptions, SubMode } from '../engine/timeline'
+import type { BarLength, CountInMode, MeasureSpan, PracticeOptions, SubMode } from '../engine/timeline'
 import { clampBpm } from '../library/tuneSettings'
 import type { Chart } from './chart'
 
@@ -17,7 +17,7 @@ export interface PracticeSettings {
 
 export const NO_PRACTICE: PracticeSettings = { loop: null, keyStep: 0, keyEvery: 1, ramp: 0, rampEvery: 1, subs: 'off', countIn: 'auto' }
 
-export function practiceOptions(settings: PracticeSettings, substitutionSeed?: number): PracticeOptions {
+export function practiceOptions(settings: PracticeSettings, substitutionSeed?: number, barLength?: BarLength): PracticeOptions {
   return {
     loop: settings.loop,
     keyStep: settings.keyStep,
@@ -26,6 +26,7 @@ export function practiceOptions(settings: PracticeSettings, substitutionSeed?: n
     subs: settings.subs,
     ...(substitutionSeed !== undefined ? { substitutionSeed } : {}),
     countIn: settings.countIn,
+    ...(barLength && barLength !== 'normal' ? { barLength } : {}),
   }
 }
 
@@ -126,18 +127,25 @@ export function sections(chart: Chart): { name: string; from: number; to: number
 // Find the beat on the timeline where a selected chord starts in chorus 0.
 // If not found or if chord offset cannot be determined, falls back to the bar start.
 export function startBeatFor(
-  timeline: { bars: { start: number; beats: number; measure: number }[]; slots: { chorus: number; measure: number; start: number }[]; countIn: number },
+  timeline: {
+    bars: { start: number; beats: number; measure: number }[]
+    measures?: MeasureSpan[]
+    slots: { chorus: number; measure: number; start: number }[]
+    countIn: number
+  },
   barIndex: number,
   chordIndex: number,
   chart?: Chart,
 ): number {
-  const firstBar = timeline.bars.find((b) => b.measure === barIndex)
+  const firstBar = timeline.measures?.find((m) => m.measure === barIndex) ?? timeline.bars.find((b) => b.measure === barIndex)
   if (!firstBar) return timeline.countIn
 
   if (chart && chart.bars[barIndex]) {
     const bar = chart.bars[barIndex]
     if (chordIndex >= 0 && chordIndex < bar.chords.length) {
-      const offset = bar.chords.slice(0, chordIndex).reduce((sum, c) => sum + c.beats, 0)
+      const writtenTotal = bar.chords.reduce((sum, c) => sum + c.beats, 0)
+      const scale = timeline.measures && writtenTotal > 0 ? firstBar.beats / writtenTotal : 1
+      const offset = bar.chords.slice(0, chordIndex).reduce((sum, c) => sum + c.beats, 0) * scale
       if (offset < firstBar.beats) {
         return firstBar.start + offset
       }

@@ -1,6 +1,6 @@
 import { beatsPerBar, isCompound, playbackOrder, type BarChord, type Chart, type TimeSignature } from '../music/chart'
 import { parseChord, transposeChord, type Chord } from '../music/chords'
-import { groupsFor } from '../music/meter'
+import { groupsFor, sameGroups } from '../music/meter'
 import { groupStarts } from '../styles/aksak'
 import { chorusKeyOffset, chorusTranspose } from './keyOrder'
 import { PULSE } from './meter'
@@ -20,7 +20,7 @@ export function barBeatOffsets(beats: number, meter: { compound?: boolean; group
   if (meter.groups?.length) {
     const starts = groupStarts(meter.groups)
     const unit = meter.groups.reduce((a, b) => a + b, 0) * 0.5
-    if (beats <= unit + 1e-9) return starts
+    if (beats <= unit + 1e-9) return starts.filter((at) => at < beats - 1e-9)
     const out: number[] = []
     for (let base = 0; base < beats - 1e-9; base += unit) out.push(...starts.map((o) => base + o).filter((at) => at < beats - 1e-9))
     return out
@@ -105,15 +105,25 @@ export interface Bar {
   groups?: number[] // eighth-note beat grouping for aksak / odd meters
 }
 
+// Span of one written bar on the timeline (present when barLength scales written bars)
+export interface MeasureSpan {
+  start: number
+  beats: number
+  measure: number
+  chorus: number
+}
+
 export interface Timeline {
   slots: Slot[]
   bars: Bar[]
   totalBeats: number
   countIn: number // beats before the first bar
   clicks: Click[] // the count-in
+  measures?: MeasureSpan[]
 }
 
 export type SubMode = 'off' | 'alternate' | 'random'
+export type BarLength = 'half' | 'normal' | 'double'
 
 // Practice options: loop a range of written bars, change key every chorus, play chord substitutions
 export interface PracticeOptions {
@@ -124,6 +134,7 @@ export interface PracticeOptions {
   subs?: SubMode // whether to play optional substitution chords ('off' by default)
   substitutionSeed?: number // varies random substitution choices between arrangements
   countIn?: CountInMode // count-in bars: 'auto' (default), 'off', 1, or 2
+  barLength?: BarLength // playback duration per written bar: 'half', 'normal' (default), or 'double'
 }
 
 function shouldSubRandom(chorus: number, measure: number, chordIndex: number, seed: number): boolean {
@@ -204,15 +215,18 @@ export function buildTimeline(chart: Chart, transpose: number, choruses: number,
     }
     const groups = groupsFor(time, rawGroups)
     return {
+      time,
       beats: beatsPerBar(time),
       compound: groups ? undefined : isCompound(time) || undefined,
       groups,
     }
   })
 
+  const barLength: BarLength = practice.barLength ?? 'normal'
   const order = practiceOrder(chart, practice.loop)
   const slots: Slot[] = []
   const bars: Bar[] = []
+  const measures: MeasureSpan[] | undefined = barLength === 'normal' ? undefined : []
   const countInMode: CountInMode = practice.countIn ?? 'auto'
   const countIn = countInBeats(chart, countInMode)
   let beat = countIn
@@ -225,55 +239,155 @@ export function buildTimeline(chart: Chart, transpose: number, choruses: number,
     }
   }
 
+  const sameMeter = (a: (typeof meters)[number], b: (typeof meters)[number]) =>
+    a.time[0] === b.time[0] &&
+    a.time[1] === b.time[1] &&
+    Boolean(a.compound) === Boolean(b.compound) &&
+    sameGroups(a.groups, b.groups)
+
+  const pushSlot = (
+    chord: Chord,
+    start: number,
+    slotBeats: number,
+    measure: number,
+    chorus: number,
+    compound: boolean | undefined,
+    groups: number[] | undefined,
+    barStart: number,
+    sub: boolean,
+  ) => {
+    const barOffset = groups && start - barStart > 1e-9 ? start - barStart : undefined
+    slots.push({
+      chord,
+      start,
+      beats: slotBeats,
+      measure,
+      chorus,
+      compound,
+      ...(groups ? { groups } : {}),
+      ...(barOffset !== undefined ? { barOffset } : {}),
+      ...(sub ? { sub: true as const } : {}),
+    })
+  }
+
+  const emitWrittenBarSlots = (
+    measure: number,
+    chorus: number,
+    writtenStart: number,
+    playedBarStart: number,
+    meterBeats: number,
+    scale: number,
+    compound: boolean | undefined,
+    groups: number[] | undefined,
+    held: Chord | null,
+    heldSub: boolean,
+  ): { held: Chord | null; heldSub: boolean } => {
+    const bar = chart.bars[measure]
+    if (bar.chords.length === 0) {
+      if (held) {
+        if (scale === 2) {
+          pushSlot(held, writtenStart, meterBeats, measure, chorus, compound, groups, writtenStart, heldSub)
+          pushSlot(held, writtenStart + meterBeats, meterBeats, measure, chorus, compound, groups, writtenStart + meterBeats, heldSub)
+        } else {
+          pushSlot(held, writtenStart, meterBeats * scale, measure, chorus, compound, groups, playedBarStart, heldSub)
+        }
+      }
+      return { held, heldSub }
+    }
+
+    let relAt = 0
+    bar.chords.forEach((c, chordIndex) => {
+      const resolved = resolveBarChord(c, chorus, measure, chordIndex)
+      held = resolved.chord
+      heldSub = resolved.sub
+      const dur = c.beats * scale
+      const relEnd = relAt + dur
+      if (held) {
+        if (scale === 2 && relAt < meterBeats - 1e-9 && relEnd > meterBeats + 1e-9) {
+          // Split chords that cross the midpoint between the two played Bars of a doubled bar
+          pushSlot(held, writtenStart + relAt, meterBeats - relAt, measure, chorus, compound, groups, writtenStart, heldSub)
+          pushSlot(held, writtenStart + meterBeats, relEnd - meterBeats, measure, chorus, compound, groups, writtenStart + meterBeats, heldSub)
+        } else if (scale === 2 && relAt >= meterBeats - 1e-9) {
+          pushSlot(held, writtenStart + relAt, dur, measure, chorus, compound, groups, writtenStart + meterBeats, heldSub)
+        } else {
+          pushSlot(held, writtenStart + relAt, dur, measure, chorus, compound, groups, playedBarStart, heldSub)
+        }
+      }
+      relAt = relEnd
+    })
+    return { held, heldSub }
+  }
+
   for (let chorus = 0; chorus < choruses; chorus++) {
     // A blank bar keeps the chord that was sounding at the end of the previous one;
     // a loop starting on a blank bar picks up the chord written before it
     const initial = carried ? resolveBarChord(carried.chord, chorus, carried.measure, carried.chordIndex) : { chord: null, sub: false }
     let held: Chord | null = initial.chord
     let heldSub = initial.sub
-    order.forEach((measure, n) => {
-      const bar = chart.bars[measure]
-      const { beats, compound, groups } = meters[measure]
-      bars.push({ start: beat, beats, measure, chorus, isFirst: n === 0, isLast: n === order.length - 1, compound, ...(groups ? { groups } : {}) })
 
-      if (bar.chords.length === 0) {
-        if (held) {
-          slots.push({
-            chord: held,
-            start: beat,
-            beats,
-            measure,
-            chorus,
-            compound,
-            ...(groups ? { groups } : {}),
-            ...(heldSub ? { sub: true as const } : {}),
-          })
-        }
-      } else {
-        let at = beat
-        bar.chords.forEach((c, chordIndex) => {
-          const resolved = resolveBarChord(c, chorus, measure, chordIndex)
-          held = resolved.chord
-          heldSub = resolved.sub
-          if (held) {
-            const barOffset = groups && at > beat ? at - beat : undefined
-            slots.push({
-              chord: held,
-              start: at,
-              beats: c.beats,
-              measure,
-              chorus,
-              compound,
-              ...(groups ? { groups } : {}),
-              ...(barOffset !== undefined ? { barOffset } : {}),
-              ...(heldSub ? { sub: true as const } : {}),
-            })
-          }
-          at += c.beats
+    // barLength rules:
+    // - 'normal': 1 played Bar per written bar (unchanged).
+    // - 'double': 2 played Bars of the original meter per written bar so grooves and 2-bar comping stay intact;
+    //   isFirst only on the first half of bar 0, isLast only on the second half of the last bar.
+    // - 'half': each written bar lasts 0.5x its written beats. Two consecutive written bars within the same chorus
+    //   that share the same meter (time signature, compound flag, and aksak groups) are combined into 1 played Bar
+    //   of that meter's full length so drum grooves and aksak/compound patterns play across the pair. Any unpaired
+    //   bar (odd bar count, chorus end, or immediately before a meter/grouping change) emits 1 played Bar of
+    //   half length (beats * 0.5), which drums/click/bass/comp clip or remap to the shorter duration.
+    let n = 0
+    while (n < order.length) {
+      const measure = order[n]
+      const meter = meters[measure]
+      const { beats, compound, groups } = meter
+
+      if (barLength === 'double') {
+        bars.push({ start: beat, beats, measure, chorus, isFirst: n === 0, isLast: false, compound, ...(groups ? { groups } : {}) })
+        bars.push({
+          start: beat + beats,
+          beats,
+          measure,
+          chorus,
+          isFirst: false,
+          isLast: n === order.length - 1,
+          compound,
+          ...(groups ? { groups } : {}),
         })
+        measures?.push({ start: beat, beats: beats * 2, measure, chorus })
+        ;({ held, heldSub } = emitWrittenBarSlots(measure, chorus, beat, beat, beats, 2, compound, groups, held, heldSub))
+        beat += beats * 2
+        n += 1
+      } else if (barLength === 'half') {
+        const nextMeasure = n + 1 < order.length ? order[n + 1] : -1
+        const paired = nextMeasure >= 0 && sameMeter(meter, meters[nextMeasure])
+        const halfBeats = beats * 0.5
+        const playedBeats = paired ? beats : halfBeats
+        const playedStart = beat
+        bars.push({
+          start: playedStart,
+          beats: playedBeats,
+          measure,
+          chorus,
+          isFirst: n === 0,
+          isLast: paired ? n + 1 === order.length - 1 : n === order.length - 1,
+          compound,
+          ...(groups ? { groups } : {}),
+        })
+        measures?.push({ start: beat, beats: halfBeats, measure, chorus })
+        ;({ held, heldSub } = emitWrittenBarSlots(measure, chorus, beat, playedStart, beats, 0.5, compound, groups, held, heldSub))
+        beat += halfBeats
+        if (paired) {
+          measures?.push({ start: beat, beats: halfBeats, measure: nextMeasure, chorus })
+          ;({ held, heldSub } = emitWrittenBarSlots(nextMeasure, chorus, beat, playedStart, beats, 0.5, compound, groups, held, heldSub))
+          beat += halfBeats
+        }
+        n += paired ? 2 : 1
+      } else {
+        bars.push({ start: beat, beats, measure, chorus, isFirst: n === 0, isLast: n === order.length - 1, compound, ...(groups ? { groups } : {}) })
+        ;({ held, heldSub } = emitWrittenBarSlots(measure, chorus, beat, beat, beats, 1, compound, groups, held, heldSub))
+        beat += beats
+        n += 1
       }
-      beat += beats
-    })
+    }
   }
 
   // Ending: resolve to the first chord played (usually the tonic) and hold for a bar of the
@@ -295,7 +409,7 @@ export function buildTimeline(chart: Chart, transpose: number, choruses: number,
     beat += beats
   }
 
-  return { slots, bars, totalBeats: beat, countIn, clicks: countInClicks(chart, countInMode) }
+  return { slots, bars, totalBeats: beat, countIn, clicks: countInClicks(chart, countInMode), ...(measures ? { measures } : {}) }
 }
 
 export function slotAtBeat(timeline: Timeline, beat: number): Slot | undefined {

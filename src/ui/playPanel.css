@@ -369,6 +369,51 @@ button.stepper-value.stat-value:hover {
   stroke-linejoin: round;
 }
 
+/* ---------- Bar length row ---------- */
+
+.panel-bar-length {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  font-size: 13px;
+  min-width: 0;
+}
+
+.panel-bar-length-label {
+  color: var(--muted);
+}
+
+.bar-length-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  min-width: 0;
+}
+
+.bar-length-btn {
+  height: 26px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1;
+}
+
+.bar-length-btn:hover {
+  background: var(--raised);
+  color: var(--ink);
+}
+
+.bar-length-btn[aria-pressed='true'] {
+  background: var(--raised);
+  color: var(--ink);
+  font-weight: 600;
+}
+
 .panel-divider {
   height: 1px;
   background: var(--line);

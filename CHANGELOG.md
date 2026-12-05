@@ -6,6 +6,7 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 ## Unreleased
 
 #### Added
+- **Bar length** (Half / Normal / Double) in the play panel (and Practice on phones): play each written bar half or twice as long without changing the tempo, remembered per tune.
 - `@openstand/engine` 0.1.0 is on npm: `npm install @openstand/engine`.
 - Practice > Substitutions: while playing, every substitution for the current chorus shows up front before its chord comes (the written chord fades), so you can see them coming. Random picks a new set each time you press Play or a setlist moves on. Thanks @zerotraceme. [#183, #184, #185]
 - Interface languages: English (the default) and Turkish (Türkçe), chosen from the language menu (globe) in the top bar, or in the Aa menu on phones, and remembered. The app always opens in English until you pick another language. Chord symbols, style names and tune titles stay as they are. New languages are one file each (see CONTRIBUTING).

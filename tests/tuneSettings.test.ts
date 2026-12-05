@@ -61,6 +61,10 @@ describe('tuneSettings', () => {
         transpose: 1.5, // non-integer -> dropped
         choruses: MAX_CHORUSES, // valid
         swing: 0.6, // valid
+        barLength: 'double',
+      },
+      badBarLength: {
+        barLength: 'triple',
       },
       swingOutOfRange: {
         swing: 0.9,
@@ -94,7 +98,7 @@ describe('tuneSettings', () => {
     })
 
     expect(parsed).toEqual({
-      mixed: { style: 'bossa-nova', choruses: MAX_CHORUSES, swing: 0.6 },
+      mixed: { style: 'bossa-nova', choruses: MAX_CHORUSES, swing: 0.6, barLength: 'double' },
       edgeValid: { style: 'my:custom', bpm: BPM_RANGE[0], transpose: -11, choruses: 1, swing: 0.5 },
       edgeMax: { bpm: BPM_RANGE[1], transpose: 11, choruses: MAX_CHORUSES, swing: 0.75 },
     })
@@ -126,6 +130,14 @@ describe('tuneSettings', () => {
     all = updateTuneSettings(all, 'jazz-blues', { swing: 0.7 }, defaults)
     expect(all).toEqual({ 'jazz-blues': { swing: 0.7 } })
     all = updateTuneSettings(all, 'jazz-blues', { swing: undefined }, defaults)
+    expect(all).toEqual({})
+
+    // barLength override is saved for half/double and stripped when set back to normal
+    all = updateTuneSettings(all, 'jazz-blues', { barLength: 'double' }, defaults)
+    expect(all).toEqual({ 'jazz-blues': { barLength: 'double' } })
+    all = updateTuneSettings(all, 'jazz-blues', { barLength: 'half' }, defaults)
+    expect(all).toEqual({ 'jazz-blues': { barLength: 'half' } })
+    all = updateTuneSettings(all, 'jazz-blues', { barLength: 'normal' }, defaults)
     expect(all).toEqual({})
   })
 

@@ -54,7 +54,7 @@ const SECTION_NAMES: Record<string, string> = { i: 'Intro', v: 'Verse' }
 function buildConductor(chart: Chart, timeline: Timeline): ConductorEvent[] {
   const events: ConductorEvent[] = [{ tick: 0, time: chart.time }]
   let current = chart.time
-  for (const bar of timeline.bars) {
+  for (const bar of timeline.measures ?? timeline.bars) {
     if (bar.measure < 0) continue
     const tick = toTicks(bar.start)
     const written = chart.bars[bar.measure]

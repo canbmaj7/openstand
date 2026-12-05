@@ -1,5 +1,6 @@
 import { type CSSProperties, type ReactNode } from 'react'
 import type { Part } from '../engine/arrange'
+import type { BarLength } from '../engine/timeline'
 import { useT } from '../i18n'
 import type { Chart } from '../music/chart'
 import { keyPrefersFlats, noteName } from '../music/chords'
@@ -7,6 +8,7 @@ import type { HideChords } from '../music/hideChords'
 import type { InstrumentId } from '../music/instrument'
 import type { PracticeSettings } from '../music/practice'
 import { STYLES } from '../styles'
+import { BarLengthControl } from './BarLengthControl'
 import { PlayPanelMixer } from './PlayPanelMixer'
 import { PlayPanelPractice } from './PlayPanelPractice'
 import type { ModeOption, Readiness } from './Transport'
@@ -41,6 +43,8 @@ interface PlayPanelProps {
   onChoruses: (n: number) => void
   hasTuneSettings?: boolean
   onResetTune?: () => void
+  barLength: BarLength
+  onBarLength: (next: BarLength) => void
   mixer: {
     labels: Record<Part, string>
     volumes: Record<Part, number>
@@ -251,6 +255,11 @@ export function PlayPanel(props: PlayPanelProps) {
             </svg>
           </button>
         )}
+      </div>
+
+      <div className="panel-bar-length">
+        <span className="panel-bar-length-label">{t('practice.barLength')}</span>
+        <BarLengthControl value={props.barLength} onChange={props.onBarLength} />
       </div>
 
       <div className="panel-divider" />
