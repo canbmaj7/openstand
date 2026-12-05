@@ -1,28 +1,26 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { setUpdateBusyCheck } from './appUpdates'
-import { loadMuted, loadVolumes, saveMuted, saveVolumes } from './audio/mixerState'
+import { DEFAULT_MUTED, DEFAULT_VOLUMES, loadMuted, loadVolumes, saveMuted, saveVolumes } from './audio/mixerState'
 import type { Player } from './audio/player'
-import { loadReverb, REVERB_KEY } from './audio/reverb'
-import { loadTuning, saveTuning } from './audio/tuning'
+import { DEFAULT_REVERB, loadReverb, REVERB_KEY } from './audio/reverb'
+import { DEFAULT_A4, loadTuning, saveTuning } from './audio/tuning'
 import { arrange, BASE_BPM, CHANNELS, type Part } from './engine/arrange'
 import { auditionMidi } from './engine/audition'
 import { warmUpMidi } from './engine/warmup'
-import { chorusKeyOffset, shouldUseSubstitution, slotAtBeat, type Timeline } from './engine/timeline'
+import { chorusKeyOffset, shouldUseSubstitution, type Timeline } from './engine/timeline'
 import { parseBackup } from './formats/backup'
 import { parseChartFile } from './formats/chartFile'
 import { looksLikeChordPro, parseChordPro } from './formats/chordproRead'
 import { looksLikeMusicXml, parseMusicXml } from './formats/musicxmlRead'
 import { parseIrealLinks } from './formats/ireal'
 import { irealLink } from './formats/irealWrite'
-import { LanguageSelect } from './ui/LanguageSelect'
 import { loadLang, saveLang, setLang, useT, type Lang, type TranslationKey } from './i18n'
 import { reportError } from './errorReports'
 import { chartFromHash, labFromHash, shareUrl, styleShareUrl } from './formats/share'
 import { addTunes, loadTunes, removePlaylist, removeTune, restoreBackup, saveTune } from './library/db'
 import { loadMyStyles, myStyleId, removeMyStyle, saveMyStyle } from './library/myStyles'
 import { BPM_RANGE, clampBpm, DEFAULT_CHORUSES, MAX_CHORUSES, type TuneSettings } from './library/tuneSettings'
-import type { Chart as ChartData } from './music/chart'
-import { keyPrefersFlats, noteName, parseChord, transposeChord, type Chord } from './music/chords'
+import { keyPrefersFlats, noteName, transposeChord, type Chord } from './music/chords'
 import { hiddenFraction, isBarHidden, loadHideChords, saveHideChords, type HideChords } from './music/hideChords'
 import { distinctChords } from './music/tuneChords'
 import { withSwing } from './music/swingFeel'
@@ -36,20 +34,21 @@ import { EXAMPLES, type Tune } from './music/songs'
 const BUILTIN_TUNES: Tune[] = [...EXAMPLES, ...EXERCISES]
 import { getStyle, STYLES, type StyleDefinition } from './styles'
 import { labFromStyle, styleFromLab, styleSource, labId, STEPS_PER_BEAT, type LabStyle } from './styles/lab'
-import { loadSounds, saveSounds, withSounds, type SoundChoice } from './styles/sounds'
+import { DEFAULT_SOUNDS, loadSounds, saveSounds, withSounds, type SoundChoice } from './styles/sounds'
 import { Chart } from './ui/Chart'
-import { ChordDisplay } from './ui/ChordDisplay'
 import { loadShowLyrics, saveShowLyrics } from './ui/lyricsSetting'
 import { ChordHelper } from './ui/ChordHelper'
-import { downloadBackup, downloadChartFile, downloadChordPro, downloadMidi, downloadMusicXml } from './ui/download'
-import { AUDIO_EXPORT_OPTIONS, audioExportLabel, useAudioExport } from './ui/useAudioExport'
+import { downloadBackup } from './ui/download'
+import { useAudioExport } from './ui/useAudioExport'
+import { ShareMenu } from './ui/ShareMenu'
 import { Editor, EditorHeader } from './ui/Editor'
 import { useEditorHistory } from './ui/useEditorHistory'
 import { ImportDialog, type ImportResult } from './ui/ImportDialog'
 import { Library } from './ui/Library'
 import { Mixer } from './ui/Mixer'
-import { Popover } from './ui/Popover'
-import { AddToSetlist } from './ui/AddToSetlist'
+import { PlayPanel } from './ui/PlayPanel'
+import { SettingsDialog } from './ui/SettingsDialog'
+import { TopBar } from './ui/TopBar'
 import { useSetlists } from './ui/useSetlists'
 import {
   chorusBpm,
@@ -69,23 +68,15 @@ import { StyleLab } from './ui/StyleLab'
 import { switchMode } from './music/mode'
 import { Transport, type ModeOption, type Readiness } from './ui/Transport'
 import { useTuneSettings } from './ui/useTuneSettings'
-import { CHART_SCALES, loadChartScale, saveChartScale, stepScale, type ChartScale } from './ui/chartScale'
+import { DEFAULT_CHART_SCALE, loadChartScale, saveChartScale, stepScale, type ChartScale } from './ui/chartScale'
+import { applyTheme, DEFAULT_ACCENT, DEFAULT_THEME, loadAccent, loadTheme, saveAccent, saveTheme, type AccentColor, type ThemeMode } from './ui/themeSetting'
 import { handlePracticeShortcut, isChordInputElement, isTextInputElement, type PracticeShortcuts } from './ui/shortcuts'
 import { useFitScale } from './ui/useFitScale'
 import { useFullscreen } from './ui/useFullscreen'
+import { useWideLayout } from './ui/useWideLayout'
 import { getScrollTarget, pageTurn, readScrollMetrics, scrollForNewTune } from './ui/pageTurn'
 
-interface Position {
-  measure: number // -1 during the count-in and the ending
-  chorus: number
-  beatInBar: number
-  countIn: number // 1, 2, 3… during the count-in, otherwise 0
-  ending: boolean
-  barBeats: number
-  barNumber: number // bars played since the start, -1 during the count-in
-  sub?: boolean
-  slotChord?: Chord
-}
+import { firstChord, playingChord, positionAt, type Position } from './ui/playbackPosition'
 
 interface ArrangeOptions {
   styleId: string
@@ -114,63 +105,6 @@ const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a)
 const noteNameFor = (pc: number) => noteName(pc, keyPrefersFlats(pc)).replace('b', '♭').replace('#', '♯')
 
 const compLabelKey = (program: number): TranslationKey => (program >= 24 && program <= 31 ? 'mixer.part.guitar' : 'mixer.part.piano')
-
-function firstChord(chart: ChartData, transpose: number): Chord {
-  for (const bar of chart.bars) {
-    for (const c of bar.chords) {
-      const parsed = c.symbol ? parseChord(c.symbol) : null
-      if (parsed) return transposeChord(parsed, transpose)
-    }
-  }
-  return transposeChord(parseChord('C')!, transpose)
-}
-
-function playingChord(chart: ChartData, position: Position | null, transpose: number): Chord | null {
-  if (!position || position.countIn > 0) return null
-  if (position.ending) return firstChord(chart, transpose)
-  const bar = chart.bars[position.measure]
-  if (!bar) return null
-  if (bar.chords.length > 0) {
-    let at = 0
-    for (const c of bar.chords) {
-      at += c.beats
-      if (position.beatInBar < at || c === bar.chords[bar.chords.length - 1]) {
-        const parsed = c.symbol ? parseChord(c.symbol) : null
-        return parsed ? transposeChord(parsed, transpose) : null
-      }
-    }
-  }
-  const held = chart.bars
-    .slice(0, position.measure)
-    .flatMap((b) => b.chords)
-    .findLast((c) => c.symbol)?.symbol
-  const parsed = held ? parseChord(held) : null
-  return parsed ? transposeChord(parsed, transpose) : null
-}
-
-function positionAt(timeline: Timeline, beat: number): Position | null {
-  if (beat < timeline.countIn) {
-    const barBeats = timeline.countIn
-    return { measure: -1, chorus: 0, beatInBar: beat, countIn: timeline.clicks.findLast((c) => c.at <= beat + 1e-6)?.count ?? 1, ending: false, barBeats, barNumber: -1 }
-  }
-  const barNumber = timeline.bars.findLastIndex((b) => b.start <= beat)
-  const bar = timeline.bars[barNumber]
-  if (!bar) return null
-  const slot = slotAtBeat(timeline, beat)
-  const activeSlot = slot && beat >= slot.start && beat < slot.start + slot.beats ? slot : undefined
-  const chorus = activeSlot?.chorus ?? timeline.slots.findLast((s) => s.start <= beat)?.chorus ?? 0
-  return {
-    measure: bar.measure,
-    chorus,
-    beatInBar: beat - bar.start,
-    countIn: 0,
-    ending: bar.measure === -1,
-    barBeats: bar.beats,
-    barNumber,
-    sub: Boolean(activeSlot?.sub),
-    slotChord: activeSlot?.chord,
-  }
-}
 
 export default function App() {
   const t = useT()
@@ -256,6 +190,7 @@ export default function App() {
     chorusesRef.current = choruses
   }, [choruses])
   const [playing, setPlaying] = useState(false)
+  const [timelineBarCount, setTimelineBarCount] = useState(0)
   const [position, setPosition] = useState<Position | null>(null)
   const [helperPosition, setHelperPosition] = useState<Position | null>(null)
   const [volumes, setVolumes] = useState<Record<Part, number>>(loadVolumes)
@@ -306,6 +241,11 @@ export default function App() {
   const [showLyrics, setShowLyrics] = useState(loadShowLyrics)
   const [lang, setLangState] = useState<Lang>(loadLang)
   const [chartScale, setChartScale] = useState<ChartScale>(loadChartScale)
+  const [theme, setTheme] = useState<ThemeMode>(loadTheme)
+  const [accent, setAccent] = useState<AccentColor>(loadAccent)
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [searchQuery, setSearchQuery] = useState('')
+  const wide = useWideLayout()
 
   const tune = tunes.find((t) => t.id === songId) ?? tunes[0] ?? EXAMPLES[0]
   const baseChart = draftChart ?? tune.chart
@@ -473,6 +413,12 @@ export default function App() {
   }, [chartScale])
 
   useEffect(() => {
+    saveTheme(theme)
+    saveAccent(accent)
+    applyTheme(theme, accent)
+  }, [theme, accent])
+
+  useEffect(() => {
     saveSounds(sounds)
   }, [sounds])
 
@@ -515,6 +461,7 @@ export default function App() {
       { click: true },
     )
     timelineRef.current = timeline
+    setTimelineBarCount(timeline.bars.length)
 
     let offsetSeconds = fromSeconds
     if (fromStartPoint && !opts.practice.loop && selectedChordAt) {
@@ -676,12 +623,13 @@ export default function App() {
 
   // The registered listener uses the latest arrangement without accumulating handlers.
   const editing = draft !== null
+  const modalOpen = settingsOpen || importOpen
   // A new version never reloads the page in the middle of playing, an edit or the style lab
   useEffect(() => setUpdateBusyCheck(() => playing || editing || lab !== null), [playing, editing, lab])
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setPicking(null)
-      handlePracticeShortcut(e, editing, shortcutsRef.current, pointerFocusedButtonRef.current)
+      handlePracticeShortcut(e, editing || modalOpen, shortcutsRef.current, pointerFocusedButtonRef.current)
     }
     const onPointerDown = (e: PointerEvent) => {
       const target = e.target as Element | null
@@ -700,7 +648,7 @@ export default function App() {
       window.removeEventListener('focusin', onFocusIn)
       window.removeEventListener('keydown', onKey)
     }
-  }, [editing])
+  }, [editing, modalOpen])
 
   // Follow the audio clock to highlight the current bar
   useEffect(() => {
@@ -1125,219 +1073,138 @@ export default function App() {
     return `${base}${extras ? `  ${extras}` : ''}`
   })()
 
+  const showRightPanel = wide && !fullscreen && !draft
+  const totalTimelineBars = timelineBarCount || chart.bars.length * choruses
+  const progressRatio = !playing || !position
+    ? 0
+    : position.ending
+      ? 1
+      : position.countIn > 0
+        ? 0
+        : Math.max(0, Math.min(1, (position.barNumber + position.beatInBar / Math.max(1, position.barBeats)) / Math.max(1, totalTimelineBars)))
+
+  const setlistStatusText = setlists.activePosition
+    ? `${setlists.activePosition.name} · ${setlists.activePosition.index + 1}/${setlists.activePosition.total}${
+        setlists.playThrough && setlists.shuffle
+          ? t('setlist.statusShuffle')
+          : setlists.playThrough && setlists.repeat
+            ? t('setlist.statusRepeat')
+            : ''
+      }`
+    : null
+
+  const extraStylesList = [
+    ...(lab ? [{ id: LAB_STYLE, name: t('styleLab.activeSuffix', { name: lab.name.trim() || t('styleLab.defaultName') }) }] : []),
+    ...myStyles.map((m) => ({ id: myStyleId(m), name: m.name })),
+  ]
+
+  const resetMixer = () => {
+    setVolumes((all) => ({ ...DEFAULT_VOLUMES, click: all.click }))
+    setMuted((all) => ({ ...DEFAULT_MUTED, click: all.click }))
+    setMaster(100)
+    setMasterMuted(false)
+    setReverb(DEFAULT_REVERB)
+  }
+
+  const resetAllSettings = () => {
+    setTheme(DEFAULT_THEME)
+    setAccent(DEFAULT_ACCENT)
+    setChartScale(DEFAULT_CHART_SCALE)
+    setChordFont('Handwritten')
+    setChordNames('letters')
+    setShowLyrics(true)
+    setInstrument('C')
+    setSounds({ ...DEFAULT_SOUNDS })
+    setTuning(DEFAULT_A4)
+    setLatencyOffset(0)
+    setVolumes({ ...DEFAULT_VOLUMES })
+    setMuted({ ...DEFAULT_MUTED })
+    setMaster(100)
+    setMasterMuted(false)
+    setReverb(DEFAULT_REVERB)
+    setHideChords('off')
+  }
+
+  const renderChordHelper = (rightPanel: boolean) => (
+    <ChordHelper
+      chord={shownChord}
+      tuneChords={tuneChords}
+      keyPc={shownKeyPc}
+      following={selectedChord === null}
+      onFollowChange={(follow) => {
+        setSelectedChord(follow ? null : transposeChord(shownChord, -viewTranspose))
+        setSelectedChordAt(null)
+      }}
+      onPickChord={(c) => {
+        setSelectedChord(transposeChord(c, -viewTranspose))
+        setSelectedChordAt(null)
+      }}
+      open={chordsOpen}
+      onOpenChange={setChordsOpen}
+      canAudition={readiness.kind === 'ready' && !playing}
+      onAudition={(c, scale) => void audition(c, scale)}
+      className={rightPanel ? 'chords-right-panel' : undefined}
+      buttonLabel={rightPanel ? t('chords.diagramsAndScales') : undefined}
+    />
+  )
+
   return (
     <div
       className="app"
       data-chord-font={chordFont === 'Plain' ? 'plain' : undefined}
       data-fullscreen={fullscreen ? 'true' : undefined}
     >
-      <header className="topbar">
-        <a className="wordmark" href="/" aria-label={t('topbar.homeAria')}>
-          <svg viewBox="0 0 32 32" aria-hidden="true">
-            <path d="M6 4h20l-2 11H8z" />
-            <path d="M5 15h22" />
-            <path d="M16 15v12M16 27l-6 3M16 27l6 3" />
-          </svg>
-          <span className="wordmark-name">OpenStand</span>
-        </a>
-        <span className="topbar-tag">{t('topbar.tagline')}</span>
-        <span className="topbar-spacer" />
-        {!editing && (
-          <>
-            <button
-              className="topbar-button topbar-lab"
-              aria-pressed={!!lab}
-              onClick={() => (lab ? requestCloseLab() : openLab())}
-              title={t('topbar.styleLabTitle')}
-            >
-              <span className="topbar-long">{t('topbar.styleLab')}</span>
-              <span className="topbar-short">{t('topbar.styleLabShort')}</span>
-            </button>
-            <button className="topbar-button" onClick={() => startEditing(tune)} title={t('topbar.editTitle')}>
-              {t('topbar.edit')}
-            </button>
-            <AddToSetlist
-              tuneId={tune.id}
-              tunes={tunes}
-              setlists={setlists.setlists}
-              onAdd={setlists.add}
-              onCreateAndAdd={(name, id) => {
-                setlists.create(name, id)
-              }}
-            />
-            <Popover id="share" className="share" label={t('share.button')}>
-              {(close) => (
-                <div className="share-panel">
-                  <button className="share-option" onClick={() => void copy(() => shareUrl(baseChart), setShareState)}>
-                    <span className="share-name">
-                      {shareState === 'copied'
-                        ? t('share.linkCopied')
-                        : shareState === 'failed'
-                          ? t('share.copyFailed')
-                          : t('share.copyOpenStand')}
-                    </span>
-                    <span className="share-desc">{t('share.copyOpenStandDesc')}</span>
-                  </button>
-                  <button className="share-option" onClick={() => void copy(() => irealLink([baseChart]), setIrealState)}>
-                    <span className="share-name">
-                      {irealState === 'copied'
-                        ? t('share.linkCopied')
-                        : irealState === 'failed'
-                          ? t('share.copyFailed')
-                          : t('share.copyIreal')}
-                    </span>
-                    <span className="share-desc">{t('share.copyIrealDesc')}</span>
-                  </button>
-                  <button
-                    className="share-option"
-                    onClick={() => {
-                      downloadMidi(chart, resolvePlayStyle(styleId, swing), transpose, choruses, practiceOptions(practice), bpm, {
-                        click: !muted.click,
-                        ramp: exportRamp,
-                      })
-                      close()
-                    }}
-                  >
-                    <span className="share-name">{t('share.downloadMidi')}</span>
-                    <span className="share-desc">{t('share.downloadMidiDesc')}</span>
-                  </button>
-                  {AUDIO_EXPORT_OPTIONS.map(({ format, labelKey, descKey }) => (
-                    <button
-                      key={format}
-                      className="share-option"
-                      disabled={audioState.kind === 'rendering'}
-                      onClick={() => {
-                        void exportAudio(
-                          format,
-                          {
-                            chart,
-                            style: resolvePlayStyle(styleId, swing),
-                            transpose,
-                            choruses,
-                            practice: practiceOptions(practice),
-                            bpm,
-                            mixer: { volumes, muted, master, masterMuted, reverb, tuning },
-                            soundBank: playerRef.current?.soundBank,
-                            ramp: exportRamp,
-                          },
-                          close,
-                        )
-                      }}
-                    >
-                      <span className="share-name">{audioExportLabel(audioState, format, t(labelKey), t)}</span>
-                      <span className="share-desc">{t(descKey)}</span>
-                    </button>
-                  ))}
-                  <button
-                    className="share-option"
-                    onClick={() => {
-                      downloadChordPro(chart, transpose)
-                      close()
-                    }}
-                  >
-                    <span className="share-name">{t('share.downloadChordPro')}</span>
-                    <span className="share-desc">{t('share.downloadChordProDesc')}</span>
-                  </button>
-                  <button
-                    className="share-option"
-                    onClick={() => {
-                      downloadMusicXml(chart, transpose)
-                      close()
-                    }}
-                  >
-                    <span className="share-name">{t('share.downloadMusicXml')}</span>
-                    <span className="share-desc">{t('share.downloadMusicXmlDesc')}</span>
-                  </button>
-                  <button
-                    className="share-option"
-                    onClick={() => {
-                      close()
-                      // Let the menu close before the print dialog takes a snapshot of the page
-                      window.setTimeout(() => window.print(), 50)
-                    }}
-                  >
-                    <span className="share-name">{t('share.print')}</span>
-                    <span className="share-desc">{t('share.printDesc')}</span>
-                  </button>
-                  <button
-                    className="share-option"
-                    onClick={() => {
-                      downloadChartFile(baseChart)
-                      close()
-                    }}
-                  >
-                    <span className="share-name">{t('share.saveFile')}</span>
-                    <span className="share-desc">{t('share.saveFileDesc')}</span>
-                  </button>
-                </div>
-              )}
-            </Popover>
-          </>
+      <TopBar
+        wide={wide}
+        editing={editing}
+        labOpen={!!lab}
+        onToggleLab={() => (lab ? requestCloseLab() : openLab())}
+        onEdit={() => startEditing(tune)}
+        tuneId={tune.id}
+        tunes={tunes}
+        setlists={setlists.setlists}
+        onAddToSetlist={setlists.add}
+        onCreateAndAddToSetlist={(name, id) => {
+          setlists.create(name, id)
+        }}
+        libraryOpen={libraryOpen}
+        onToggleLibrary={() => setLibraryOpen(!libraryOpen)}
+        onEnterFullscreen={enterFullscreen}
+        onOpenSettings={() => setSettingsOpen(true)}
+        lang={lang}
+        onLang={setLangState}
+        searchQuery={searchQuery}
+        onSearchQuery={setSearchQuery}
+        shareMenu={(close) => (
+          <ShareMenu
+            baseChart={baseChart}
+            chart={chart}
+            style={swing === undefined || styleId === LAB_STYLE ? style : withSwing(style, swing)}
+            transpose={transpose}
+            choruses={choruses}
+            practice={practice}
+            bpm={bpm}
+            clickOn={!muted.click}
+            exportRamp={exportRamp}
+            volumes={volumes}
+            muted={muted}
+            master={master}
+            masterMuted={masterMuted}
+            reverb={reverb}
+            tuning={tuning}
+            soundBank={() => playerRef.current?.soundBank}
+            shareState={shareState}
+            irealState={irealState}
+            audioState={audioState}
+            onCopyOpenStand={() => void copy(() => shareUrl(baseChart), setShareState)}
+            onCopyIreal={() => void copy(() => irealLink([baseChart]), setIrealState)}
+            onExportAudio={exportAudio}
+            onClose={close}
+          />
         )}
-        <div className="topbar-scale" role="group" aria-label={t('topbar.chartSizeAria')}>
-          <button
-            type="button"
-            className="topbar-button topbar-scale-button"
-            aria-label={t('topbar.smallerChart')}
-            title={t('topbar.smallerChartTitle', { scale: chartScale })}
-            disabled={chartScale <= CHART_SCALES[0]}
-            onClick={() => setChartScale((s) => stepScale(s, -1))}
-          >
-            A−
-          </button>
-          <button
-            type="button"
-            className="topbar-button topbar-scale-button"
-            aria-label={t('topbar.largerChart')}
-            title={t('topbar.largerChartTitle', { scale: chartScale })}
-            disabled={chartScale >= CHART_SCALES[CHART_SCALES.length - 1]}
-            onClick={() => setChartScale((s) => stepScale(s, 1))}
-          >
-            A+
-          </button>
-        </div>
-        <button
-          type="button"
-          className="topbar-button topbar-fullscreen"
-          aria-label={t('topbar.fullscreen')}
-          title={t('topbar.fullscreenTitle')}
-          disabled={editing}
-          onClick={enterFullscreen}
-        >
-          <svg viewBox="0 0 16 16" aria-hidden="true">
-            <path d="M2.5 5.5v-3h3M10.5 2.5h3v3M2.5 10.5v3h3M13.5 10.5v3h-3" />
-          </svg>
-        </button>
-        <ChordDisplay
-          chordFont={chordFont}
-          onChordFont={setChordFont}
-          chordNames={chordNames}
-          onChordNames={setChordNames}
-          showLyrics={showLyrics}
-          onShowLyrics={setShowLyrics}
-          language={<LanguageSelect lang={lang} onLang={setLangState} variant="menu" />}
-        />
-        <button className="tunes-toggle" aria-expanded={libraryOpen} onClick={() => setLibraryOpen(!libraryOpen)}>
-          {t('topbar.tunes')}
-        </button>
-        <a
-          className="topbar-link topbar-whatsnew"
-          href="https://github.com/canbmaj7/openstand/blob/main/CHANGELOG.md"
-          target="_blank"
-          rel="noreferrer"
-        >
-          {t('topbar.whatsNew')}
-        </a>
-        <LanguageSelect lang={lang} onLang={setLangState} />
-        <a className="topbar-link topbar-github" href="https://github.com/canbmaj7/openstand" target="_blank" rel="noreferrer" aria-label="GitHub">
-          <svg viewBox="0 0 16 16" aria-hidden="true">
-            <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
-          </svg>
-          <span className="topbar-link-text">GitHub</span>
-        </a>
-      </header>
+      />
 
-      <div className={libraryOpen ? 'workspace library-open' : 'workspace'}>
+      <div className={['workspace', libraryOpen && 'library-open', showRightPanel && 'workspace-has-panel'].filter(Boolean).join(' ')}>
         <Library
           tunes={tunes}
           selectedId={tune.id}
@@ -1350,6 +1217,9 @@ export default function App() {
           onImport={() => setImportOpen(true)}
           onNew={() => startEditing(null)}
           disabled={editing}
+          query={searchQuery}
+          onQueryChange={setSearchQuery}
+          hideSearch={wide}
           onRemovePlaylist={(name) => {
             void removePlaylist(name)
             setTunes((all) => all.filter((t) => t.source === 'example' || t.playlist !== name))
@@ -1425,6 +1295,71 @@ export default function App() {
             header={draftChart ? <EditorHeader chart={draftChart} onChange={editor.commit} /> : undefined}
           />
         </main>
+
+        {showRightPanel && (
+          <PlayPanel
+            readiness={readiness}
+            playing={playing}
+            onToggle={toggle}
+            position={readout}
+            progress={progressRatio}
+            chorusNum={position && !position.countIn && !position.ending ? position.chorus + 1 : undefined}
+            barNum={position && position.measure >= 0 ? position.measure + 1 : undefined}
+            setlistStatus={setlistStatusText}
+            notice={notice}
+            styleId={styleId}
+            extraStyles={extraStylesList}
+            onStyle={(id) => {
+              const nextBpm = resolveStyle(id).tempo.default
+              bpmRef.current = nextBpm
+              setBpm(nextBpm)
+              changeArrangement({ styleId: id })
+            }}
+            keyPc={keyPc}
+            onKey={(pc) => changeArrangement({ transpose: offsetToKey(chart.key, pc) })}
+            onTransposeStep={(delta) => changeArrangement({ transpose: offsetToKey(chart.key, (keyPc + delta + 12) % 12) })}
+            mode={mode}
+            originalMinor={tune.chart.minor}
+            onMode={changeMode}
+            instrument={instrument}
+            bpm={bpm}
+            bpmRange={BPM_RANGE}
+            onBpm={changeBpm}
+            onTapTempo={tapTempo}
+            choruses={choruses}
+            maxChoruses={MAX_CHORUSES}
+            onChoruses={(n) => changeArrangement({ choruses: n })}
+            hasTuneSettings={Boolean(tuneSettings[tune.id])}
+            onResetTune={resetTune}
+            mixer={{
+              labels: {
+                bass: t('mixer.part.bass'),
+                comp: t(compLabelKey(style.comp.program)),
+                drums: t('mixer.part.drums'),
+                click: t('mixer.part.click'),
+              },
+              volumes,
+              muted,
+              onVolume: (part, v) => setVolumes((all) => ({ ...all, [part]: v })),
+              onMute: (part) => setMuted((all) => ({ ...all, [part]: !all[part] })),
+              master,
+              masterMuted,
+              onMaster: setMaster,
+              onMasterMute: () => setMasterMuted((m) => !m),
+              reverb,
+              onReverb: setReverb,
+              onReset: resetMixer,
+              level: outputLevel,
+            }}
+            chart={chart}
+            practice={practice}
+            onPracticeChange={changePractice}
+            onPickLoop={() => setPicking('first')}
+            hideChords={hideChords}
+            onHideChords={setHideChords}
+            chordsHelper={renderChordHelper(true)}
+          />
+        )}
       </div>
 
       {draft && draftChart ? (
@@ -1511,30 +1446,16 @@ export default function App() {
           }}
         />
       )}
+      {!showRightPanel && (
       <Transport
         readiness={readiness}
         playing={playing}
         onToggle={toggle}
         position={readout}
-        setlistStatus={
-          setlists.activePosition
-            ? `${setlists.activePosition.name} · ${setlists.activePosition.index + 1}/${setlists.activePosition.total}${
-                setlists.playThrough && setlists.shuffle
-                  ? t('setlist.statusShuffle')
-                  : setlists.playThrough && setlists.repeat
-                    ? t('setlist.statusRepeat')
-                    : ''
-              }`
-            : null
-        }
+        setlistStatus={setlistStatusText}
         notice={notice}
         styleId={styleId}
-        extraStyles={[
-          ...(lab
-            ? [{ id: LAB_STYLE, name: t('styleLab.activeSuffix', { name: lab.name.trim() || t('styleLab.defaultName') }) }]
-            : []),
-          ...myStyles.map((m) => ({ id: myStyleId(m), name: m.name })),
-        ]}
+        extraStyles={extraStylesList}
         onStyle={(id) => {
           const nextBpm = resolveStyle(id).tempo.default
           bpmRef.current = nextBpm
@@ -1571,24 +1492,7 @@ export default function App() {
           swingDisabled={styleId === LAB_STYLE}
           onSwing={(nextSwing) => changeArrangement({ swing: nextSwing })}
         />
-        <ChordHelper
-          chord={shownChord}
-          tuneChords={tuneChords}
-          keyPc={shownKeyPc}
-          following={selectedChord === null}
-          onFollowChange={(follow) => {
-            setSelectedChord(follow ? null : transposeChord(shownChord, -viewTranspose))
-            setSelectedChordAt(null)
-          }}
-          onPickChord={(c) => {
-            setSelectedChord(transposeChord(c, -viewTranspose))
-            setSelectedChordAt(null)
-          }}
-          open={chordsOpen}
-          onOpenChange={setChordsOpen}
-          canAudition={readiness.kind === 'ready' && !playing}
-          onAudition={(c, scale) => void audition(c, scale)}
-        />
+        {renderChordHelper(false)}
         <Mixer
           labels={{
             bass: t('mixer.part.bass'),
@@ -1618,6 +1522,7 @@ export default function App() {
           level={outputLevel}
         />
       </Transport>
+      )}
       </>
       )}
 
@@ -1627,6 +1532,50 @@ export default function App() {
         onImport={importText}
         onBackup={() => downloadBackup(tunes, setlists.setlists, myStyles)}
       />
+
+      {settingsOpen && (
+        <SettingsDialog
+          onClose={() => setSettingsOpen(false)}
+          theme={theme}
+          onTheme={setTheme}
+          accent={accent}
+          onAccent={setAccent}
+          chartScale={chartScale}
+          onChartScale={setChartScale}
+          chordFont={chordFont}
+          onChordFont={setChordFont}
+          chordNames={chordNames}
+          onChordNames={setChordNames}
+          showLyrics={showLyrics}
+          onShowLyrics={setShowLyrics}
+          instrument={instrument}
+          onInstrument={setInstrument}
+          keyPc={keyPc}
+          swing={swing}
+          styleSwing={style.swing}
+          swingDisabled={styleId === LAB_STYLE}
+          onSwing={(nextSwing) => changeArrangement({ swing: nextSwing })}
+          countIn={practice.countIn}
+          onCountIn={(countIn) => changePractice({ ...practice, countIn })}
+          clickMuted={muted.click}
+          clickVolume={volumes.click}
+          onToggleClick={() => setMuted((all) => ({ ...all, click: !all.click }))}
+          onClickVolume={(v) => setVolumes((all) => ({ ...all, click: v }))}
+          sounds={sounds}
+          onSound={(part, program) => {
+            setSounds({ ...soundsRef.current, [part]: program })
+            changeArrangement({})
+          }}
+          tuning={tuning}
+          onTuning={setTuning}
+          sync={latencyOffset}
+          onSync={setLatencyOffset}
+          lang={lang}
+          onLang={setLangState}
+          onBackup={() => downloadBackup(tunes, setlists.setlists, myStyles)}
+          onResetAll={resetAllSettings}
+        />
+      )}
     </div>
   )
 }

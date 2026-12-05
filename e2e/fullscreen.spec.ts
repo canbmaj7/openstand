@@ -29,8 +29,10 @@ test.beforeEach(async ({ page }) => {
 })
 
 test('opens via button, hides chrome, plays/stops, preserves scale, and closes via Exit', async ({ page }) => {
+  await page.getByRole('button', { name: 'Settings' }).click()
   await page.getByRole('button', { name: 'Larger chart' }).click()
   await page.getByRole('button', { name: 'Larger chart' }).click()
+  await page.keyboard.press('Escape')
 
   await enterButton(page).click()
   await expect(app(page)).toHaveAttribute('data-fullscreen', 'true')

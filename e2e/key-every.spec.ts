@@ -4,7 +4,6 @@ test('Keys can change every N choruses and the tune gets enough choruses for it'
   await page.goto('/')
   await expect(page.locator('[aria-label$="chord chart"]').first()).toBeVisible()
 
-  await page.getByRole('button', { name: /^Practice/ }).click()
   const interval = page.getByLabel('Key change interval')
   await expect(interval).toBeDisabled()
 

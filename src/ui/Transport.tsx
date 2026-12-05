@@ -1,17 +1,12 @@
 import { useRef, type ReactNode } from 'react'
-import { useT, type TranslationKey } from '../i18n'
+import { useT } from '../i18n'
 import { keyPrefersFlats, noteName } from '../music/chords'
 import { INSTRUMENTS, type InstrumentId } from '../music/instrument'
 import { createTapTempo, type TapTempo } from '../music/tapTempo'
 import { STYLES } from '../styles'
+import { INSTRUMENT_KEYS } from './practiceLabels'
 
 const RING = 2 * Math.PI * 27 // circumference of the loading ring
-
-const INSTRUMENT_KEYS: Record<InstrumentId, TranslationKey> = {
-  C: 'transport.instrument.C',
-  Bb: 'transport.instrument.Bb',
-  Eb: 'transport.instrument.Eb',
-}
 
 export type Readiness = { kind: 'loading'; progress: number } | { kind: 'ready' } | { kind: 'error'; message: string }
 export type ModeOption = 'original' | 'major' | 'minor'

@@ -5,7 +5,7 @@ test.beforeEach(async ({ page }) => {
   await expect(page.getByRole('img', { name: /chord chart$/ }).or(page.locator('[aria-label$="chord chart"]')).first()).toBeVisible()
 })
 
-test('mixer tuning defaults to 440 Hz, updates live, persists across reloads, resets, and falls back on corrupt storage', async ({
+test('tuning defaults to 440 Hz in Settings, updates live, persists across reloads, resets, and falls back on corrupt storage', async ({
   page,
 }) => {
   const errors: string[] = []
@@ -14,8 +14,8 @@ test('mixer tuning defaults to 440 Hz, updates live, persists across reloads, re
     if (msg.type() === 'error') errors.push(msg.text())
   })
 
-  const mixerButton = page.getByRole('button', { name: /Mixer/ })
-  await mixerButton.click()
+  const settingsButton = page.getByRole('button', { name: 'Settings' })
+  await settingsButton.click()
 
   const tuningGroup = page.getByRole('group', { name: 'Tuning' })
   await expect(tuningGroup).toContainText('A4 = 440 Hz')
@@ -23,32 +23,33 @@ test('mixer tuning defaults to 440 Hz, updates live, persists across reloads, re
 
   await page.getByRole('button', { name: 'Raise tuning' }).click()
   await expect(tuningGroup).toContainText('A4 = 441 Hz')
-  await expect(mixerButton).toHaveClass(/band-toggle-active/)
   await expect(page.getByRole('button', { name: 'Reset tuning to 440 Hz' })).toBeVisible()
+  await page.keyboard.press('Escape')
 
   await page.getByRole('button', { name: 'Play' }).click()
   await expect(page.getByRole('button', { name: 'Stop' })).toBeVisible()
-  await mixerButton.click()
+  await settingsButton.click()
   await page.getByRole('button', { name: 'Raise tuning' }).click()
   await expect(tuningGroup).toContainText('A4 = 442 Hz')
+  await page.keyboard.press('Escape')
   await page.getByRole('button', { name: 'Stop' }).click()
   await expect(page.getByRole('button', { name: 'Play' })).toBeVisible()
 
   await page.reload()
   await expect(page.getByRole('img', { name: /chord chart$/ }).or(page.locator('[aria-label$="chord chart"]')).first()).toBeVisible()
 
-  await mixerButton.click()
+  await settingsButton.click()
   await expect(page.getByRole('group', { name: 'Tuning' })).toContainText('A4 = 442 Hz')
 
   await page.getByRole('button', { name: 'Reset tuning to 440 Hz' }).click()
   await expect(page.getByRole('group', { name: 'Tuning' })).toContainText('A4 = 440 Hz')
   await expect(page.getByRole('button', { name: 'Reset tuning to 440 Hz' })).toHaveCount(0)
-  await expect(mixerButton).not.toHaveClass(/band-toggle-active/)
+  await page.keyboard.press('Escape')
 
   await page.evaluate(() => localStorage.setItem('openstand:tuning', 'not-a-number'))
   await page.reload()
   await expect(page.getByRole('img', { name: /chord chart$/ }).or(page.locator('[aria-label$="chord chart"]')).first()).toBeVisible()
-  await mixerButton.click()
+  await settingsButton.click()
   await expect(page.getByRole('group', { name: 'Tuning' })).toContainText('A4 = 440 Hz')
 
   expect(errors).toEqual([])

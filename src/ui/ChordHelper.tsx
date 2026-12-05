@@ -54,6 +54,8 @@ interface ChordHelperProps {
   onOpenChange: (open: boolean) => void
   canAudition: boolean
   onAudition: (chord: Chord, scale?: number[]) => void
+  className?: string
+  buttonLabel?: string
 }
 
 const VIEW_OPTIONS: { value: HelperView; labelKey: TranslationKey }[] = [
@@ -74,6 +76,8 @@ export function ChordHelper({
   onOpenChange,
   canAudition,
   onAudition,
+  className,
+  buttonLabel,
 }: ChordHelperProps) {
   const t = useT()
   const key = chordKey(chord)
@@ -125,18 +129,22 @@ export function ChordHelper({
   return (
     <Popover
       id="chords"
-      className="chords"
+      className={className ? `chords ${className}` : 'chords'}
       active={!following}
       open={open}
       onOpenChange={onOpenChange}
       label={
-        <>
-          <svg viewBox="0 0 16 16" aria-hidden="true">
-            <rect x="1.5" y="2.5" width="13" height="11" rx="1.5" />
-            <path d="M6 2.5v11M10 2.5v11M4.5 2.5v6.5M8.5 2.5v6.5" />
-          </svg>
-          {t('chords.button')}
-        </>
+        buttonLabel ? (
+          buttonLabel
+        ) : (
+          <>
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <rect x="1.5" y="2.5" width="13" height="11" rx="1.5" />
+              <path d="M6 2.5v11M10 2.5v11M4.5 2.5v6.5M8.5 2.5v6.5" />
+            </svg>
+            {t('chords.button')}
+          </>
+        )
       }
     >
       {() => (

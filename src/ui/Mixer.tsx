@@ -1,10 +1,11 @@
-import { useEffect, useRef } from 'react'
 import { DEFAULT_REVERB } from '../audio/reverb'
 import { A4_RANGE, clampA4, DEFAULT_A4 } from '../audio/tuning'
 import type { Part } from '../engine/arrange'
-import { useT, type TranslationKey } from '../i18n'
+import { useT } from '../i18n'
 import { SOUND_OPTIONS, type SoundChoice, type SoundPart } from '../styles/sounds'
+import { Meter } from './Meter'
 import { Popover } from './Popover'
+import { SOUND_LABEL_KEYS, SOUND_OPTION_KEYS } from './soundLabels'
 
 interface MixerProps {
   labels: Record<Part, string>
@@ -29,40 +30,6 @@ interface MixerProps {
 
 const PARTS: Part[] = ['bass', 'comp', 'drums', 'click']
 const SOUND_PARTS: SoundPart[] = ['bass', 'comp', 'drums']
-
-const SOUND_LABEL_KEYS: Record<SoundPart, TranslationKey> = {
-  bass: 'mixer.sound.bass',
-  comp: 'mixer.sound.comp',
-  drums: 'mixer.sound.drums',
-}
-
-const SOUND_OPTION_KEYS: Record<SoundPart, Record<number, TranslationKey>> = {
-  bass: {
-    32: 'mixer.soundOption.bass.32',
-    33: 'mixer.soundOption.bass.33',
-    34: 'mixer.soundOption.bass.34',
-    35: 'mixer.soundOption.bass.35',
-    38: 'mixer.soundOption.bass.38',
-  },
-  comp: {
-    0: 'mixer.soundOption.comp.0',
-    1: 'mixer.soundOption.comp.1',
-    4: 'mixer.soundOption.comp.4',
-    24: 'mixer.soundOption.comp.24',
-    26: 'mixer.soundOption.comp.26',
-    27: 'mixer.soundOption.comp.27',
-    16: 'mixer.soundOption.comp.16',
-    18: 'mixer.soundOption.comp.18',
-    11: 'mixer.soundOption.comp.11',
-  },
-  drums: {
-    0: 'mixer.soundOption.drums.0',
-    8: 'mixer.soundOption.drums.8',
-    16: 'mixer.soundOption.drums.16',
-    32: 'mixer.soundOption.drums.32',
-    40: 'mixer.soundOption.drums.40',
-  },
-}
 
 const isSoundPart = (part: Part): part is SoundPart => part !== 'click'
 
@@ -256,45 +223,5 @@ export function Mixer({
         </div>
       )}
     </Popover>
-  )
-}
-
-const FLOOR = -48 // dBFS at the bottom of the meter
-const toHeight = (db: number) => `${Math.max(0, Math.min(1, (db - FLOOR) / -FLOOR)) * 100}%`
-
-// Output level: the bar is the average level, the line the recent peak (held, then falling).
-// It turns red when the peak comes within 1 dB of full scale.
-function Meter({ level, ariaLabel }: { level: MixerProps['level']; ariaLabel: string }) {
-  const bar = useRef<HTMLSpanElement>(null)
-  const peak = useRef<HTMLSpanElement>(null)
-
-  useEffect(() => {
-    let frame = 0
-    let held = -100
-    let heldAt = 0
-    const tick = (now: number) => {
-      const { peak: p, rms } = level()
-      if (p >= held) {
-        held = p
-        heldAt = now
-      } else if (now - heldAt > 800) {
-        held = Math.max(p, held - 0.4) // after a moment the peak line falls back
-      }
-      if (bar.current) bar.current.style.height = toHeight(rms)
-      if (peak.current) {
-        peak.current.style.bottom = toHeight(held)
-        peak.current.dataset.hot = String(held > -1)
-      }
-      frame = requestAnimationFrame(tick)
-    }
-    frame = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(frame)
-  }, [level])
-
-  return (
-    <span className="meter" role="img" aria-label={ariaLabel}>
-      <span className="meter-bar" ref={bar} />
-      <span className="meter-peak" ref={peak} />
-    </span>
   )
 }

@@ -6,10 +6,11 @@ test.beforeEach(async ({ page }) => {
 })
 
 test('setting Count-in to Off skips count-in and starts immediately at Bar 1', async ({ page }) => {
-  await page.getByRole('button', { name: 'Practice' }).click()
+  await page.getByRole('button', { name: 'Settings' }).click()
   const countInSelect = page.getByLabel('Count-in')
   await countInSelect.selectOption('off')
   await expect(countInSelect).toHaveValue('off')
+  await page.keyboard.press('Escape')
 
   await page.getByRole('button', { name: 'Play' }).click()
   await expect(page.getByRole('button', { name: 'Stop' })).toBeVisible()
@@ -24,7 +25,7 @@ test('setting Count-in to Off skips count-in and starts immediately at Bar 1', a
   // Preference persists across reload
   await page.reload()
   await expect(page.getByRole('img', { name: /chord chart$/ }).or(page.locator('[aria-label$="chord chart"]')).first()).toBeVisible()
-  await page.getByRole('button', { name: 'Practice' }).click()
+  await page.getByRole('button', { name: 'Settings' }).click()
   await expect(page.getByLabel('Count-in')).toHaveValue('off')
 })
 

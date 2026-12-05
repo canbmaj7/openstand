@@ -1,0 +1,72 @@
+import { slotAtBeat, type Timeline } from '../engine/timeline'
+import type { Chart } from '../music/chart'
+import { parseChord, transposeChord, type Chord } from '../music/chords'
+
+export interface Position {
+  measure: number // -1 during the count-in and the ending
+  chorus: number
+  beatInBar: number
+  countIn: number // 1, 2, 3… during the count-in, otherwise 0
+  ending: boolean
+  barBeats: number
+  barNumber: number // bars played since the start, -1 during the count-in
+  sub?: boolean
+  slotChord?: Chord
+}
+
+export function firstChord(chart: Chart, transpose: number): Chord {
+  for (const bar of chart.bars) {
+    for (const c of bar.chords) {
+      const parsed = c.symbol ? parseChord(c.symbol) : null
+      if (parsed) return transposeChord(parsed, transpose)
+    }
+  }
+  return transposeChord(parseChord('C')!, transpose)
+}
+
+export function playingChord(chart: Chart, position: Position | null, transpose: number): Chord | null {
+  if (!position || position.countIn > 0) return null
+  if (position.ending) return firstChord(chart, transpose)
+  const bar = chart.bars[position.measure]
+  if (!bar) return null
+  if (bar.chords.length > 0) {
+    let at = 0
+    for (const c of bar.chords) {
+      at += c.beats
+      if (position.beatInBar < at || c === bar.chords[bar.chords.length - 1]) {
+        const parsed = c.symbol ? parseChord(c.symbol) : null
+        return parsed ? transposeChord(parsed, transpose) : null
+      }
+    }
+  }
+  const held = chart.bars
+    .slice(0, position.measure)
+    .flatMap((b) => b.chords)
+    .findLast((c) => c.symbol)?.symbol
+  const parsed = held ? parseChord(held) : null
+  return parsed ? transposeChord(parsed, transpose) : null
+}
+
+export function positionAt(timeline: Timeline, beat: number): Position | null {
+  if (beat < timeline.countIn) {
+    const barBeats = timeline.countIn
+    return { measure: -1, chorus: 0, beatInBar: beat, countIn: timeline.clicks.findLast((c) => c.at <= beat + 1e-6)?.count ?? 1, ending: false, barBeats, barNumber: -1 }
+  }
+  const barNumber = timeline.bars.findLastIndex((b) => b.start <= beat)
+  const bar = timeline.bars[barNumber]
+  if (!bar) return null
+  const slot = slotAtBeat(timeline, beat)
+  const activeSlot = slot && beat >= slot.start && beat < slot.start + slot.beats ? slot : undefined
+  const chorus = activeSlot?.chorus ?? timeline.slots.findLast((s) => s.start <= beat)?.chorus ?? 0
+  return {
+    measure: bar.measure,
+    chorus,
+    beatInBar: beat - bar.start,
+    countIn: 0,
+    ending: bar.measure === -1,
+    barBeats: bar.beats,
+    barNumber,
+    sub: Boolean(activeSlot?.sub),
+    slotChord: activeSlot?.chord,
+  }
+}

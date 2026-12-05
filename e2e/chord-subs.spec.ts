@@ -24,9 +24,8 @@ test('chord substitutions render above the chord, enable in Practice, and play c
   // A tune without substitutions disables the control and explains how to add one
   await page.getByText('Bossa Workout', { exact: true }).click()
   await expect(page.locator('[aria-label$="chord chart"]').first()).toHaveAttribute('aria-label', /Bossa Workout/)
-  await page.getByRole('button', { name: 'Practice' }).click()
-  const subsSelect = page.getByLabel('Substitutions')
-  await expect(subsSelect).toBeDisabled()
+  const subsSwitch = page.getByRole('switch', { name: 'Substitutions' })
+  await expect(subsSwitch).toBeDisabled()
   await expect(page.getByText('Add one in the editor: C7(Gb7)')).toBeVisible()
 
   // Select the example tune with substitutions from the Library
@@ -51,23 +50,23 @@ test('chord substitutions render above the chord, enable in Practice, and play c
   expect(sizes).not.toBeNull()
   expect(sizes!.alt).toBeLessThan(sizes!.main)
 
-  // Enable Substitutions = Every other chorus in Practice
-  const practiceBtn = page.getByRole('button', { name: 'Practice' })
-  await practiceBtn.click()
-  await expect(subsSelect).toBeEnabled()
-  await subsSelect.selectOption('alternate')
-  await expect(subsSelect).toHaveValue('alternate')
-  await expect(practiceBtn).toHaveClass(/band-toggle-active/)
+  // Enable Substitutions = Every other chorus in the play panel
+  await expect(subsSwitch).toBeEnabled()
+  await expect(subsSwitch).toHaveAttribute('aria-checked', 'false')
+  await subsSwitch.click()
+  await expect(subsSwitch).toHaveAttribute('aria-checked', 'true')
+  const subsPattern = page.getByLabel('Substitution pattern')
+  await expect(subsPattern).toHaveValue('alternate')
   await expect(page.locator('.chord-sub-active')).toHaveCount(0)
 
   // Preference persists across reload
   await page.reload()
   await expect(page.locator('[aria-label$="chord chart"]').first()).toHaveAttribute('aria-label', /Jazz Blues/)
-  await page.getByRole('button', { name: 'Practice' }).click()
-  await expect(page.getByLabel('Substitutions')).toHaveValue('alternate')
+  await expect(page.getByRole('switch', { name: 'Substitutions' })).toHaveAttribute('aria-checked', 'true')
+  await expect(page.getByLabel('Substitution pattern')).toHaveValue('alternate')
 
   // Random choices for the upcoming chorus are known before their chords play.
-  await subsSelect.selectOption('random')
+  await subsPattern.selectOption('random')
   await useNextSubstitutionSeed(page, 0)
 
   await page.getByRole('button', { name: 'Play' }).click()
