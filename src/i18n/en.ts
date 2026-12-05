@@ -167,6 +167,10 @@ export const en = {
   'practice.hideChords.off': 'Off',
   'practice.hideChords.gradual': 'Gradually',
   'practice.hideChords.all': 'All',
+  'practice.barLength': 'Bar length',
+  'practice.barLength.half': 'Half',
+  'practice.barLength.normal': 'Normal',
+  'practice.barLength.double': 'Double',
 
   'mixer.button': 'Mixer',
   'mixer.part.bass': 'Bass',

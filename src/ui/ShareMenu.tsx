@@ -5,6 +5,8 @@ import type { PracticeSettings } from '../music/practice'
 import { practiceOptions } from '../music/practice'
 import { downloadChartFile, downloadChordPro, downloadMidi, downloadMusicXml } from './download'
 import { AUDIO_EXPORT_OPTIONS, audioExportLabel, type AudioExportRequest, type AudioExportState } from './useAudioExport'
+import type { BarLength } from '../engine/timeline'
+
 import type { Part } from '../engine/arrange'
 
 interface ShareMenuProps {
@@ -14,6 +16,7 @@ interface ShareMenuProps {
   transpose: number
   choruses: number
   practice: PracticeSettings
+  barLength?: BarLength
   bpm: number
   clickOn: boolean
   exportRamp?: { bpm: number; every: number }
@@ -40,6 +43,7 @@ export function ShareMenu({
   transpose,
   choruses,
   practice,
+  barLength,
   bpm,
   clickOn,
   exportRamp,
@@ -85,7 +89,7 @@ export function ShareMenu({
       <button
         className="share-option"
         onClick={() => {
-          downloadMidi(chart, style, transpose, choruses, practiceOptions(practice), bpm, {
+          downloadMidi(chart, style, transpose, choruses, practiceOptions(practice, undefined, barLength), bpm, {
             click: clickOn,
             ramp: exportRamp,
           })
@@ -108,7 +112,7 @@ export function ShareMenu({
                 style,
                 transpose,
                 choruses,
-                practice: practiceOptions(practice),
+                practice: practiceOptions(practice, undefined, barLength),
                 bpm,
                 mixer: { volumes, muted, master, masterMuted, reverb, tuning },
                 soundBank: soundBank?.(),

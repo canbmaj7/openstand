@@ -1,9 +1,10 @@
-import type { CountInMode, SubMode } from '../engine/timeline'
+import type { BarLength, CountInMode, SubMode } from '../engine/timeline'
 import { useT } from '../i18n'
 import type { Chart } from '../music/chart'
 import { parseHideChords, type HideChords } from '../music/hideChords'
 import { KEY_STEPS, newRandomKeySeed, parseCountIn, RAMP_INTERVALS, sections, type PracticeSettings } from '../music/practice'
 import { closestSwingFeel, SWING_FEELS, swingRatioForId } from '../music/swingFeel'
+import { BarLengthControl } from './BarLengthControl'
 import { Popover } from './Popover'
 import { INTERVAL_KEYS, KEY_STEP_KEYS, SWING_FEEL_KEYS } from './practiceLabels'
 
@@ -18,6 +19,8 @@ interface PracticeProps {
   styleSwing: number
   swingDisabled?: boolean
   onSwing: (ratio: number | undefined) => void
+  barLength?: BarLength
+  onBarLength?: (next: BarLength) => void
 }
 
 export function Practice({
@@ -31,6 +34,8 @@ export function Practice({
   styleSwing,
   swingDisabled,
   onSwing,
+  barLength = 'normal',
+  onBarLength,
 }: PracticeProps) {
   const t = useT()
   const barRange = ([a, b]: [number, number]) =>
@@ -48,7 +53,8 @@ export function Practice({
     settings.subs !== 'off' ||
     settings.countIn !== 'auto' ||
     hideChords !== 'off' ||
-    (!swingDisabled && swing !== undefined)
+    (!swingDisabled && swing !== undefined) ||
+    barLength !== 'normal'
   const marks = sections(chart)
 
   return (
@@ -243,6 +249,13 @@ export function Practice({
               <option value="all">{t('practice.hideChords.all')}</option>
             </select>
           </label>
+
+          {onBarLength && (
+            <div className="practice-row practice-row-bar-length">
+              <span className="label">{t('practice.barLength')}</span>
+              <BarLengthControl value={barLength} onChange={onBarLength} />
+            </div>
+          )}
         </div>
       )}
     </Popover>

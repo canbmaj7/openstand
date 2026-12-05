@@ -10,6 +10,8 @@ export interface Position {
   ending: boolean
   barBeats: number
   barNumber: number // bars played since the start, -1 during the count-in
+  playedBeatInBar?: number
+  playedBarBeats?: number
   sub?: boolean
   slotChord?: Chord
 }
@@ -30,10 +32,12 @@ export function playingChord(chart: Chart, position: Position | null, transpose:
   const bar = chart.bars[position.measure]
   if (!bar) return null
   if (bar.chords.length > 0) {
+    const totalWrittenBeats = bar.chords.reduce((sum, c) => sum + c.beats, 0)
+    const scaledBeat = position.barBeats > 0 && totalWrittenBeats > 0 ? (position.beatInBar / position.barBeats) * totalWrittenBeats : position.beatInBar
     let at = 0
     for (const c of bar.chords) {
       at += c.beats
-      if (position.beatInBar < at || c === bar.chords[bar.chords.length - 1]) {
+      if (scaledBeat < at || c === bar.chords[bar.chords.length - 1]) {
         const parsed = c.symbol ? parseChord(c.symbol) : null
         return parsed ? transposeChord(parsed, transpose) : null
       }
@@ -57,15 +61,17 @@ export function positionAt(timeline: Timeline, beat: number): Position | null {
   if (!bar) return null
   const slot = slotAtBeat(timeline, beat)
   const activeSlot = slot && beat >= slot.start && beat < slot.start + slot.beats ? slot : undefined
-  const chorus = activeSlot?.chorus ?? timeline.slots.findLast((s) => s.start <= beat)?.chorus ?? 0
+  const span = bar.measure >= 0 ? timeline.measures?.findLast((m) => m.start <= beat) : undefined
+  const chorus = activeSlot?.chorus ?? span?.chorus ?? timeline.slots.findLast((s) => s.start <= beat)?.chorus ?? 0
   return {
-    measure: bar.measure,
+    measure: span ? span.measure : bar.measure,
     chorus,
-    beatInBar: beat - bar.start,
+    beatInBar: span ? beat - span.start : beat - bar.start,
     countIn: 0,
     ending: bar.measure === -1,
-    barBeats: bar.beats,
+    barBeats: span ? span.beats : bar.beats,
     barNumber,
+    ...(span ? { playedBeatInBar: beat - bar.start, playedBarBeats: bar.beats } : {}),
     sub: Boolean(activeSlot?.sub),
     slotChord: activeSlot?.chord,
   }

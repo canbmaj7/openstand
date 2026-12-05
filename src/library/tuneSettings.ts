@@ -1,4 +1,5 @@
-// Per-tune playback overrides (style, tempo, key, choruses, swing), persisted in localStorage.
+// Per-tune playback overrides (style, tempo, key, choruses, swing, bar length), persisted in localStorage.
+import type { BarLength } from '../engine/timeline'
 
 export interface TuneSettings {
   style?: string
@@ -6,6 +7,7 @@ export interface TuneSettings {
   transpose?: number
   choruses?: number
   swing?: number
+  barLength?: BarLength
 }
 
 export interface TuneDefaults {
@@ -40,6 +42,9 @@ function sanitizeEntry(raw: unknown): TuneSettings {
   }
   if (typeof raw.swing === 'number' && Number.isFinite(raw.swing) && raw.swing >= SWING_RANGE[0] && raw.swing <= SWING_RANGE[1]) {
     clean.swing = raw.swing
+  }
+  if (raw.barLength === 'half' || raw.barLength === 'normal' || raw.barLength === 'double') {
+    clean.barLength = raw.barLength
   }
   return clean
 }
@@ -100,6 +105,7 @@ export function updateTuneSettings(
   if (merged.bpm === tuneDefaults.bpm) delete merged.bpm
   if (merged.transpose === 0) delete merged.transpose
   if (merged.choruses === DEFAULT_CHORUSES) delete merged.choruses
+  if (merged.barLength === 'normal') delete merged.barLength
 
   const next = { ...all }
   if (Object.keys(merged).length === 0) {

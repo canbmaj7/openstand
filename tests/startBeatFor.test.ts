@@ -86,4 +86,15 @@ describe('startBeatFor', () => {
     const beat = startBeatFor(ncTimeline, 0, 1, ncChart)
     expect(beat).toBe(ncTimeline.countIn + 2)
   })
+
+  test('scales offsets for barLength double and half', () => {
+    const doubled = buildTimeline(chart, 0, 1, { countIn: 'off', barLength: 'double' })
+    expect(startBeatFor(doubled, 0, 1, chart)).toBe(4)
+    expect(startBeatFor(doubled, 1, 1, chart)).toBe(12)
+
+    const halved = buildTimeline(chart, 0, 1, { countIn: 'off', barLength: 'half' })
+    expect(startBeatFor(halved, 0, 1, chart)).toBe(1)
+    expect(startBeatFor(halved, 1, 0, chart)).toBe(2)
+    expect(startBeatFor(halved, 1, 1, chart)).toBe(3)
+  })
 })
