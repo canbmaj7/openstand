@@ -10,10 +10,13 @@ const library = await readLibrary(text)
 
 describe('the tune library', () => {
   test('every tune is read, with its own lasting id', async () => {
-    expect(library.length).toBeGreaterThan(2200)
+    expect(library.length).toBeGreaterThan(5800)
     expect(new Set(library.map((t) => t.id)).size).toBe(library.length)
     expect((await readLibrary(text)).map((t) => t.id)).toEqual(library.map((t) => t.id))
-    expect([...new Set(library.map((t) => t.playlist))]).toEqual(['Jazz standards', 'Brazilian', 'Latin', 'Blues', 'Pop', 'Country'])
+    expect([...new Set(library.map((t) => t.playlist))]).toEqual([
+      'Jazz standards', 'Brazilian', 'Latin', 'Blues', 'Pop', 'Country', 'Gypsy jazz', 'Dixieland & trad', 'Türkçe', 'Christmas',
+      'Bluegrass', 'Fiddle tunes', 'Choro', 'Tango', 'Chansons', 'Film music', 'The Beatles', 'Stevie Wonder', 'Steely Dan', 'Modern jazz',
+    ])
     // Settings and setlists hang on ids: this one must never change
     expect(library.find((t) => t.chart.title === 'Autumn Leaves')?.id).toMatchInlineSnapshot(`"lib-1sso6bt9i530z"`)
   })
@@ -25,6 +28,13 @@ describe('the tune library', () => {
       expect(timeline.slots.length, chart.title).toBeGreaterThan(1)
     }
   }, 60_000)
+
+  test('the first playlist is there before the rest has been read', async () => {
+    const parts: number[] = []
+    const all = await readLibrary(text, undefined, (first) => parts.push(first.length))
+    expect(parts).toEqual([1460])
+    expect(all.length).toBe(library.length)
+  })
 
   test('a tune the user imported replaces the one in the library', () => {
     const [first, second] = library

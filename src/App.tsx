@@ -822,9 +822,12 @@ export default function App() {
   // The tune library comes after the app is up; the stand and the player don't wait for it
   useEffect(() => {
     let cancelled = false
-    void loadTuneLibrary().then((library) => {
-      if (!cancelled && library.length) setTuneLibrary(library)
-    })
+    const show = (library: Tune[]) => {
+      if (cancelled || !library.length) return
+      // Keep the tune the app opened on, if it isn't among these yet
+      setTuneLibrary((now) => (now.length > 1 ? library : [...library, ...now.filter((t) => !library.some((l) => l.id === t.id))]))
+    }
+    void loadTuneLibrary(show).then(show)
     return () => {
       cancelled = true
     }

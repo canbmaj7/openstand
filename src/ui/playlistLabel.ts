@@ -11,6 +11,14 @@ const PLAYLIST_KEYS: Record<string, TranslationKey> = {
   Brazilian: 'playlist.brazilian',
   Latin: 'playlist.latin',
   Pop: 'playlist.pop',
+  'Modern jazz': 'playlist.modernJazz',
+  'Gypsy jazz': 'playlist.gypsyJazz',
+  'Dixieland & trad': 'playlist.dixieland',
+  Tango: 'playlist.tango',
+  'Fiddle tunes': 'playlist.fiddle',
+  Chansons: 'playlist.chansons',
+  'Film music': 'playlist.film',
+  Christmas: 'playlist.christmas',
 }
 
 /** Return the localized display label for a built-in/system playlist name, or the raw name for user playlists. */
