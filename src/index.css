@@ -2616,3 +2616,18 @@ input.fader::-moz-range-thumb {
     display: none;
   }
 }
+
+.library-show-more {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+}
+
+.library-show-more:hover {
+  background: var(--raised);
+  color: var(--ink);
+}

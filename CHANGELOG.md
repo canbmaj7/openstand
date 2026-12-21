@@ -6,6 +6,7 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 ## Unreleased
 
 #### Added
+- **2,200+ tunes ready to play**: jazz standards, Brazilian, Latin, blues, pop and country chord charts come with the app, with no import needed. They load after the app opens and work offline. Tunes you imported yourself are not listed twice.
 - Practice > **Trade with the band**: trade fours or eights. The band plays, then bass and chords drop out for your turn while the drums keep time, and the stand says "Your turn".
 - Practice > **Comping > Long chords**: each chord once, held until the next one, with no rhythm to follow.
 - Practice > Speed up > **Then back down**: the tempo climbs to the middle chorus and returns to where it started.

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './fixtures'
 
 const resetButton = (page: Page) =>
   page.getByRole('button', { name: "Reset to the tune's own tempo, key and repeats" })

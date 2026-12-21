@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './fixtures'
 
 const smaller = (page: Page) => page.getByRole('button', { name: 'Smaller chart' })
 const larger = (page: Page) => page.getByRole('button', { name: 'Larger chart' })

@@ -42,9 +42,8 @@ export function parseTuneSort(value: unknown): TuneSort {
   return typeof value === 'string' && VALID_SORTS.has(value as TuneSort) ? (value as TuneSort) : 'title'
 }
 
-function compareText(a: string, b: string): number {
-  return a.localeCompare(b, undefined, { sensitivity: 'base', numeric: true })
-}
+// One collator for all comparisons: far faster than localeCompare on a library of thousands
+const compareText = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true }).compare
 
 /** Return a new array of tunes sorted by title, composer, style, or key. */
 export function sortTunes(tunes: readonly Tune[], sort: TuneSort, styleNameOf: (t: Tune) => string): Tune[] {

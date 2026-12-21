@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './fixtures'
 
 const chords = (page: Page) => page.locator('.chord:not(.chord-nc)')
 

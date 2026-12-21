@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './fixtures'
 
 const chart = (page: Page) => page.locator('[aria-label$="chord chart"]').first()
 const stageMetrics = (page: Page) =>

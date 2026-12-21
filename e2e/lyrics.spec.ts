@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 test('lyrics typed in the editor show under the bar and can be hidden from the Aa menu', async ({ page }) => {
   const errors: string[] = []

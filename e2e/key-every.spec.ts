@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 test('Keys can change every N choruses and the tune gets enough choruses for it', async ({ page }) => {
   await page.goto('/')

@@ -7,6 +7,10 @@ const PLAYLIST_KEYS: Record<string, TranslationKey> = {
   'Imported tunes': 'playlist.importedTunes',
   'Shared with me': 'playlist.sharedWithMe',
   Tunes: 'playlist.tunes',
+  'Jazz standards': 'playlist.jazzStandards',
+  Brazilian: 'playlist.brazilian',
+  Latin: 'playlist.latin',
+  Pop: 'playlist.pop',
 }
 
 /** Return the localized display label for a built-in/system playlist name, or the raw name for user playlists. */

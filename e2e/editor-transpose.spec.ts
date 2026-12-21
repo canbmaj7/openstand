@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 test('changing the key in the editor moves the chords, unless Move chords is off', async ({ page }) => {
   await page.goto('/')

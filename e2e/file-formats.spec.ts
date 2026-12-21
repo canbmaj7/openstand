@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { deflateRawSync } from 'node:zlib'
-import { expect, test, type Download } from '@playwright/test'
+import { expect, test, type Download } from './fixtures'
 
 async function downloadText(download: Download): Promise<string> {
   const path = await download.path()

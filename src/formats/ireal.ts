@@ -347,7 +347,8 @@ function parseKey(raw: string): { key: number; minor: boolean } {
   return { key: pitchClass(raw) ?? 0, minor }
 }
 
-function parseSong(raw: string): Chart | null {
+/** One tune of an irealb:// playlist, already URL-decoded. */
+export function parseSong(raw: string): Chart | null {
   const parts = raw.split('=')
   // irealb://    title=composer=?=style=key=transpose=1r34LbKcu7<music>=style2=bpm=repeats
   // irealbook:// title=composer=style=key=n=<music>

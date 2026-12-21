@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises'
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 test('downloads WAV backing track from the Share menu', async ({ page }) => {
   test.setTimeout(90_000)

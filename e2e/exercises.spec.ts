@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 test('exercises playlist is listed, opens a 48-bar ii-V-I chart, and plays/stops cleanly', async ({ page }) => {
   const errors: string[] = []
