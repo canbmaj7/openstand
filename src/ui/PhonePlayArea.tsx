@@ -27,6 +27,8 @@ export function PhonePlayArea(props: PhonePlayAreaProps) {
     practice.keyStep !== 0 ||
     Boolean(practice.randomKeys) ||
     practice.loop !== null ||
+    Boolean(practice.trade) ||
+    Boolean(practice.longChords) ||
     props.hideChords !== 'off' ||
     props.mode !== 'original'
 
@@ -63,7 +65,11 @@ export function PhonePlayArea(props: PhonePlayAreaProps) {
                 <>
                   {playing && props.chorusNum && props.barNum ? (
                     <div className="panel-readout-split">
-                      <span>{t('transport.chorusProgress', { chorus: props.chorusNum, total: choruses })}</span>
+                      {props.yourTurn ? (
+                        <span className="readout-turn">{t('transport.yourTurn')}</span>
+                      ) : (
+                        <span>{t('transport.chorusProgress', { chorus: props.chorusNum, total: choruses })}</span>
+                      )}
                       <span>{t('transport.barProgress', { bar: props.barNum })}</span>
                     </div>
                   ) : (

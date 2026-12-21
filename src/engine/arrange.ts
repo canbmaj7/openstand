@@ -8,7 +8,9 @@ import { DRUM_CHANNEL, generateDrums } from './drums'
 import { toTicks } from './events'
 import { timeAt } from '../music/edit'
 import { writeMidi, type ConductorEvent, type TempoChange, type TrackSpec } from './midiWriter'
+import { rampStep } from './ramp'
 import { buildTimeline, type PracticeOptions, type Timeline } from './timeline'
+import { bandSlots, joinHeldChords, soloStarts } from './trade'
 
 // Channel layout, shared with the mixer
 // Reverb send (CC91) written for each part; the mixer's Reverb fader scales these
@@ -24,6 +26,7 @@ const BPM_RANGE: [number, number] = [40, 300]
 export interface RampOptions {
   bpm: number
   every: number
+  back?: boolean // climb to the middle of the choruses, then come back down
 }
 
 export interface ArrangeOptions {
@@ -33,12 +36,12 @@ export interface ArrangeOptions {
 
 function buildTempoChanges(timeline: Timeline, baseBpm: number, ramp?: RampOptions): TempoChange[] | undefined {
   if (!ramp || !(ramp.bpm > 0) || !(baseBpm > 0)) return undefined
-  const every = Math.max(1, Math.floor(ramp.every || 1))
+  const total = ramp.back ? timeline.bars.reduce((n, b) => (b.measure < 0 ? n : Math.max(n, b.chorus + 1)), 1) : undefined
   const changes: TempoChange[] = []
   let prevBpm = baseBpm
   for (const bar of timeline.bars) {
     if (!bar.isFirst || bar.measure < 0) continue
-    const raw = baseBpm + ramp.bpm * Math.floor(bar.chorus / every)
+    const raw = baseBpm + ramp.bpm * rampStep(bar.chorus, ramp.every, total)
     const nextBpm = Math.max(BPM_RANGE[0], Math.min(BPM_RANGE[1], raw))
     if (nextBpm !== prevBpm) {
       changes.push({ tick: toTicks(bar.start), bpm: nextBpm })
@@ -90,7 +93,14 @@ export function arrange(
   const { swing, firstChorus } = style
   // The same band in 6/8, for bars in a compound meter
   const compound = timeline.bars.some((b) => b.compound) ? compoundStyle(style) : style
-  const comp = generateComp(timeline.slots, style.comp, swing, timeline.countIn, compound.comp, style.family, firstChorus?.comp)
+  // Bass and comping rest in the player's turns when trading. A band without a drummer (gypsy jazz)
+  // keeps its rhythm guitar going, so someone holds the time.
+  const slots = bandSlots(timeline.slots, timeline.bars)
+  const hasDrummer = style.drums.grooves.middle.some((g) => g.hits.length > 0)
+  const longChords = practice.longChords ?? false
+  const turns = hasDrummer ? slots : timeline.slots
+  const compSlots = longChords ? joinHeldChords(turns) : turns
+  const comp = generateComp(compSlots, style.comp, swing, timeline.countIn, compound.comp, style.family, firstChorus?.comp, longChords)
   const compUsesPedal = (slot: (typeof timeline.slots)[number]) =>
     slot.chorus === 0 && firstChorus?.comp ? !!firstChorus.comp.pedal : !!style.comp.pedal
   const tracks: TrackSpec[] = [
@@ -100,7 +110,7 @@ export function arrange(
       program: style.bass.program,
       pan: 60,
       reverb: PART_REVERB.bass,
-      events: generateBass(timeline.slots, style.bass, swing, compound.bass, style.family, firstChorus?.bass),
+      events: generateBass(slots, style.bass, swing, compound.bass, style.family, firstChorus?.bass),
     },
     {
       name: 'Comp',
@@ -111,7 +121,11 @@ export function arrange(
       events: comp,
       pedal:
         style.comp.pedal || firstChorus?.comp?.pedal
-          ? pedalChanges(comp, timeline.slots.filter(compUsesPedal))
+          ? [
+              ...pedalChanges(comp, compSlots.filter(compUsesPedal)),
+              // Nothing rings on into the player's turn
+              ...(hasDrummer ? soloStarts(timeline.bars) : []).map((beat) => ({ tick: toTicks(beat), value: 0 })),
+            ]
           : undefined,
     },
     {

@@ -79,6 +79,22 @@ export function PlayPanelPractice({
         </div>
       </div>
 
+      {practice.ramp > 0 && (
+        <div className="prow prow-sub">
+          <span className="prow-label">{t('practice.rampBack')}</span>
+          <button
+            type="button"
+            role="switch"
+            className="panel-switch"
+            aria-label={t('practice.rampBack')}
+            aria-checked={Boolean(practice.rampBack)}
+            onClick={() => onPracticeChange({ ...practice, rampBack: !practice.rampBack })}
+          >
+            <span className="panel-switch-knob" />
+          </button>
+        </div>
+      )}
+
       <div className="prow">
         <label className="prow-label" htmlFor="panel-keys">
           {t('practice.keys')}
@@ -156,6 +172,36 @@ export function PlayPanelPractice({
           })}
         </div>
       )}
+
+      <label className="prow" title={t('practice.trade.hint')}>
+        <span className="prow-label">{t('practice.trade')}</span>
+        <select
+          className={practice.trade ? 'prow-select prow-select-on' : 'prow-select'}
+          aria-label={t('practice.trade')}
+          value={practice.trade ?? 'off'}
+          onChange={(e) => {
+            const bars = Number(e.target.value)
+            onPracticeChange({ ...practice, trade: bars === 4 || bars === 8 ? bars : undefined })
+          }}
+        >
+          <option value="off">{t('practice.trade.off')}</option>
+          <option value="4">{t('practice.trade.4')}</option>
+          <option value="8">{t('practice.trade.8')}</option>
+        </select>
+      </label>
+
+      <label className="prow" title={t('practice.comping.hint')}>
+        <span className="prow-label">{t('practice.comping')}</span>
+        <select
+          className={practice.longChords ? 'prow-select prow-select-on' : 'prow-select'}
+          aria-label={t('practice.comping')}
+          value={practice.longChords ? 'long' : 'style'}
+          onChange={(e) => onPracticeChange({ ...practice, longChords: e.target.value === 'long' })}
+        >
+          <option value="style">{t('practice.comping.style')}</option>
+          <option value="long">{t('practice.comping.long')}</option>
+        </select>
+      </label>
 
       <label className="prow">
         <span className="prow-label">{t('practice.hideChords')}</span>

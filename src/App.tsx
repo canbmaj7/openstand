@@ -53,6 +53,7 @@ import { PhoneNowPlaying } from './ui/PhoneNowPlaying'
 import type { PhoneSheetTab } from './ui/PhoneSheet'
 import type { ModeOption, Readiness } from './ui/playbackTypes'
 import { SettingsDialog } from './ui/SettingsDialog'
+import { useKeepAwake } from './ui/useKeepAwake'
 import { useSetlists } from './ui/useSetlists'
 import './ui/phoneLayout.css'
 import './ui/phoneLibrary.css'
@@ -256,6 +257,7 @@ export default function App() {
   const [libraryTab, setLibraryTab] = useState<'tunes' | 'setlists'>('tunes')
   const [phoneSheet, setPhoneSheet] = useState<PhoneSheetTab | null>(null)
   const wide = useWideLayout()
+  useKeepAwake(playing)
 
   const tune = tunes.find((t) => t.id === songId) ?? tunes[0] ?? EXAMPLES[0]
   const baseChart = draftChart ?? tune.chart
@@ -280,14 +282,14 @@ export default function App() {
   const shownTranspose = playing ? chorusKeyOffset(practice, chorus, transpose) : transpose
   const viewTranspose = shownTranspose + viewOffset(instrument)
   const shownKeyPc = (chart.key + viewTranspose + 12) % 12
-  const liveBpm = chorusBpm(bpm, practice.ramp, practice.rampEvery, playing ? chorus : 0)
+  const liveBpm = chorusBpm(bpm, practice.ramp, practice.rampEvery, playing ? chorus : 0, practice.rampBack ? choruses : undefined)
   const fitScale = useFitScale({
     active: fullscreen,
     stageRef,
     sheetRef,
     deps: [chart, viewTranspose, chartScale, chordNames, chordFont, showLyrics, style.name, lang],
   })
-  const exportRamp = practice.ramp > 0 ? { bpm: practice.ramp, every: practice.rampEvery } : undefined
+  const exportRamp = practice.ramp > 0 ? { bpm: practice.ramp, every: practice.rampEvery, ...(practice.rampBack ? { back: true } : {}) } : undefined
   const hiddenBars = !draft && playing && hideChords !== 'off' ? (i: number) => isBarHidden(i, hiddenFraction(hideChords, chorus)) : undefined
   const shownChord = selectedChord
     ? transposeChord(selectedChord, viewTranspose)
@@ -1071,6 +1073,7 @@ export default function App() {
   const readout = (() => {
     if (picking) return picking === 'first' ? t('transport.pickLoopFirst') : t('transport.pickLoopLast')
     const extras = [
+      position?.solo ? t('transport.yourTurn') : '',
       (practice.keyStep || practice.randomKeys) && position && !position.countIn
         ? t('transport.inKey', { key: noteNameFor((chart.key + shownTranspose + 12) % 12) })
         : '',
@@ -1202,6 +1205,7 @@ export default function App() {
     progress: progressRatio,
     chorusNum: position && !position.countIn && !position.ending ? position.chorus + 1 : undefined,
     barNum: position && position.measure >= 0 ? position.measure + 1 : undefined,
+    yourTurn: Boolean(position?.solo),
     setlistStatus: setlistStatusText,
     notice,
     styleId,

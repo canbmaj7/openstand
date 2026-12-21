@@ -113,6 +113,7 @@ export function generateComp(
   compound: CompPart = part,
   family: StyleFamily = 'pop',
   firstChorus?: CompPart,
+  longChords = false,
 ): NoteEvent[] {
   const events: NoteEvent[] = []
   let prev: number[] = []
@@ -135,7 +136,9 @@ export function generateComp(
     }
 
     let hits: CompHit[]
-    if (slot.groups) {
+    if (longChords) {
+      hits = [[0, slot.beats - 0.1]]
+    } else if (slot.groups) {
       activeTwoBar = null
       hits = aksakComp(slot.groups, family, slot.barOffset ?? 0, slot.beats)
     } else if (twoBar?.length && !slot.compound && slot.beats === 4) {
@@ -158,7 +161,7 @@ export function generateComp(
     if (!hits.length) return
 
     // Sometimes anticipate the chord by an eighth (not in grouped meters)
-    if (!slot.groups && hits[0][0] === 0 && slot.start > countIn && chance(anticipation)) {
+    if (!longChords && !slot.groups && hits[0][0] === 0 && slot.start > countIn && chance(anticipation)) {
       hits[0] = [-0.5, hits[0][1] + (1 - feel), hits[0][2]]
     }
 

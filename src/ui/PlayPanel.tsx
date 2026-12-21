@@ -22,6 +22,7 @@ export interface PlayPanelProps {
   progress: number
   chorusNum?: number
   barNum?: number
+  yourTurn?: boolean // trading: the band has dropped out for the player
   setlistStatus?: string | null
   notice?: string | null
   styleId: string
@@ -130,7 +131,11 @@ export function PlayPanel(props: PlayPanelProps) {
                 <>
                   {playing && props.chorusNum && props.barNum ? (
                     <div className="panel-readout-split">
-                      <span>{t('transport.chorusProgress', { chorus: props.chorusNum, total: choruses })}</span>
+                      {props.yourTurn ? (
+                        <span className="readout-turn">{t('transport.yourTurn')}</span>
+                      ) : (
+                        <span>{t('transport.chorusProgress', { chorus: props.chorusNum, total: choruses })}</span>
+                      )}
                       <span>{t('transport.barProgress', { bar: props.barNum })}</span>
                     </div>
                   ) : (
