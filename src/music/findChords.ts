@@ -10,7 +10,9 @@ interface Change {
   root: number
   family: Family
   bar: number // written bar index
+  end: number // written bar where it is last heard
   run: number // changes in different runs are not next to each other
+  chord: Chord
 }
 
 type Pattern = { relative: boolean; steps: { root: number; families: Family[] }[] }
@@ -99,8 +101,11 @@ function changesOf(chart: Chart): Change[] {
       }
       const family = familyOf(chord)
       const prev = changes![changes!.length - 1]
-      if (prev && prev.run === run && prev.root === chord.root && prev.family === family) continue
-      changes!.push({ root: chord.root, family, bar: i, run })
+      if (prev && prev.run === run && prev.root === chord.root && prev.family === family) {
+        prev.end = i
+        continue
+      }
+      changes!.push({ root: chord.root, family, bar: i, end: i, run, chord })
     }
   })
   cache.set(chart, changes)
@@ -120,4 +125,27 @@ export function findProgression(chart: Chart, pattern: Pattern): number {
     if (match) return changes[i].bar
   }
   return -1
+}
+
+export interface TwoFive {
+  chords: Chord[] // ii V, and the I (or i) where it gets there
+  from: number // written bars
+  to: number
+}
+
+/** Every ii-V in the tune, in order, with the chord it resolves to. The V may be its tritone substitute (D-7 Db7 C^7). */
+export function findTwoFives(chart: Chart): TwoFive[] {
+  const changes = changesOf(chart)
+  const out: TwoFive[] = []
+  for (let i = 0; i + 1 < changes.length; i++) {
+    const [two, five, one] = [changes[i], changes[i + 1], changes[i + 2]]
+    if (two.run !== five.run || five.family !== 'dominant' || (two.family !== 'minor' && two.family !== 'half')) continue
+    const tonic = (two.root + 10) % 12
+    if (five.root !== (tonic + 7) % 12 && five.root !== (tonic + 1) % 12) continue
+    const resolves = one?.run === five.run && one.root === tonic && one.family !== 'half' && one.family !== 'dim'
+    const steps = resolves ? [two, five, one] : [two, five]
+    // Of a long home chord only the bar it arrives in
+    out.push({ chords: steps.map((s) => s.chord), from: two.end - two.bar > 1 ? two.end - 1 : two.bar, to: resolves ? one.bar : five.end })
+  }
+  return out
 }

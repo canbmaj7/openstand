@@ -286,6 +286,8 @@ export const tr: Record<keyof typeof en, string> = {
   'chords.voicing.shell': 'Shell',
   'chords.voicing.drop3': 'Drop 3',
   'chords.voicing.drop2': 'Drop 2',
+  'chords.twoFives': 'ii–V–I\'ler',
+  'chords.twoFivesHint': 'Döngüye almak için dokun',
   'chords.leftHanded': 'Solak',
 
   'playlist.examples': 'Örnekler',

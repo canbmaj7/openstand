@@ -22,6 +22,7 @@ import { loadMyStyles, myStyleId, removeMyStyle, saveMyStyle } from './library/m
 import { BPM_RANGE, clampBpm, DEFAULT_CHORUSES, MAX_CHORUSES, type TuneSettings } from './library/tuneSettings'
 import { keyPrefersFlats, noteName, transposeChord, type Chord } from './music/chords'
 import { hiddenFraction, isBarHidden, loadHideChords, saveHideChords, type HideChords } from './music/hideChords'
+import { findTwoFives } from './music/findChords'
 import { distinctChords } from './music/tuneChords'
 import { withSwing } from './music/swingFeel'
 import { emptyChart } from './music/edit'
@@ -325,6 +326,10 @@ export default function App() {
       (playing ? playingChord(chart, helperPosition, viewTranspose) : null) ??
       firstChord(chart, viewTranspose)
   const tuneChords = useMemo(() => distinctChords(chart, viewTranspose), [chart, viewTranspose])
+  const twoFives = useMemo(
+    () => findTwoFives(chart).map((p) => ({ ...p, chords: p.chords.map((c) => transposeChord(c, viewTranspose)) })),
+    [chart, viewTranspose],
+  )
 
   useEffect(() => {
     // The effect may run twice (StrictMode); a discarded player must not update the UI
@@ -1199,6 +1204,9 @@ export default function App() {
   const chordPanelProps = {
     chord: shownChord,
     tuneChords,
+    twoFives,
+    loop: practice.loop,
+    onLoop: (loop: [number, number] | null) => changePractice({ ...practice, loop }),
     keyPc: shownKeyPc,
     following: selectedChord === null,
     onFollowChange: (follow: boolean) => {

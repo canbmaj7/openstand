@@ -284,6 +284,8 @@ export const en = {
   'chords.voicing.shell': 'Shell',
   'chords.voicing.drop3': 'Drop 3',
   'chords.voicing.drop2': 'Drop 2',
+  'chords.twoFives': 'ii–V–Is',
+  'chords.twoFivesHint': 'Tap one to loop it',
   'chords.leftHanded': 'Left-handed',
 
   'playlist.examples': 'Examples',

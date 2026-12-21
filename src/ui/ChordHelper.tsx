@@ -3,10 +3,12 @@ import { useT, type TranslationKey } from '../i18n'
 import { chordKey, chordSpellLabel, chordToneData, type Chord } from '../music/chords'
 import { guitarShapes, ukuleleShapes } from '../music/fretboard'
 import { GUITAR_VOICINGS, jazzGuitarShapes, type GuitarVoicing } from '../music/jazzGuitar'
+import type { TwoFive } from '../music/findChords'
 import { scaleNoteNames, scalesForChord } from '../music/scales'
 import { FretDiagram, PianoKeyboard } from './ChordHelperDiagrams'
 import { ChordHelperScales } from './ChordHelperScales'
 import { ChordHelperTune } from './ChordHelperTune'
+import { TwoFives } from './TwoFives'
 import { Popover } from './Popover'
 import './chordHelper.css'
 import './chordHelperHear.css'
@@ -52,6 +54,9 @@ function saveSetting(key: string, value: string): void {
 interface ChordHelperProps {
   chord: Chord
   tuneChords: Chord[]
+  twoFives: TwoFive[]
+  loop: [number, number] | null
+  onLoop: (loop: [number, number] | null) => void
   keyPc: number
   following: boolean
   onFollowChange: (follow: boolean) => void
@@ -76,6 +81,9 @@ export type ChordHelperPanelProps = Omit<ChordHelperProps, 'open' | 'onOpenChang
 export function ChordHelperPanel({
   chord,
   tuneChords,
+  twoFives,
+  loop,
+  onLoop,
   keyPc,
   following,
   onFollowChange,
@@ -167,6 +175,7 @@ export function ChordHelperPanel({
             leftHanded={leftHanded}
             onPickChord={handlePickChord}
           />
+          <TwoFives twoFives={twoFives} keyPc={keyPc} loop={loop} onLoop={onLoop} />
         </>
       ) : (
         <>
