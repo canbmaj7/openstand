@@ -66,7 +66,8 @@ function qualityOf(suffix: string): Quality {
   if (/^5$/.test(s)) return 'power'
   if (/^(2|sus2)$/.test(s)) return 'sus2'
   if (/^6/.test(s)) return 'maj6'
-  if (/^(7|9|11|13)/.test(s)) return /sus/.test(s) ? 'sus7' : 'dom7'
+  // C11 is a ninth chord with the fourth in place of the third
+  if (/^(7|9|11|13)/.test(s)) return /sus/.test(s) || /^11/.test(s) ? 'sus7' : 'dom7'
   if (/^sus/.test(s)) return 'sus7'
   return 'maj'
 }
@@ -105,8 +106,23 @@ export function chordLabel(chord: Chord, preferFlats: boolean): string {
   return chord.bass === chord.root ? base : `${base}/${noteName(chord.bass, preferFlats)}`
 }
 
+// The fifth the symbol asks for: C^7b5, C-#5 and C7b5 don't have the plain one
+function writtenFifth(chord: Chord): number {
+  if (chord.tensions.includes('b5')) return 6
+  if (chord.tensions.includes('#5')) return 8
+  return 7
+}
+
+const isPlainAug = (chord: Chord) => chord.quality === 'aug' && !/[79]/.test(chord.suffix)
+
 // Chord tones for the bass (semitones above the root): root, third, fifth, seventh
 export function chordTones(chord: Chord): number[] {
+  const tones = basicTones(chord)
+  const fifth = writtenFifth(chord)
+  return fifth === 7 ? tones : tones.map((tone) => (tone === 7 ? fifth : tone))
+}
+
+function basicTones(chord: Chord): number[] {
   switch (chord.quality) {
     case 'maj7':
       return [0, 4, 7, 11]
@@ -114,8 +130,7 @@ export function chordTones(chord: Chord): number[] {
     case 'maj6':
       return [0, 4, 7, 9]
     case 'dom7':
-      if (chord.tensions.includes('alt') || chord.tensions.includes('#5')) return [0, 4, 8, 10]
-      if (chord.tensions.includes('b5')) return [0, 4, 6, 10]
+      if (chord.tensions.includes('alt')) return [0, 4, 8, 10]
       return [0, 4, 7, 10]
     case 'sus7':
       return [0, 5, 7, 10]
@@ -157,11 +172,14 @@ function addedTone(tensions: string[]): number | null {
 export function rootlessVoicings(chord: Chord): [number[], number[]] {
   const t = chord.tensions
   switch (chord.quality) {
-    case 'maj7':
+    case 'maj7': {
+      // One colour note next to third, seventh and ninth: the fifth, or what is written instead
+      const colour = t.includes('b5') || t.includes('#11') ? 6 : chord.suffix.includes('13') ? 9 : 7
       return [
-        [4, 7, 11, 14],
-        [11, 14, 16, 19],
+        [4, colour, 11, 14],
+        [11, 14, 16, colour + 12],
       ]
+    }
     case 'maj':
     case 'maj6': {
       const add = chord.quality === 'maj' ? addedTone(t) : null
@@ -182,17 +200,26 @@ export function rootlessVoicings(chord: Chord): [number[], number[]] {
           [10, 13, 16, 20],
         ]
       const ninth = t.includes('b9') ? 13 : t.includes('#9') ? 15 : 14
-      const top = t.includes('b13') || t.includes('#5') ? 8 : t.includes('#11') ? 6 : 9
+      const top = t.includes('b13') || t.includes('#5')
+          ? 8
+          : t.includes('#11') || t.includes('b5')
+            ? 6
+            : ninth !== 14 && !chord.suffix.includes('13') // a natural 13 rubs against an altered ninth
+              ? 7
+              : 9
       return [
         [4, top, 10, ninth],
         [10, ninth, 16, top + 12],
       ]
     }
-    case 'sus7':
+    case 'sus7': {
+      const ninth = t.includes('b9') ? 13 : 14
+      const colour = t.includes('b13') ? 8 : chord.suffix.includes('13') ? 9 : 7
       return [
-        [5, 7, 10, 14],
-        [10, 14, 17, 19],
+        [5, colour, 10, ninth],
+        [10, ninth, 17, colour + 12],
       ]
+    }
     case 'min':
     case 'min7': {
       const add = chord.quality === 'min' ? addedTone(t) : null
@@ -201,9 +228,20 @@ export function rootlessVoicings(chord: Chord): [number[], number[]] {
           [3, 7, 12, add],
           [7, 12, 15, add + 12],
         ]
+      const fifth = writtenFifth(chord)
+      if (chord.quality === 'min' && fifth !== 7)
+        return [
+          [3, fifth, 12, 15],
+          [fifth, 12, 15, fifth + 12],
+        ]
+      if (/^(-|m|min)11/.test(chord.suffix))
+        return [
+          [3, 5, 10, 14],
+          [10, 14, 15, 17],
+        ]
       return [
-        [3, 7, 10, 14],
-        [10, 14, 15, 19],
+        [3, fifth, 10, 14],
+        [10, 14, 15, fifth + 12],
       ]
     }
     case 'min6':
@@ -227,6 +265,11 @@ export function rootlessVoicings(chord: Chord): [number[], number[]] {
         [9, 12, 15, 18],
       ]
     case 'aug':
+      if (isPlainAug(chord))
+        return [
+          [4, 8, 12, 16],
+          [8, 12, 16, 20],
+        ]
       return [
         [4, 8, 10, 14],
         [10, 14, 16, 20],
@@ -263,10 +306,13 @@ export function rootlessVoicings(chord: Chord): [number[], number[]] {
 export function closeVoicingTones(chord: Chord): number[] {
   const add = addedTone(chord.tensions)
   if (chord.quality === 'maj') return add === null ? [0, 4, 7] : [0, 4, 7, add]
-  if (chord.quality === 'min') return add === null ? [0, 3, 7] : [0, 3, 7, add]
+  if (chord.quality === 'min') return add === null ? [0, 3, writtenFifth(chord)] : [0, 3, 7, add]
+  if (isPlainAug(chord)) return [0, 4, 8]
+  if (chord.quality === 'dim7' && !chord.suffix.includes('7')) return [0, 3, 6]
   if (chord.quality === 'power') return [0, 7, 12]
   if (chord.quality === 'sus2') return [0, 2, 7]
-  if (chord.quality === 'sus7' && !chord.suffix.includes('7')) return [0, 5, 7]
+  if (chord.quality === 'sus7' && chord.suffix.startsWith('sus')) return [0, 5, 7]
+  if (chord.quality === 'sus7' && chord.tensions.includes('b9')) return [0, 5, 7, 10, 13]
   return chordTones(chord)
 }
 

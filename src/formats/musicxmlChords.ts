@@ -104,6 +104,10 @@ function classifyKind(chord: Chord): KindResult {
       return { kind: 'dominant', implied, baseDegrees }
     }
     case 'sus7': {
+      if (/^11/.test(s) && !s.includes('sus')) {
+        implied.add(7).add(9).add(11)
+        return { kind: 'dominant-11th', implied, baseDegrees }
+      }
       if (/^(7|9|11|13)/.test(s)) {
         implied.add(7)
         // Added degrees count from a dominant chord: 7 is the minor seventh (MusicXML <degree-alter>)
