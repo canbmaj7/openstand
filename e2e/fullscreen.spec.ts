@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './fixtures'
 
 const app = (page: Page) => page.locator('.app')
 const enterButton = (page: Page) => page.getByRole('button', { name: 'Full screen' })

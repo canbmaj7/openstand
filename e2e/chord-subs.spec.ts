@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './fixtures'
 
 async function useNextSubstitutionSeed(page: Page, seed: number) {
   await page.evaluate((nextSeed) => {

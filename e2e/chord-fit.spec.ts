@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 for (const width of [1000, 1280, 1440]) {
   test(`two chords in a bar stay inside its barlines at ${width}px`, async ({ page }) => {

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 test('editor undo/redo and copy/paste of bars', async ({ page }) => {
   const errors: string[] = []

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './fixtures'
 
 async function play(page: Page) {
   await page.getByRole('button', { name: 'Play' }).click()

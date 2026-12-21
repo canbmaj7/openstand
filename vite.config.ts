@@ -47,6 +47,12 @@ export default defineConfig({
         clientsClaim: true,
         // The sound bank is cached the first time the app downloads it, so it is not fetched twice
         runtimeCaching: [
+          // The tune library: from the cache at once, refreshed in the background
+          {
+            urlPattern: ({ url }) => url.pathname.startsWith('/library/'),
+            handler: 'StaleWhileRevalidate',
+            options: { cacheName: 'tune-library' },
+          },
           {
             urlPattern: ({ url }) => url.pathname.startsWith('/soundfonts/'),
             handler: 'CacheFirst',

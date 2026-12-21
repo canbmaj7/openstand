@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises'
-import { expect, test, type Download } from '@playwright/test'
+import { expect, test, type Download } from './fixtures'
 
 async function downloadText(download: Download): Promise<string> {
   const path = await download.path()

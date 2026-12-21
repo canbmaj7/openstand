@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 test('renders the chord chart before the lazy audio engine finishes loading', async ({ page }) => {
   const delayedUrls: string[] = []

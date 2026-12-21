@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 test('trading fours: the stand says when it is your turn', async ({ page }) => {
   await page.goto('/')

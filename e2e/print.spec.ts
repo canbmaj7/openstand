@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 test('Share menu opens the print dialog for a clean chart page', async ({ page }) => {
   await page.addInitScript(() => {

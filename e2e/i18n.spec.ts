@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 // A Turkish browser still opens in English; the language menu in the top bar switches it
 test.use({ locale: 'tr-TR' })

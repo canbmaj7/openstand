@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 test('opens Aksak 9/8 Vamp, displays grouping, plays cleanly, and shows Grouping field for 7/8 in editor', async ({ page }) => {
   const errors: string[] = []

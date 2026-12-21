@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState, type ReactNode } from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useT } from '../i18n'
 import { keyPrefersFlats, noteName } from '../music/chords'
 import { findProgression, parseProgression } from '../music/findChords'
@@ -29,8 +29,7 @@ interface LibraryProps {
 }
 
 const ALL = ''
-const BUILTIN_PLAYLISTS = new Set(['Examples', 'Exercises'])
-const LIMIT = 250 // long playlists are filtered by search rather than scrolled
+const PAGE = 250 // tunes listed at first; more on request
 const SORT_KEY = 'openstand:tune-sort'
 
 function loadTuneSort(): TuneSort {
@@ -49,6 +48,65 @@ function saveTuneSort(sort: TuneSort): void {
     // Storage may be disabled in private browsing
   }
 }
+
+interface TuneListProps {
+  tunes: Tune[]
+  selectedId: string
+  progression: ReturnType<typeof parseProgression>
+  styleNameOf: (tune: Tune) => string
+  wide: boolean
+  onSelect: (id: string) => void
+}
+
+// While the band plays the app draws every frame; hundreds of rows must not be drawn with it
+const TuneList = memo(function TuneList({ tunes, selectedId, progression, styleNameOf, wide, onSelect }: TuneListProps) {
+  const t = useT()
+  return (
+    <ul className="library-list">
+      {tunes.map((tune) => {
+        const styleName = styleNameOf(tune)
+        const foundAt = progression ? findProgression(tune.chart, progression) : -1
+        const found = foundAt >= 0 ? ` · ${t('library.foundAtBar', { n: foundAt + 1 })}` : ''
+        const keyText = `${noteName(tune.chart.key, keyPrefersFlats(tune.chart.key))}${tune.chart.minor ? '−' : ''}`
+        return (
+          <li key={tune.id}>
+            <button
+              className="tune"
+              aria-current={tune.id === selectedId ? 'true' : undefined}
+              onClick={() => onSelect(tune.id)}
+            >
+              {wide ? (
+                <>
+                  <span className="tune-title">{tune.chart.title}</span>
+                  <span className="tune-meta">
+                    {tune.chart.composer ? `${tune.chart.composer} · ` : ''}
+                    {styleName} · {keyText}
+                    {found}
+                  </span>
+                </>
+              ) : (
+                <span className="phone-tune-row">
+                  <span className="phone-tune-main">
+                    <span className="tune-title">{tune.chart.title}</span>
+                    <span className="tune-meta">
+                      {tune.chart.composer ? `${tune.chart.composer} · ` : ''}
+                      {styleName}
+                      {found}
+                    </span>
+                  </span>
+                  <span className="phone-tune-right">
+                    <span className="phone-tune-key">{keyText}</span>
+                    <span className="phone-tune-bpm">{tune.chart.bpm}</span>
+                  </span>
+                </span>
+              )}
+            </button>
+          </li>
+        )
+      })}
+    </ul>
+  )
+})
 
 export function Library({
   tunes,
@@ -96,7 +154,21 @@ export function Library({
     return sortTunes(filtered, sort, styleNameOf)
   }, [tunes, query, progression, activePlaylist, sort, styleNameOf])
 
-  const canRemove = activePlaylist !== ALL && !BUILTIN_PLAYLISTS.has(activePlaylist)
+  // Another search, playlist or order starts from the top of the list again
+  const view = `${activePlaylist}|${sort}|${query}`
+  const [more, setMore] = useState({ view, pages: 1 })
+  const pages = more.view === view ? more.pages : 1
+  const limit = pages * PAGE
+  const shown = useMemo(() => matches.slice(0, limit), [matches, limit])
+
+  // A handler that stays the same between renders, so the list can too
+  const onSelectRef = useRef(onSelect)
+  useEffect(() => {
+    onSelectRef.current = onSelect
+  }, [onSelect])
+  const selectTune = useCallback((id: string) => onSelectRef.current(id), [])
+
+  const canRemove = activePlaylist !== ALL && tunes.some((tune) => tune.playlist === activePlaylist && tune.source !== 'example')
 
   return (
     <nav className={wide ? 'library' : 'library library-phone'} aria-label={t('library.navAria')} inert={disabled}>
@@ -281,51 +353,18 @@ export function Library({
             )}
           </div>
 
-          <ul className="library-list">
-            {matches.slice(0, LIMIT).map((tune) => {
-              const styleName = styleNameOf(tune)
-              const foundAt = progression ? findProgression(tune.chart, progression) : -1
-              const found = foundAt >= 0 ? ` · ${t('library.foundAtBar', { n: foundAt + 1 })}` : ''
-              const keyText = `${noteName(tune.chart.key, keyPrefersFlats(tune.chart.key))}${tune.chart.minor ? '−' : ''}`
-              return (
-                <li key={tune.id}>
-                  <button
-                    className="tune"
-                    aria-current={tune.id === selectedId ? 'true' : undefined}
-                    onClick={() => onSelect(tune.id)}
-                  >
-                    {wide ? (
-                      <>
-                        <span className="tune-title">{tune.chart.title}</span>
-                        <span className="tune-meta">
-                          {tune.chart.composer ? `${tune.chart.composer} · ` : ''}
-                          {styleName} · {keyText}
-                          {found}
-                        </span>
-                      </>
-                    ) : (
-                      <span className="phone-tune-row">
-                        <span className="phone-tune-main">
-                          <span className="tune-title">{tune.chart.title}</span>
-                          <span className="tune-meta">
-                            {tune.chart.composer ? `${tune.chart.composer} · ` : ''}
-                            {styleName}
-                            {found}
-                          </span>
-                        </span>
-                        <span className="phone-tune-right">
-                          <span className="phone-tune-key">{keyText}</span>
-                          <span className="phone-tune-bpm">{tune.chart.bpm}</span>
-                        </span>
-                      </span>
-                    )}
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
-          {matches.length > LIMIT && (
-            <p className="library-more">{t('library.more', { count: matches.length - LIMIT })}</p>
+          <TuneList
+            tunes={shown}
+            selectedId={selectedId}
+            progression={progression}
+            styleNameOf={styleNameOf}
+            wide={wide}
+            onSelect={selectTune}
+          />
+          {matches.length > limit && (
+            <button type="button" className="library-show-more" onClick={() => setMore({ view, pages: pages + 1 })}>
+              {t('library.more', { count: matches.length - limit })}
+            </button>
           )}
           {matches.length === 0 && <p className="library-more">{t('library.empty')}</p>}
         </div>

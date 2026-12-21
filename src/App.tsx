@@ -30,6 +30,7 @@ import { loadChordNames, saveChordNames, type ChordNames } from './music/degrees
 import { isInstrumentId, viewOffset, type InstrumentId } from './music/instrument'
 import { EXERCISES } from './music/exercises'
 import { EXAMPLES, type Tune } from './music/songs'
+import { loadTuneLibrary, recallLibraryTune, rememberLibraryTune, withoutImported } from './library/tuneLibrary'
 
 const BUILTIN_TUNES: Tune[] = [...EXAMPLES, ...EXERCISES]
 import { getStyle, STYLES, type StyleDefinition } from './styles'
@@ -132,7 +133,11 @@ export default function App() {
   const startNextRef = useRef<() => void>(() => {})
 
   const [readiness, setReadiness] = useState<Readiness>({ kind: 'loading', progress: 0 })
-  const [tunes, setTunes] = useState<Tune[]>(BUILTIN_TUNES)
+  const [ownTunes, setTunes] = useState<Tune[]>(BUILTIN_TUNES) // examples and everything saved in this browser
+  const [tuneLibrary, setTuneLibrary] = useState<Tune[]>(recallLibraryTune)
+  const tunes = useMemo(() => [...ownTunes, ...tuneLibrary], [ownTunes, tuneLibrary])
+  // Only the list leaves doubles out: a setlist may still hold the library's copy
+  const listedTunes = useMemo(() => [...ownTunes, ...withoutImported(tuneLibrary, ownTunes)], [ownTunes, tuneLibrary])
   const [myStyles, setMyStylesState] = useState<LabStyle[]>(loadMyStyles)
   const myStylesRef = useRef(myStyles)
   const {
@@ -257,6 +262,14 @@ export default function App() {
   const [libraryTab, setLibraryTab] = useState<'tunes' | 'setlists'>('tunes')
   const [phoneSheet, setPhoneSheet] = useState<PhoneSheetTab | null>(null)
   const wide = useWideLayout()
+  const styleNames = useMemo<Record<string, string>>(
+    () =>
+      Object.fromEntries([
+        ...STYLES.map((item) => [item.id, item.name]),
+        ...myStyles.map((item) => [myStyleId(item), item.name]),
+      ]),
+    [myStyles],
+  )
   useKeepAwake(playing)
 
   const tune = tunes.find((t) => t.id === songId) ?? tunes[0] ?? EXAMPLES[0]
@@ -718,6 +731,7 @@ export default function App() {
     } catch {
       // Storage may be disabled in private browsing
     }
+    rememberLibraryTune(next)
   }, [flushSavedTunes, tuneSettingsRef])
 
   const resetTune = () => {
@@ -782,7 +796,7 @@ export default function App() {
         history.replaceState(null, '', window.location.pathname)
       } else {
         try {
-          open = all.find((t) => t.id === localStorage.getItem(LAST_TUNE))
+          open = [...all, ...recallLibraryTune()].find((t) => t.id === localStorage.getItem(LAST_TUNE))
         } catch {
           open = undefined
         }
@@ -795,6 +809,17 @@ export default function App() {
       cancelled = true
     }
   }, [showTune])
+
+  // The tune library comes after the app is up; the stand and the player don't wait for it
+  useEffect(() => {
+    let cancelled = false
+    void loadTuneLibrary().then((library) => {
+      if (!cancelled && library.length) setTuneLibrary(library)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   // A share link opened while the app is already open only changes the URL fragment
   useEffect(() => {
@@ -1298,13 +1323,10 @@ export default function App() {
 
       <div className={['workspace', libraryOpen && 'library-open', showRightPanel && 'workspace-has-panel'].filter(Boolean).join(' ')}>
         <Library
-          tunes={tunes}
+          tunes={listedTunes}
           selectedId={tune.id}
           styleOverrides={styleOverrides}
-          styleNames={Object.fromEntries([
-            ...STYLES.map((item) => [item.id, item.name]),
-            ...myStyles.map((item) => [myStyleId(item), item.name]),
-          ])}
+          styleNames={styleNames}
           onSelect={selectSong}
           onImport={() => setImportOpen(true)}
           onNew={() => startEditing(null)}

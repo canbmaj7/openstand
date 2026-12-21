@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 test('changing a single bar time signature in the editor shows on the chart and plays cleanly', async ({ page }) => {
   const errors: string[] = []
