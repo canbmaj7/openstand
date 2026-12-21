@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest'
+import { chordToHarmony } from '../src/formats/musicxmlChords'
 import { chordTones, closeVoicingTones, parseChord, rootlessVoicings } from '../src/music/chords'
 
 const NOTES: Record<string, number> = { C: 0, Db: 1, D: 2, Eb: 3, E: 4, F: 5, Gb: 6, G: 7, Ab: 8, A: 9, Bb: 10, B: 11 }
@@ -45,5 +46,9 @@ describe('voicings play the notes the symbol asks for', () => {
     expect(closeVoicingTones(parseChord('C+')!)).toEqual([0, 4, 8])
     expect(closeVoicingTones(parseChord('Co')!)).toEqual([0, 3, 6])
     expect(closeVoicingTones(parseChord('C9sus')!)).toEqual([0, 5, 7, 10])
+  })
+
+  test('C11 is still an eleventh chord in MusicXML', () => {
+    expect(chordToHarmony('C11', 0, 0)).toMatchObject({ kind: 'dominant-11th' })
   })
 })
