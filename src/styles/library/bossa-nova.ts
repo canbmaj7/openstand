@@ -1,3 +1,4 @@
+import { BOSSA_PHRASES } from '../phrases'
 import type { DrumHit, StyleDefinition } from '../types'
 
 // Light eighth-note hi-hat, slightly accented on the beat
@@ -55,6 +56,7 @@ export const bossaNova: StyleDefinition = {
     voicing: 'rootless',
     velocity: [50, 66],
     anticipation: 0.3,
+    phrases: { '4': BOSSA_PHRASES },
     rhythms: {
       '4': [
         [[0, 0.4], [1.5, 0.4], [3, 0.4]],

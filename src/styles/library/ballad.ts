@@ -1,3 +1,4 @@
+import { BALLAD_PHRASES } from '../phrases'
 import type { DrumHit, StyleDefinition } from '../types'
 
 // Soft brush time: steady taps on the snare, hi-hat on 2 and 4
@@ -53,6 +54,7 @@ export const ballad: StyleDefinition = {
     velocity: [44, 60],
     anticipation: 0.1,
     pedal: true,
+    phrases: { '4': BALLAD_PHRASES },
     rhythms: {
       '4': [[[0, 3.8]], [[0, 1.8], [2.5, 1.3]], [[0, 2.4], [3, 0.9]]],
       '3': [[[0, 2.8]]],

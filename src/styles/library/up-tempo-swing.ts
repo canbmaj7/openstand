@@ -1,3 +1,4 @@
+import { UP_TEMPO_PHRASES } from '../phrases'
 import type { DrumHit, StyleDefinition } from '../types'
 
 // Fast tempos: a flatter ride (closer to straight eighths) and hi-hat on 2 and 4
@@ -72,6 +73,7 @@ export const upTempoSwing: StyleDefinition = {
     voicing: 'rootless',
     velocity: [50, 66],
     anticipation: 0.4,
+    phrases: { '4': UP_TEMPO_PHRASES },
     rhythms: {
       '4': [
         [], // a whole bar with no piano

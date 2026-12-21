@@ -44,6 +44,7 @@ export type {
   BassTone,
   ByChordLength,
   CompHit,
+  CompPhrase,
   CompPart,
   DrumHit,
   DrumPart,

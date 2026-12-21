@@ -33,12 +33,17 @@ export type BassPart =
 // [position, duration] or [position, duration, velocity]
 export type CompHit = [at: Position, dur: number, vel?: number]
 
+// A comping idea that runs over several bars, each with its own hits (none: the bar rests).
+// A hit on the last off-beat (3.5 in 4/4) plays the chord of the bar that follows.
+export type CompPhrase = CompHit[][]
+
 export interface CompPart {
   program: number
   voicing: 'rootless' | 'close' | 'guitar'
   velocity: [min: number, max: number]
   rhythms: ByChordLength<CompHit[]>
   twoBar?: CompHit[][] // optional 2-bar figures (positions 0..8) used on full 4/4 bars
+  phrases?: { '3'?: CompPhrase[]; '4'?: CompPhrase[] } // by bar length; rhythms fill in where phrases don't fit
   anticipation?: number // probability of hitting the chord an eighth early
   pedal?: boolean // sustain pedal held through each chord (legato piano)
 }
