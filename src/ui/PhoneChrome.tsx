@@ -1,4 +1,5 @@
 import type { PlayPanelProps } from './PlayPanel'
+import type { LibraryTab } from './Library'
 import { ChordHelperPanel, type ChordHelperPanelProps } from './ChordHelper'
 import { PhoneNav } from './PhoneNav'
 import { PhonePlayArea } from './PhonePlayArea'
@@ -8,7 +9,7 @@ interface PhoneChromeProps {
   playProps: Omit<PlayPanelProps, 'chordsHelper'>
   chordPanelProps: ChordHelperPanelProps
   libraryOpen: boolean
-  libraryTab: 'tunes' | 'setlists'
+  libraryTab: LibraryTab
   settingsOpen: boolean
   labOpen: boolean
   chordsOpen: boolean

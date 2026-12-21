@@ -6,6 +6,7 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 ## Unreleased
 
 #### Added
+- Library > **Practice**: what you played with the band, kept in your browser. The last seven days in time, choruses and tunes, a **Continue** button for the last tune, and for each tune when you played it, for how long, at what tempo and in which keys.
 - **2,200+ tunes ready to play**: jazz standards, Brazilian, Latin, blues, pop and country chord charts come with the app, with no import needed. They load after the app opens and work offline. Tunes you imported yourself are not listed twice.
 - Practice > **Trade with the band**: trade fours or eights. The band plays, then bass and chords drop out for your turn while the drums keep time, and the stand says "Your turn".
 - Practice > **Comping > Long chords**: each chord once, held until the next one, with no rhythm to follow.
