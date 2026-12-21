@@ -4,6 +4,7 @@ import { groupsFor, sameGroups } from '../music/meter'
 import { groupStarts } from '../styles/aksak'
 import { chorusKeyOffset, chorusTranspose } from './keyOrder'
 import { PULSE } from './meter'
+import { markTrades, type TradeBars } from './trade'
 
 // One click of the count-in: where it falls, the number shown, and how strong it is
 // (the start of a bar, a beat or pulse, or an eighth in between)
@@ -103,6 +104,7 @@ export interface Bar {
   isLast: boolean
   compound?: boolean // in 6/8, 9/8 or 12/8
   groups?: number[] // eighth-note beat grouping for aksak / odd meters
+  solo?: true // the player's turn when trading: bass and comping rest, the drums keep time
 }
 
 // Span of one written bar on the timeline (present when barLength scales written bars)
@@ -135,6 +137,8 @@ export interface PracticeOptions {
   substitutionSeed?: number // varies random substitution choices between arrangements
   countIn?: CountInMode // count-in bars: 'auto' (default), 'off', 1, or 2
   barLength?: BarLength // playback duration per written bar: 'half', 'normal' (default), or 'double'
+  trade?: TradeBars // trade fours or eights: the band plays that many bars, then leaves as many to the player
+  longChords?: boolean // comping holds each chord until the next one, with no rhythm
 }
 
 function shouldSubRandom(chorus: number, measure: number, chordIndex: number, seed: number): boolean {
@@ -409,7 +413,7 @@ export function buildTimeline(chart: Chart, transpose: number, choruses: number,
     beat += beats
   }
 
-  return { slots, bars, totalBeats: beat, countIn, clicks: countInClicks(chart, countInMode), ...(measures ? { measures } : {}) }
+  return { slots, bars: practice.trade ? markTrades(bars, practice.trade) : bars, totalBeats: beat, countIn, clicks: countInClicks(chart, countInMode), ...(measures ? { measures } : {}) }
 }
 
 export function slotAtBeat(timeline: Timeline, beat: number): Slot | undefined {

@@ -13,6 +13,7 @@ export interface Position {
   playedBeatInBar?: number
   playedBarBeats?: number
   sub?: boolean
+  solo?: boolean // the player's turn when trading
   slotChord?: Chord
 }
 
@@ -73,6 +74,7 @@ export function positionAt(timeline: Timeline, beat: number): Position | null {
     barNumber,
     ...(span ? { playedBeatInBar: beat - bar.start, playedBarBeats: bar.beats } : {}),
     sub: Boolean(activeSlot?.sub),
+    ...(bar.solo ? { solo: true } : {}),
     slotChord: activeSlot?.chord,
   }
 }

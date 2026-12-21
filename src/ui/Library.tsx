@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react'
 import { useT } from '../i18n'
 import { keyPrefersFlats, noteName } from '../music/chords'
+import { findProgression, parseProgression } from '../music/findChords'
 import type { Tune } from '../music/songs'
 import { parseTuneSort, sortTunes, tuneMatchesQuery, type TuneSort } from '../music/sortTunes'
 import { getStyle } from '../styles'
@@ -87,12 +88,13 @@ export function Library({
     [styleNames, styleOverrides],
   )
 
+  const progression = useMemo(() => parseProgression(query), [query])
   const matches = useMemo(() => {
     const filtered = tunes
       .filter((tune) => activePlaylist === ALL || tune.playlist === activePlaylist)
-      .filter((tune) => tuneMatchesQuery(tune, query, styleNameOf))
+      .filter((tune) => tuneMatchesQuery(tune, query, styleNameOf) || (progression && findProgression(tune.chart, progression) >= 0))
     return sortTunes(filtered, sort, styleNameOf)
-  }, [tunes, query, activePlaylist, sort, styleNameOf])
+  }, [tunes, query, progression, activePlaylist, sort, styleNameOf])
 
   const canRemove = activePlaylist !== ALL && !BUILTIN_PLAYLISTS.has(activePlaylist)
 
@@ -282,6 +284,8 @@ export function Library({
           <ul className="library-list">
             {matches.slice(0, LIMIT).map((tune) => {
               const styleName = styleNameOf(tune)
+              const foundAt = progression ? findProgression(tune.chart, progression) : -1
+              const found = foundAt >= 0 ? ` · ${t('library.foundAtBar', { n: foundAt + 1 })}` : ''
               const keyText = `${noteName(tune.chart.key, keyPrefersFlats(tune.chart.key))}${tune.chart.minor ? '−' : ''}`
               return (
                 <li key={tune.id}>
@@ -296,6 +300,7 @@ export function Library({
                         <span className="tune-meta">
                           {tune.chart.composer ? `${tune.chart.composer} · ` : ''}
                           {styleName} · {keyText}
+                          {found}
                         </span>
                       </>
                     ) : (
@@ -305,6 +310,7 @@ export function Library({
                           <span className="tune-meta">
                             {tune.chart.composer ? `${tune.chart.composer} · ` : ''}
                             {styleName}
+                            {found}
                           </span>
                         </span>
                         <span className="phone-tune-right">

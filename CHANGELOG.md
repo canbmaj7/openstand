@@ -6,6 +6,11 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 ## Unreleased
 
 #### Added
+- Practice > **Trade with the band**: trade fours or eights. The band plays, then bass and chords drop out for your turn while the drums keep time, and the stand says "Your turn".
+- Practice > **Comping > Long chords**: each chord once, held until the next one, with no rhythm to follow.
+- Practice > Speed up > **Then back down**: the tempo climbs to the middle chorus and returns to where it started.
+- Library search finds tunes by their chords: `ii V I` (or `ii-V-i`, `I VI7 ii V`) in any key, or `Dm7 G7 Cmaj7` as written; each result shows the bar.
+- The screen stays on while the band plays, where the browser allows it.
 - **Bar length** (Half / Normal / Double) in the play panel (and Practice on phones): play each written bar half or twice as long without changing the tempo, remembered per tune.
 - `@openstand/engine` 0.1.0 is on npm: `npm install @openstand/engine`.
 - Practice > Substitutions: while playing, every substitution for the current chorus shows up front before its chord comes (the written chord fades), so you can see them coming. Random picks a new set each time you press Play or a setlist moves on. Thanks @zerotraceme. [#183, #184, #185]
@@ -17,6 +22,7 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 - New look on phones and narrow screens (`< 960 px`): compact top bar with an overflow menu (Edit, Share, Add to setlist, Style lab, Full screen, Settings, language), stand playback area with an expandable Tune / Mixer / Practice / Chords sheet, bottom navigation, and a library screen with a now-playing mini bar.
 
 #### Fixed
+- Two or more chords in a bar no longer run over the barline when the play panel narrows the chart.
 - Practice > Substitutions is remembered after a reload, like Count-in. Thanks @zerotraceme. [#180, #181]
 - The mixer saves a setting only when it changes. Before, the sound engine becoming ready saved them all again, which could put back an older value over one changed in another tab.
 

@@ -861,18 +861,13 @@ button:disabled {
   --chord-factor: 0.7;
 }
 
+/* Several chords share the bar, so they always keep to the room there is */
 .bar-pair .chord {
-  font-size: max(
-    calc(var(--chord-pair-size) * var(--chord-factor, 1) * min(var(--sheet-scale), 1)),
-    min(calc(var(--chord-pair-size) * var(--chord-factor, 1) * var(--sheet-scale)), calc(32cqi * var(--chord-factor, 1)))
-  );
+  font-size: min(calc(var(--chord-pair-size) * var(--chord-factor, 1) * var(--sheet-scale)), calc(32cqi * var(--chord-factor, 1)));
 }
 
 .bar-dense .chord {
-  font-size: max(
-    calc(var(--chord-dense-size) * var(--chord-factor, 1) * min(var(--sheet-scale), 1)),
-    min(calc(var(--chord-dense-size) * var(--chord-factor, 1) * var(--sheet-scale)), calc(20cqi * var(--chord-factor, 1)))
-  );
+  font-size: min(calc(var(--chord-dense-size) * var(--chord-factor, 1) * var(--sheet-scale)), calc(20cqi * var(--chord-factor, 1)));
 }
 
 /* Roman numerals run wider than letter names, so two or more chords in a bar get a bit smaller */

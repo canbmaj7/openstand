@@ -1,6 +1,8 @@
 // Practice settings: loop part of a tune, go round the keys, speed up each chorus
 
 import type { BarLength, CountInMode, MeasureSpan, PracticeOptions, SubMode } from '../engine/timeline'
+import { rampStep } from '../engine/ramp'
+import type { TradeBars } from '../engine/trade'
 import { clampBpm } from '../library/tuneSettings'
 import type { Chart } from './chart'
 
@@ -11,6 +13,9 @@ export interface PracticeSettings {
   keyEvery: number // choruses in each key before changing (1–4)
   ramp: number // bpm added per speed-up step
   rampEvery: number // choruses between speed-up steps (1–4)
+  rampBack?: boolean // speed up to the middle, then slow back down
+  trade?: TradeBars // trade fours or eights with the band
+  longChords?: boolean // comping holds each chord instead of playing a rhythm
   subs: SubMode // play optional chord substitutions
   countIn: CountInMode // count-in bars: 'auto', 'off', 1, or 2
 }
@@ -27,6 +32,8 @@ export function practiceOptions(settings: PracticeSettings, substitutionSeed?: n
     ...(substitutionSeed !== undefined ? { substitutionSeed } : {}),
     countIn: settings.countIn,
     ...(barLength && barLength !== 'normal' ? { barLength } : {}),
+    ...(settings.trade ? { trade: settings.trade } : {}),
+    ...(settings.longChords ? { longChords: true } : {}),
   }
 }
 
@@ -38,10 +45,9 @@ export function newSubstitutionSeed(): number {
   return Math.floor(Math.random() * 0x7fffffff)
 }
 
-export function chorusBpm(bpm: number, ramp: number, rampEvery: number, chorus: number): number {
-  const every = Math.max(1, Math.min(4, Math.floor(rampEvery || 1)))
-  const step = Math.floor(Math.max(0, chorus) / every)
-  return clampBpm(bpm + ramp * step)
+// `total` choruses: given when the tempo comes back down after the middle
+export function chorusBpm(bpm: number, ramp: number, rampEvery: number, chorus: number, total?: number): number {
+  return clampBpm(bpm + ramp * rampStep(chorus, Math.min(4, rampEvery), total))
 }
 
 export const COUNT_IN_KEY = 'openstand:count-in'
