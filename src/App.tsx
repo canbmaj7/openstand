@@ -37,19 +37,27 @@ import { labFromStyle, styleFromLab, styleSource, labId, STEPS_PER_BEAT, type La
 import { DEFAULT_SOUNDS, loadSounds, saveSounds, withSounds, type SoundChoice } from './styles/sounds'
 import { Chart } from './ui/Chart'
 import { loadShowLyrics, saveShowLyrics } from './ui/lyricsSetting'
+import { AppTopBar } from './ui/AppTopBar'
 import { ChordHelper } from './ui/ChordHelper'
 import { downloadBackup } from './ui/download'
 import { useAudioExport } from './ui/useAudioExport'
 import { ShareMenu } from './ui/ShareMenu'
 import { Editor, EditorHeader } from './ui/Editor'
 import { useEditorHistory } from './ui/useEditorHistory'
+import { FullscreenBar } from './ui/FullscreenBar'
 import { ImportDialog, type ImportResult } from './ui/ImportDialog'
 import { Library } from './ui/Library'
-import { Mixer } from './ui/Mixer'
-import { PlayPanel } from './ui/PlayPanel'
+import { PlayPanel, type PlayPanelProps } from './ui/PlayPanel'
+import { PhoneChrome } from './ui/PhoneChrome'
+import { PhoneNowPlaying } from './ui/PhoneNowPlaying'
+import type { PhoneSheetTab } from './ui/PhoneSheet'
+import type { ModeOption, Readiness } from './ui/playbackTypes'
 import { SettingsDialog } from './ui/SettingsDialog'
-import { TopBar } from './ui/TopBar'
 import { useSetlists } from './ui/useSetlists'
+import './ui/phoneLayout.css'
+import './ui/phoneLibrary.css'
+import './ui/phoneSheet.css'
+import './ui/phoneTopBar.css'
 import {
   chorusBpm,
   loadCountIn,
@@ -63,10 +71,8 @@ import {
   type PracticeSettings,
 } from './music/practice'
 import { createTapTempo, type TapTempo } from './music/tapTempo'
-import { Practice } from './ui/Practice'
 import { StyleLab } from './ui/StyleLab'
 import { switchMode } from './music/mode'
-import { Transport, type ModeOption, type Readiness } from './ui/Transport'
 import { useTuneSettings } from './ui/useTuneSettings'
 import { DEFAULT_CHART_SCALE, loadChartScale, saveChartScale, stepScale, type ChartScale } from './ui/chartScale'
 import { applyTheme, DEFAULT_ACCENT, DEFAULT_THEME, loadAccent, loadTheme, saveAccent, saveTheme, type AccentColor, type ThemeMode } from './ui/themeSetting'
@@ -247,6 +253,8 @@ export default function App() {
   const [accent, setAccent] = useState<AccentColor>(loadAccent)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
+  const [libraryTab, setLibraryTab] = useState<'tunes' | 'setlists'>('tunes')
+  const [phoneSheet, setPhoneSheet] = useState<PhoneSheetTab | null>(null)
   const wide = useWideLayout()
 
   const tune = tunes.find((t) => t.id === songId) ?? tunes[0] ?? EXAMPLES[0]
@@ -701,6 +709,7 @@ export default function App() {
     setSelectedChord(null)
     setSelectedChordAt(null)
     setChordsOpen(false)
+    setPhoneSheet(null)
     setLibraryOpen(false)
     try {
       localStorage.setItem(LAST_TUNE, next.id)
@@ -1139,28 +1148,115 @@ export default function App() {
     setHideChords('off')
   }
 
-  const renderChordHelper = (rightPanel: boolean) => (
-    <ChordHelper
-      chord={shownChord}
-      tuneChords={tuneChords}
-      keyPc={shownKeyPc}
-      following={selectedChord === null}
-      onFollowChange={(follow) => {
-        setSelectedChord(follow ? null : transposeChord(shownChord, -viewTranspose))
-        setSelectedChordAt(null)
-      }}
-      onPickChord={(c) => {
-        setSelectedChord(transposeChord(c, -viewTranspose))
-        setSelectedChordAt(null)
-      }}
-      open={chordsOpen}
-      onOpenChange={setChordsOpen}
-      canAudition={readiness.kind === 'ready' && !playing}
-      onAudition={(c, scale) => void audition(c, scale)}
-      className={rightPanel ? 'chords-right-panel' : undefined}
-      buttonLabel={rightPanel ? t('chords.diagramsAndScales') : undefined}
+  const chordPanelProps = {
+    chord: shownChord,
+    tuneChords,
+    keyPc: shownKeyPc,
+    following: selectedChord === null,
+    onFollowChange: (follow: boolean) => {
+      setSelectedChord(follow ? null : transposeChord(shownChord, -viewTranspose))
+      setSelectedChordAt(null)
+    },
+    onPickChord: (c: Chord) => {
+      setSelectedChord(transposeChord(c, -viewTranspose))
+      setSelectedChordAt(null)
+    },
+    canAudition: readiness.kind === 'ready' && !playing,
+    onAudition: (c: Chord, scale?: number[]) => void audition(c, scale),
+  }
+
+  const renderShareMenu = (close: () => void) => (
+    <ShareMenu
+      baseChart={baseChart}
+      chart={chart}
+      style={swing === undefined || styleId === LAB_STYLE ? style : withSwing(style, swing)}
+      transpose={transpose}
+      choruses={choruses}
+      practice={practice}
+      barLength={barLength}
+      bpm={bpm}
+      clickOn={!muted.click}
+      exportRamp={exportRamp}
+      volumes={volumes}
+      muted={muted}
+      master={master}
+      masterMuted={masterMuted}
+      reverb={reverb}
+      tuning={tuning}
+      soundBank={() => playerRef.current?.soundBank}
+      shareState={shareState}
+      irealState={irealState}
+      audioState={audioState}
+      onCopyOpenStand={() => void copy(() => shareUrl(baseChart), setShareState)}
+      onCopyIreal={() => void copy(() => irealLink([baseChart]), setIrealState)}
+      onExportAudio={exportAudio}
+      onClose={close}
     />
   )
+
+  const playProps: Omit<PlayPanelProps, 'chordsHelper'> = {
+    readiness,
+    playing,
+    onToggle: toggle,
+    position: readout,
+    progress: progressRatio,
+    chorusNum: position && !position.countIn && !position.ending ? position.chorus + 1 : undefined,
+    barNum: position && position.measure >= 0 ? position.measure + 1 : undefined,
+    setlistStatus: setlistStatusText,
+    notice,
+    styleId,
+    extraStyles: extraStylesList,
+    onStyle: (id) => {
+      const nextBpm = resolveStyle(id).tempo.default
+      bpmRef.current = nextBpm
+      setBpm(nextBpm)
+      changeArrangement({ styleId: id })
+    },
+    keyPc,
+    onKey: (pc) => changeArrangement({ transpose: offsetToKey(chart.key, pc) }),
+    onTransposeStep: (delta) => changeArrangement({ transpose: offsetToKey(chart.key, (keyPc + delta + 12) % 12) }),
+    mode,
+    originalMinor: tune.chart.minor,
+    onMode: changeMode,
+    instrument,
+    bpm,
+    bpmRange: BPM_RANGE,
+    onBpm: changeBpm,
+    onTapTempo: tapTempo,
+    choruses,
+    maxChoruses: MAX_CHORUSES,
+    onChoruses: (n) => changeArrangement({ choruses: n }),
+    hasTuneSettings: Boolean(tuneSettings[tune.id]),
+    onResetTune: resetTune,
+    barLength,
+    onBarLength: (next) => changeArrangement({ barLength: next }),
+    mixer: {
+      labels: {
+        bass: t('mixer.part.bass'),
+        comp: t(compLabelKey(style.comp.program)),
+        drums: t('mixer.part.drums'),
+        click: t('mixer.part.click'),
+      },
+      volumes,
+      muted,
+      onVolume: (part, v) => setVolumes((all) => ({ ...all, [part]: v })),
+      onMute: (part) => setMuted((all) => ({ ...all, [part]: !all[part] })),
+      master,
+      masterMuted,
+      onMaster: setMaster,
+      onMasterMute: () => setMasterMuted((m) => !m),
+      reverb,
+      onReverb: setReverb,
+      onReset: resetMixer,
+      level: outputLevel,
+    },
+    chart,
+    practice,
+    onPracticeChange: changePractice,
+    onPickLoop: () => setPicking('first'),
+    hideChords,
+    onHideChords: setHideChords,
+  }
 
   return (
     <div
@@ -1168,8 +1264,12 @@ export default function App() {
       data-chord-font={chordFont === 'Plain' ? 'plain' : undefined}
       data-fullscreen={fullscreen ? 'true' : undefined}
     >
-      <TopBar
+      <AppTopBar
         wide={wide}
+        libraryOpen={libraryOpen}
+        fullscreen={fullscreen}
+        title={chart.title}
+        subtitle={chart.composer || style.name}
         editing={editing}
         labOpen={!!lab}
         onToggleLab={() => (lab ? requestCloseLab() : openLab())}
@@ -1181,42 +1281,15 @@ export default function App() {
         onCreateAndAddToSetlist={(name, id) => {
           setlists.create(name, id)
         }}
-        libraryOpen={libraryOpen}
         onToggleLibrary={() => setLibraryOpen(!libraryOpen)}
+        onBackToLibrary={() => setLibraryOpen(true)}
         onEnterFullscreen={enterFullscreen}
         onOpenSettings={() => setSettingsOpen(true)}
         lang={lang}
         onLang={setLangState}
         searchQuery={searchQuery}
         onSearchQuery={setSearchQuery}
-        shareMenu={(close) => (
-          <ShareMenu
-            baseChart={baseChart}
-            chart={chart}
-            style={swing === undefined || styleId === LAB_STYLE ? style : withSwing(style, swing)}
-            transpose={transpose}
-            choruses={choruses}
-            practice={practice}
-            barLength={barLength}
-            bpm={bpm}
-            clickOn={!muted.click}
-            exportRamp={exportRamp}
-            volumes={volumes}
-            muted={muted}
-            master={master}
-            masterMuted={masterMuted}
-            reverb={reverb}
-            tuning={tuning}
-            soundBank={() => playerRef.current?.soundBank}
-            shareState={shareState}
-            irealState={irealState}
-            audioState={audioState}
-            onCopyOpenStand={() => void copy(() => shareUrl(baseChart), setShareState)}
-            onCopyIreal={() => void copy(() => irealLink([baseChart]), setIrealState)}
-            onExportAudio={exportAudio}
-            onClose={close}
-          />
-        )}
+        shareMenu={renderShareMenu}
       />
 
       <div className={['workspace', libraryOpen && 'library-open', showRightPanel && 'workspace-has-panel'].filter(Boolean).join(' ')}>
@@ -1235,6 +1308,24 @@ export default function App() {
           query={searchQuery}
           onQueryChange={setSearchQuery}
           hideSearch={wide}
+          wide={wide}
+          tab={libraryTab}
+          onTabChange={setLibraryTab}
+          nowPlaying={
+            <PhoneNowPlaying
+              title={chart.title}
+              styleName={style.name}
+              keyName={`${noteName(shownKeyPc, keyPrefersFlats(shownKeyPc))}${chart.minor ? '−' : ''}`}
+              bpm={liveBpm}
+              playing={playing}
+              chorusNum={playProps.chorusNum}
+              totalChoruses={choruses}
+              barNum={playProps.barNum}
+              readiness={readiness}
+              onOpenStand={() => setLibraryOpen(false)}
+              onTogglePlay={toggle}
+            />
+          }
           onRemovePlaylist={(name) => {
             void removePlaylist(name)
             setTunes((all) => all.filter((t) => t.source === 'example' || t.playlist !== name))
@@ -1301,6 +1392,7 @@ export default function App() {
                       setSelectedChordAt(null)
                       return
                     }
+                    setPhoneSheet(null)
                     setSelectedChord(transposeChord(c, -viewTranspose))
                     setSelectedChordAt(at)
                     setChordsOpen(true)
@@ -1313,68 +1405,16 @@ export default function App() {
 
         {showRightPanel && (
           <PlayPanel
-            readiness={readiness}
-            playing={playing}
-            onToggle={toggle}
-            position={readout}
-            progress={progressRatio}
-            chorusNum={position && !position.countIn && !position.ending ? position.chorus + 1 : undefined}
-            barNum={position && position.measure >= 0 ? position.measure + 1 : undefined}
-            setlistStatus={setlistStatusText}
-            notice={notice}
-            styleId={styleId}
-            extraStyles={extraStylesList}
-            onStyle={(id) => {
-              const nextBpm = resolveStyle(id).tempo.default
-              bpmRef.current = nextBpm
-              setBpm(nextBpm)
-              changeArrangement({ styleId: id })
-            }}
-            keyPc={keyPc}
-            onKey={(pc) => changeArrangement({ transpose: offsetToKey(chart.key, pc) })}
-            onTransposeStep={(delta) => changeArrangement({ transpose: offsetToKey(chart.key, (keyPc + delta + 12) % 12) })}
-            mode={mode}
-            originalMinor={tune.chart.minor}
-            onMode={changeMode}
-            instrument={instrument}
-            bpm={bpm}
-            bpmRange={BPM_RANGE}
-            onBpm={changeBpm}
-            onTapTempo={tapTempo}
-            choruses={choruses}
-            maxChoruses={MAX_CHORUSES}
-            onChoruses={(n) => changeArrangement({ choruses: n })}
-            hasTuneSettings={Boolean(tuneSettings[tune.id])}
-            onResetTune={resetTune}
-            barLength={barLength}
-            onBarLength={(next) => changeArrangement({ barLength: next })}
-            mixer={{
-              labels: {
-                bass: t('mixer.part.bass'),
-                comp: t(compLabelKey(style.comp.program)),
-                drums: t('mixer.part.drums'),
-                click: t('mixer.part.click'),
-              },
-              volumes,
-              muted,
-              onVolume: (part, v) => setVolumes((all) => ({ ...all, [part]: v })),
-              onMute: (part) => setMuted((all) => ({ ...all, [part]: !all[part] })),
-              master,
-              masterMuted,
-              onMaster: setMaster,
-              onMasterMute: () => setMasterMuted((m) => !m),
-              reverb,
-              onReverb: setReverb,
-              onReset: resetMixer,
-              level: outputLevel,
-            }}
-            chart={chart}
-            practice={practice}
-            onPracticeChange={changePractice}
-            onPickLoop={() => setPicking('first')}
-            hideChords={hideChords}
-            onHideChords={setHideChords}
-            chordsHelper={renderChordHelper(true)}
+            {...playProps}
+            chordsHelper={
+              <ChordHelper
+                {...chordPanelProps}
+                open={chordsOpen}
+                onOpenChange={setChordsOpen}
+                className="chords-right-panel"
+                buttonLabel={t('chords.diagramsAndScales')}
+              />
+            }
           />
         )}
       </div>
@@ -1463,84 +1503,43 @@ export default function App() {
           }}
         />
       )}
-      {!showRightPanel && (
-      <Transport
-        readiness={readiness}
-        playing={playing}
-        onToggle={toggle}
-        position={readout}
-        setlistStatus={setlistStatusText}
-        notice={notice}
-        styleId={styleId}
-        extraStyles={extraStylesList}
-        onStyle={(id) => {
-          const nextBpm = resolveStyle(id).tempo.default
-          bpmRef.current = nextBpm
-          setBpm(nextBpm)
-          changeArrangement({ styleId: id })
-        }}
-        keyPc={keyPc}
-        onKey={(pc) => changeArrangement({ transpose: offsetToKey(chart.key, pc) })}
-        mode={mode}
-        originalMinor={tune.chart.minor}
-        onMode={changeMode}
-        instrument={instrument}
-        onInstrument={setInstrument}
-        bpm={bpm}
-        bpmRange={BPM_RANGE}
-        onBpm={changeBpm}
-        onTapTempo={tapTempo}
-        choruses={choruses}
-        maxChoruses={MAX_CHORUSES}
-        onChoruses={(n) => changeArrangement({ choruses: n })}
-        hasTuneSettings={Boolean(tuneSettings[tune.id])}
-        onResetTune={resetTune}
-        onExitFullscreen={exitFullscreen}
-      >
-        <Practice
-          chart={chart}
-          settings={practice}
-          onChange={changePractice}
-          onPickLoop={() => setPicking('first')}
-          hideChords={hideChords}
-          onHideChords={setHideChords}
-          swing={swing}
-          styleSwing={style.swing}
-          swingDisabled={styleId === LAB_STYLE}
-          onSwing={(nextSwing) => changeArrangement({ swing: nextSwing })}
-          barLength={barLength}
-          onBarLength={(next) => changeArrangement({ barLength: next })}
+      {fullscreen && (
+        <FullscreenBar
+          readiness={readiness}
+          playing={playing}
+          onToggle={toggle}
+          position={readout}
+          setlistStatus={setlistStatusText}
+          notice={notice}
+          bpm={bpm}
+          onTapTempo={tapTempo}
+          onExitFullscreen={exitFullscreen}
         />
-        {renderChordHelper(false)}
-        <Mixer
-          labels={{
-            bass: t('mixer.part.bass'),
-            comp: t(compLabelKey(style.comp.program)),
-            drums: t('mixer.part.drums'),
-            click: t('mixer.part.click'),
+      )}
+      {!wide && !fullscreen && (
+        <PhoneChrome
+          playProps={playProps}
+          chordPanelProps={chordPanelProps}
+          libraryOpen={libraryOpen}
+          libraryTab={libraryTab}
+          settingsOpen={settingsOpen}
+          labOpen={!!lab}
+          chordsOpen={chordsOpen}
+          phoneSheet={phoneSheet}
+          onPhoneSheetChange={setPhoneSheet}
+          onChordsOpenChange={setChordsOpen}
+          onSelectLibrary={() => {
+            setLibraryTab('tunes')
+            setLibraryOpen(true)
           }}
-          volumes={volumes}
-          muted={muted}
-          sounds={sounds}
-          onVolume={(part, v) => setVolumes((all) => ({ ...all, [part]: v }))}
-          onMute={(part) => setMuted((all) => ({ ...all, [part]: !all[part] }))}
-          onSound={(part, program) => {
-            setSounds({ ...soundsRef.current, [part]: program })
-            changeArrangement({})
+          onSelectStand={() => setLibraryOpen(false)}
+          onSelectSetlists={() => {
+            setSearchQuery('')
+            setLibraryTab('setlists')
+            setLibraryOpen(true)
           }}
-          master={master}
-          masterMuted={masterMuted}
-          onMaster={setMaster}
-          onMasterMute={() => setMasterMuted((m) => !m)}
-          reverb={reverb}
-          onReverb={setReverb}
-          tuning={tuning}
-          onTuning={setTuning}
-          sync={latencyOffset}
-          onSync={setLatencyOffset}
-          level={outputLevel}
+          onOpenSettings={() => setSettingsOpen(true)}
         />
-      </Transport>
       )}
       </>
       )}

@@ -151,10 +151,12 @@ test('Reset button fits without horizontal overflow on narrow and desktop screen
 
   for (const width of [1280, 560, 390]) {
     await page.setViewportSize({ width, height: 800 })
+    if (width < 960) await page.getByRole('button', { name: /^Style:/ }).click()
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
     expect(overflow).toBeLessThanOrEqual(0)
     const box = await resetButton(page).boundingBox()
     expect(box).not.toBeNull()
     expect(box!.x + box!.width).toBeLessThanOrEqual(width + 1)
+    if (width < 960) await page.getByRole('button', { name: 'Close' }).click()
   }
 })

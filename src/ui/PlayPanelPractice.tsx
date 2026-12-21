@@ -3,7 +3,7 @@ import type { Chart } from '../music/chart'
 import { parseHideChords, type HideChords } from '../music/hideChords'
 import { KEY_STEPS, newRandomKeySeed, RAMP_INTERVALS, sections, type PracticeSettings } from '../music/practice'
 import { INTERVAL_KEYS, KEY_STEP_KEYS } from './practiceLabels'
-import type { ModeOption } from './Transport'
+import type { ModeOption } from './playbackTypes'
 
 interface PlayPanelPracticeProps {
   chart: Chart

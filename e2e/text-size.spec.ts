@@ -167,8 +167,8 @@ test('at 390x844 phone viewport, a saved large scale causes no overflow and the 
   expect(overflow.stage).toBeLessThanOrEqual(0)
   expect(overflow.bars).toBe(0)
 
-  // The wordmark and every top bar control stay within the 390px viewport
-  await expect(page.locator('.wordmark')).toBeVisible()
+  // Every top bar control stays within the 390px viewport
+  await expect(page.locator('.phone-topbar')).toBeVisible()
   const topbarOverflow = await page.evaluate(() =>
     Array.from(document.querySelectorAll('.topbar button, .topbar a')).some(
       (el) => (el as HTMLElement).offsetParent !== null && el.getBoundingClientRect().right > window.innerWidth + 1,

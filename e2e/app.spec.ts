@@ -242,6 +242,7 @@ test('on a phone nothing scrolls sideways', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   const sideways = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
   expect(await sideways()).toBeLessThanOrEqual(0)
+  await page.getByRole('button', { name: 'Edit, share, view' }).click()
   await labButton(page).click()
   await expect(page.getByRole('region', { name: 'Style lab' })).toBeVisible()
   expect(await sideways()).toBeLessThanOrEqual(0)

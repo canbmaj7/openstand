@@ -1,0 +1,128 @@
+/* Expandable bottom sheet for Tune / Mixer / Practice / Chords (< 960px) */
+.phone-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgb(20 18 15 / 0.45);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.phone-sheet {
+  width: min(560px, 100%);
+  max-height: 80dvh;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--line);
+  border-radius: 8px 8px 0 0;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 -16px 40px -16px rgb(0 0 0 / 0.45);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  font-variant-numeric: tabular-nums;
+}
+
+.phone-sheet-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px 0 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.phone-sheet-tabs {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.phone-sheet-tab {
+  min-height: 44px;
+  padding: 0 2px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+
+.phone-sheet-tab-active {
+  border-bottom-color: var(--accent);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.phone-sheet-close {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.phone-sheet-close:hover {
+  background: var(--raised);
+}
+
+.phone-sheet-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 16px 16px 24px;
+}
+
+.phone-sheet-tune {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.phone-sheet .stat-step,
+.phone-sheet .prow-step {
+  min-width: 32px;
+  min-height: 36px;
+}
+
+.phone-sheet .hstrip-mute {
+  width: 34px;
+  height: 34px;
+}
+
+.phone-sheet .bar-length-btn {
+  min-height: 34px;
+  padding: 0 10px;
+}
+
+.phone-sheet .prow {
+  min-height: 36px;
+}
+
+.phone-sheet .prow-select {
+  min-height: 34px;
+}
+
+.phone-sheet .panel-text-btn {
+  min-height: 36px;
+  padding: 4px 8px;
+}
+
+.phone-sheet .chords-panel {
+  width: 100%;
+  max-width: 100%;
+  max-height: none;
+  overflow: visible;
+  padding: 0;
+}

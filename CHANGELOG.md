@@ -13,7 +13,8 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 - `@openstand/engine` also reads and writes ChordPro and MusicXML (`parseChordPro`, `chartToMusicXml`, `parseMusicXml`, `mxlToXml`); its README lists the styles from `STYLES`.
 
 #### Changed
-- New look: a dark **Stage** theme and the light **Paper** theme (System, Stage or Paper, plus an accent colour, in Settings). On wide screens the player moved to a panel on the right: play, tempo, choruses and key, style, mixer with Substitutions, practice rows and Chords & scales. Less-used preferences (chart size, chord font and names, lyrics, reads in, swing, count-in, click, sounds, tuning, Bluetooth sync, language) are in the new Settings screen (the sliders icon in the top bar). Nothing was removed; on phones the bottom bar stays for now.
+- New look: a dark **Stage** theme and the light **Paper** theme (System, Stage or Paper, plus an accent colour, in Settings). On wide screens the player moved to a panel on the right: play, tempo, choruses and key, style, mixer with Substitutions, practice rows and Chords & scales. Less-used preferences (chart size, chord font and names, lyrics, reads in, swing, count-in, click, sounds, tuning, Bluetooth sync, language) are in the new Settings screen (the sliders icon in the top bar). Nothing was removed.
+- New look on phones and narrow screens (`< 960 px`): compact top bar with an overflow menu (Edit, Share, Add to setlist, Style lab, Full screen, Settings, language), stand playback area with an expandable Tune / Mixer / Practice / Chords sheet, bottom navigation, and a library screen with a now-playing mini bar.
 
 #### Fixed
 - Practice > Substitutions is remembered after a reload, like Count-in. Thanks @zerotraceme. [#180, #181]

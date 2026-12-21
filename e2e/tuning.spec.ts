@@ -55,20 +55,20 @@ test('tuning defaults to 440 Hz in Settings, updates live, persists across reloa
   expect(errors).toEqual([])
 })
 
-test('mixer tuning fits within 390px phone viewport without horizontal overflow', async ({ page }) => {
+test('tuning in Settings fits within 390px phone viewport without horizontal overflow', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.getByRole('button', { name: /Mixer/ }).click()
+  await page.getByRole('button', { name: 'Settings' }).click()
   await page.getByRole('button', { name: 'Raise tuning' }).click()
   await expect(page.getByRole('button', { name: 'Reset tuning to 440 Hz' })).toBeVisible()
 
   const overflow = await page.evaluate(() => {
     const doc = document.documentElement.scrollWidth - window.innerWidth
-    const panel = document.querySelector('.popover-panel')
-    const panelOverflow = panel ? panel.scrollWidth - panel.clientWidth : 0
-    return { doc, panelOverflow }
+    const dialog = document.querySelector('.settings-dialog')
+    const dialogOverflow = dialog ? dialog.scrollWidth - dialog.clientWidth : 0
+    return { doc, dialogOverflow }
   })
   expect(overflow.doc).toBeLessThanOrEqual(0)
-  expect(overflow.panelOverflow).toBeLessThanOrEqual(0)
+  expect(overflow.dialogOverflow).toBeLessThanOrEqual(0)
 
   const box = await page.getByRole('group', { name: 'Tuning' }).boundingBox()
   expect(box).not.toBeNull()
