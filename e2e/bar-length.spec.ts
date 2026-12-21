@@ -71,9 +71,9 @@ test('Bar length Double is remembered per tune across reload, resets to Normal, 
   expect(errors).toEqual([])
 })
 
-test('Bar length is reachable in Practice popover on narrow screens', async ({ page }) => {
+test('Bar length is reachable in bottom sheet on narrow screens', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.getByRole('button', { name: 'Practice' }).click()
+  await page.getByRole('button', { name: /^Style:/ }).click()
   const group = barLengthGroup(page)
   await expect(group).toBeVisible()
   await group.getByRole('button', { name: 'Half' }).click()

@@ -113,9 +113,9 @@ test('no horizontal overflow at 1280px and 390px in normal and full screen modes
   await exitButton(page).click()
 
   await page.setViewportSize({ width: 390, height: 844 })
-  await expect(enterButton(page)).toBeVisible()
   await assertNoHorizontalOverflow(page)
-
+  await page.getByRole('button', { name: 'Edit, share, view' }).click()
+  await expect(enterButton(page)).toBeVisible()
   await enterButton(page).click()
   await expect(app(page)).toHaveAttribute('data-fullscreen', 'true')
   await expect(page.locator('.topbar')).toBeHidden()
@@ -179,6 +179,7 @@ test('short chart (Jazz Blues) fills >= 80% height in fullscreen without overflo
 test('phones keep the chart at its normal size in full screen', async ({ page, browserName }) => {
   test.skip(browserName === 'firefox', 'Headless Firefox resizes the window to the screen in full screen')
   await page.setViewportSize({ width: 390, height: 844 })
+  await page.getByRole('button', { name: 'Edit, share, view' }).click()
   await enterButton(page).click()
   await expect(app(page)).toHaveAttribute('data-fullscreen', 'true')
   await page.waitForTimeout(200)
@@ -191,10 +192,11 @@ test('long chart keeps fit scale 1 in fullscreen and still scrolls', async ({ pa
   test.skip(browserName === 'firefox', 'Headless Firefox resizes the window to the screen in full screen')
   // Longest tune in EXAMPLES (16 bars / 4 rows) in a short landscape viewport where it overflows
   await page.setViewportSize({ width: 800, height: 400 })
-  await page.getByRole('button', { name: 'Tunes' }).click()
+  await page.getByRole('button', { name: 'Library', exact: true }).click()
   await page.getByText('ii–V–I Workout', { exact: true }).click()
   await expect(page.locator('.sheet')).toHaveAttribute('aria-label', /ii–V–I Workout/)
 
+  await page.getByRole('button', { name: 'Edit, share, view' }).click()
   await enterButton(page).click()
   await expect(app(page)).toHaveAttribute('data-fullscreen', 'true')
 

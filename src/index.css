@@ -1953,7 +1953,7 @@ input.fader::-moz-range-thumb {
   }
 }
 
-@media (max-width: 820px) {
+@media (max-width: 959px) {
   :root {
     --transport-h: auto;
   }
@@ -1964,182 +1964,36 @@ input.fader::-moz-range-thumb {
     overflow: hidden;
   }
 
-  .topbar {
-    gap: 6px;
-    padding: 0 10px;
-  }
-
-  .topbar-link,
-  .topbar-button,
-  .tunes-toggle,
-  .share .band-toggle {
-    padding: 0 9px;
-  }
-
-  .topbar-scale-button,
-  .chord-display .band-toggle {
-    padding: 0 7px;
-  }
-
-  .wordmark {
-    margin-right: auto;
-  }
-
-  .topbar-spacer {
+  .library-phone {
     display: none;
   }
 
-  .topbar-link-text {
+  .library-open .library-phone {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .library-open .stage {
     display: none;
-  }
-
-  .tunes-toggle {
-    display: inline-flex;
-  }
-
-  .library {
-    position: absolute;
-    inset: 0 auto 0 0;
-    z-index: 20;
-    width: min(300px, 85vw);
-    background: var(--desk);
-    box-shadow: 12px 0 40px -20px rgb(0 0 0 / 0.5);
-    translate: -102% 0;
-    transition: translate 0.2s ease;
-  }
-
-  .library-open .library {
-    translate: 0 0;
   }
 
   .stage {
-    padding: 12px;
+    padding: 14px 18px 20px;
   }
 
   .sheet {
-    --sheet-head-gap: 28px;
-    --sheet-title-size: 32px;
-    --sheet-meta-size: 16px;
-    --row-gap: 26px;
-    --bar-min-h: 60px;
-    --bar-pad-x: 6px;
-    --bar-scroll-margin: 24px;
-    --bar-time-pad: 24px;
-    --bar-groups-pad: 42px;
-    --bar-repeat-pad: 16px;
-    --bar-repeat-time-pad: 36px;
-    --bar-repeat-groups-pad: 54px;
-    --bar-repeat-time-left: 16px;
-    --repeat-size: 20px;
-    --mark-section-top: -24px;
-    --mark-section-left: -8px;
-    --mark-section-min-w: 20px;
-    --mark-section-size: 15px;
-    --mark-sign-top: -20px;
-    --mark-sign-left: 18px;
-    --mark-sign-size: 15px;
-    --mark-text-bottom: -20px;
-    --mark-text-size: 13px;
-    --lyrics-size: 13px;
-    --lyrics-room: 34px;
-    --timesig-left: 6px;
-    --timesig-size: 18px;
-    --timesig-groups-size: 8px;
-    --chord-size: 25px;
-    --chord-pair-size: 19px;
-    --chord-dense-size: 15px;
-    --chord-nc-size: 18px;
-    padding: 24px 14px 32px;
-  }
-
-  .sheet-head {
-    grid-template-columns: 1fr 1fr;
-    row-gap: 8px;
-  }
-
-  .sheet-title {
-    grid-column: 1 / -1;
-    grid-row: 1;
-  }
-
-  .chord {
-    font-size: min(calc(var(--chord-size) * var(--chord-factor, 1) * var(--sheet-scale)), calc(8.2vw * var(--chord-factor, 1)));
-  }
-
-  .bar-pair .chord {
-    font-size: min(calc(var(--chord-pair-size) * var(--chord-factor, 1) * var(--sheet-scale)), calc(5.2vw * var(--chord-factor, 1)));
-  }
-
-  .bar-dense .chord {
-    font-size: min(calc(var(--chord-dense-size) * var(--chord-factor, 1) * var(--sheet-scale)), calc(4vw * var(--chord-factor, 1)));
-  }
-
-  .chord.chord-nc {
-    font-size: min(calc(var(--chord-nc-size) * var(--sheet-scale)), 5.5vw);
-  }
-
-  .transport {
-    flex-wrap: wrap;
-    row-gap: 12px;
-    padding: 12px;
-  }
-
-  .transport-main {
-    min-width: 0;
-    flex: 1;
-  }
-
-  .controls > .control {
-    flex: none;
-  }
-
-  .controls {
-    order: 3;
-    flex-basis: 100%;
-    flex-wrap: wrap;
-    align-items: start;
-    gap: 10px 16px;
-  }
-
-  .control-hint {
-    position: static;
-    margin-top: -2px;
-  }
-
-  .control-tempo input[type='range'] {
-    display: none;
-  }
-
-  .practice {
-    margin-left: 0;
-  }
-
-  /* Panels span the screen, anchored to the transport (or the top bar) */
-  .popover {
-    position: static;
-  }
-
-  .popover-panel {
-    left: 12px;
-    right: 12px;
-    bottom: calc(100% + 8px);
-    overflow-x: auto;
-  }
-
-  .practice-panel {
-    width: auto;
-  }
-
-  .mixer {
-    justify-content: center;
-  }
-
-  .topbar {
-    position: relative;
-  }
-
-  .share .popover-panel {
-    left: auto;
+    --sheet-head-gap: 30px;
+    --sheet-title-size: 36px;
+    --sheet-meta-size: 17px;
+    --row-gap: 32px;
+    --bar-min-h: 74px;
+    --bar-pad-x: 8px;
+    --bar-scroll-margin: 26px;
+    --chord-size: 38px;
+    --chord-pair-size: 32px;
+    --chord-dense-size: 22px;
+    --chord-nc-size: 22px;
+    padding: 26px 24px 36px;
   }
 
   .editor {
@@ -2170,61 +2024,78 @@ input.fader::-moz-range-thumb {
   }
 }
 
-@media (max-width: 820px) {
-  .topbar-whatsnew {
-    display: none;
+@media (max-width: 600px) {
+  .stage {
+    padding: 4px 10px 10px;
+  }
+
+  .sheet {
+    --sheet-head-gap: 24px;
+    --sheet-title-size: 30px;
+    --sheet-meta-size: 15px;
+    --row-gap: 26px;
+    --bar-min-h: 60px;
+    --bar-pad-x: 6px;
+    --bar-scroll-margin: 24px;
+    --bar-time-pad: 24px;
+    --bar-groups-pad: 42px;
+    --bar-repeat-pad: 16px;
+    --bar-repeat-time-pad: 36px;
+    --bar-repeat-groups-pad: 54px;
+    --bar-repeat-time-left: 16px;
+    --repeat-size: 20px;
+    --mark-section-top: -24px;
+    --mark-section-left: -8px;
+    --mark-section-min-w: 20px;
+    --mark-section-size: 15px;
+    --mark-sign-top: -20px;
+    --mark-sign-left: 18px;
+    --mark-sign-size: 15px;
+    --mark-text-bottom: -20px;
+    --mark-text-size: 13px;
+    --lyrics-size: 13px;
+    --lyrics-room: 34px;
+    --timesig-left: 6px;
+    --timesig-size: 18px;
+    --timesig-groups-size: 8px;
+    --chord-size: 25px;
+    --chord-pair-size: 19px;
+    --chord-dense-size: 15px;
+    --chord-nc-size: 18px;
+    padding: 18px 12px 24px;
+  }
+
+  .sheet-head {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 6px;
+  }
+
+  .sheet-title {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .chord {
+    font-size: min(calc(var(--chord-size) * var(--chord-factor, 1) * var(--sheet-scale)), calc(8.2vw * var(--chord-factor, 1)));
+  }
+
+  .bar-pair .chord {
+    font-size: min(calc(var(--chord-pair-size) * var(--chord-factor, 1) * var(--sheet-scale)), calc(5.2vw * var(--chord-factor, 1)));
+  }
+
+  .bar-dense .chord {
+    font-size: min(calc(var(--chord-dense-size) * var(--chord-factor, 1) * var(--sheet-scale)), calc(4vw * var(--chord-factor, 1)));
+  }
+
+  .chord.chord-nc {
+    font-size: min(calc(var(--chord-nc-size) * var(--sheet-scale)), 5.5vw);
   }
 }
 
 @media (max-width: 500px) {
-  .topbar {
-    gap: 4px;
-    padding: 0 8px;
-  }
-
-  /* No room in the top bar on phones: the language is chosen in the Aa menu */
-  .topbar-language {
-    display: none;
-  }
-
-  .chord-display-language {
-    display: grid;
-  }
-
-  .topbar-link,
-  .topbar-button,
-  .tunes-toggle,
-  .share .band-toggle {
-    padding: 0 7px;
-  }
-
-  .topbar-scale-button,
-  .chord-display .band-toggle,
-  .topbar-fullscreen {
-    padding: 0 5px;
-  }
-
-  .wordmark-name {
-    display: none;
-  }
-
-  /* No room on phones, and bars there are too narrow for bigger chords; pinch zoom works instead */
-  .topbar-scale {
-    display: none;
-  }
-
   .sheet {
     /* Cap the effective scale on narrow phones so barline paddings and chords do not overflow */
     --sheet-scale: min(var(--chart-scale), 1.3);
-  }
-
-  /* Four channel strips + master stay on one row on phones */
-  .strip {
-    width: 58px;
-  }
-
-  .mixer-divider {
-    margin: 0 2px;
   }
 }
 
@@ -2343,14 +2214,14 @@ input.fader::-moz-range-thumb {
   }
 }
 
-@media screen and (max-width: 820px) {
+@media screen and (max-width: 959px) {
   .app[data-fullscreen='true'] .stage {
     padding: 12px;
   }
 
   .app[data-fullscreen='true'] .transport {
     gap: 10px;
-    padding: 7px 12px;
+    padding: 7px 12px calc(7px + env(safe-area-inset-bottom, 0px));
   }
 }
 
@@ -2401,6 +2272,9 @@ input.fader::-moz-range-thumb {
   .library,
   .transport,
   .play-panel,
+  .phone-nav,
+  .phone-sheet-backdrop,
+  .phone-now-playing,
   .editor,
   .lab,
   .popover-panel,
@@ -2657,7 +2531,7 @@ input.fader::-moz-range-thumb {
   box-shadow: 0 0 0 2px var(--highlighter);
 }
 
-@media (max-width: 820px) {
+@media (max-width: 959px) {
   .topbar-long {
     display: none;
   }

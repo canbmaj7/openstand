@@ -26,7 +26,7 @@ test('active measure stays in viewport via autoscroll during playback', async ({
   test.setTimeout(45_000)
 
   // Select a tune with many bars (ii–V–I Workout has 16 bars across 4 rows)
-  await page.getByRole('button', { name: 'Tunes' }).click()
+  await page.getByRole('button', { name: 'Library', exact: true }).click()
   await page.getByText('ii–V–I Workout', { exact: true }).click()
   await expect(page.locator('[aria-label$="chord chart"]').first()).toHaveAttribute(
     'aria-label',
@@ -34,10 +34,12 @@ test('active measure stays in viewport via autoscroll during playback', async ({
   )
 
   // Increase tempo to advance through bars quickly
+  await page.getByRole('button', { name: /^Style:/ }).click()
   const faster = page.getByRole('button', { name: 'Faster' })
   for (let i = 0; i < 20; i++) {
     await faster.click()
   }
+  await page.getByRole('button', { name: 'Close' }).click()
 
   await play(page)
 
@@ -86,14 +88,16 @@ test('the next row is on screen before the playing row ends (page-turn scrolling
   // Room for two rows of the chart, but not the whole tune
   await page.setViewportSize({ width: 800, height: 560 })
 
-  await page.getByRole('button', { name: 'Tunes' }).click()
+  await page.getByRole('button', { name: 'Library', exact: true }).click()
   await page.getByText('ii–V–I Workout', { exact: true }).click()
   await expect(page.locator('[aria-label$="chord chart"]').first()).toHaveAttribute('aria-label', /ii–V–I Workout/)
 
+  await page.getByRole('button', { name: /^Style:/ }).click()
   const faster = page.getByRole('button', { name: 'Faster' })
   for (let i = 0; i < 20; i++) {
     await faster.click()
   }
+  await page.getByRole('button', { name: 'Close' }).click()
 
   await play(page)
 
@@ -124,17 +128,19 @@ test('the next row is on screen before the playing row ends (page-turn scrolling
 test('user manual scroll suspends autoscroll for 4 seconds', async ({ page }) => {
   test.setTimeout(45_000)
 
-  await page.getByRole('button', { name: 'Tunes' }).click()
+  await page.getByRole('button', { name: 'Library', exact: true }).click()
   await page.getByText('ii–V–I Workout', { exact: true }).click()
   await expect(page.locator('[aria-label$="chord chart"]').first()).toHaveAttribute(
     'aria-label',
     /ii–V–I Workout/,
   )
 
+  await page.getByRole('button', { name: /^Style:/ }).click()
   const faster = page.getByRole('button', { name: 'Faster' })
   for (let i = 0; i < 20; i++) {
     await faster.click()
   }
+  await page.getByRole('button', { name: 'Close' }).click()
 
   await play(page)
   await expect.poll(() => barNumber(page), { timeout: 25_000 }).toBeGreaterThanOrEqual(10)

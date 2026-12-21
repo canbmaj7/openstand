@@ -1,0 +1,249 @@
+/* Phone Library view and Now Playing mini bar (< 960px) */
+.library-scroll {
+  display: contents;
+}
+
+.library-phone {
+  position: static;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border-right: 0;
+  background: var(--bg);
+  translate: none;
+  box-shadow: none;
+  overflow: hidden;
+}
+
+.library-phone .library-scroll {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 6px 8px 8px;
+}
+
+.phone-lib-header {
+  flex: none;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.phone-lib-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.phone-lib-title {
+  flex: 1;
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.phone-lib-import {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.phone-lib-import:hover {
+  background: var(--raised);
+}
+
+.phone-lib-new {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: var(--raised);
+  color: var(--ink);
+  font-size: 22px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.phone-lib-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 12px;
+  border-radius: 6px;
+  background: var(--raised);
+  color: var(--muted);
+}
+
+.phone-lib-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  outline: none;
+}
+
+.phone-lib-search input::placeholder {
+  color: var(--muted);
+}
+
+.phone-lib-tabs {
+  display: flex;
+  gap: 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.phone-lib-tab {
+  min-height: 44px;
+  padding: 0 2px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 400;
+}
+
+.phone-lib-tab[aria-selected='true'] {
+  border-bottom-color: var(--accent);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.phone-lib-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 4px 8px 8px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 4px;
+}
+
+.phone-lib-filters .library-filter {
+  margin-bottom: 0;
+}
+
+.phone-lib-filters .select {
+  border: 0;
+  background-color: transparent;
+  min-height: 36px;
+}
+
+.library-phone .tune {
+  min-height: 52px;
+  padding: 10px;
+}
+
+.phone-tune-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.phone-tune-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.phone-tune-main .tune-title {
+  font-weight: 600;
+}
+
+.phone-tune-right {
+  flex: none;
+  text-align: right;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.phone-tune-key {
+  display: block;
+  font-weight: 600;
+  font-size: 13.5px;
+}
+
+.phone-tune-bpm {
+  display: block;
+  color: var(--muted);
+}
+
+/* Now-playing mini bar in phone library */
+.phone-now-playing {
+  flex: none;
+  margin: 6px 10px 8px;
+  padding: 6px 6px 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.phone-now-open {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  text-align: left;
+}
+
+.phone-now-title {
+  display: block;
+  font-weight: 600;
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.phone-now-meta {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 1px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.phone-now-btn {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.phone-now-btn:disabled {
+  background: var(--raised);
+  color: var(--muted);
+}
+
+.phone-now-stop {
+  background: var(--raised);
+  color: var(--ink);
+}

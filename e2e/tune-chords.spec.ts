@@ -50,16 +50,16 @@ test('This tune view fits within 390px phone viewport without horizontal overflo
   const checkOverflow = () =>
     page.evaluate(() => {
       const doc = document.documentElement.scrollWidth - window.innerWidth
-      const popover = document.querySelector('.popover-panel')
-      const popoverOverflow = popover ? popover.scrollWidth - popover.clientWidth : 0
+      const container = document.querySelector('.phone-sheet') ?? document.querySelector('.popover-panel')
+      const containerOverflow = container ? container.scrollWidth - container.clientWidth : 0
       const panel = document.querySelector('.chords-panel')
       const panelOverflow = panel ? panel.scrollWidth - panel.clientWidth : 0
-      return { doc, popoverOverflow, panelOverflow }
+      return { doc, containerOverflow, panelOverflow }
     })
 
   const guitarOverflow = await checkOverflow()
   expect(guitarOverflow.doc).toBeLessThanOrEqual(0)
-  expect(guitarOverflow.popoverOverflow).toBeLessThanOrEqual(0)
+  expect(guitarOverflow.containerOverflow).toBeLessThanOrEqual(0)
   expect(guitarOverflow.panelOverflow).toBeLessThanOrEqual(0)
 
   await helper.getByRole('button', { name: 'Keyboard' }).click()
@@ -67,6 +67,6 @@ test('This tune view fits within 390px phone viewport without horizontal overflo
 
   const keyboardOverflow = await checkOverflow()
   expect(keyboardOverflow.doc).toBeLessThanOrEqual(0)
-  expect(keyboardOverflow.popoverOverflow).toBeLessThanOrEqual(0)
+  expect(keyboardOverflow.containerOverflow).toBeLessThanOrEqual(0)
   expect(keyboardOverflow.panelOverflow).toBeLessThanOrEqual(0)
 })

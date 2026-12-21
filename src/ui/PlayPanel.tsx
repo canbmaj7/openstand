@@ -11,10 +11,10 @@ import { STYLES } from '../styles'
 import { BarLengthControl } from './BarLengthControl'
 import { PlayPanelMixer } from './PlayPanelMixer'
 import { PlayPanelPractice } from './PlayPanelPractice'
-import type { ModeOption, Readiness } from './Transport'
+import type { ModeOption, Readiness } from './playbackTypes'
 import './playPanel.css'
 
-interface PlayPanelProps {
+export interface PlayPanelProps {
   readiness: Readiness
   playing: boolean
   onToggle: () => void

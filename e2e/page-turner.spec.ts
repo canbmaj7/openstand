@@ -91,6 +91,7 @@ test('page-turner pedals scroll through a chart and step between setlist tunes',
   // Fullscreen mode also supports PageDown (headless Firefox grows the window to the screen in
   // full screen, so the chart fits and there is nothing to scroll)
   if (browserName !== 'firefox') {
+    await page.getByRole('button', { name: 'Edit, share, view' }).click()
     await page.getByRole('button', { name: 'Full screen' }).click()
     await expect(page.locator('.app')).toHaveAttribute('data-fullscreen', 'true')
     await page.keyboard.press('PageDown')
@@ -100,6 +101,7 @@ test('page-turner pedals scroll through a chart and step between setlist tunes',
   }
 
   // Disabled while editing
+  await page.getByRole('button', { name: 'Edit, share, view' }).click()
   await page.getByRole('button', { name: 'Edit', exact: true }).click()
   await expect(page.getByRole('region', { name: 'Chart editor' })).toBeVisible()
   const beforeEditTop = (await stageMetrics(page)).top

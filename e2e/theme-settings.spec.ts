@@ -84,19 +84,22 @@ test('Right play panel does not overflow horizontally at desktop and compact wid
   }
 })
 
-test('Top bar shows proper short Add to setlist label at 820px in en and tr', async ({ page }) => {
+test('Overflow menu shows Add to setlist and switches language at 820px in en and tr', async ({ page }) => {
   await page.setViewportSize({ width: 820, height: 800 })
 
+  await page.getByRole('button', { name: 'Edit, share, view' }).click()
   const addBtn = page.getByRole('button', { name: 'Add to setlist' })
-  await expect(addBtn).toHaveAttribute('title', 'Add current tune to a setlist')
-  await expect(addBtn.locator('.topbar-short')).toBeVisible()
-  await expect(addBtn.locator('.topbar-short')).toHaveText('+ Setlist')
+  await expect(addBtn).toBeVisible()
+  const addBox = await addBtn.boundingBox()
+  expect(addBox).not.toBeNull()
+  expect(addBox!.x + addBox!.width).toBeLessThanOrEqual(820)
 
   await page.getByLabel('Language').selectOption('tr')
   const addBtnTr = page.getByRole('button', { name: 'Listeye ekle' })
-  await expect(addBtnTr).toHaveAttribute('title', 'Açık parçayı bir listeye ekle')
-  await expect(addBtnTr.locator('.topbar-short')).toBeVisible()
-  await expect(addBtnTr.locator('.topbar-short')).toHaveText('+ Liste')
+  await expect(addBtnTr).toBeVisible()
+  const addTrBox = await addBtnTr.boundingBox()
+  expect(addTrBox).not.toBeNull()
+  expect(addTrBox!.x + addTrBox!.width).toBeLessThanOrEqual(820)
 })
 
 test('Reset settings resets global preferences without changing current tune settings', async ({ page }) => {

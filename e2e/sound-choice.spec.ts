@@ -37,17 +37,17 @@ test('selecting comping sound updates mixer label, persists across reloads, and 
   expect(errors).toEqual([])
 })
 
-test('mixer sound selectors fit within 390px phone viewport without horizontal overflow', async ({ page }) => {
+test('sound selectors in Settings fit within 390px phone viewport without horizontal overflow', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.getByRole('button', { name: /Mixer/ }).click()
+  await page.getByRole('button', { name: 'Settings' }).click()
   await expect(page.getByLabel('Bass sound')).toBeVisible()
 
   const overflow = await page.evaluate(() => {
     const doc = document.documentElement.scrollWidth - window.innerWidth
-    const panel = document.querySelector('.popover-panel')
-    const panelOverflow = panel ? panel.scrollWidth - panel.clientWidth : 0
-    return { doc, panelOverflow }
+    const dialog = document.querySelector('.settings-dialog')
+    const dialogOverflow = dialog ? dialog.scrollWidth - dialog.clientWidth : 0
+    return { doc, dialogOverflow }
   })
   expect(overflow.doc).toBeLessThanOrEqual(0)
-  expect(overflow.panelOverflow).toBeLessThanOrEqual(0)
+  expect(overflow.dialogOverflow).toBeLessThanOrEqual(0)
 })

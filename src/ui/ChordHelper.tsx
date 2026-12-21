@@ -65,20 +65,18 @@ const VIEW_OPTIONS: { value: HelperView; labelKey: TranslationKey }[] = [
   { value: 'ukulele', labelKey: 'chords.view.ukulele' },
 ]
 
-export function ChordHelper({
+export type ChordHelperPanelProps = Omit<ChordHelperProps, 'open' | 'onOpenChange' | 'className' | 'buttonLabel'>
+
+export function ChordHelperPanel({
   chord,
   tuneChords,
   keyPc,
   following,
   onFollowChange,
   onPickChord,
-  open,
-  onOpenChange,
   canAudition,
   onAudition,
-  className,
-  buttonLabel,
-}: ChordHelperProps) {
+}: ChordHelperPanelProps) {
   const t = useT()
   const key = chordKey(chord)
   const [picked, setPicked] = useState<{ chordKey: string; scaleId: string } | null>(null)
@@ -127,10 +125,98 @@ export function ChordHelper({
   )
 
   return (
+    <div className="chords-panel" aria-label={t('chords.panelAria')}>
+      <div className="chords-view chords-scope" role="group" aria-label={t('chords.scopeAria')}>
+        <button
+          type="button"
+          className="chords-view-btn"
+          aria-pressed={scope === 'chord'}
+          onClick={() => handleScopeChange('chord')}
+        >
+          {t('chords.scope.chord')}
+        </button>
+        <button
+          type="button"
+          className="chords-view-btn"
+          aria-pressed={scope === 'tune'}
+          onClick={() => handleScopeChange('tune')}
+        >
+          {t('chords.scope.tune')}
+        </button>
+      </div>
+
+      {scope === 'tune' ? (
+        <>
+          {viewBar}
+          <ChordHelperTune chords={tuneChords} keyPc={keyPc} view={view} onPickChord={handlePickChord} />
+        </>
+      ) : (
+        <>
+          <div className="chords-head">
+            <div className="chords-title-group">
+              <h2 className="chords-name">{label}</h2>
+              <span className="chords-tones">{toneNames.join(' ')}</span>
+              <button
+                type="button"
+                className="chords-hear"
+                aria-label={t('chords.hearAria')}
+                disabled={!canAudition}
+                onClick={() => onAudition(chord)}
+              >
+                <span aria-hidden="true">▶</span> {t('chords.hear')}
+              </button>
+            </div>
+            <label className="check chords-follow">
+              <input
+                type="checkbox"
+                checked={following}
+                onChange={(e) => onFollowChange(e.target.checked)}
+              />
+              {t('chords.follow')}
+            </label>
+          </div>
+
+          {viewBar}
+
+          {(view === 'both' || view === 'keyboard') && (
+            <PianoKeyboard label={label} toneNames={toneNames} chordKeys={chordKeys} scaleKeys={scaleKeys} />
+          )}
+
+          {(view === 'both' || view === 'guitar' || view === 'ukulele') && (
+            <div className="chords-guitars">
+              <FretDiagram instrument={instrument} label={label} shape={shapes[0]} position={1} />
+              <FretDiagram instrument={instrument} label={label} shape={shapes[1]} position={2} />
+            </div>
+          )}
+
+          <ChordHelperScales
+            scales={scales}
+            activeScaleId={activeScale.id}
+            scaleNames={scaleNames}
+            canAudition={canAudition}
+            onSelectScale={(scaleId) => setPicked({ chordKey: key, scaleId })}
+            onAuditionScale={(intervals) => onAudition(chord, intervals)}
+          />
+        </>
+      )}
+    </div>
+  )
+}
+
+export function ChordHelper({
+  open,
+  onOpenChange,
+  className,
+  buttonLabel,
+  ...panelProps
+}: ChordHelperProps) {
+  const t = useT()
+
+  return (
     <Popover
       id="chords"
       className={className ? `chords ${className}` : 'chords'}
-      active={!following}
+      active={!panelProps.following}
       open={open}
       onOpenChange={onOpenChange}
       label={
@@ -147,83 +233,7 @@ export function ChordHelper({
         )
       }
     >
-      {() => (
-        <div className="chords-panel" aria-label={t('chords.panelAria')}>
-          <div className="chords-view chords-scope" role="group" aria-label={t('chords.scopeAria')}>
-            <button
-              type="button"
-              className="chords-view-btn"
-              aria-pressed={scope === 'chord'}
-              onClick={() => handleScopeChange('chord')}
-            >
-              {t('chords.scope.chord')}
-            </button>
-            <button
-              type="button"
-              className="chords-view-btn"
-              aria-pressed={scope === 'tune'}
-              onClick={() => handleScopeChange('tune')}
-            >
-              {t('chords.scope.tune')}
-            </button>
-          </div>
-
-          {scope === 'tune' ? (
-            <>
-              {viewBar}
-              <ChordHelperTune chords={tuneChords} keyPc={keyPc} view={view} onPickChord={handlePickChord} />
-            </>
-          ) : (
-            <>
-              <div className="chords-head">
-                <div className="chords-title-group">
-                  <h2 className="chords-name">{label}</h2>
-                  <span className="chords-tones">{toneNames.join(' ')}</span>
-                  <button
-                    type="button"
-                    className="chords-hear"
-                    aria-label={t('chords.hearAria')}
-                    disabled={!canAudition}
-                    onClick={() => onAudition(chord)}
-                  >
-                    <span aria-hidden="true">▶</span> {t('chords.hear')}
-                  </button>
-                </div>
-                <label className="check chords-follow">
-                  <input
-                    type="checkbox"
-                    checked={following}
-                    onChange={(e) => onFollowChange(e.target.checked)}
-                  />
-                  {t('chords.follow')}
-                </label>
-              </div>
-
-              {viewBar}
-
-              {(view === 'both' || view === 'keyboard') && (
-                <PianoKeyboard label={label} toneNames={toneNames} chordKeys={chordKeys} scaleKeys={scaleKeys} />
-              )}
-
-              {(view === 'both' || view === 'guitar' || view === 'ukulele') && (
-                <div className="chords-guitars">
-                  <FretDiagram instrument={instrument} label={label} shape={shapes[0]} position={1} />
-                  <FretDiagram instrument={instrument} label={label} shape={shapes[1]} position={2} />
-                </div>
-              )}
-
-              <ChordHelperScales
-                scales={scales}
-                activeScaleId={activeScale.id}
-                scaleNames={scaleNames}
-                canAudition={canAudition}
-                onSelectScale={(scaleId) => setPicked({ chordKey: key, scaleId })}
-                onAuditionScale={(intervals) => onAudition(chord, intervals)}
-              />
-            </>
-          )}
-        </div>
-      )}
+      {() => <ChordHelperPanel {...panelProps} />}
     </Popover>
   )
 }
