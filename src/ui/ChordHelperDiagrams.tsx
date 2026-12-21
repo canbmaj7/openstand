@@ -74,25 +74,27 @@ export function FretDiagram({
   label,
   shape,
   position,
+  leftHanded = false,
 }: {
   instrument: 'guitar' | 'ukulele'
   label: string
   shape: FretShape
   position: number
+  leftHanded?: boolean
 }) {
   const t = useT()
   const strings = shape.frets.length
   const step = 14
   const left = 26 + ((6 - strings) * step) / 2
   const right = left + (strings - 1) * step
-  const bassString = instrument === 'guitar' ? shape.frets.findIndex((f) => f !== null) : -1
+  const bassString = instrument === 'guitar' ? (shape.root ?? shape.frets.findIndex((f) => f !== null)) : -1
   const fretsLabel = shape.frets.map((f) => f ?? 'x').join(' ')
   const instrumentName = t(instrument === 'ukulele' ? 'chords.instrument.ukulele' : 'chords.instrument.guitar')
 
   return (
     <svg
       className="chords-guitar"
-      viewBox="0 0 116 108"
+      viewBox="-6 0 122 108"
       role="img"
       aria-label={t('chords.fretAria', { chord: label, instrument: instrumentName, position, frets: fretsLabel })}
     >
@@ -106,7 +108,7 @@ export function FretDiagram({
       ))}
       <line x1={left} y1={18} x2={right} y2={18} className={shape.baseFret === 1 ? 'guitar-nut' : 'guitar-top'} />
       {shape.frets.map((fret, s) => {
-        const x = left + s * step
+        const x = leftHanded ? right - s * step : left + s * step
         const row = fret !== null && fret > 0 ? fret - shape.baseFret : -1
         return (
           <g key={s}>

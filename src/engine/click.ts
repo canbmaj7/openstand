@@ -14,12 +14,17 @@ const ACCENT_VELOCITY = 127
 const BEAT_VELOCITY = 116
 const CLICK_DURATION = toTicks(0.25)
 
+/** Every beat, or 2 and 4 only, like a drummer's hi-hat foot (bars of two or four beats; others keep every beat). */
+export type ClickBeats = 'all' | 'backbeat'
+
 /** Generates steady metronome clicks for every played bar after the count-in. */
-export function generateClicks(timeline: Timeline): NoteEvent[] {
+export function generateClicks(timeline: Timeline, beats: ClickBeats = 'all'): NoteEvent[] {
   const events: NoteEvent[] = []
   for (const bar of timeline.bars) {
     const offsets = barBeatOffsets(bar.beats, bar)
+    const backbeat = beats === 'backbeat' && !bar.compound && !bar.groups && (bar.beats === 4 || bar.beats === 2)
     offsets.forEach((offset, i) => {
+      if (backbeat && i % 2 === 0) return
       const isAccent = i === 0
       events.push({
         tick: toTicks(bar.start + offset),

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useT, type TranslationKey } from '../i18n'
 import { chordKey, chordSpellLabel, chordToneData, type Chord } from '../music/chords'
 import { guitarShapes, ukuleleShapes } from '../music/fretboard'
+import { GUITAR_VOICINGS, jazzGuitarShapes, type GuitarVoicing } from '../music/jazzGuitar'
 import { scaleNoteNames, scalesForChord } from '../music/scales'
 import { FretDiagram, PianoKeyboard } from './ChordHelperDiagrams'
 import { ChordHelperScales } from './ChordHelperScales'
@@ -16,6 +17,11 @@ export type HelperScope = 'chord' | 'tune'
 
 const HELPER_VIEW_KEY = 'openstand:helper-view'
 const HELPER_SCOPE_KEY = 'openstand:helper-scope'
+const HELPER_VOICING_KEY = 'openstand:helper-voicing'
+const LEFT_HANDED_KEY = 'openstand:left-handed'
+
+const isGuitarVoicing = (value: unknown): value is GuitarVoicing => GUITAR_VOICINGS.includes(value as GuitarVoicing)
+const isSwitch = (value: unknown): value is 'on' | 'off' => value === 'on' || value === 'off'
 
 function isHelperView(value: unknown): value is HelperView {
   return value === 'both' || value === 'keyboard' || value === 'guitar' || value === 'ukulele'
@@ -83,6 +89,9 @@ export function ChordHelperPanel({
   const [view, setView] = useState<HelperView>(() => loadSetting(HELPER_VIEW_KEY, 'both', isHelperView))
   const [scope, setScope] = useState<HelperScope>(() => loadSetting(HELPER_SCOPE_KEY, 'chord', isHelperScope))
 
+  const [voicing, setVoicing] = useState<GuitarVoicing>(() => loadSetting(HELPER_VOICING_KEY, 'open', isGuitarVoicing))
+  const [leftHanded, setLeftHanded] = useState(() => loadSetting(LEFT_HANDED_KEY, 'off', isSwitch) === 'on')
+
   const handleViewChange = (next: HelperView) => {
     setView(next)
     saveSetting(HELPER_VIEW_KEY, next)
@@ -106,7 +115,9 @@ export function ChordHelperPanel({
   const scaleKeys = new Set(activeScale.intervals.map((i) => chord.root + i))
   const scaleNames = scaleNoteNames(chord.root, activeScale, preferFlats)
   const instrument = view === 'ukulele' ? 'ukulele' : 'guitar'
-  const shapes = instrument === 'ukulele' ? ukuleleShapes(chord) : guitarShapes(chord)
+  // A chord without the chosen kind of voicing (C5, Csus2) falls back to the open shapes
+  const jazz = instrument === 'guitar' && voicing !== 'open' ? jazzGuitarShapes(chord, voicing) : []
+  const shapes = jazz.length ? jazz : instrument === 'ukulele' ? ukuleleShapes(chord) : guitarShapes(chord)
 
   const viewBar = (
     <div className="chords-view" role="group" aria-label={t('chords.showAria')}>
@@ -148,7 +159,14 @@ export function ChordHelperPanel({
       {scope === 'tune' ? (
         <>
           {viewBar}
-          <ChordHelperTune chords={tuneChords} keyPc={keyPc} view={view} onPickChord={handlePickChord} />
+          <ChordHelperTune
+            chords={tuneChords}
+            keyPc={keyPc}
+            view={view}
+            voicing={voicing}
+            leftHanded={leftHanded}
+            onPickChord={handlePickChord}
+          />
         </>
       ) : (
         <>
@@ -183,10 +201,44 @@ export function ChordHelperPanel({
           )}
 
           {(view === 'both' || view === 'guitar' || view === 'ukulele') && (
-            <div className="chords-guitars">
-              <FretDiagram instrument={instrument} label={label} shape={shapes[0]} position={1} />
-              <FretDiagram instrument={instrument} label={label} shape={shapes[1]} position={2} />
-            </div>
+            <>
+              <div className="chords-guitar-options">
+                {instrument === 'guitar' && (
+                  <div className="chords-view" role="group" aria-label={t('chords.voicingAria')}>
+                    {GUITAR_VOICINGS.map((kind) => (
+                      <button
+                        key={kind}
+                        type="button"
+                        className="chords-view-btn"
+                        aria-pressed={voicing === kind}
+                        onClick={() => {
+                          setVoicing(kind)
+                          saveSetting(HELPER_VOICING_KEY, kind)
+                        }}
+                      >
+                        {t(`chords.voicing.${kind}`)}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <label className="check chords-follow">
+                  <input
+                    type="checkbox"
+                    checked={leftHanded}
+                    onChange={(e) => {
+                      setLeftHanded(e.target.checked)
+                      saveSetting(LEFT_HANDED_KEY, e.target.checked ? 'on' : 'off')
+                    }}
+                  />
+                  {t('chords.leftHanded')}
+                </label>
+              </div>
+              <div className={shapes.length > 2 ? 'chords-guitars chords-guitars-many' : 'chords-guitars'}>
+                {shapes.map((shape, i) => (
+                  <FretDiagram key={i} instrument={instrument} label={label} shape={shape} position={i + 1} leftHanded={leftHanded} />
+                ))}
+              </div>
+            </>
           )}
 
           <ChordHelperScales

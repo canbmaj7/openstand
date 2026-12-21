@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import type { ClickBeats } from '../engine/click'
 import type { CountInMode } from '../engine/timeline'
 import { LANGUAGES, useT, type Lang } from '../i18n'
 import { keyPrefersFlats, noteName } from '../music/chords'
@@ -38,6 +39,8 @@ export interface SettingsDialogProps {
   onSwing: (ratio: number | undefined) => void
   countIn: CountInMode
   onCountIn: (c: CountInMode) => void
+  clickBeats: ClickBeats
+  onClickBeats: (beats: ClickBeats) => void
   clickMuted: boolean
   clickVolume: number
   onToggleClick: () => void
@@ -178,6 +181,17 @@ export function SettingsDialog(props: SettingsDialogProps) {
               </button>
             </div>
           </div>
+
+          <label className="settings-row">
+            <div className="settings-row-text">
+              <div className="settings-row-label">{t('settings.clickBeats')}</div>
+              <div className="settings-row-hint">{t('settings.clickBeatsHint')}</div>
+            </div>
+            <select className="settings-select" aria-label={t('settings.clickBeats')} value={props.clickBeats} disabled={props.clickMuted} onChange={(e) => props.onClickBeats(e.target.value as ClickBeats)}>
+              <option value="all">{t('settings.clickBeats.all')}</option>
+              <option value="backbeat">{t('settings.clickBeats.backbeat')}</option>
+            </select>
+          </label>
         </div>
       </section>
 

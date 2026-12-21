@@ -15,6 +15,8 @@ interface AppTopBarProps {
   labOpen: boolean
   onToggleLab: () => void
   onEdit: () => void
+  favorite: boolean
+  onToggleFavorite: () => void
   tuneId: string
   tunes: Tune[]
   setlists: Setlist[]
@@ -40,6 +42,8 @@ export function AppTopBar(props: AppTopBarProps) {
         labOpen={props.labOpen}
         onToggleLab={props.onToggleLab}
         onEdit={props.onEdit}
+        favorite={props.favorite}
+        onToggleFavorite={props.onToggleFavorite}
         tuneId={props.tuneId}
         tunes={props.tunes}
         setlists={props.setlists}
@@ -68,6 +72,8 @@ export function AppTopBar(props: AppTopBarProps) {
       labOpen={props.labOpen}
       onBackToLibrary={props.onBackToLibrary}
       onEdit={props.onEdit}
+      favorite={props.favorite}
+      onToggleFavorite={props.onToggleFavorite}
       onToggleLab={props.onToggleLab}
       onEnterFullscreen={props.onEnterFullscreen}
       onOpenSettings={props.onOpenSettings}

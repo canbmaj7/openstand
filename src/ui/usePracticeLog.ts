@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { addPractice, loadPracticeLog, savePracticeLog, type PracticeLog } from '../library/practiceLog'
 
 const SAVE_EVERY = 15_000
@@ -15,7 +15,7 @@ export interface PracticeNow {
 }
 
 /** Keeps the practice log while the band plays. */
-export function usePracticeLog(now: PracticeNow): PracticeLog {
+export function usePracticeLog(now: PracticeNow): { log: PracticeLog; reload: () => void } {
   const [log, setLog] = useState(loadPracticeLog)
   const nowRef = useRef(now)
   useEffect(() => {
@@ -60,5 +60,6 @@ export function usePracticeLog(now: PracticeNow): PracticeLog {
     }
   }, [playing, tuneId])
 
-  return log
+  const reload = useCallback(() => setLog(loadPracticeLog()), [])
+  return { log, reload }
 }

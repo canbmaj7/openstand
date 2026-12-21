@@ -1,5 +1,7 @@
 // Browser file download helpers for MIDI, WAV, MP3, ChordPro, MusicXML, and .openstand.json exports.
 
+import { loadFavorites } from '../library/favorites'
+import { loadPracticeLog } from '../library/practiceLog'
 import { masterGainFor, SOUNDFONT_URL } from '../audio/constants'
 import { renderAudio, type AudioFormat } from '../audio/renderWav'
 import { centsForA4, DEFAULT_A4 } from '../audio/tuning'
@@ -152,5 +154,5 @@ export function downloadChartFile(chart: Chart): void {
 
 export function downloadBackup(tunes: readonly Tune[], setlists: readonly Setlist[], styles: readonly LabStyle[]): void {
   const date = new Date().toISOString().slice(0, 10)
-  downloadBlob(makeBackup(tunes, setlists, styles), `openstand-backup-${date}.json`, 'application/json;charset=utf-8')
+  downloadBlob(makeBackup(tunes, setlists, styles, undefined, { favorites: loadFavorites(), practiceLog: loadPracticeLog() }), `openstand-backup-${date}.json`, 'application/json;charset=utf-8')
 }

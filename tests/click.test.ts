@@ -203,3 +203,12 @@ describe('mixerState persistence', () => {
     })
   })
 })
+
+test('the click can mark 2 and 4 only; odd bars keep every beat', () => {
+  const clicks = (time: TimeSignature, bars: string[][]) =>
+    generateClicks(buildTimeline(chartFromMeasures({ title: 'T', style: 'medium-swing', key: 0, time }, bars), 0, 1), 'backbeat').map((e) => e.tick)
+  const four = clicks([4, 4], [['C^7']])
+  expect(four.length).toBe(2)
+  expect(four[1] - four[0]).toBe(toTicks(2))
+  expect(clicks([3, 4], [['C^7']]).length).toBe(3)
+})

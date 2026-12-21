@@ -2,7 +2,7 @@ import type { Chart } from '../music/chart'
 import { compoundStyle } from '../styles/compound'
 import type { StyleDefinition } from '../styles/types'
 import { generateBass } from './bass'
-import { CLICK_CHANNEL, generateClicks } from './click'
+import { CLICK_CHANNEL, generateClicks, type ClickBeats } from './click'
 import { generateComp, pedalChanges } from './comp'
 import { DRUM_CHANNEL, generateDrums } from './drums'
 import { toTicks } from './events'
@@ -31,6 +31,7 @@ export interface RampOptions {
 
 export interface ArrangeOptions {
   click?: boolean // add the metronome track (channel 3); off by default so plain MIDI exports keep three parts
+  clickBeats?: ClickBeats // which beats it marks (default: all)
   ramp?: RampOptions
 }
 
@@ -145,7 +146,7 @@ export function arrange(
       pan: 64,
       reverb: PART_REVERB.click,
       drums: true,
-      events: generateClicks(timeline),
+      events: generateClicks(timeline, options.clickBeats),
     })
   }
   const midi = writeMidi(bpm, tracks, buildTempoChanges(timeline, bpm, options.ramp), buildConductor(chart, timeline))

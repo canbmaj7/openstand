@@ -6,6 +6,10 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 ## Unreleased
 
 #### Added
+- **Favorites**: tap the star above the chart, then pick Favorites in the library's playlist menu.
+- Settings > Click > **2 and 4**: the click sounds where a drummer closes the hi-hat, instead of on every beat.
+- Chords & scales > Guitar: **Shell**, **Drop 3** and **Drop 2** voicings up the neck next to the open shapes, and left-handed diagrams.
+- Library backups include favorites and the practice log.
 - Library > **Practice**: what you played with the band, kept in your browser. The last seven days in time, choruses and tunes, a **Continue** button for the last tune, and for each tune when you played it, for how long, at what tempo and in which keys.
 - **5,800+ tunes ready to play**: jazz standards, modern, gypsy and trad jazz, Brazilian, choro, tango, Latin, blues, bluegrass, fiddle tunes, country, pop, The Beatles, Stevie Wonder, Steely Dan, Turkish songs, French chansons, film music and Christmas chord charts come with the app, with no import needed. They load after the app opens and work offline. Tunes you imported yourself are not listed twice.
 - Practice > **Trade with the band**: trade fours or eights. The band plays, then bass and chords drop out for your turn while the drums keep time, and the stand says "Your turn".

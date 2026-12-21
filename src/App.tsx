@@ -30,6 +30,7 @@ import { loadChordNames, saveChordNames, type ChordNames } from './music/degrees
 import { isInstrumentId, viewOffset, type InstrumentId } from './music/instrument'
 import { EXERCISES } from './music/exercises'
 import { EXAMPLES, type Tune } from './music/songs'
+import { loadFavorites, saveFavorites, toggleFavorite } from './library/favorites'
 import { loadTuneLibrary, recallLibraryTune, rememberLibraryTune, withoutImported } from './library/tuneLibrary'
 
 const BUILTIN_TUNES: Tune[] = [...EXAMPLES, ...EXERCISES]
@@ -47,6 +48,8 @@ import { Editor, EditorHeader } from './ui/Editor'
 import { useEditorHistory } from './ui/useEditorHistory'
 import { FullscreenBar } from './ui/FullscreenBar'
 import { ImportDialog, type ImportResult } from './ui/ImportDialog'
+import type { ClickBeats } from './engine/click'
+import { loadClickBeats, saveClickBeats } from './audio/clickBeats'
 import { Library, type LibraryTab } from './ui/Library'
 import { PlayPanel, type PlayPanelProps } from './ui/PlayPanel'
 import { PhoneChrome } from './ui/PhoneChrome'
@@ -208,6 +211,9 @@ export default function App() {
   const [timelineBarCount, setTimelineBarCount] = useState(0)
   const [position, setPosition] = useState<Position | null>(null)
   const [helperPosition, setHelperPosition] = useState<Position | null>(null)
+  const [clickBeats, setClickBeats] = useState<ClickBeats>(loadClickBeats)
+  const clickBeatsRef = useRef(clickBeats)
+  const [favorites, setFavorites] = useState<string[]>(loadFavorites)
   const [volumes, setVolumes] = useState<Record<Part, number>>(loadVolumes)
   const [libraryOpen, setLibraryOpen] = useState(false)
   const [muted, setMuted] = useState<Record<Part, boolean>>(loadMuted)
@@ -297,7 +303,7 @@ export default function App() {
   const viewTranspose = shownTranspose + viewOffset(instrument)
   const shownKeyPc = (chart.key + viewTranspose + 12) % 12
   const liveBpm = chorusBpm(bpm, practice.ramp, practice.rampEvery, playing ? chorus : 0, practice.rampBack ? choruses : undefined)
-  const practiceLog = usePracticeLog({
+  const { log: practiceLog, reload: reloadPracticeLog } = usePracticeLog({
     playing,
     tuneId: tune.id,
     bpm: liveBpm,
@@ -492,7 +498,7 @@ export default function App() {
       opts.choruses,
       practiceOptions(opts.practice, substitutionSeedRef.current, opts.barLength),
       undefined,
-      { click: true },
+      { click: true, clickBeats: clickBeatsRef.current },
     )
     timelineRef.current = timeline
     setTimelineBarCount(timeline.bars.length)
@@ -872,6 +878,8 @@ export default function App() {
           setTunes([...BUILTIN_TUNES, ...saved])
           await reloadSetlists()
           setMyStyles(loadMyStyles())
+          setFavorites(loadFavorites())
+          reloadPracticeLog()
           return { kind: 'backup', summary }
         }
         const imported = parseChartFile(text)
@@ -905,7 +913,7 @@ export default function App() {
         playlists: [...new Set(lists.filter((l) => l.charts.length).map((l) => l.name))],
       }
     },
-    [clearSetlist, reloadSetlists, showTune],
+    [clearSetlist, reloadPracticeLog, reloadSetlists, showTune],
   )
 
   // Pasting an iReal Pro link outside a text field imports it; in the editor, pasting bars takes priority
@@ -1315,6 +1323,12 @@ export default function App() {
         labOpen={!!lab}
         onToggleLab={() => (lab ? requestCloseLab() : openLab())}
         onEdit={() => startEditing(tune)}
+        favorite={favorites.includes(tune.id)}
+        onToggleFavorite={() => {
+          const next = toggleFavorite(favorites, tune.id)
+          setFavorites(next)
+          saveFavorites(next)
+        }}
         tuneId={tune.id}
         tunes={tunes}
         setlists={setlists.setlists}
@@ -1350,6 +1364,7 @@ export default function App() {
           tab={libraryTab}
           onTabChange={setLibraryTab}
           practiceLog={practiceLog}
+          favorites={favorites}
           nowPlaying={
             <PhoneNowPlaying
               title={chart.title}
@@ -1614,6 +1629,13 @@ export default function App() {
           onSwing={(nextSwing) => changeArrangement({ swing: nextSwing })}
           countIn={practice.countIn}
           onCountIn={(countIn) => changePractice({ ...practice, countIn })}
+          clickBeats={clickBeats}
+          onClickBeats={(beats) => {
+            clickBeatsRef.current = beats
+            setClickBeats(beats)
+            saveClickBeats(beats)
+            changeArrangement({})
+          }}
           clickMuted={muted.click}
           clickVolume={volumes.click}
           onToggleClick={() => setMuted((all) => ({ ...all, click: !all.click }))}

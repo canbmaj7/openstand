@@ -11,6 +11,7 @@ const UKULELE_MIDI = [67, 60, 64, 69] as const
 export interface FretShape {
   frets: (number | null)[] // strings lowest-to-highest (or G-C-E-A on ukulele); null = muted (x)
   baseFret: number
+  root?: number // string with the root (-1: none), when it isn't the lowest one played
 }
 
 export interface FretInstrument {

@@ -286,3 +286,16 @@
     gap: 6px;
   }
 }
+
+.chords-guitar-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.chords-guitars-many {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
