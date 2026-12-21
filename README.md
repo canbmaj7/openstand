@@ -60,7 +60,7 @@ OpenStand is an **early but usable** practice tool (see the [changelog](CHANGELO
 - **Mixer** with per-instrument volume and mute, a metronome Click channel (off by default), a master volume and an output level meter. You can also pick the bass, comping and drum kit sounds from the mixer, and your choices are remembered; when you pick a guitar sound for comping, it switches to guitar voicings (and four-to-the-bar strumming in swing styles). Also includes reverb, Bluetooth sync, and master tuning (A4 = 430–450 Hz, applied live and in audio exports).
 - **English and Turkish (Türkçe) interface**, picked from the language menu in the top bar (English by default). Translations into other languages are welcome: see [Adding a language](CONTRIBUTING.md#adding-a-language).
 - **Light and dark themes** that follow your system setting, and a layout that works on phones.
-- **Small download, works offline.** The sound bank is trimmed to the instruments OpenStand uses and compressed to 4.5 MB. After the first visit the app works without a connection and can be installed on a phone's home screen.
+- **Small download, works offline.** The sound bank is trimmed to the instruments OpenStand uses and compressed to 6.5 MB. After the first visit the app works without a connection and can be installed on a phone's home screen.
 
 ## Quick start
 
@@ -73,7 +73,7 @@ npm install
 npm run dev
 ```
 
-Open <http://localhost:5173> and press play. The first load downloads a 4.5 MB sound bank.
+Open <http://localhost:5173> and press play. The first load downloads a 6.5 MB sound bank.
 
 | Command | What it does |
 | --- | --- |
@@ -187,6 +187,7 @@ Copies of OpenStand that others run from this code send us nothing; on your own 
 - [Petaluma](https://github.com/steinbergmedia/petaluma) by Steinberg — handwritten music font used for the chart (SIL Open Font License 1.1, see `src/assets/fonts/Petaluma-OFL.txt`)
 - [IBM Plex Sans and Plex Mono](https://github.com/IBM/plex) — interface typefaces (SIL Open Font License 1.1)
 - [GeneralUser GS](https://www.schristiancollins.com/generaluser.php) by S. Christian Collins — sound bank, trimmed and compressed for OpenStand (see `public/soundfonts/GeneralUser-GS-LICENSE.txt`)
+- [Meatbass](https://github.com/sfzinstruments/karoryfer.meatbass) by Karoryfer Samples and [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums) by Versilian Studios and Karoryfer Samples — the recorded double bass and drum kit (CC0)
 - The iReal Pro format notes in [ireal-musicxml](https://github.com/infojunkie/ireal-musicxml) and [ireal-reader](https://github.com/pianosnake/ireal-reader) helped with the link reader, which is written from scratch
 
 iReal Pro is a trademark of its owner. OpenStand is not affiliated with it; it reads the share links users already have so they can practice with their own charts.

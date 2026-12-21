@@ -20,6 +20,7 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 
 #### Changed
 - **Comping in phrases** in Medium Swing, Swing Two/Four, Up-Tempo Swing, Jazz Waltz, Ballad and Bossa Nova: the piano or guitar plays ideas of two or four bars with answers and pauses, instead of an unrelated rhythm in each bar, and pushes into the next chord. Style authors can write their own (`comp.phrases`).
+- **Recorded double bass and drums**: the acoustic bass and the standard and jazz kits (kick, snare, cross-stick, hi-hat, ride, crash, toms) now play recordings of real instruments, softer and harder strokes included, at the level of the old sounds. The download grows from 4.7 to 6.5 MB, once.
 - New look: a dark **Stage** theme and the light **Paper** theme (System, Stage or Paper, plus an accent colour, in Settings). On wide screens the player moved to a panel on the right: play, tempo, choruses and key, style, mixer with Substitutions, practice rows and Chords & scales. Less-used preferences (chart size, chord font and names, lyrics, reads in, swing, count-in, click, sounds, tuning, Bluetooth sync, language) are in the new Settings screen (the sliders icon in the top bar). Nothing was removed.
 - New look on phones and narrow screens (`< 960 px`): compact top bar with an overflow menu (Edit, Share, Add to setlist, Style lab, Full screen, Settings, language), stand playback area with an expandable Tune / Mixer / Practice / Chords sheet, bottom navigation, and a library screen with a now-playing mini bar.
 
