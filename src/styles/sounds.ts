@@ -81,6 +81,7 @@ function compWithSound(
       pedal: false,
       anticipation: 0,
       rhythms: freddieGreenRhythms(comp.velocity),
+      phrases: undefined,
     }
   }
   return { ...comp, program, voicing: 'guitar', pedal: false }

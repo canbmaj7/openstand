@@ -1,3 +1,4 @@
+import { SWING_PHRASES } from '../phrases'
 import type { DrumHit, StyleDefinition } from '../types'
 
 // One-bar foundation: ride, hi-hat and feathered kick
@@ -30,6 +31,7 @@ export const mediumSwing: StyleDefinition = {
     voicing: 'rootless',
     velocity: [54, 72],
     anticipation: 0.2,
+    phrases: { '4': SWING_PHRASES },
     rhythms: {
       '4': [
         [[0, 0.8], [1.5, 0.5]], // Charleston

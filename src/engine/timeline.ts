@@ -91,6 +91,7 @@ export interface Slot {
   compound?: boolean // in 6/8, 9/8 or 12/8
   groups?: number[] // eighth-note beat grouping for aksak / odd meters
   barOffset?: number // offset in beats from the start of the bar (when grouped)
+  barStart?: number // where the bar it is played in starts
   sub?: true // true when this slot uses the chord's substitution (alt)
 }
 
@@ -270,6 +271,7 @@ export function buildTimeline(chart: Chart, transpose: number, choruses: number,
       compound,
       ...(groups ? { groups } : {}),
       ...(barOffset !== undefined ? { barOffset } : {}),
+      barStart,
       ...(sub ? { sub: true as const } : {}),
     })
   }

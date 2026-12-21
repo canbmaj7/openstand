@@ -4,6 +4,7 @@ import { aksakComp } from '../styles/aksak'
 import type { CompHit, CompPart, StyleFamily } from '../styles/types'
 import { chance, humanize, pick, place, rand, toTicks, type NoteEvent } from './events'
 import { patternFor } from './meter'
+import { planPhrases } from './phrases'
 import type { Slot } from './timeline'
 
 const CHANNEL = 1
@@ -118,9 +119,12 @@ export function generateComp(
   const events: NoteEvent[] = []
   let prev: number[] = []
   let activeTwoBar: CompHit[] | null = null
+  const partOf = (slot: Slot) => (slot.compound ? compound : slot.chorus === 0 && firstChorus ? firstChorus : part)
+  const phrased = longChords ? undefined : planPhrases(slots, partOf)
 
   slots.forEach((slot) => {
-    const activePart = slot.compound ? compound : slot.chorus === 0 && firstChorus ? firstChorus : part
+    const activePart = partOf(slot)
+    const planned = phrased?.get(slot)
     const { rhythms, twoBar, anticipation = 0 } = activePart
     const feel = slot.groups || slot.compound ? 0.5 : swing
     const voicing = chooseVoicing(slot.chord, activePart.voicing, prev)
@@ -138,6 +142,9 @@ export function generateComp(
     let hits: CompHit[]
     if (longChords) {
       hits = [[0, slot.beats - 0.1]]
+    } else if (planned) {
+      activeTwoBar = null
+      hits = planned
     } else if (slot.groups) {
       activeTwoBar = null
       hits = aksakComp(slot.groups, family, slot.barOffset ?? 0, slot.beats)
@@ -161,7 +168,7 @@ export function generateComp(
     if (!hits.length) return
 
     // Sometimes anticipate the chord by an eighth (not in grouped meters)
-    if (!longChords && !slot.groups && hits[0][0] === 0 && slot.start > countIn && chance(anticipation)) {
+    if (!longChords && !planned && !slot.groups && hits[0][0] === 0 && slot.start > countIn && chance(anticipation)) {
       hits[0] = [-0.5, hits[0][1] + (1 - feel), hits[0][2]]
     }
 

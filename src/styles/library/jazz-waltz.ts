@@ -1,3 +1,4 @@
+import { WALTZ_PHRASES } from '../phrases'
 import type { DrumHit, StyleDefinition } from '../types'
 
 // Jazz waltz in 3/4: ride on 1, 2 and the "and" of 2, hi-hat foot on 2 and 3
@@ -61,6 +62,7 @@ export const jazzWaltz: StyleDefinition = {
     voicing: 'rootless',
     velocity: [52, 70],
     anticipation: 0.15,
+    phrases: { '3': WALTZ_PHRASES },
     rhythms: {
       '3': [
         [[1, 0.5], [2, 0.5]], // on 2 and 3

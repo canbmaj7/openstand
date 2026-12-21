@@ -257,6 +257,7 @@ export function styleFromLab(lab: LabStyle): StyleDefinition {
     comp: {
       ...base.comp,
       rhythms: compRhythms.length ? { ...base.comp.rhythms, [key]: compRhythms } : base.comp.rhythms,
+      phrases: undefined, // the pattern on screen is what plays
     },
     drums: {
       ...base.drums,
