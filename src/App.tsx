@@ -47,7 +47,7 @@ import { Editor, EditorHeader } from './ui/Editor'
 import { useEditorHistory } from './ui/useEditorHistory'
 import { FullscreenBar } from './ui/FullscreenBar'
 import { ImportDialog, type ImportResult } from './ui/ImportDialog'
-import { Library } from './ui/Library'
+import { Library, type LibraryTab } from './ui/Library'
 import { PlayPanel, type PlayPanelProps } from './ui/PlayPanel'
 import { PhoneChrome } from './ui/PhoneChrome'
 import { PhoneNowPlaying } from './ui/PhoneNowPlaying'
@@ -55,6 +55,7 @@ import type { PhoneSheetTab } from './ui/PhoneSheet'
 import type { ModeOption, Readiness } from './ui/playbackTypes'
 import { SettingsDialog } from './ui/SettingsDialog'
 import { useKeepAwake } from './ui/useKeepAwake'
+import { usePracticeLog } from './ui/usePracticeLog'
 import { useSetlists } from './ui/useSetlists'
 import './ui/phoneLayout.css'
 import './ui/phoneLibrary.css'
@@ -259,7 +260,7 @@ export default function App() {
   const [accent, setAccent] = useState<AccentColor>(loadAccent)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
-  const [libraryTab, setLibraryTab] = useState<'tunes' | 'setlists'>('tunes')
+  const [libraryTab, setLibraryTab] = useState<LibraryTab>('tunes')
   const [phoneSheet, setPhoneSheet] = useState<PhoneSheetTab | null>(null)
   const wide = useWideLayout()
   const styleNames = useMemo<Record<string, string>>(
@@ -296,6 +297,14 @@ export default function App() {
   const viewTranspose = shownTranspose + viewOffset(instrument)
   const shownKeyPc = (chart.key + viewTranspose + 12) % 12
   const liveBpm = chorusBpm(bpm, practice.ramp, practice.rampEvery, playing ? chorus : 0, practice.rampBack ? choruses : undefined)
+  const practiceLog = usePracticeLog({
+    playing,
+    tuneId: tune.id,
+    bpm: liveBpm,
+    key: (chart.key + shownTranspose + 120) % 12,
+    chorus: position?.ending ? choruses : chorus,
+    looping: !!practice.loop,
+  })
   const fitScale = useFitScale({
     active: fullscreen,
     stageRef,
@@ -1337,6 +1346,7 @@ export default function App() {
           wide={wide}
           tab={libraryTab}
           onTabChange={setLibraryTab}
+          practiceLog={practiceLog}
           nowPlaying={
             <PhoneNowPlaying
               title={chart.title}

@@ -1,8 +1,9 @@
 import { useT } from '../i18n'
+import type { LibraryTab } from './Library'
 
 interface PhoneNavProps {
   libraryOpen: boolean
-  libraryTab: 'tunes' | 'setlists'
+  libraryTab: LibraryTab
   settingsOpen: boolean
   onSelectLibrary: () => void
   onSelectStand: () => void

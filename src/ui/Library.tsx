@@ -1,12 +1,17 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useT } from '../i18n'
+import type { PracticeLog } from '../library/practiceLog'
 import { keyPrefersFlats, noteName } from '../music/chords'
 import { findProgression, parseProgression } from '../music/findChords'
 import type { Tune } from '../music/songs'
 import { parseTuneSort, sortTunes, tuneMatchesQuery, type TuneSort } from '../music/sortTunes'
 import { getStyle } from '../styles'
 import { playlistLabel } from './playlistLabel'
+import { PracticeList } from './PracticeList'
 import { Setlists, type SetlistsProps } from './Setlists'
+
+export type LibraryTab = 'tunes' | 'setlists' | 'practice'
+const TABS: LibraryTab[] = ['tunes', 'setlists', 'practice']
 
 interface LibraryProps {
   tunes: Tune[]
@@ -23,9 +28,10 @@ interface LibraryProps {
   onQueryChange?: (q: string) => void
   hideSearch?: boolean
   wide?: boolean
-  tab?: 'tunes' | 'setlists'
-  onTabChange?: (tab: 'tunes' | 'setlists') => void
+  tab?: LibraryTab
+  onTabChange?: (tab: LibraryTab) => void
   nowPlaying?: ReactNode
+  practiceLog: PracticeLog
 }
 
 const ALL = ''
@@ -126,14 +132,19 @@ export function Library({
   tab: controlledTab,
   onTabChange,
   nowPlaying,
+  practiceLog,
 }: LibraryProps) {
   const t = useT()
-  const [uncontrolledTab, setUncontrolledTab] = useState<'tunes' | 'setlists'>('tunes')
+  const [uncontrolledTab, setUncontrolledTab] = useState<LibraryTab>('tunes')
   const tab = controlledTab ?? uncontrolledTab
   const setTab = onTabChange ?? setUncontrolledTab
   const [uncontrolledQuery, setUncontrolledQuery] = useState('')
   const query = controlledQuery ?? uncontrolledQuery
   const setQuery = onQueryChange ?? setUncontrolledQuery
+  const openTab = (name: LibraryTab) => {
+    if (name !== 'tunes') setQuery('') // a search always shows tunes
+    setTab(name)
+  }
   const [playlist, setPlaylist] = useState(ALL)
   const [sort, setSort] = useState<TuneSort>(loadTuneSort)
   const [confirming, setConfirming] = useState(false)
@@ -207,58 +218,30 @@ export function Library({
           </label>
 
           <div className="phone-lib-tabs" role="tablist" aria-label={t('library.tabsAria')}>
-            <button
-              type="button"
-              role="tab"
-              className="phone-lib-tab"
-              aria-selected={tab === 'tunes'}
-              onClick={() => setTab('tunes')}
-            >
-              {t('library.tab.tunes')}
-            </button>
-            <button
-              type="button"
-              role="tab"
-              className="phone-lib-tab"
-              aria-selected={tab === 'setlists'}
-              onClick={() => {
-                setQuery('')
-                setTab('setlists')
-              }}
-            >
-              {t('library.tab.setlists')}
-            </button>
+            {TABS.map((name) => (
+              <button key={name} type="button" role="tab" className="phone-lib-tab" aria-selected={tab === name} onClick={() => openTab(name)}>
+                {t(`library.tab.${name}`)}
+              </button>
+            ))}
           </div>
         </div>
       )}
 
       {wide && (
         <div className="library-tabs" role="tablist" aria-label={t('library.tabsAria')}>
-          <button
-            type="button"
-            role="tab"
-            className="library-tab"
-            aria-selected={tab === 'tunes'}
-            onClick={() => setTab('tunes')}
-          >
-            {t('library.tab.tunes')}
-          </button>
-          <button
-            type="button"
-            role="tab"
-            className="library-tab"
-            aria-selected={tab === 'setlists'}
-            onClick={() => {
-              setQuery('')
-              setTab('setlists')
-            }}
-          >
-            {t('library.tab.setlists')}
-          </button>
+          {TABS.map((name) => (
+            <button key={name} type="button" role="tab" className="library-tab" aria-selected={tab === name} onClick={() => openTab(name)}>
+              {t(`library.tab.${name}`)}
+            </button>
+          ))}
         </div>
       )}
 
-      {tab === 'setlists' && !query.trim() ? (
+      {tab === 'practice' && !query.trim() ? (
+        <div className="library-scroll">
+          <PracticeList log={practiceLog} tunes={tunes} selectedId={selectedId} onSelect={onSelect} />
+        </div>
+      ) : tab === 'setlists' && !query.trim() ? (
         <div className="library-scroll">
           <Setlists
             {...setlists}
