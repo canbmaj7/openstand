@@ -9,6 +9,7 @@ const fold = (s: string) =>
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
+    .replace(/ı/g, 'i') // Turkish: "isik" finds "Işık"
 
 /** Return true if a tune's title, composer, or resolved style name matches the search query. */
 export function tuneMatchesQuery(tune: Tune, query: string, styleNameOf: (t: Tune) => string): boolean {
