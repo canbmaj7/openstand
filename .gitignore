@@ -31,3 +31,4 @@ packages/engine/dist
 # Playwright
 test-results/
 playwright-report/
+soundbank-src/recordings/
