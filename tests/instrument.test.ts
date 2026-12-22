@@ -9,11 +9,13 @@ const writtenSymbol = (symbol: string, id: 'C' | 'Bb' | 'Eb', concertKeyPc = 0) 
 }
 
 describe('transposing instruments', () => {
-  test('INSTRUMENTS table defines C, Bb (+2) and Eb (+9)', () => {
+  test('INSTRUMENTS table defines C, Bb (+2), Eb (+9), F (+7) and G (+5)', () => {
     expect(INSTRUMENTS).toEqual([
       { id: 'C', label: 'C (concert)', offset: 0 },
       { id: 'Bb', label: 'Bb instrument', offset: 2 },
       { id: 'Eb', label: 'Eb instrument', offset: 9 },
+      { id: 'F', label: 'F instrument', offset: 7 },
+      { id: 'G', label: 'G instrument', offset: 5 },
     ])
     expect(viewOffset('C')).toBe(0)
     expect(viewOffset('Bb')).toBe(2)
@@ -22,7 +24,7 @@ describe('transposing instruments', () => {
     expect(isInstrumentId('C')).toBe(true)
     expect(isInstrumentId('Bb')).toBe(true)
     expect(isInstrumentId('Eb')).toBe(true)
-    expect(isInstrumentId('F')).toBe(false)
+    expect(isInstrumentId('D')).toBe(false)
     expect(isInstrumentId(null)).toBe(false)
   })
 

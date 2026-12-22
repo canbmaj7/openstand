@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, type CSSProperties, type ReactNode, type Ref } from 'react'
+import { useContext, useEffect, useMemo, useRef, type CSSProperties, type ReactNode, type Ref } from 'react'
 import { useT } from '../i18n'
 import { beatsPerBar, isCompound, ROW_CELLS, type Chart as ChartData, type ChartBar, type TimeSignature } from '../music/chart'
 import { keyPrefersFlats, noteName, type Chord } from '../music/chords'
@@ -8,6 +8,7 @@ import { groupsAt, timeAt } from '../music/edit'
 import { hasMelody, keySignatureOf, shownMelody, staffHeight, staffLead, staffRange } from '../music/melody'
 import type { StyleDefinition } from '../styles/types'
 import { BarChord } from './ChordSymbol'
+import { ChartLookContext } from './chartLook'
 import { MelodyStaff } from './MelodyStaff'
 import './melody.css'
 
@@ -147,6 +148,7 @@ function Bar({
 }: BarProps) {
   const t = useT()
   const { bar, chords, column, closesRow, index } = placed
+  const { playMark, repeatSign, sections } = useContext(ChartLookContext)
   const classes = ['bar']
   if (bar.spacer) classes.push('bar-spacer')
   // The previous bar already drew a special closing barline on this edge
@@ -200,7 +202,7 @@ function Bar({
     >
       {bar.rowStart && !bar.spacer && <span className="bar-number">{index + 1}</span>}
       {bar.section && (
-        <span className="mark-section">
+        <span className={sections === 'filled' ? 'mark-section mark-section-filled' : 'mark-section'}>
           {bar.section === 'i' ? t('chart.section.intro') : bar.section === 'v' ? t('chart.section.verse') : bar.section}
         </span>
       )}
@@ -221,7 +223,14 @@ function Bar({
         </span>
       )}
       {showTime && <TimeSig time={showTime} groups={showGroups} />}
-      {active && <span className="bar-highlight" style={{ transform: `scaleX(${progress})` }} />}
+      {repeatSign && chords.length === 0 && !bar.spacer && index > 0 && (
+        <svg className="bar-same" viewBox="0 0 30 24" aria-hidden="true">
+          <path d="M5 21 25 3" />
+          <circle cx="8" cy="7" r="2.6" />
+          <circle cx="22" cy="17" r="2.6" />
+        </svg>
+      )}
+      {active && playMark && <span className="bar-highlight" style={{ transform: `scaleX(${progress})` }} />}
       {chords.map(({ chord, altChord, symbol, small }, j) => (
         <BarChord
           key={j}
@@ -269,6 +278,7 @@ function findScrollContainer(el: HTMLElement): HTMLElement | null {
 export function Chart(props: ChartProps) {
   const t = useT()
   const { chart, style, transpose, activeMeasure, activeSubstitution, beatInBar, barBeats, range, selectedBar, selectedRange, plain, chordNames = 'letters', scale = 100, fitScale, sheetRef, startAt, hiddenBars, showLyrics = true, showMelody = true, roomy = false, onBarClick, onChordClick, header } = props
+  const { symbols } = useContext(ChartLookContext)
   const keyPc = (chart.key + transpose + 12) % 12
   const minor = Boolean(chart.minor)
   const withMelody = showMelody && hasMelody(chart)
@@ -352,6 +362,7 @@ export function Chart(props: ChartProps) {
     <article
       ref={sheetRef}
       className={`sheet${hasLyrics ? ' sheet-lyrics' : ''}${staff ? ' sheet-melody' : ''}`}
+      data-symbols={symbols === 'letters' ? 'letters' : undefined}
       data-chord-names={chordNames === 'letters' ? undefined : chordNames}
       style={
         {

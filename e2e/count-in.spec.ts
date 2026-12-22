@@ -7,7 +7,7 @@ test.beforeEach(async ({ page }) => {
 
 test('setting Count-in to Off skips count-in and starts immediately at Bar 1', async ({ page }) => {
   await page.getByRole('button', { name: 'Settings' }).click()
-  const countInSelect = page.getByLabel('Count-in')
+  const countInSelect = page.getByLabel('Count-in', { exact: true })
   await countInSelect.selectOption('off')
   await expect(countInSelect).toHaveValue('off')
   await page.keyboard.press('Escape')
@@ -26,7 +26,7 @@ test('setting Count-in to Off skips count-in and starts immediately at Bar 1', a
   await page.reload()
   await expect(page.getByRole('img', { name: /chord chart$/ }).or(page.locator('[aria-label$="chord chart"]')).first()).toBeVisible()
   await page.getByRole('button', { name: 'Settings' }).click()
-  await expect(page.getByLabel('Count-in')).toHaveValue('off')
+  await expect(page.getByLabel('Count-in', { exact: true })).toHaveValue('off')
 })
 
 test('ChordHelper switches to Ukulele view and renders 4-string diagrams', async ({ page }) => {

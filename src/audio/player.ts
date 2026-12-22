@@ -1,3 +1,4 @@
+import { applyOutput, loadOutput } from './audioOutput'
 import { MIDIControllers } from 'spessasynth_core'
 import { Sequencer, WorkletSynthesizer } from 'spessasynth_lib'
 import processorUrl from 'spessasynth_lib/dist/spessasynth_processor.min.js?url'
@@ -55,6 +56,8 @@ export class Player {
     } catch {
       return
     }
+    const chosen = loadOutput()
+    if (chosen) void applyOutput(this.ctx, chosen)
     // On iPhone, Web Audio is silenced by the ring/silent switch unless the session is "playback"
     const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession
     if (session) session.type = 'playback'
@@ -94,6 +97,10 @@ export class Player {
   private meter: AnalyserNode | null = null
   private output: AudioNode | null = null
   private meterBuffer = new Float32Array(1024)
+
+  setOutput(id: string): Promise<boolean> {
+    return this.ctx ? applyOutput(this.ctx, id) : Promise.resolve(false)
+  }
 
   private master(ctx: AudioContext): AudioNode {
     this.masterGain = new GainNode(ctx, { gain: masterGainFor(this.masterVolume) })

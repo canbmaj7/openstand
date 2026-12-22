@@ -1,4 +1,5 @@
 import { useT, type TranslationKey } from '../i18n'
+import type { ChartLook } from './chartLook'
 import type { ChordFont } from '../music/chordText'
 import type { ChordNames } from '../music/degrees'
 import { CHART_SCALES, stepScale, type ChartScale } from './chartScale'
@@ -15,6 +16,8 @@ interface SettingsAppearanceSectionProps {
   onChordFont: (f: ChordFont) => void
   chordNames: ChordNames
   onChordNames: (n: ChordNames) => void
+  look: ChartLook
+  onLook: (look: ChartLook) => void
   showLyrics: boolean
   onShowLyrics: (show: boolean) => void
   showMelody: boolean
@@ -56,6 +59,8 @@ export function SettingsAppearanceSection({
   onChordFont,
   chordNames,
   onChordNames,
+  look,
+  onLook,
   showLyrics,
   onShowLyrics,
   showMelody,
@@ -158,6 +163,38 @@ export function SettingsAppearanceSection({
             ))}
           </div>
         </div>
+
+        <div className="settings-row">
+          <div className="settings-row-text">
+            <div className="settings-row-label">{t('look.symbols')}</div>
+            <div className="settings-row-hint">{t('look.symbolsHint')}</div>
+          </div>
+          <div className="settings-seg" role="group" aria-label={t('look.symbols')}>
+            {(['signs', 'letters'] as const).map((symbols) => (
+              <button key={symbols} type="button" className="settings-seg-btn" aria-pressed={look.symbols === symbols} onClick={() => onLook({ ...look, symbols })}>
+                {symbols === 'signs' ? '−7  Δ' : 'm7  maj7'}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {(
+          [
+            ['look.sections', look.sections === 'filled', { sections: look.sections === 'filled' ? 'framed' : 'filled' }],
+            ['look.repeatSign', look.repeatSign, { repeatSign: !look.repeatSign }],
+            ['look.playMark', look.playMark, { playMark: !look.playMark }],
+          ] as [('look.sections' | 'look.repeatSign' | 'look.playMark'), boolean, Partial<ChartLook>][]
+        ).map(([key, on, patch]) => (
+          <div key={key} className="settings-row">
+            <div className="settings-row-text">
+              <div className="settings-row-label">{t(key)}</div>
+              <div className="settings-row-hint">{t(`${key}Hint`)}</div>
+            </div>
+            <button type="button" role="switch" className="settings-switch" aria-label={t(key)} aria-checked={on} onClick={() => onLook({ ...look, ...patch })}>
+              <span className="settings-switch-knob" />
+            </button>
+          </div>
+        ))}
 
         <div className="settings-row">
           <div className="settings-row-text">

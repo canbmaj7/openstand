@@ -32,4 +32,6 @@ export const INSTRUMENT_KEYS: Record<InstrumentId, TranslationKey> = {
   C: 'transport.instrument.C',
   Bb: 'transport.instrument.Bb',
   Eb: 'transport.instrument.Eb',
+  F: 'transport.instrument.F',
+  G: 'transport.instrument.G',
 }

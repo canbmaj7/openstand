@@ -1,4 +1,5 @@
 import type { Chart } from '../music/chart'
+import type { DrumName } from '../styles/drums'
 import { compoundStyle } from '../styles/compound'
 import { inTwo } from '../styles/inTwo'
 import type { StyleDefinition } from '../styles/types'
@@ -35,6 +36,7 @@ export interface ArrangeOptions {
   click?: boolean // add the metronome track (channel 3); off by default so plain MIDI exports keep three parts
   clickBeats?: ClickBeats // which beats it marks (default: all)
   ramp?: RampOptions
+  countInSound?: DrumName // default: the cross-stick
 }
 
 function buildTempoChanges(timeline: Timeline, baseBpm: number, ramp?: RampOptions): TempoChange[] | undefined {
@@ -154,7 +156,7 @@ export function arrange(
     .sort((a, b) => a.tick - b.tick)
   const drums = feels
     .flatMap((f, i) =>
-      generateDrums(timeline.bars.filter((b) => f.own(b.measure)), f.drums, f.swing, i ? [] : timeline.clicks, f.compound.drums, f.family, f.firstChorus?.drums),
+      generateDrums(timeline.bars.filter((b) => f.own(b.measure)), f.drums, f.swing, i ? [] : timeline.clicks, f.compound.drums, f.family, f.firstChorus?.drums, options.countInSound),
     )
     .sort((a, b) => a.tick - b.tick)
   const compUsesPedal = (slot: (typeof timeline.slots)[number]) =>

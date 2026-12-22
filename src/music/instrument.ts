@@ -1,7 +1,7 @@
 // Transposing instruments: written pitch is offset above concert pitch so Bb and Eb
 // players can read in their written key while the band plays in concert pitch.
 
-export type InstrumentId = 'C' | 'Bb' | 'Eb'
+export type InstrumentId = 'C' | 'Bb' | 'Eb' | 'F' | 'G'
 
 export interface Instrument {
   id: InstrumentId
@@ -13,6 +13,8 @@ export const INSTRUMENTS: readonly Instrument[] = [
   { id: 'C', label: 'C (concert)', offset: 0 },
   { id: 'Bb', label: 'Bb instrument', offset: 2 },
   { id: 'Eb', label: 'Eb instrument', offset: 9 },
+  { id: 'F', label: 'F instrument', offset: 7 },
+  { id: 'G', label: 'G instrument', offset: 5 },
 ]
 
 export function isInstrumentId(value: string | null | undefined): value is InstrumentId {

@@ -1,4 +1,5 @@
 import { A4_RANGE, clampA4, DEFAULT_A4 } from '../audio/tuning'
+import { AudioOutputRow } from './AudioOutputRow'
 import { useT, type TranslationKey } from '../i18n'
 import { SOUND_OPTIONS, type SoundChoice, type SoundPart } from '../styles/sounds'
 import { SOUND_LABEL_KEYS, SOUND_OPTION_KEYS } from './soundLabels'
@@ -10,6 +11,7 @@ interface SettingsSoundsSectionProps {
   onTuning: (hz: number) => void
   sync: number
   onSync: (ms: number) => void
+  onOutput: (id: string) => Promise<boolean>
 }
 
 const SOUND_PARTS: readonly SoundPart[] = ['bass', 'comp', 'drums']
@@ -26,6 +28,7 @@ export function SettingsSoundsSection({
   onTuning,
   sync,
   onSync,
+  onOutput,
 }: SettingsSoundsSectionProps) {
   const t = useT()
 
@@ -128,6 +131,7 @@ export function SettingsSoundsSection({
             </output>
           </div>
         </div>
+        <AudioOutputRow onOutput={onOutput} />
       </div>
     </section>
   )
