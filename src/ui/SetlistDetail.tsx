@@ -3,7 +3,7 @@ import { irealLink } from '../formats/irealWrite'
 import { setlistShareUrl } from '../formats/share'
 import { useT } from '../i18n'
 import { keyPrefersFlats, noteName } from '../music/chords'
-import { setlistText, type Setlist } from '../music/setlist'
+import { setlistText, type Setlist, type SetlistSort } from '../music/setlist'
 import type { Tune } from '../music/songs'
 import { getStyle } from '../styles'
 
@@ -23,6 +23,8 @@ export interface SetlistDetailProps {
   onBack?: () => void
   onRename: (id: string, name: string) => void
   onDelete: (id: string) => void
+  onDuplicate: (id: string, name: string) => void
+  onSort: (id: string, by: SetlistSort) => void
   onSelectTune: (setlistId: string, tune: Tune) => void
   onMoveTune: (setlistId: string, from: number, to: number) => void
   onRemoveTune: (setlistId: string, index: number) => void
@@ -194,6 +196,25 @@ export function SetlistDetail(props: SetlistDetailProps) {
         <button type="button" className="panel-text-btn" disabled={items.length === 0} onClick={() => props.onPrint(items.map((item) => item.tune))}>
           {t('setlist.print')}
         </button>
+        <button type="button" className="panel-text-btn" onClick={() => props.onDuplicate(setlist.id, t('editor.copyTitle', { title: setlist.name }))}>
+          {t('setlist.duplicate')}
+        </button>
+        <select
+          className="setlist-sort"
+          aria-label={t('setlist.sort')}
+          value=""
+          disabled={items.length < 2}
+          onChange={(e) => props.onSort(setlist.id, e.target.value as SetlistSort)}
+        >
+          <option value="" disabled>
+            {t('setlist.sort')}
+          </option>
+          {(['title', 'composer', 'style', 'key'] as const).map((by) => (
+            <option key={by} value={by}>
+              {t(`setlist.sort.${by}`)}
+            </option>
+          ))}
+        </select>
       </div>
 
       <ul className="library-list">

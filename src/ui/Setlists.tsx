@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useT } from '../i18n'
-import type { Setlist } from '../music/setlist'
+import type { Setlist, SetlistSort } from '../music/setlist'
 import type { Tune } from '../music/songs'
 import { SetlistDetail } from './SetlistDetail'
 import './setlists.css'
@@ -20,6 +20,8 @@ export interface SetlistsProps {
   onCreate: (name: string) => Setlist
   onRename: (id: string, name: string) => void
   onDelete: (id: string) => void
+  onDuplicate: (id: string, name: string) => void
+  onSort: (id: string, by: SetlistSort) => void
   onSelectTune: (setlistId: string, tune: Tune) => void
   onMoveTune: (setlistId: string, from: number, to: number) => void
   onRemoveTune: (setlistId: string, index: number) => void
@@ -59,6 +61,8 @@ export function Setlists(props: SetlistsProps) {
         onBack={props.inMenu ? undefined : () => props.onOpenSetlist(null)}
         onRename={props.onRename}
         onDelete={props.onDelete}
+        onDuplicate={props.onDuplicate}
+        onSort={props.onSort}
         onSelectTune={props.onSelectTune}
         onMoveTune={props.onMoveTune}
         onRemoveTune={props.onRemoveTune}

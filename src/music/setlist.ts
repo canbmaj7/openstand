@@ -46,6 +46,19 @@ export function move(setlist: Setlist, from: number, to: number): Setlist {
   return { ...setlist, tuneIds }
 }
 
+export type SetlistSort = 'title' | 'composer' | 'style' | 'key'
+
+/** The setlist put in order; tunes that are not in the library any more stay at the end. */
+export function sorted(setlist: Setlist, tunes: { id: string; chart: Chart }[], by: SetlistSort): Setlist {
+  const charts = new Map(tunes.map((tune) => [tune.id, tune.chart]))
+  const text = (c: Chart) =>
+    by === 'key' ? `${String(c.key).padStart(2, '0')}${c.minor ? 1 : 0}` : ((by === 'title' ? c.title : by === 'composer' ? c.composer : (c.sourceStyle ?? c.style)) ?? '\uffff')
+  const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' })
+  const known = setlist.tuneIds.filter((id) => charts.has(id))
+  const order = known.sort((a, b) => collator.compare(text(charts.get(a)!), text(charts.get(b)!)) || collator.compare(charts.get(a)!.title, charts.get(b)!.title))
+  return { ...setlist, tuneIds: [...order, ...setlist.tuneIds.filter((id) => !charts.has(id))] }
+}
+
 // With repeat, the tune after the last one is the first one again
 export function nextTuneId(setlist: Setlist, currentId: string, repeat = false): string | null {
   const index = setlist.tuneIds.indexOf(currentId)

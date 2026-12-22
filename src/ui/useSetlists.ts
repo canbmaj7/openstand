@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { loadSetlists, removeSetlist, saveSetlist } from '../library/db'
-import { addTune, createSetlist, move, nextShuffledTuneId, nextTuneId, prevTuneId, removeAt, type Setlist } from '../music/setlist'
+import { addTune, createSetlist, move, nextShuffledTuneId, nextTuneId, prevTuneId, removeAt, sorted, type Setlist, type SetlistSort } from '../music/setlist'
 import type { Tune } from '../music/songs'
 
 const PLAY_THROUGH_KEY = 'openstand:play-through'
@@ -126,6 +126,20 @@ export function useSetlists({ tunes, songId, showTune, startNext, onError }: Use
     },
     [updateSetlist],
   )
+
+  const duplicate = useCallback(
+    (id: string, name: string) => {
+      const original = setlistsRef.current.find((s) => s.id === id)
+      if (!original) return
+      const copy = { ...createSetlist(name), tuneIds: [...original.tuneIds] }
+      commitSetlists([copy, ...setlistsRef.current])
+      void saveSetlist(copy, onError)
+      setOpenSetlistId(copy.id)
+    },
+    [commitSetlists, onError],
+  )
+
+  const sort = useCallback((id: string, by: SetlistSort) => updateSetlist(id, (s) => sorted(s, tunes, by)), [tunes, updateSetlist])
 
   const remove = useCallback(
     (id: string) => {
@@ -297,6 +311,8 @@ export function useSetlists({ tunes, songId, showTune, startNext, onError }: Use
     toggleRepeat,
     create,
     addShared,
+    duplicate,
+    sort,
     rename,
     remove,
     add,

@@ -1622,6 +1622,8 @@ export default function App() {
             onCreate: setlists.create,
             onRename: setlists.rename,
             onDelete: setlists.remove,
+            onDuplicate: setlists.duplicate,
+            onSort: setlists.sort,
             onSelectTune: setlists.selectTune,
             onMoveTune: setlists.moveTune,
             onRemoveTune: setlists.removeTuneAt,
