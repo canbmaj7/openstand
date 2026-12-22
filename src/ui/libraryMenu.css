@@ -10,6 +10,7 @@
   }
 
   .library .library-scroll {
+    display: block;
     flex: 1;
     min-height: 0;
     overflow: auto;
