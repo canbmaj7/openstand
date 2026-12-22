@@ -9,7 +9,7 @@ import { generateBass } from './bass'
 import { generateMelody, MELODY_CHANNEL, MELODY_PROGRAM } from './melody'
 import { CLICK_CHANNEL, generateClicks, type ClickBeats, type ClickSound } from './click'
 import { generateComp, pedalChanges } from './comp'
-import { DRUM_CHANNEL, generateDrums } from './drums'
+import { DRUM_CHANNEL, generateCountIn, generateDrums } from './drums'
 import { toTicks, type NoteEvent } from './events'
 import { timeAt } from '../music/edit'
 import { writeMidi, type ConductorEvent, type TempoChange, type TrackSpec } from './midiWriter'
@@ -20,9 +20,9 @@ import { bandSlots, joinHeldChords, soloStarts } from './trade'
 
 // Channel layout, shared with the mixer
 // Reverb send (CC91) written for each part; the mixer's Reverb fader scales these
-export const PART_REVERB = { bass: 20, comp: 40, drums: 35, melody: 45, pad: 70, second: 45, click: 0 } as const
+export const PART_REVERB = { bass: 20, comp: 40, drums: 35, melody: 45, pad: 70, second: 45, click: 0, count: 35 } as const
 
-export const CHANNELS = { bass: 0, comp: 1, drums: DRUM_CHANNEL, melody: MELODY_CHANNEL, pad: PAD_CHANNEL, second: 5, click: CLICK_CHANNEL } as const
+export const CHANNELS = { bass: 0, comp: 1, drums: DRUM_CHANNEL, melody: MELODY_CHANNEL, pad: PAD_CHANNEL, second: 5, click: CLICK_CHANNEL, count: 6 } as const
 export type Part = keyof typeof CHANNELS
 
 // Playback rate is set relative to this tempo, so tempo changes don't regenerate the MIDI
@@ -41,6 +41,7 @@ export interface ArrangeOptions {
   clickSound?: ClickSound
   ramp?: RampOptions
   countInSound?: DrumName // default: the cross-stick
+  countInApart?: boolean // the count-in on its own channel, so it is heard with the drums turned down
 }
 
 function buildTempoChanges(timeline: Timeline, baseBpm: number, ramp?: RampOptions): TempoChange[] | undefined {
@@ -160,7 +161,7 @@ export function arrange(
     .sort((a, b) => a.tick - b.tick)
   const drums = feels
     .flatMap((f, i) =>
-      generateDrums(timeline.bars.filter((b) => f.own(b.measure)), f.drums, f.swing, i ? [] : timeline.clicks, f.compound.drums, f.family, f.firstChorus?.drums, options.countInSound),
+      generateDrums(timeline.bars.filter((b) => f.own(b.measure)), f.drums, f.swing, i || options.countInApart ? [] : timeline.clicks, f.compound.drums, f.family, f.firstChorus?.drums, options.countInSound),
     )
     .sort((a, b) => a.tick - b.tick)
   // The second instrument leaves grouped meters to the first: two of the same pattern would only be louder
@@ -229,6 +230,17 @@ export function arrange(
       reverb: PART_REVERB.click,
       drums: true,
       events: generateClicks(timeline, options.clickBeats, options.clickSound),
+    })
+  }
+  if (options.countInApart && timeline.clicks.length) {
+    tracks.push({
+      name: 'Count-in',
+      channel: CHANNELS.count,
+      program: style.drums.kit,
+      pan: 64,
+      reverb: PART_REVERB.count,
+      drums: true,
+      events: generateCountIn(timeline.clicks, options.countInSound).map((e) => ({ ...e, channel: CHANNELS.count })),
     })
   }
   const midi = writeMidi(bpm, tracks, buildTempoChanges(timeline, bpm, options.ramp), buildConductor(chart, timeline))

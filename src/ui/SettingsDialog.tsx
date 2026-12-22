@@ -40,6 +40,8 @@ export interface SettingsDialogProps {
   look: ChartLook
   onLook: (look: ChartLook) => void
   countInSound: CountInSound
+  countInVolume: number
+  onCountInVolume: (volume: number) => void
   onCountInSound: (sound: CountInSound) => void
   onOutput: (id: string) => Promise<boolean>
   showLyrics: boolean
@@ -217,6 +219,23 @@ export function SettingsDialog(props: SettingsDialogProps) {
                 </option>
               ))}
             </select>
+          </label>
+
+          <label className="settings-row">
+            <div className="settings-row-text">
+              <div className="settings-row-label">{t('settings.countInVolume')}</div>
+              <div className="settings-row-hint">{t('settings.countInVolumeHint')}</div>
+            </div>
+            <input
+              type="range"
+              className="settings-range"
+              min={0}
+              max={127}
+              value={props.countInVolume}
+              disabled={props.countIn === 'off'}
+              aria-label={t('settings.countInVolume')}
+              onChange={(e) => props.onCountInVolume(Number(e.target.value))}
+            />
           </label>
 
           <div className="settings-row">

@@ -6,6 +6,7 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 ## Unreleased
 
 #### Added
+- The count-in has its own volume in Settings, and is heard when the drums are turned down or off.
 - Better search: the words can be in any order and without apostrophes ("jobim wave", "dont get around"), the tune you mean comes first, and a mistyped letter is forgiven.
 - A recording made with headphones can be mixed again: how loud you are next to the band, and a few milliseconds earlier or later.
 - The chords window can stay open while the band plays, and be dragged out of the way.

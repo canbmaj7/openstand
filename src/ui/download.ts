@@ -109,6 +109,7 @@ export async function downloadAudio(
   const soundBank = options.soundBank ?? (await fetchSoundBank(signal))
   const { midi } = arrange(chart, style, transpose, choruses, practice, bpm, {
     click: !mixer.muted.click,
+    countInApart: true,
     ramp: options.ramp,
   })
   const audio = await renderAudio(midi, soundBank, {

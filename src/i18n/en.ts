@@ -551,6 +551,8 @@ export const en = {
   'takes.timing.earlier': '{ms} ms earlier',
   'takes.timing.later': '{ms} ms later',
   'takes.mixFailed': 'This browser couldn’t mix the recording again.',
+  'settings.countInVolume': 'Count-in volume',
+  'settings.countInVolumeHint': 'Apart from the drums, so you can turn them down and still be counted in',
   'topbar.favorite': 'Favorite',
   'library.favorites': 'Favorites',
   'library.noFavorites': 'No favorites yet. Open a tune and tap the star.',

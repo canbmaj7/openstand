@@ -553,6 +553,8 @@ export const tr: Record<keyof typeof en, string> = {
   'takes.timing.earlier': '{ms} ms erken',
   'takes.timing.later': '{ms} ms geç',
   'takes.mixFailed': 'Bu tarayıcı kaydı yeniden karıştıramadı.',
+  'settings.countInVolume': 'Sayım ses düzeyi',
+  'settings.countInVolumeHint': 'Davuldan ayrı: davulu kıssan da sayımı duyarsın',
   'topbar.favorite': 'Favori',
   'library.favorites': 'Favoriler',
   'library.noFavorites': 'Henüz favori yok. Bir parça aç ve yıldıza dokun.',
