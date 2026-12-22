@@ -14,7 +14,8 @@ import { toTicks, type NoteEvent } from './events'
 import { timeAt } from '../music/edit'
 import { writeMidi, type ConductorEvent, type TempoChange, type TrackSpec } from './midiWriter'
 import { generatePad, PAD_CHANNEL, PADS } from './pad'
-import { rampStep } from './ramp'
+import { rampedBpm, rampStep } from './ramp'
+import { silentSpans } from './silence'
 import { buildTimeline, type Bar, type PracticeOptions, type Timeline } from './timeline'
 import { bandSlots, joinHeldChords, soloStarts } from './trade'
 
@@ -32,6 +33,7 @@ const BPM_RANGE: [number, number] = [40, 360]
 export interface RampOptions {
   bpm: number
   every: number
+  top?: number // no faster than this, or no slower when bpm is negative
   back?: boolean // climb to the middle of the choruses, then come back down
 }
 
@@ -45,13 +47,13 @@ export interface ArrangeOptions {
 }
 
 function buildTempoChanges(timeline: Timeline, baseBpm: number, ramp?: RampOptions): TempoChange[] | undefined {
-  if (!ramp || !(ramp.bpm > 0) || !(baseBpm > 0)) return undefined
+  if (!ramp || !ramp.bpm || !(baseBpm > 0)) return undefined
   const total = ramp.back ? timeline.bars.reduce((n, b) => (b.measure < 0 ? n : Math.max(n, b.chorus + 1)), 1) : undefined
   const changes: TempoChange[] = []
   let prevBpm = baseBpm
   for (const bar of timeline.bars) {
     if (!bar.isFirst || bar.measure < 0) continue
-    const raw = baseBpm + ramp.bpm * rampStep(bar.chorus, ramp.every, total)
+    const raw = rampedBpm(baseBpm, ramp.bpm, rampStep(bar.chorus, ramp.every, total), ramp.top)
     const nextBpm = Math.max(BPM_RANGE[0], Math.min(BPM_RANGE[1], raw))
     if (nextBpm !== prevBpm) {
       changes.push({ tick: toTicks(bar.start), bpm: nextBpm })
@@ -171,7 +173,8 @@ export function arrange(
         compoundStyle({ ...style, comp: style.second }).comp, style.family, undefined, longChords, undefined, practice.guideTones,
       ).map((e) => ({ ...e, channel: CHANNELS.second }))
     : []
-  const breaks = breakSpans(chart, timeline)
+  const silences = silentSpans(timeline.bars)
+  const breaks = [...breakSpans(chart, timeline), ...silences]
   // The ending bar belongs to the last chorus; the intro is as quiet as the head it leads to
   const shaped = (events: NoteEvent[]) =>
     practice.build ? withBuild(events, (tick) => chorusLevel(barAt(tick)?.chorus ?? 0, choruses, practice.build === 'endless')) : events
@@ -213,7 +216,7 @@ export function arrange(
   ]
   const melody = generateMelody(chart, timeline, (measure) => (inContrast.has(measure) ? style.contrast!.swing : swing), transpose, choruses, practice)
   if (melody.length) {
-    tracks.push({ name: 'Melody', channel: CHANNELS.melody, program: MELODY_PROGRAM, pan: 58, reverb: PART_REVERB.melody, events: melody })
+    tracks.push({ name: 'Melody', channel: CHANNELS.melody, program: MELODY_PROGRAM, pan: 58, reverb: PART_REVERB.melody, events: withBreaks(melody, silences) })
   }
   if (style.second) {
     tracks.push({ name: 'Second', channel: CHANNELS.second, program: style.second.program, pan: 50, reverb: PART_REVERB.second, events: shaped(withBreaks(behind, breaks)) })
@@ -229,7 +232,7 @@ export function arrange(
       pan: 64,
       reverb: PART_REVERB.click,
       drums: true,
-      events: generateClicks(timeline, options.clickBeats, options.clickSound),
+      events: withBreaks(generateClicks(timeline, options.clickBeats, options.clickSound), silences),
     })
   }
   if (options.countInApart && timeline.clicks.length) {

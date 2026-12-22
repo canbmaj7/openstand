@@ -826,3 +826,29 @@ button.stepper-value.stat-value:hover {
   color: var(--ink);
   font-weight: 600;
 }
+
+.prow-number {
+  width: 84px;
+  margin-left: auto;
+  padding: 3px 6px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: right;
+  appearance: textfield;
+}
+
+.prow-number::-webkit-inner-spin-button {
+  display: none;
+}
+
+.prow-number::placeholder {
+  color: var(--muted);
+}
+
+.prow-number:hover,
+.prow-number:focus {
+  background: var(--raised);
+}

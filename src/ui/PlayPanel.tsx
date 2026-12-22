@@ -13,6 +13,7 @@ import type { PracticeSettings } from '../music/practice'
 import { BarLengthControl } from './BarLengthControl'
 import { PlayPanelMixer } from './PlayPanelMixer'
 import { PlayPanelPractice } from './PlayPanelPractice'
+import { ResetTune } from './ResetTune'
 import type { ModeOption, Readiness } from './playbackTypes'
 import './playPanel.css'
 
@@ -30,7 +31,7 @@ export interface PlayPanelProps {
   onLastChorus?: () => void // while the band plays on until stopped
   canPlayInTwo: boolean // the style's bass walks, so it can start in two
   barNum?: number
-  yourTurn?: boolean // trading: the band has dropped out for the player
+  turn?: 'solo' | 'silent' // the band has dropped out for the player
   setlistStatus?: string | null
   notice?: string | null
   styleId: string
@@ -52,6 +53,7 @@ export interface PlayPanelProps {
   onChoruses: (n: number) => void
   hasTuneSettings?: boolean
   onResetTune?: () => void
+  onUndoReset?: () => void
   barLength: BarLength
   onBarLength: (next: BarLength) => void
   mixer: {
@@ -111,8 +113,8 @@ export function PlayPanel(props: PlayPanelProps) {
                 <>
                   {playing && props.chorusNum && props.barNum ? (
                     <div className="panel-readout-split">
-                      {props.yourTurn ? (
-                        <span className="readout-turn">{t('transport.yourTurn')}</span>
+                      {props.turn ? (
+                        <span className="readout-turn">{t(props.turn === 'silent' ? 'transport.silent' : 'transport.yourTurn')}</span>
                       ) : (
                         <span>{props.chorusText}</span>
                       )}
@@ -227,20 +229,7 @@ export function PlayPanel(props: PlayPanelProps) {
           </select>
           <span className="label stat-label">{t('transport.style')}</span>
         </label>
-        {props.hasTuneSettings && props.onResetTune && (
-          <button
-            type="button"
-            className="panel-reset-tune"
-            aria-label={t('transport.resetTune')}
-            title={t('transport.resetTune')}
-            onClick={props.onResetTune}
-          >
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M4.8 11.2a4.5 4.5 0 1 0-1.3-4.2" />
-              <path d="M2.5 4.2v3h3" />
-            </svg>
-          </button>
-        )}
+        <ResetTune hasTuneSettings={props.hasTuneSettings} onResetTune={props.onResetTune} onUndoReset={props.onUndoReset} />
       </div>
 
       <div className="panel-bar-length">

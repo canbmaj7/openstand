@@ -14,5 +14,5 @@ test('a session keeps how the tune is played, and leaves out what is personal', 
 
 test('nonsense in a link is ignored', () => {
   expect(parseSession(null, 8)).toBeNull()
-  expect(parseSession({ bpm: 9000, transpose: 'x', practice: { loop: [4, 99], keyStep: 6, ramp: -1, trade: 5, melody: 'x' } }, 8)).toEqual({ practice: {} })
+  expect(parseSession({ bpm: 9000, transpose: 'x', practice: { loop: [4, 99], keyStep: 6, ramp: -21, trade: 5, melody: 'x' } }, 8)).toEqual({ practice: {} })
 })

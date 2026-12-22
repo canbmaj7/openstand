@@ -7,3 +7,10 @@ export function rampStep(chorus: number, every: number, total?: number): number 
   const last = Math.floor(Math.max(0, total - 1) / length)
   return Math.max(0, Math.min(step, last - step))
 }
+
+/** The tempo of a chorus. `limit` is where it stops: a top when speeding up, a floor when slowing down. */
+export function rampedBpm(bpm: number, ramp: number, step: number, limit?: number): number {
+  const next = bpm + ramp * step
+  if (limit === undefined) return next
+  return ramp < 0 ? Math.max(Math.min(bpm, limit), next) : Math.min(Math.max(bpm, limit), next)
+}

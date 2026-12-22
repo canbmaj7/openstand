@@ -2,6 +2,7 @@
 
 import { loadFavorites, saveFavorites } from './favorites'
 import { loadPracticeLog, mergePracticeLog, savePracticeLog } from './practiceLog'
+import { loadTuneNotes, mergeTuneNotes, saveTuneNotes } from './tuneNotes'
 import Dexie, { type EntityTable } from 'dexie'
 import { mergeSetlists, type ParsedBackup, type RestoreSummary } from '../formats/backup'
 import { mapStyle } from '../formats/ireal'
@@ -268,6 +269,7 @@ export async function restoreBackup(backup: ParsedBackup, onError?: (message: st
       saveFavorites([...new Set([...loadFavorites(), ...backup.favorites.map((id) => idMap.get(id) ?? id)])])
     }
     if (backup.practiceLog) savePracticeLog(mergePracticeLog(loadPracticeLog(), backup.practiceLog, idMap))
+    if (backup.notes) saveTuneNotes(mergeTuneNotes(loadTuneNotes(), backup.notes, idMap))
     return {
       tunes: { added: tunesAdded, skipped: tunesSkipped, invalid: backup.invalidTunes },
       setlists: { added: setlistsAdded, skipped: setlistsSkipped },

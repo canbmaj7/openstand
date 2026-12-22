@@ -2,7 +2,8 @@
 
 import type { BarLength, CompingAmount, CountInMode, IntroBars, MeasureSpan, PracticeOptions, SubMode } from '../engine/timeline'
 import type { PadSound } from '../engine/pad'
-import { rampStep } from '../engine/ramp'
+import { rampedBpm, rampStep } from '../engine/ramp'
+import type { SilentBars } from '../engine/silence'
 import type { TradeBars } from '../engine/trade'
 import { clampBpm } from '../library/tuneSettings'
 import { practiceOrder } from '../engine/timeline'
@@ -16,8 +17,10 @@ export interface PracticeSettings {
   keyEvery: number // choruses in each key before changing (1–4)
   ramp: number // bpm added per speed-up step
   rampEvery: number // choruses between speed-up steps (1–4)
+  rampTop?: number // bpm: speeding up, or slowing down, stops here
   rampBack?: boolean // speed up to the middle, then slow back down
-  trade?: TradeBars // trade fours or eights with the band
+  trade?: TradeBars // take turns with the band
+  silent?: SilentBars // bars where nobody plays
   melody?: 'head' // a written melody in the first and last chorus only
   longChords?: boolean // comping holds each chord instead of playing a rhythm
   comping?: CompingAmount // less or more comping than the style has
@@ -44,6 +47,7 @@ export function practiceOptions(settings: PracticeSettings, substitutionSeed?: n
     countIn: settings.countIn,
     ...(barLength && barLength !== 'normal' ? { barLength } : {}),
     ...(settings.trade ? { trade: settings.trade } : {}),
+    ...(settings.silent ? { silent: settings.silent } : {}),
     ...(settings.melody ? { melody: settings.melody } : {}),
     ...(settings.longChords ? { longChords: true } : {}),
     ...(settings.comping ? { comping: settings.comping } : {}),
@@ -74,8 +78,8 @@ export function newSubstitutionSeed(): number {
 }
 
 // `total` choruses: given when the tempo comes back down after the middle
-export function chorusBpm(bpm: number, ramp: number, rampEvery: number, chorus: number, total?: number): number {
-  return clampBpm(bpm + ramp * rampStep(chorus, Math.min(4, rampEvery), total))
+export function chorusBpm(bpm: number, ramp: number, rampEvery: number, chorus: number, total?: number, limit?: number): number {
+  return clampBpm(rampedBpm(bpm, ramp, rampStep(chorus, Math.min(4, rampEvery), total), limit))
 }
 
 export const COUNT_IN_KEY = 'openstand:count-in'

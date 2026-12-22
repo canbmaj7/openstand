@@ -8,7 +8,7 @@ import { AUDIO_EXPORT_OPTIONS, audioExportLabel, type AudioExportRequest, type A
 import { canSend } from './sendTo'
 import type { BarLength } from '../engine/timeline'
 
-import type { Part } from '../engine/arrange'
+import type { Part, RampOptions } from '../engine/arrange'
 
 interface ShareMenuProps {
   baseChart: Chart
@@ -20,7 +20,7 @@ interface ShareMenuProps {
   barLength?: BarLength
   bpm: number
   clickOn: boolean
-  exportRamp?: { bpm: number; every: number }
+  exportRamp?: RampOptions
   volumes: Record<Part, number>
   muted: Record<Part, boolean>
   master: number

@@ -5,6 +5,7 @@ import { groupsFor, sameGroups } from '../music/meter'
 import { groupStarts } from '../styles/aksak'
 import { chorusKeyOffset, chorusTranspose } from './keyOrder'
 import { PULSE } from './meter'
+import { markSilence, type SilentBars } from './silence'
 import { markTrades, type TradeBars } from './trade'
 
 // One click of the count-in: where it falls, the number shown, and how strong it is
@@ -107,6 +108,7 @@ export interface Bar {
   compound?: boolean // in 6/8, 9/8 or 12/8
   groups?: number[] // eighth-note beat grouping for aksak / odd meters
   solo?: true // the player's turn when trading: bass and comping rest, the drums keep time
+  silent?: true // nobody plays: the player keeps the time
   intro?: true // before the first chorus
 }
 
@@ -143,7 +145,8 @@ export interface PracticeOptions {
   substitutionSeed?: number // varies random substitution choices between arrangements
   countIn?: CountInMode // count-in bars: 'auto' (default), 'off', 1, or 2
   barLength?: BarLength // playback duration per written bar: 'half', 'normal' (default), or 'double'
-  trade?: TradeBars // trade fours or eights: the band plays that many bars, then leaves as many to the player
+  silent?: SilentBars // bars where nobody plays
+  trade?: TradeBars // trade twos, fours, eights or choruses: the band plays that many bars, then leaves as many to the player
   melody?: 'head' // play a written melody in the first and last chorus only (default: every chorus)
   longChords?: boolean // comping holds each chord until the next one, with no rhythm
   comping?: CompingAmount // how much the comping plays (default: as the style is written)
@@ -445,7 +448,8 @@ export function buildTimeline(chart: Chart, transpose: number, choruses: number,
     beat += beats
   }
 
-  return { slots, bars: practice.trade ? markTrades(bars, practice.trade) : bars, totalBeats: beat, countIn, clicks: countInClicks(chart, countInMode), ...(measures ? { measures } : {}) }
+  const traded = practice.trade ? markTrades(bars, practice.trade) : bars
+  return { slots, bars: practice.silent ? markSilence(traded, practice.silent) : traded, totalBeats: beat, countIn, clicks: countInClicks(chart, countInMode), ...(measures ? { measures } : {}) }
 }
 
 export function slotAtBeat(timeline: Timeline, beat: number): Slot | undefined {

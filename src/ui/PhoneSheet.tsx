@@ -7,6 +7,7 @@ import { BarLengthControl } from './BarLengthControl'
 import type { PlayPanelProps } from './PlayPanel'
 import { PlayPanelMixer } from './PlayPanelMixer'
 import { PlayPanelPractice } from './PlayPanelPractice'
+import { ResetTune } from './ResetTune'
 
 export type PhoneSheetTab = 'tune' | 'mixer' | 'practice' | 'chords'
 
@@ -164,20 +165,7 @@ export function PhoneSheet({ tab, onSelectTab, onClose, playProps, chordsPanel }
                   </select>
                   <span className="label stat-label">{t('transport.style')}</span>
                 </label>
-                {playProps.hasTuneSettings && playProps.onResetTune && (
-                  <button
-                    type="button"
-                    className="panel-reset-tune"
-                    aria-label={t('transport.resetTune')}
-                    title={t('transport.resetTune')}
-                    onClick={playProps.onResetTune}
-                  >
-                    <svg viewBox="0 0 16 16" aria-hidden="true">
-                      <path d="M4.8 11.2a4.5 4.5 0 1 0-1.3-4.2" />
-                      <path d="M2.5 4.2v3h3" />
-                    </svg>
-                  </button>
-                )}
+                <ResetTune hasTuneSettings={playProps.hasTuneSettings} onResetTune={playProps.onResetTune} onUndoReset={playProps.onUndoReset} />
               </div>
 
               <div className="panel-bar-length">

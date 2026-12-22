@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { useT } from '../i18n'
 import type { Chart } from '../music/chart'
 import { isPadSound, PADS, type PadSound } from '../engine/pad'
+import { parseTrade, TRADES } from '../engine/trade'
 import { hasMelody } from '../music/melody'
 import { parseHideChords, type HideChords } from '../music/hideChords'
 import { KEY_STEPS, newRandomKeySeed, RAMP_INTERVALS, sections, type PracticeSettings } from '../music/practice'
@@ -126,27 +127,27 @@ export function PlayPanelPractice({
 
       <div className="prow">
         <span className="prow-label" id="ramp-label">
-          {t('practice.speedUp')}
+          {t(practice.ramp < 0 ? 'practice.slowDown' : 'practice.speedUp')}
         </span>
         <div className="prow-controls" role="group" aria-labelledby="ramp-label">
           <button
             type="button"
             className="prow-step"
             aria-label={t('practice.less')}
-            disabled={practice.ramp <= 0}
-            onClick={() => onPracticeChange({ ...practice, ramp: practice.ramp - 2 })}
+            disabled={practice.ramp <= -20}
+            onClick={() => onPracticeChange({ ...practice, ramp: practice.ramp - 2, ...(practice.ramp === 2 || practice.ramp === 0 ? { rampTop: undefined } : {}) })}
           >
             −
           </button>
-          <output className={practice.ramp > 0 ? 'prow-val prow-val-on' : 'prow-val'}>
-            +{practice.ramp} {t('practice.bpmUnit')}
+          <output className={practice.ramp !== 0 ? 'prow-val prow-val-on' : 'prow-val'}>
+            {practice.ramp < 0 ? `−${-practice.ramp}` : `+${practice.ramp}`} {t('practice.bpmUnit')}
           </output>
           <button
             type="button"
             className="prow-step"
             aria-label={t('practice.more')}
             disabled={practice.ramp >= 20}
-            onClick={() => onPracticeChange({ ...practice, ramp: practice.ramp + 2 })}
+            onClick={() => onPracticeChange({ ...practice, ramp: practice.ramp + 2, ...(practice.ramp === -2 || practice.ramp === 0 ? { rampTop: undefined } : {}) })}
           >
             +
           </button>
@@ -166,14 +167,38 @@ export function PlayPanelPractice({
         </div>
       </div>
 
-      {practice.ramp > 0 && (
+      {practice.ramp !== 0 && (
+        <label className="prow prow-sub">
+          <span className="prow-label">{t(practice.ramp < 0 ? 'practice.rampFloor' : 'practice.rampTop')}</span>
+          <input
+            key={practice.rampTop ?? 'none'}
+            type="number"
+            inputMode="numeric"
+            className="prow-number"
+            aria-label={t(practice.ramp < 0 ? 'practice.rampFloor' : 'practice.rampTop')}
+            placeholder={t('practice.rampTop.none')}
+            min={40}
+            max={360}
+            step={5}
+            defaultValue={practice.rampTop}
+            onBlur={(e) => {
+              const top = Math.round(Number(e.target.value))
+              const next = top > 0 ? Math.max(40, Math.min(360, top)) : undefined
+              if (next !== practice.rampTop) onPracticeChange({ ...practice, rampTop: next })
+            }}
+            onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+          />
+        </label>
+      )}
+
+      {practice.ramp !== 0 && (
         <div className="prow prow-sub">
-          <span className="prow-label">{t('practice.rampBack')}</span>
+          <span className="prow-label">{t(practice.ramp < 0 ? 'practice.rampBackUp' : 'practice.rampBack')}</span>
           <button
             type="button"
             role="switch"
             className="panel-switch"
-            aria-label={t('practice.rampBack')}
+            aria-label={t(practice.ramp < 0 ? 'practice.rampBackUp' : 'practice.rampBack')}
             aria-checked={Boolean(practice.rampBack)}
             onClick={() => onPracticeChange({ ...practice, rampBack: !practice.rampBack })}
           >
@@ -266,14 +291,32 @@ export function PlayPanelPractice({
           className={practice.trade ? 'prow-select prow-select-on' : 'prow-select'}
           aria-label={t('practice.trade')}
           value={practice.trade ?? 'off'}
+          onChange={(e) => onPracticeChange({ ...practice, trade: parseTrade(e.target.value) })}
+        >
+          <option value="off">{t('practice.trade.off')}</option>
+          {TRADES.map((bars) => (
+            <option key={bars} value={bars}>
+              {t(`practice.trade.${bars}`)}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <label className="prow" title={t('practice.silent.hint')}>
+        <span className="prow-label">{t('practice.silent')}</span>
+        <select
+          className={practice.silent ? 'prow-select prow-select-on' : 'prow-select'}
+          aria-label={t('practice.silent')}
+          value={practice.silent ?? 'off'}
           onChange={(e) => {
             const bars = Number(e.target.value)
-            onPracticeChange({ ...practice, trade: bars === 4 || bars === 8 ? bars : undefined })
+            onPracticeChange({ ...practice, silent: bars === 1 || bars === 2 || bars === 4 ? bars : undefined })
           }}
         >
           <option value="off">{t('practice.trade.off')}</option>
-          <option value="4">{t('practice.trade.4')}</option>
-          <option value="8">{t('practice.trade.8')}</option>
+          <option value="1">{t('practice.silent.1')}</option>
+          <option value="2">{t('practice.silent.2')}</option>
+          <option value="4">{t('practice.silent.4')}</option>
         </select>
       </label>
 
