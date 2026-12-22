@@ -94,7 +94,7 @@ test('saves .openstand.json and re-opens it via Import dialog', async ({ page })
   await expect(dialog.locator('.dialog-status')).toContainText('Added 1 tune')
   await dialog.getByRole('button', { name: 'Close' }).click()
 
-  await page.getByLabel('Playlist').selectOption('Imported tunes')
+  await page.locator('.menu-item', { hasText: 'Imported tunes' }).click()
   await expect(page.locator('.library-list .tune-title', { hasText: parsed.title }).first()).toBeVisible()
 })
 

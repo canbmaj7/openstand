@@ -40,11 +40,10 @@ test('page-turner pedals scroll through a chart and step between setlist tunes',
 
   await page.getByText('ii–V–I Major (Cycle of Fourths)', { exact: true }).click()
   await page.getByRole('button', { name: 'Add to setlist' }).click()
-  await page.getByRole('button', { name: /Pedal Set/ }).click()
+  await page.locator('.topbar').getByRole('button', { name: /Pedal Set/ }).click()
 
   // Open the first tune from the setlist
-  await page.getByRole('tab', { name: 'Setlists' }).click()
-  await page.getByRole('button', { name: /Pedal Set/ }).click()
+  await page.locator('.library-menu').getByRole('button', { name: /Pedal Set/ }).click()
   await page.locator('.setlist-row').nth(0).locator('.setlist-tune').click()
   await expect(chart(page)).toHaveAttribute('aria-label', /ii–V–I Workout/)
   await expect(page.locator('.readout')).toContainText('Pedal Set · 1/2')

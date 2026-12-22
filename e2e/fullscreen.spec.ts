@@ -216,7 +216,7 @@ test('long chart keeps fit scale 1 in fullscreen and still scrolls', async ({ pa
 
   // Long exercise chart at 1280x900 also stays at scale 1 and scrolls
   await page.setViewportSize({ width: 1280, height: 900 })
-  await page.getByLabel('Playlist').selectOption('Exercises')
+  await page.locator('.menu-item', { hasText: 'Exercises' }).click()
   await page.getByText('ii–V–I Major (Cycle of Fourths)', { exact: true }).click()
   await expect(page.locator('.sheet')).toHaveAttribute('aria-label', /ii–V–I Major \(Cycle of Fourths\)/)
 

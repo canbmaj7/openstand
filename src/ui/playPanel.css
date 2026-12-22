@@ -59,7 +59,7 @@
 
 @media (min-width: 960px) {
   .workspace-has-panel {
-    grid-template-columns: 248px minmax(0, 1fr) 290px;
+    grid-template-columns: auto minmax(0, 1fr) 290px;
   }
 
   .app[data-fullscreen='true'] .play-panel {

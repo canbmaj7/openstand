@@ -1,0 +1,197 @@
+import { useState, type ReactNode } from 'react'
+import { useT } from '../i18n'
+import type { Setlist } from '../music/setlist'
+import { ALL, EDITED, FAVORITES, IMPORTED, OWN, SMART_VIEWS, TRASH, viewLabel, VIEWED, type ViewGroups } from './libraryViews'
+import './libraryMenu.css'
+
+export const TUNE_DRAG = 'application/x-openstand-tune'
+
+const ICONS: Record<string, ReactNode> = {
+  [ALL]: <path d="M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm11-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" />,
+  [FAVORITES]: <path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" />,
+  [VIEWED]: <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3.5 2" />,
+  [IMPORTED]: <path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M4 19.5h16" />,
+  [EDITED]: <path d="M4 20l1-4.5L16.5 4a2 2 0 0 1 2.8 0l.7.7a2 2 0 0 1 0 2.8L8.5 19z" />,
+  [OWN]: <path d="M12 11.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20.5c.8-4 4-6 8-6s7.2 2 8 6" />,
+  [TRASH]: <path d="M4 6.500h16M9 6.500V4h6v2.500M6.5 6.5 7.5 20h9l1-13.500M10 10.500v6M14 10.500v6" />,
+  practice: <path d="M4 20V11M9.5 20V4M15 20v-7M20.5 20V8" />,
+  setlist: <path d="M4 6h11M4 11h11M4 16h7M19 9v9m0 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0z" />,
+  list: <path d="M4 6h16M4 12h16M4 18h10" />,
+  plus: <path d="M12 5v14M5 12h14" />,
+}
+
+function Icon({ name }: { name: string }) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {ICONS[name] ?? ICONS.list}
+    </svg>
+  )
+}
+
+interface ItemProps {
+  icon: string
+  label: string
+  count?: number
+  current: boolean
+  onClick: () => void
+  onDropTune?: (id: string) => void
+}
+
+function Item({ icon, label, count, current, onClick, onDropTune }: ItemProps) {
+  const [over, setOver] = useState(false)
+  return (
+    <li>
+      <button
+        type="button"
+        className={over ? 'menu-item menu-item-over' : 'menu-item'}
+        aria-current={current ? 'page' : undefined}
+        title={label}
+        onClick={onClick}
+        onDragOver={
+          onDropTune
+            ? (e) => {
+                if (!e.dataTransfer.types.includes(TUNE_DRAG)) return
+                e.preventDefault()
+                setOver(true)
+              }
+            : undefined
+        }
+        onDragLeave={onDropTune ? () => setOver(false) : undefined}
+        onDrop={
+          onDropTune
+            ? (e) => {
+                e.preventDefault()
+                setOver(false)
+                const id = e.dataTransfer.getData(TUNE_DRAG)
+                if (id) onDropTune(id)
+              }
+            : undefined
+        }
+      >
+        <Icon name={icon} />
+        <span className="menu-label">{label}</span>
+        {count !== undefined && <span className="menu-count">{count.toLocaleString()}</span>}
+      </button>
+    </li>
+  )
+}
+
+interface LibraryMenuProps {
+  groups: ViewGroups
+  favoriteCount: number
+  trashCount: number
+  view: string | null // null: a setlist or the practice log is open
+  practiceOpen: boolean
+  openSetlistId: string | null
+  setlists: Setlist[]
+  onView: (view: string) => void
+  onPractice: () => void
+  onSetlist: (id: string) => void
+  onNewSetlist: (name: string) => void
+  onAddToSetlist: (setlistId: string, tuneId: string) => void
+  onImport: () => void
+}
+
+/** The library's contents down the left side: every list is one click away. */
+export function LibraryMenu(props: LibraryMenuProps) {
+  const t = useT()
+  const { groups, view, setlists } = props
+  const [creating, setCreating] = useState(false)
+  const [name, setName] = useState('')
+  const counts: Record<string, number | undefined> = { [FAVORITES]: props.favoriteCount || undefined }
+
+  const lists = (title: string, views: string[]) =>
+    views.length > 0 && (
+      <section>
+        <h3 className="menu-heading">{title}</h3>
+        <ul>
+          {views.map((v) => (
+            <Item key={v} icon="list" label={viewLabel(v, t)} count={groups.counts.get(v)} current={view === v} onClick={() => props.onView(v)} />
+          ))}
+        </ul>
+      </section>
+    )
+
+  return (
+    <div className="library-menu">
+      <div className="menu-scroll">
+        <section>
+          <h3 className="menu-heading">{t('library.tabsAria')}</h3>
+          <ul>
+            <Item icon={ALL} label={t('library.allPlaylists')} count={groups.counts.get(ALL)} current={view === ALL} onClick={() => props.onView(ALL)} />
+            {SMART_VIEWS.map((v) => (
+              <Item key={v} icon={v} label={viewLabel(v, t)} count={counts[v]} current={view === v} onClick={() => props.onView(v)} />
+            ))}
+            <Item icon="practice" label={t('library.practiceLog')} current={props.practiceOpen} onClick={props.onPractice} />
+            {props.trashCount > 0 && <Item icon={TRASH} label={t('library.trash')} count={props.trashCount} current={view === TRASH} onClick={() => props.onView(TRASH)} />}
+          </ul>
+        </section>
+
+        {lists(t('library.group.start'), groups.start)}
+
+        <section>
+          <h3 className="menu-heading">{t('setlist.heading')}</h3>
+          <ul>
+            {setlists.map((s) => (
+              <Item
+                key={s.id}
+                icon="setlist"
+                label={s.name}
+                count={s.tuneIds.length}
+                current={props.openSetlistId === s.id}
+                onClick={() => props.onSetlist(s.id)}
+                onDropTune={(id) => props.onAddToSetlist(s.id, id)}
+              />
+            ))}
+            {!creating && (
+              <li>
+                <button type="button" className="menu-item menu-item-quiet" onClick={() => setCreating(true)}>
+                  <Icon name="plus" />
+                  <span className="menu-label">{t('setlist.new')}</span>
+                </button>
+              </li>
+            )}
+          </ul>
+          {creating && (
+            <form
+              className="menu-form"
+              onSubmit={(e) => {
+                e.preventDefault()
+                if (!name.trim()) return
+                props.onNewSetlist(name)
+                setName('')
+                setCreating(false)
+              }}
+            >
+              <input
+                type="text"
+                aria-label={t('setlist.nameAria')}
+                placeholder={t('setlist.namePlaceholder')}
+                value={name}
+                autoFocus
+                onChange={(e) => setName(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key !== 'Escape') return
+                  setCreating(false)
+                  setName('')
+                }}
+              />
+              <button type="submit" className="chip chip-primary" disabled={!name.trim()}>
+                {t('setlist.create')}
+              </button>
+            </form>
+          )}
+        </section>
+
+        {lists(t('library.group.playlists'), groups.playlists)}
+        {lists(t('library.group.collections'), groups.collections)}
+      </div>
+
+      <div className="menu-foot">
+        <button type="button" onClick={props.onImport}>
+          {t('library.import')}
+        </button>
+      </div>
+    </div>
+  )
+}

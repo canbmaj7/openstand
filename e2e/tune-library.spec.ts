@@ -19,7 +19,7 @@ test('the library comes with the app: find a standard, play it, and it is still 
 
 test('a long playlist shows more on request, and built-in playlists cannot be removed', async ({ page }) => {
   await page.goto('/')
-  await page.getByLabel('Playlist', { exact: true }).selectOption('Jazz standards')
+  await page.locator('.menu-item', { hasText: 'Jazz standards' }).click()
   const tunes = page.locator('.library-list .tune')
   await expect(tunes).toHaveCount(250)
   await page.getByRole('button', { name: /Show more/ }).click()
@@ -29,7 +29,7 @@ test('a long playlist shows more on request, and built-in playlists cannot be re
 
 test('the library has a list for jam sessions', async ({ page }) => {
   await page.goto('/')
-  await page.getByLabel('Playlist', { exact: true }).selectOption('Jam session tunes')
+  await page.locator('.menu-item', { hasText: 'Jam session tunes' }).click()
   await expect(page.locator('.library-count').first()).toHaveText(/^1[34]\d$/, { timeout: 15_000 })
   await expect(page.locator('.tune-title', { hasText: 'Stella By Starlight' })).toBeVisible()
 })

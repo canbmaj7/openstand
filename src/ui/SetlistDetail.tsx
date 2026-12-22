@@ -17,7 +17,7 @@ export interface SetlistDetailProps {
   repeat: boolean
   styleOverrides: Record<string, string>
   styleNames: Record<string, string>
-  onBack: () => void
+  onBack?: () => void
   onRename: (id: string, name: string) => void
   onDelete: (id: string) => void
   onSelectTune: (setlistId: string, tune: Tune) => void
@@ -57,9 +57,11 @@ export function SetlistDetail(props: SetlistDetailProps) {
   return (
     <>
       <div className="setlist-detail-head">
-        <button type="button" className="library-import" aria-label={t('setlist.backAria')} onClick={props.onBack}>
-          {t('setlist.back')}
-        </button>
+        {props.onBack && (
+          <button type="button" className="library-import" aria-label={t('setlist.backAria')} onClick={props.onBack}>
+            {t('setlist.back')}
+          </button>
+        )}
         <span className="library-actions">
           <button
             type="button"

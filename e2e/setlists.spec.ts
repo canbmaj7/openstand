@@ -6,25 +6,23 @@ test.beforeEach(async ({ page }) => {
 })
 
 test('create, add tunes, reorder, open, copy iReal link, persist, rename, and delete a setlist', async ({ page }) => {
-  await page.getByRole('tab', { name: 'Setlists' }).click()
   await page.getByRole('button', { name: 'New setlist' }).click()
   await page.getByLabel('Setlist name').fill('Friday Gig')
   await page.getByRole('button', { name: 'Create' }).click()
-  await expect(page.getByRole('button', { name: /Friday Gig/ })).toBeVisible()
+  await expect(page.locator('.library-menu').getByRole('button', { name: /Friday Gig/ })).toBeVisible()
 
   // Add two example tunes via the top bar menu
-  await page.getByRole('tab', { name: 'Tunes' }).click()
+  await page.locator('.menu-item', { hasText: 'All tunes' }).click()
   await page.getByText('Rhythm Changes (A section)', { exact: true }).click()
   await page.getByRole('button', { name: 'Add to setlist' }).click()
-  await page.getByRole('button', { name: /Friday Gig/ }).click()
+  await page.locator('.topbar').getByRole('button', { name: /Friday Gig/ }).click()
 
   await page.getByText('Four-Chord Pop (I–V–vi–IV)', { exact: true }).click()
   await page.getByRole('button', { name: 'Add to setlist' }).click()
-  await page.getByRole('button', { name: /Friday Gig/ }).click()
+  await page.locator('.topbar').getByRole('button', { name: /Friday Gig/ }).click()
 
   // Open setlist, reorder, open a tune from it, and verify active highlighting + iReal link
-  await page.getByRole('tab', { name: 'Setlists' }).click()
-  await page.getByRole('button', { name: /Friday Gig/ }).click()
+  await page.locator('.library-menu').getByRole('button', { name: /Friday Gig/ }).click()
 
   const rows = page.locator('.setlist-row')
   await expect(rows).toHaveCount(2)
@@ -49,8 +47,7 @@ test('create, add tunes, reorder, open, copy iReal link, persist, rename, and de
   // Reload and verify setlist and order persist
   await page.reload()
   await expect(page.locator('[aria-label$="chord chart"]').first()).toBeVisible()
-  await page.getByRole('tab', { name: 'Setlists' }).click()
-  await page.getByRole('button', { name: /Friday Gig/ }).click()
+  await page.locator('.library-menu').getByRole('button', { name: /Friday Gig/ }).click()
   await expect(page.locator('.setlist-row').nth(0)).toContainText('Four-Chord Pop (I–V–vi–IV)')
   await expect(page.locator('.setlist-row').nth(1)).toContainText('Rhythm Changes (A section)')
 
@@ -67,11 +64,10 @@ test('create, add tunes, reorder, open, copy iReal link, persist, rename, and de
 
   await page.getByRole('button', { name: 'Delete' }).click()
   await page.getByRole('button', { name: 'Yes' }).click()
-  await expect(page.getByText('No setlists yet.')).toBeVisible()
+  await expect(page.locator('.library-menu').getByText('Saturday Gig')).toHaveCount(0)
 
   await page.reload()
-  await page.getByRole('tab', { name: 'Setlists' }).click()
-  await expect(page.getByText('No setlists yet.')).toBeVisible()
+  await expect(page.locator('.library-menu').getByText('Saturday Gig')).toHaveCount(0)
 })
 
 test('play-through persists and advances to the next tune when the first finishes', async ({ page }) => {
@@ -85,10 +81,8 @@ test('play-through persists and advances to the next tune when the first finishe
 
   await page.getByText('Four-Chord Pop (I–V–vi–IV)', { exact: true }).click()
   await page.getByRole('button', { name: 'Add to setlist' }).click()
-  await page.getByRole('button', { name: /Quick Set/ }).click()
-
-  await page.getByRole('tab', { name: 'Setlists' }).click()
-  await page.getByRole('button', { name: /Quick Set/ }).click()
+  await page.locator('.topbar').getByRole('button', { name: /Quick Set/ }).click()
+  await page.locator('.library-menu').getByRole('button', { name: /Quick Set/ }).click()
 
   const playThrough = page.getByRole('button', { name: 'Play through' })
   await expect(playThrough).toHaveAttribute('aria-pressed', 'false')
@@ -98,8 +92,7 @@ test('play-through persists and advances to the next tune when the first finishe
   // Reload to verify Play through state persists in localStorage
   await page.reload()
   await expect(page.locator('[aria-label$="chord chart"]').first()).toBeVisible()
-  await page.getByRole('tab', { name: 'Setlists' }).click()
-  await page.getByRole('button', { name: /Quick Set/ }).click()
+  await page.locator('.library-menu').getByRole('button', { name: /Quick Set/ }).click()
   await expect(page.getByRole('button', { name: 'Play through' })).toHaveAttribute('aria-pressed', 'true')
 
   // Open the first tune from the setlist, then speed up and shorten to 1 chorus without count-in
@@ -130,21 +123,17 @@ test('play-through persists and advances to the next tune when the first finishe
 })
 
 test('shuffle chip requires play-through, persists across reload, and updates readout', async ({ page }) => {
-  await page.getByRole('tab', { name: 'Setlists' }).click()
   await page.getByRole('button', { name: 'New setlist' }).click()
   await page.getByLabel('Setlist name').fill('Shuffle Set')
   await page.getByRole('button', { name: 'Create' }).click()
-
-  await page.getByRole('tab', { name: 'Tunes' }).click()
+  await page.locator('.menu-item', { hasText: 'All tunes' }).click()
   await page.getByText('Rhythm Changes (A section)', { exact: true }).click()
   await page.getByRole('button', { name: 'Add to setlist' }).click()
-  await page.getByRole('button', { name: /Shuffle Set/ }).click()
-
-  await page.getByRole('tab', { name: 'Setlists' }).click()
-  await page.getByRole('button', { name: /Shuffle Set/ }).click()
+  await page.locator('.topbar').getByRole('button', { name: /Shuffle Set/ }).click()
+  await page.locator('.library-menu').getByRole('button', { name: /Shuffle Set/ }).click()
 
   const playThrough = page.getByRole('button', { name: 'Play through' })
-  const shuffle = page.getByRole('button', { name: 'Shuffle' })
+  const shuffle = page.getByRole('button', { name: 'Shuffle', exact: true })
   await expect(shuffle).toBeDisabled()
   await expect(shuffle).toHaveAttribute('aria-pressed', 'false')
 
@@ -158,25 +147,20 @@ test('shuffle chip requires play-through, persists across reload, and updates re
 
   await page.reload()
   await expect(page.locator('[aria-label$="chord chart"]').first()).toBeVisible()
-  await page.getByRole('tab', { name: 'Setlists' }).click()
-  await page.getByRole('button', { name: /Shuffle Set/ }).click()
+  await page.locator('.library-menu').getByRole('button', { name: /Shuffle Set/ }).click()
   await expect(page.getByRole('button', { name: 'Play through' })).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.getByRole('button', { name: 'Shuffle' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('button', { name: 'Shuffle', exact: true })).toHaveAttribute('aria-pressed', 'true')
 })
 
 test('setlist Repeat is remembered and shown in the readout', async ({ page }) => {
-  await page.getByRole('tab', { name: 'Setlists' }).click()
   await page.getByRole('button', { name: 'New setlist' }).click()
   await page.getByLabel('Setlist name').fill('Repeat Set')
   await page.getByRole('button', { name: 'Create' }).click()
-
-  await page.getByRole('tab', { name: 'Tunes' }).click()
+  await page.locator('.menu-item', { hasText: 'All tunes' }).click()
   await page.getByText('Rhythm Changes (A section)', { exact: true }).click()
   await page.getByRole('button', { name: 'Add to setlist' }).click()
-  await page.getByRole('button', { name: /Repeat Set/ }).click()
-
-  await page.getByRole('tab', { name: 'Setlists' }).click()
-  await page.getByRole('button', { name: /Repeat Set/ }).click()
+  await page.locator('.topbar').getByRole('button', { name: /Repeat Set/ }).click()
+  await page.locator('.library-menu').getByRole('button', { name: /Repeat Set/ }).click()
 
   const repeat = page.getByRole('button', { name: 'Repeat', exact: true })
   await expect(repeat).toBeDisabled()
@@ -189,7 +173,6 @@ test('setlist Repeat is remembered and shown in the readout', async ({ page }) =
 
   await page.reload()
   await expect(page.locator('[aria-label$="chord chart"]').first()).toBeVisible()
-  await page.getByRole('tab', { name: 'Setlists' }).click()
-  await page.getByRole('button', { name: /Repeat Set/ }).click()
+  await page.locator('.library-menu').getByRole('button', { name: /Repeat Set/ }).click()
   await expect(page.getByRole('button', { name: 'Repeat', exact: true })).toHaveAttribute('aria-pressed', 'true')
 })

@@ -7,9 +7,7 @@ test('exercises playlist is listed, opens a 48-bar ii-V-I chart, and plays/stops
   await page.goto('/')
   await expect(page.locator('[aria-label$="chord chart"]').first()).toBeVisible()
 
-  const playlist = page.getByLabel('Playlist')
-  await expect(playlist.locator('option', { hasText: 'Exercises' })).toBeAttached()
-  await playlist.selectOption('Exercises')
+  await page.locator('.menu-item', { hasText: 'Exercises' }).click()
   await expect(page.getByRole('button', { name: 'Remove' })).toHaveCount(0)
 
   await page.getByText('ii–V–I Major (Cycle of Fourths)', { exact: true }).click()

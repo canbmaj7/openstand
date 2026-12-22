@@ -25,7 +25,7 @@ test('backs up library and restores tunes and setlists into a clean browser cont
 
   await page.getByText('Jazz Blues', { exact: true }).click()
   await page.getByRole('button', { name: 'Add to setlist' }).click()
-  await page.getByRole('button', { name: /Tour Set/ }).click()
+  await page.locator('.topbar').getByRole('button', { name: /Tour Set/ }).click()
 
   // Download full library backup from Import dialog
   await page.getByRole('button', { name: 'Import', exact: true }).click()
@@ -84,8 +84,7 @@ test('backs up library and restores tunes and setlists into a clean browser cont
     await freshDialog.getByRole('button', { name: 'Close' }).click()
 
     await expect(freshPage.locator('.library-list .tune-title', { hasText: 'Backup Waltz' })).toBeVisible()
-    await freshPage.getByRole('tab', { name: 'Setlists' }).click()
-    await freshPage.getByRole('button', { name: /Tour Set/ }).click()
+    await freshPage.locator('.library-menu').getByRole('button', { name: /Tour Set/ }).click()
     await expect(freshPage.locator('.setlist-row')).toHaveCount(2)
     await expect(freshPage.locator('.setlist-row').nth(0)).toContainText('Backup Waltz')
     await expect(freshPage.locator('.setlist-row').nth(1)).toContainText('Jazz Blues')

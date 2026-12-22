@@ -174,7 +174,7 @@ button:disabled {
 
 .workspace {
   display: grid;
-  grid-template-columns: 248px minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr);
   min-height: 0;
 }
 
@@ -362,38 +362,49 @@ button:disabled {
 /* ---------- Library ---------- */
 
 .library {
+  position: relative;
   display: flex;
-  flex-direction: column;
-  overflow: auto;
-  padding: 18px 10px 24px 12px;
+  min-height: 0;
   border-right: 1px solid var(--line);
   background: var(--bg);
 }
 
-/* The column scrolls; nothing in it shrinks to make room */
-.library > * {
-  flex: none;
+.library-pane {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
 }
 
 .library-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 0 0 12px 10px;
+  gap: 8px;
+  flex: none;
+  height: 48px;
+  padding: 0 10px;
 }
 
-.library-head h2 {
+.library-title {
+  min-width: 0;
   margin: 0;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .library-count {
-  margin-left: 6px;
-  color: var(--ink-2);
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }
 
 .library-actions {
   display: flex;
+  margin-left: auto;
   gap: 6px;
   white-space: nowrap; /* longer labels (Turkish "İçe aktar") stay on one line */
 }

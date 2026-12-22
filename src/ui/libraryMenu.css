@@ -1,0 +1,300 @@
+/* ---------- Library: the menu down the side and the list next to it ---------- */
+
+@media (min-width: 960px) {
+  .library {
+    width: 272px;
+  }
+
+  .library-with-menu {
+    width: 464px;
+  }
+
+  .library .library-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 0 8px 20px;
+  }
+
+  .library .tune {
+    padding: 0 8px;
+  }
+}
+
+.library-menu {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: 192px;
+  min-height: 0;
+  border-right: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.library-menu-over .library-menu {
+  position: absolute;
+  z-index: 20;
+  top: 48px;
+  bottom: 0;
+  left: 0;
+  width: 232px;
+  box-shadow: 6px 0 24px rgb(0 0 0 / 18%);
+}
+
+.menu-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px 8px;
+  scrollbar-width: thin;
+}
+
+.menu-scroll section + section {
+  margin-top: 16px;
+}
+
+.menu-scroll ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menu-heading {
+  margin: 0 0 4px;
+  padding: 0 8px;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--ink);
+  font-size: 13px;
+  text-align: left;
+}
+
+.menu-item svg {
+  flex: none;
+  color: var(--ink-2);
+}
+
+.menu-item:hover {
+  background: color-mix(in srgb, var(--raised) 60%, transparent);
+}
+
+.menu-item[aria-current] {
+  background: var(--raised);
+  font-weight: 600;
+}
+
+.menu-item[aria-current] svg {
+  color: var(--ink);
+}
+
+.menu-item-over {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.menu-item-quiet {
+  color: var(--ink-2);
+}
+
+.menu-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menu-count {
+  flex: none;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.menu-form {
+  display: grid;
+  gap: 6px;
+  padding: 4px 8px 0;
+}
+
+.menu-form input {
+  width: 100%;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--card);
+}
+
+.menu-foot {
+  flex: none;
+  padding: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.menu-foot button {
+  width: 100%;
+  height: 32px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--raised);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.menu-foot button:hover {
+  background: var(--off);
+}
+
+.library-menu-toggle,
+.library-new {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--ink-2);
+}
+
+.library-new {
+  font-size: 21px;
+  line-height: 1;
+}
+
+.library-menu-toggle:hover,
+.library-new:hover {
+  background: var(--raised);
+  color: var(--ink);
+}
+
+.library-list-actions,
+.trash-actions {
+  display: flex;
+  gap: 6px;
+  padding: 0 0 8px 8px;
+}
+
+.library-columns {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  gap: 12px;
+  margin-bottom: 4px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.library-columns button {
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.library-columns button:last-child {
+  margin-left: auto;
+}
+
+.library-columns button:hover,
+.library-columns button[aria-pressed='true'] {
+  color: var(--ink);
+}
+
+.library-columns button[aria-pressed='true'] {
+  font-weight: 600;
+}
+
+.tune-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  height: 28px;
+  line-height: 28px;
+}
+
+.tune-line .tune-title {
+  flex: 0 1 auto;
+  overflow: hidden;
+  line-height: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The composer gives way to a long title */
+.tune-line .tune-meta {
+  flex: 1 8 0;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tune-key {
+  flex: none;
+  min-width: 24px;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  text-align: right;
+}
+
+.library-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+}
+
+.trash-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 8px;
+}
+
+.trash-row .tune-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* With the menu open the chart has less room: tighter margins and the smaller chords */
+@media (min-width: 1200px) and (max-width: 1599px) {
+  .library-with-menu ~ .stage {
+    padding: 20px 20px 36px;
+  }
+
+  .library-with-menu ~ .stage .sheet {
+    --chord-size: 36px;
+    --chord-pair-size: 34px;
+    --chord-dense-size: 25px;
+    --chord-nc-size: 22px;
+    padding: 36px 32px 48px;
+  }
+}

@@ -11,6 +11,7 @@ export interface Tune {
   source: 'example' | 'import' | 'link' | 'own'
   playlist?: string
   addedAt: number
+  editedAt?: number // when its chart was last changed in the editor
 }
 
 interface Example {
