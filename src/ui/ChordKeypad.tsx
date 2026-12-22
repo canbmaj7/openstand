@@ -1,5 +1,7 @@
 import type { RefObject } from 'react'
 import { useT, type TranslationKey } from '../i18n'
+import type { TimeSignature } from '../music/chart'
+import { changeLength, toggleSmall, type FieldEdit } from '../music/chordField'
 
 const ROOTS = ['C', 'D', 'E', 'F', 'G', 'A', 'B']
 const QUALITIES = ['maj7', 'm7', '7', 'ø7', 'dim7', '6', 'm6', 'm', '9', '13', '7b9', '7#9', '7#11', '7alt', '7sus', 'sus', 'maj9', 'm9', 'm11', 'maj7#11', 'mmaj7', '69', '+', 'add9']
@@ -37,16 +39,28 @@ function type(field: Field, text: string) {
 interface ChordKeypadProps {
   field: RefObject<Field | null>
   wholeChart?: boolean // writing the whole chart as text: barlines, sections and jumps as well
+  time?: TimeSignature // of the bar being written; chords can then be made longer and shorter
   onNextBar?: () => void
 }
 
 /** Chords by tapping, for a tablet or phone: the root, then what kind of chord it is. */
-export function ChordKeypad({ field, wholeChart, onNextBar }: ChordKeypadProps) {
+export function ChordKeypad({ field, wholeChart, time, onNextBar }: ChordKeypadProps) {
   const t = useT()
   const before = () => field.current?.value.slice(0, field.current.selectionStart ?? undefined) ?? ''
   const put = (text: string) => field.current && type(field.current, text)
   const word = (text: string) => put((/(^|\s)$/.test(before()) ? '' : ' ') + text)
   const root = (text: string) => put((/(^|[\s/(~])$/.test(before()) ? '' : ' ') + text)
+
+  const edit = (change: (text: string, caret: number) => FieldEdit | null) => {
+    const el = field.current
+    const next = el && change(el.value, el.selectionStart ?? el.value.length)
+    if (!el || !next) return
+    el.setSelectionRange(next.from, next.to)
+    type(el, next.text)
+    el.setSelectionRange(next.caret, next.caret)
+  }
+  // An opened bracket is closed by the same key
+  const bracket = () => put(/\([^()\s]*$/.test(before()) ? ')' : '(')
 
   const key = (text: string, onTap: () => void, label?: string, className = '') => (
     <button key={text} type="button" className={`keypad-key ${className}`} aria-label={label} title={label} onPointerDown={(e) => e.preventDefault()} onClick={onTap}>
@@ -65,6 +79,14 @@ export function ChordKeypad({ field, wholeChart, onNextBar }: ChordKeypadProps) 
       <div className="keypad-row">{QUALITIES.map((q) => key(q, () => put(q)))}</div>
       <div className="keypad-row">
         {key('/', () => put('/'), t('keypad.bass'))}
+        {key('( )', bracket, t('keypad.alternate'))}
+        {key(t('keypad.small'), () => edit(toggleSmall), t('keypad.smallTitle'))}
+        {time && (
+          <>
+            {key(t('keypad.shorter'), () => edit((text, caret) => changeLength(text, caret, -1, time)), t('keypad.shorterTitle'))}
+            {key(t('keypad.longer'), () => edit((text, caret) => changeLength(text, caret, 1, time)), t('keypad.longerTitle'))}
+          </>
+        )}
         {key('NC', () => word('NC'), t('keypad.noChord'))}
         {key('%', () => word('%'), t('keypad.repeatBar'))}
         {wholeChart && MARKS.map(({ text, label }) => key(text, () => word(text), t(label)))}

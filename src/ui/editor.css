@@ -183,6 +183,14 @@
     scrollbar-width: none;
   }
 
+  /* Always in reach, however far the keys before it are scrolled */
+  .keypad-row > .keypad-next:last-child {
+    position: sticky;
+    right: 0;
+    margin-left: auto;
+    box-shadow: -8px 0 8px var(--surface);
+  }
+
   .keypad-row .keypad-key {
     flex: none;
   }
