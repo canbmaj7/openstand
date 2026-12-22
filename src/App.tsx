@@ -84,6 +84,7 @@ import { useTuneSettings } from './ui/useTuneSettings'
 import { DEFAULT_CHART_SCALE, loadChartScale, saveChartScale, stepScale, type ChartScale } from './ui/chartScale'
 import { applyTheme, DEFAULT_ACCENT, DEFAULT_THEME, loadAccent, loadTheme, saveAccent, saveTheme, type AccentColor, type ThemeMode } from './ui/themeSetting'
 import { handlePracticeShortcut, isChordInputElement, isTextInputElement, type PracticeShortcuts } from './ui/shortcuts'
+import { useMidiPedal } from './ui/useMidiPedal'
 import { useFitScale } from './ui/useFitScale'
 import { useFullscreen } from './ui/useFullscreen'
 import { useWideLayout } from './ui/useWideLayout'
@@ -671,6 +672,12 @@ export default function App() {
   // The registered listener uses the latest arrangement without accumulating handlers.
   const editing = draft !== null
   const modalOpen = settingsOpen || importOpen
+  const pedal = useMidiPedal((action) => {
+    if (editing || modalOpen) return
+    if (action === 'toggle') shortcuts.toggle()
+    else if (action === 'tap') shortcuts.tapTempo()
+    else shortcuts.pageTurn(action === 'next' ? 1 : -1)
+  })
   // A new version never reloads the page in the middle of playing, an edit or the style lab
   useEffect(() => setUpdateBusyCheck(() => playing || editing || lab !== null), [playing, editing, lab])
   useEffect(() => {
@@ -1637,6 +1644,7 @@ export default function App() {
           onSwing={(nextSwing) => changeArrangement({ swing: nextSwing })}
           countIn={practice.countIn}
           onCountIn={(countIn) => changePractice({ ...practice, countIn })}
+          pedal={pedal}
           clickBeats={clickBeats}
           onClickBeats={(beats) => {
             clickBeatsRef.current = beats
