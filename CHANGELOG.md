@@ -7,6 +7,8 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 
 #### Added
 - **Melodies**: a MusicXML score (MuseScore, Finale, Sibelius, Dorico) now brings its melody. It is shown on a staff under the chords, moves with the key and your instrument, plays with the band (Mixer > Melody; every chorus, or the first and last with solos in between) and goes back out to MusicXML. Settings > Melody hides it.
+- Share > **Copy practice link**: the tune with your tempo, key, style, loop, speed-up, keys and the other practice settings, for a student or a rehearsal.
+- When the library has no match, a link searches the iReal Pro forum for the tune.
 - **Favorites**: tap the star above the chart, then pick Favorites in the library's playlist menu.
 - Settings > Click > **2 and 4**: the click sounds where a drummer closes the hi-hat, instead of on every beat.
 - Chords & scales > Guitar: **Shell**, **Drop 3** and **Drop 2** voicings up the neck next to the open shapes, and left-handed diagrams.
@@ -34,6 +36,7 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 - New look on phones and narrow screens (`< 960 px`): compact top bar with an overflow menu (Edit, Share, Add to setlist, Style lab, Full screen, Settings, language), stand playback area with an expandable Tune / Mixer / Practice / Chords sheet, bottom navigation, and a library screen with a now-playing mini bar.
 
 #### Fixed
+- Printed charts: section letters are no longer cut off at the edge of the page or printed over the bar number, and the chords are larger.
 - Imported tunes marked Dixieland, fiddle tune, old-time, reel, milonga, maxixe, hymn, fusion or with a Turkish makam get a fitting style, and a "Chanson" or "Charleston" is no longer played as Afro-Cuban.
 - The band plays the notes the symbol asks for in `C^7b5`, `C^7#11`, `C^13`, `C-#5`, `C-7#5`, `C-11`, `C+`, `C7b5`, `C11` and `C7susb9`; `7b9` and `7#9` no longer get a natural 13 unless it is written. Pop and rock styles play `Co` as a triad.
 - Two or more chords in a bar no longer run over the barline when the play panel narrows the chart.

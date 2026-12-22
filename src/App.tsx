@@ -16,7 +16,8 @@ import { parseIrealLinks } from './formats/ireal'
 import { irealLink } from './formats/irealWrite'
 import { loadLang, saveLang, setLang, useT, type Lang, type TranslationKey } from './i18n'
 import { reportError } from './errorReports'
-import { chartFromHash, labFromHash, shareUrl, styleShareUrl } from './formats/share'
+import { chartFromHash, labFromHash, sessionFromHash, shareUrl, styleShareUrl } from './formats/share'
+import { makeSession, type Session } from './formats/session'
 import { addTunes, loadTunes, removePlaylist, removeTune, restoreBackup, saveTune } from './library/db'
 import { loadMyStyles, myStyleId, removeMyStyle, saveMyStyle } from './library/myStyles'
 import { BPM_RANGE, clampBpm, DEFAULT_CHORUSES, MAX_CHORUSES, type TuneSettings } from './library/tuneSettings'
@@ -260,6 +261,7 @@ export default function App() {
   const draftChart = editor.chart
   const { fullscreen, enter: enterFullscreen, exit: exitFullscreen, toggle: toggleFullscreen } = useFullscreen(draft !== null)
   const [irealState, setIrealState] = useState<'idle' | 'copied' | 'failed'>('idle')
+  const [sessionState, setSessionState] = useState<'idle' | 'copied' | 'failed'>('idle')
   const { audioState, exportAudio } = useAudioExport()
   const [mode, setMode] = useState<ModeOption>('original')
   const [chordFont, setChordFont] = useState<ChordFont>(loadChordFont)
@@ -766,6 +768,19 @@ export default function App() {
     rememberLibraryTune(next)
   }, [flushSavedTunes, tuneSettingsRef])
 
+  // A practice link: the tune with the tempo, key, loop and the rest its sender set
+  const openSession = useCallback(
+    (next: Tune, session: Session | null) => {
+      if (session) {
+        const { practice: shared, ...settings } = session
+        updateSavedTune(next.id, settings, { style: next.chart.style, bpm: next.chart.bpm })
+        showTune(next)
+        setPractice((p) => ({ ...NO_PRACTICE, countIn: p.countIn, ...shared }))
+      } else showTune(next)
+    },
+    [showTune, updateSavedTune],
+  )
+
   const resetTune = () => {
     resetSavedTune(tune.id)
     const nextStyleId = labRef.current ? LAB_STYLE : tune.chart.style
@@ -821,10 +836,12 @@ export default function App() {
       const sharedStyle = await labFromHash(window.location.hash)
       if (sharedStyle) openSharedStyleRef.current(sharedStyle)
       let open: Tune | undefined
+      let session: Session | null = null
       if (shared) {
         const [added] = await addTunes([shared], 'link', 'Shared with me', setNotice)
         all = [...all.filter((t) => t.id !== added.id), added]
         open = added
+        session = await sessionFromHash(window.location.hash, shared)
         history.replaceState(null, '', window.location.pathname)
       } else {
         try {
@@ -835,12 +852,12 @@ export default function App() {
       }
       if (cancelled) return
       setTunes(all)
-      if (open) showTune(open)
+      if (open) openSession(open, session)
     })()
     return () => {
       cancelled = true
     }
-  }, [showTune])
+  }, [openSession])
 
   // The tune library comes after the app is up; the stand and the player don't wait for it
   useEffect(() => {
@@ -867,12 +884,12 @@ export default function App() {
       const [added] = await addTunes([shared], 'link', 'Shared with me', setNotice)
       setTunes((all) => [...all.filter((t) => t.id !== added.id), added])
       clearSetlist()
-      showTune(added)
+      openSession(added, await sessionFromHash(window.location.hash, shared))
       history.replaceState(null, '', window.location.pathname)
     }
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
-  }, [clearSetlist, showTune])
+  }, [clearSetlist, openSession])
 
   const importText = useCallback(
     async (text: string, filename?: string): Promise<ImportResult> => {
@@ -1256,6 +1273,10 @@ export default function App() {
       irealState={irealState}
       audioState={audioState}
       onCopyOpenStand={() => void copy(() => shareUrl(baseChart), setShareState)}
+      sessionState={sessionState}
+      onCopySession={() =>
+        void copy(() => shareUrl(baseChart, makeSession({ style: styleId, bpm, transpose, choruses, swing, barLength }, practice)), setSessionState)
+      }
       onCopyIreal={() => void copy(() => irealLink([baseChart]), setIrealState)}
       onExportAudio={exportAudio}
       onClose={close}

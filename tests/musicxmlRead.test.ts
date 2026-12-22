@@ -138,3 +138,11 @@ describe('parseMusicXml', () => {
     expect(sounds(parseMusicXml(xml))).toEqual(sounds(chart))
   })
 })
+
+test('an additive time signature is read as its sum', () => {
+  const chart = parseMusicXml(
+    '<score-partwise><part id="P1"><measure number="1"><attributes><divisions>2</divisions><time><beats>3+2</beats><beat-type>8</beat-type></time></attributes>' +
+      '<harmony><root><root-step>C</root-step></root><kind>major</kind></harmony><note><rest/><duration>5</duration></note></measure></part></score-partwise>',
+  )
+  expect(chart.time).toEqual([5, 8])
+})

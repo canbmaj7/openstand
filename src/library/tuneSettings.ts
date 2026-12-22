@@ -27,7 +27,7 @@ export const clampBpm = (v: number): number => Math.max(BPM_RANGE[0], Math.min(B
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 
-function sanitizeEntry(raw: unknown): TuneSettings {
+export function sanitizeTuneSettings(raw: unknown): TuneSettings {
   if (!isRecord(raw)) return {}
   const clean: TuneSettings = {}
   if (typeof raw.style === 'string' && raw.style.length > 0) clean.style = raw.style
@@ -54,7 +54,7 @@ export function parseTuneSettings(raw: unknown): Record<string, TuneSettings> {
   const result: Record<string, TuneSettings> = {}
   for (const [tuneId, value] of Object.entries(raw)) {
     if (!tuneId) continue
-    const clean = sanitizeEntry(value)
+    const clean = sanitizeTuneSettings(value)
     if (Object.keys(clean).length > 0) result[tuneId] = clean
   }
   return result
@@ -100,7 +100,7 @@ export function updateTuneSettings(
   patch: Partial<TuneSettings>,
   tuneDefaults: TuneDefaults,
 ): Record<string, TuneSettings> {
-  const merged = sanitizeEntry({ ...(all[tuneId] ?? {}), ...patch })
+  const merged = sanitizeTuneSettings({ ...(all[tuneId] ?? {}), ...patch })
   if (merged.style === tuneDefaults.style) delete merged.style
   if (merged.bpm === tuneDefaults.bpm) delete merged.bpm
   if (merged.transpose === 0) delete merged.transpose

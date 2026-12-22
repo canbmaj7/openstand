@@ -210,7 +210,8 @@ export function parseMusicXml(text: string): Chart {
             respell = keySignatureOf(key.key, minor) - Math.round(Number(childText(keyEl, 'fifths')) || 0)
           }
           const timeEl = child(el, 'time')
-          const beats = Number(childText(timeEl, 'beats'))
+          // "3+2" over 8 is 5/8
+          const beats = childText(timeEl, 'beats').split('+').reduce((sum, n) => sum + Number(n), 0)
           const unit = Number(childText(timeEl, 'beat-type'))
           if (beats > 0 && [2, 4, 8, 16].includes(unit)) {
             const next: TimeSignature = [beats, unit]

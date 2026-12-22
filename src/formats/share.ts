@@ -3,10 +3,12 @@
 
 import type { Chart } from '../music/chart'
 import { normalizeLab, type LabStyle } from '../styles/lab'
+import { parseSession, type Session } from './session'
 import { validateChart } from './chartFile'
 
 const PARAM = 'tune'
 const STYLE_PARAM = 'style'
+const SESSION_PARAM = 'session'
 
 function toBase64Url(bytes: Uint8Array): string {
   let s = ''
@@ -61,8 +63,13 @@ function linkWith(params: Record<string, string>): string {
 
 const fromHash = (hash: string, param: string) => new URLSearchParams(hash.replace(/^#/, '')).get(param)
 
-export async function shareUrl(chart: Chart): Promise<string> {
-  return linkWith({ [PARAM]: await encodeChart(chart) })
+export async function shareUrl(chart: Chart, session?: Session): Promise<string> {
+  return linkWith({ [PARAM]: await encodeChart(chart), ...(session ? { [SESSION_PARAM]: await encodeJson(session) } : {}) })
+}
+
+export async function sessionFromHash(hash: string, chart: Chart): Promise<Session | null> {
+  const value = fromHash(hash, SESSION_PARAM)
+  return value ? parseSession(await decodeJson(value), chart.bars.length) : null
 }
 
 export async function chartFromHash(hash: string): Promise<Chart | null> {
