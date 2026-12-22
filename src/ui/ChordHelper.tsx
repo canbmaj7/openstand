@@ -8,6 +8,8 @@ import { scaleNoteNames, scalesForChord } from '../music/scales'
 import { FretDiagram, PianoKeyboard } from './ChordHelperDiagrams'
 import { ChordHelperScales } from './ChordHelperScales'
 import { NeckDiagram } from './NeckDiagram'
+import type { TuneStep } from '../music/guitarPath'
+import { ChordHelperSteps } from './ChordHelperSteps'
 import { ChordHelperTune } from './ChordHelperTune'
 import { TwoFives } from './TwoFives'
 import { Popover } from './Popover'
@@ -16,7 +18,7 @@ import './chordHelperHear.css'
 import './chordHelperTune.css'
 
 export type HelperView = 'both' | 'keyboard' | 'guitar' | 'ukulele'
-export type HelperScope = 'chord' | 'tune'
+export type HelperScope = 'chord' | 'tune' | 'steps'
 
 const HELPER_VIEW_KEY = 'openstand:helper-view'
 const HELPER_SCOPE_KEY = 'openstand:helper-scope'
@@ -31,7 +33,7 @@ function isHelperView(value: unknown): value is HelperView {
 }
 
 function isHelperScope(value: unknown): value is HelperScope {
-  return value === 'chord' || value === 'tune'
+  return value === 'chord' || value === 'tune' || value === 'steps'
 }
 
 function loadSetting<T extends string>(key: string, fallback: T, valid: (value: unknown) => value is T): T {
@@ -56,6 +58,8 @@ interface ChordHelperProps {
   chord: Chord
   tuneChords: Chord[]
   twoFives: TwoFive[]
+  steps: TuneStep[]
+  playingStep: number
   loop: [number, number] | null
   onLoop: (loop: [number, number] | null) => void
   keyPc: number
@@ -83,6 +87,8 @@ export function ChordHelperPanel({
   chord,
   tuneChords,
   twoFives,
+  steps,
+  playingStep,
   loop,
   onLoop,
   keyPc,
@@ -145,6 +151,40 @@ export function ChordHelperPanel({
     </div>
   )
 
+  const guitarOptions = (
+    <div className="chords-guitar-options">
+      {instrument === 'guitar' && (
+        <div className="chords-view" role="group" aria-label={t('chords.voicingAria')}>
+          {GUITAR_VOICINGS.map((kind) => (
+            <button
+              key={kind}
+              type="button"
+              className="chords-view-btn"
+              aria-pressed={voicing === kind}
+              onClick={() => {
+                setVoicing(kind)
+                saveSetting(HELPER_VOICING_KEY, kind)
+              }}
+            >
+              {t(`chords.voicing.${kind}`)}
+            </button>
+          ))}
+        </div>
+      )}
+      <label className="check chords-follow">
+        <input
+          type="checkbox"
+          checked={leftHanded}
+          onChange={(e) => {
+            setLeftHanded(e.target.checked)
+            saveSetting(LEFT_HANDED_KEY, e.target.checked ? 'on' : 'off')
+          }}
+        />
+        {t('chords.leftHanded')}
+      </label>
+    </div>
+  )
+
   return (
     <div className="chords-panel" aria-label={t('chords.panelAria')}>
       <div className="chords-view chords-scope" role="group" aria-label={t('chords.scopeAria')}>
@@ -164,9 +204,27 @@ export function ChordHelperPanel({
         >
           {t('chords.scope.tune')}
         </button>
+        <button type="button" className="chords-view-btn" aria-pressed={scope === 'steps'} onClick={() => handleScopeChange('steps')}>
+          {t('chords.scope.steps')}
+        </button>
       </div>
 
-      {scope === 'tune' ? (
+      {scope === 'steps' ? (
+        <>
+          {viewBar}
+          {view !== 'keyboard' && guitarOptions}
+          <ChordHelperSteps
+            steps={steps}
+            playingStep={playingStep}
+            keyPc={keyPc}
+            view={view}
+            voicing={voicing}
+            leftHanded={leftHanded}
+            canAudition={canAudition}
+            onAudition={onAudition}
+          />
+        </>
+      ) : scope === 'tune' ? (
         <>
           {viewBar}
           <ChordHelperTune
@@ -213,37 +271,7 @@ export function ChordHelperPanel({
 
           {(view === 'both' || view === 'guitar' || view === 'ukulele') && (
             <>
-              <div className="chords-guitar-options">
-                {instrument === 'guitar' && (
-                  <div className="chords-view" role="group" aria-label={t('chords.voicingAria')}>
-                    {GUITAR_VOICINGS.map((kind) => (
-                      <button
-                        key={kind}
-                        type="button"
-                        className="chords-view-btn"
-                        aria-pressed={voicing === kind}
-                        onClick={() => {
-                          setVoicing(kind)
-                          saveSetting(HELPER_VOICING_KEY, kind)
-                        }}
-                      >
-                        {t(`chords.voicing.${kind}`)}
-                      </button>
-                    ))}
-                  </div>
-                )}
-                <label className="check chords-follow">
-                  <input
-                    type="checkbox"
-                    checked={leftHanded}
-                    onChange={(e) => {
-                      setLeftHanded(e.target.checked)
-                      saveSetting(LEFT_HANDED_KEY, e.target.checked ? 'on' : 'off')
-                    }}
-                  />
-                  {t('chords.leftHanded')}
-                </label>
-              </div>
+              {guitarOptions}
               <div className={shapes.length > 2 ? 'chords-guitars chords-guitars-many' : 'chords-guitars'}>
                 {shapes.map((shape, i) => (
                   <FretDiagram key={i} instrument={instrument} label={label} shape={shape} position={i + 1} leftHanded={leftHanded} />
