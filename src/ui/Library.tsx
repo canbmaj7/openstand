@@ -355,7 +355,18 @@ export function Library({
             </button>
           )}
           {matches.length === 0 && (
-            <p className="library-more">{t(activePlaylist === FAVORITES && !query.trim() ? 'library.noFavorites' : 'library.empty')}</p>
+            <p className="library-more">
+              {t(activePlaylist === FAVORITES && !query.trim() ? 'library.noFavorites' : 'library.empty')}
+              {query.trim() && !progression && (
+                <>
+                  {' '}
+                  <a href={`https://forums.irealpro.com/search/1/?q=${encodeURIComponent(query.trim())}&o=relevance`} target="_blank" rel="noreferrer">
+                    {t('library.searchForum')}
+                  </a>{' '}
+                  {t('library.searchForumHint')}
+                </>
+              )}
+            </p>
           )}
         </div>
       )}

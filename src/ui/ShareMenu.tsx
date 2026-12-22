@@ -29,6 +29,8 @@ interface ShareMenuProps {
   soundBank?: () => ArrayBuffer | null | undefined
   shareState: 'idle' | 'copied' | 'failed'
   irealState: 'idle' | 'copied' | 'failed'
+  sessionState: 'idle' | 'copied' | 'failed'
+  onCopySession: () => void
   audioState: AudioExportState
   onCopyOpenStand: () => void
   onCopyIreal: () => void
@@ -56,6 +58,8 @@ export function ShareMenu({
   soundBank,
   shareState,
   irealState,
+  sessionState,
+  onCopySession,
   audioState,
   onCopyOpenStand,
   onCopyIreal,
@@ -75,6 +79,12 @@ export function ShareMenu({
               : t('share.copyOpenStand')}
         </span>
         <span className="share-desc">{t('share.copyOpenStandDesc')}</span>
+      </button>
+      <button className="share-option" onClick={onCopySession}>
+        <span className="share-name">
+          {sessionState === 'copied' ? t('share.linkCopied') : sessionState === 'failed' ? t('share.copyFailed') : t('share.copySession')}
+        </span>
+        <span className="share-desc">{t('share.copySessionDesc')}</span>
       </button>
       <button className="share-option" onClick={onCopyIreal}>
         <span className="share-name">
