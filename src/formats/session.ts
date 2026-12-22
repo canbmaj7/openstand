@@ -1,5 +1,6 @@
 // A practice session in a share link: how a tune is to be played, for a student or a band.
 
+import { isPadSound } from '../engine/pad'
 import { sanitizeTuneSettings, type TuneSettings } from '../library/tuneSettings'
 import { KEY_STEPS, parseSubstitutions, type PracticeSettings } from '../music/practice'
 
@@ -34,6 +35,7 @@ export function parseSession(raw: unknown, bars: number): Session | null {
   if (p.trade === 4 || p.trade === 8) practice.trade = p.trade
   if (p.longChords === true) practice.longChords = true
   if (p.comping === 'sparse' || p.comping === 'busy') practice.comping = p.comping
+  if (isPadSound(p.pad)) practice.pad = p.pad
   if (p.intro === 4 || p.intro === 8) practice.intro = p.intro
   if (p.headInTwo === true) practice.headInTwo = true
   if (p.endless === true) practice.endless = true

@@ -1500,6 +1500,7 @@ export default function App() {
         comp: t(compLabelKey(style.comp.program)),
         drums: t('mixer.part.drums'),
         melody: t('mixer.part.melody'),
+        pad: t('mixer.part.pad'),
         click: t('mixer.part.click'),
       },
       volumes,

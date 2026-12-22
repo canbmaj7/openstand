@@ -1,3 +1,4 @@
+import type { PadSound } from './pad'
 import { beatsPerBar, isCompound, playbackOrder, type BarChord, type Chart, type TimeSignature } from '../music/chart'
 import { parseChord, transposeChord, type Chord } from '../music/chords'
 import { groupsFor, sameGroups } from '../music/meter'
@@ -147,6 +148,7 @@ export interface PracticeOptions {
   longChords?: boolean // comping holds each chord until the next one, with no rhythm
   comping?: CompingAmount // how much the comping plays (default: as the style is written)
   intro?: IntroBars // the band first plays the end of the form, this many bars of it (not in a loop)
+  pad?: PadSound // held chords under the band
   headInTwo?: boolean // walking styles play the first chorus with the bass in two
 }
 

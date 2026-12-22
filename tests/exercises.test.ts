@@ -16,7 +16,7 @@ const byId = (id: string) => {
 
 describe('built-in exercises', () => {
   test('have expected measure counts, row breaks, final barline, and metadata', () => {
-    expect(EXERCISES.map((t) => [t.id, t.chart.bars.length])).toEqual([
+    expect(EXERCISES.slice(0, 6).map((t) => [t.id, t.chart.bars.length])).toEqual([
       ['ex-ii-v-i-major-fourths', 48],
       ['ex-ii-v-i-major-half-steps', 48],
       ['ex-ii-v-i-minor-fourths', 48],
@@ -30,12 +30,23 @@ describe('built-in exercises', () => {
       expect(tune.source).toBe('example')
       expect(tune.playlist).toBe('Exercises')
       expect(tune.chart.key).toBe(0)
-      expect(tune.chart.bpm).toBeGreaterThanOrEqual(120)
+      expect(tune.chart.bpm).toBeGreaterThanOrEqual(100)
       expect(tune.chart.bpm).toBeLessThanOrEqual(160)
       expect(tune.chart.bars.at(-1)?.barline).toBe('final')
       tune.chart.bars.forEach((bar, i) => {
         expect(bar.rowStart).toBe(i % 4 === 0 ? true : undefined)
       })
+    }
+  })
+
+  test('each has a style of its own choosing and reaches every key it promises', () => {
+    for (const { chart } of EXERCISES) expect(getStyle(chart.style).id).toBe(chart.style)
+    expect(new Set(EXERCISES.map((t) => t.chart.title)).size).toBe(EXERCISES.length)
+    // The phrases of these begin in all twelve keys
+    for (const [id, length] of [['ex-ii-v-i-whole-steps', 4], ['ex-ii-v-i-thirds', 4], ['ex-minor-blues', 12], ['ex-lydian', 2]] as const) {
+      const { bars } = byId(id).chart
+      const roots = bars.filter((_, i) => i % length === 0).map((b) => parseChord(b.chords[0].symbol!)!.root)
+      expect(new Set(roots).size).toBe(12)
     }
   })
 

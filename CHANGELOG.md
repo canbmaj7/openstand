@@ -6,6 +6,8 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 ## Unreleased
 
 #### Added
+- **Pad**: strings, a synth, a choir or an organ holds the chords under the band, with a fader of its own.
+- Forty more exercises: cadences, turnarounds, blues and rhythm changes through every key, cycles of one kind of chord, and vamps to stay on.
 - Space above a row, to set the parts of a tune apart: in the editor, and read from and written to iReal Pro links.
 - **Pause**: while the band plays, the play button pauses it, and pressing it again goes on from the same beat. P does the same.
 - Shortcuts: / searches the library, [ and ] take away or add a chorus, ? shows them all.

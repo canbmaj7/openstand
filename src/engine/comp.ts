@@ -79,7 +79,7 @@ const leap = (from: number[], to: number[]) => from.reduce((sum, p) => sum + Mat
 // Voice leading: each note moves as little as possible from the previous voicing, so common
 // tones stay where they are and the top voice moves by step (the measure Impro-Visor and MMA
 // use). A gentle pull keeps the voicings from drifting out of the middle of the instrument.
-function chooseVoicing(chord: Chord, kind: CompPart['voicing'], prev: number[]): number[] {
+export function chooseVoicing(chord: Chord, kind: CompPart['voicing'], prev: number[]): number[] {
   const range = rangeFor(kind)
   let best: number[] = []
   let bestScore = Infinity

@@ -252,6 +252,7 @@ export function PlayPanel(props: PlayPanelProps) {
       <PlayPanelMixer
         {...mixer}
         hasMelody={hasMelody(chart)}
+        hasPad={Boolean(practice.pad)}
         hasSubs={hasSubs}
         subs={practice.subs}
         onSubsChange={(subs) => props.onPracticeChange({ ...practice, subs })}

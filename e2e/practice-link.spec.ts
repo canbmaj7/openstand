@@ -3,7 +3,7 @@ import { expect, test } from './fixtures'
 test('a practice link opens the tune with the tempo and loop it was sent with', async ({ page, context }) => {
   await page.goto('/')
   await expect(page.locator('[aria-label$="chord chart"]').first()).toBeVisible()
-  await page.getByRole('button', { name: /Chords/ }).click()
+  await page.getByRole('button', { name: /^Chords/ }).click()
   const helper = page.getByLabel('Chord helper')
   await helper.getByRole('button', { name: 'This tune' }).click()
   await helper.locator('.chords-two-five').first().click()
