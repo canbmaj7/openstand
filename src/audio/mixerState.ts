@@ -9,6 +9,7 @@ export const DEFAULT_VOLUMES: Record<Part, number> = {
   drums: 95,
   melody: 100,
   pad: 62,
+  second: 70,
   click: 95,
 }
 
@@ -18,6 +19,7 @@ export const DEFAULT_MUTED: Record<Part, boolean> = {
   drums: false,
   melody: false,
   pad: false,
+  second: false,
   click: true,
 }
 
