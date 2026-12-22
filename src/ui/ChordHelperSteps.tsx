@@ -47,7 +47,7 @@ export function ChordHelperSteps({ steps, playingStep, keyPc, view, voicing, lef
   const card = (i: number, now: boolean) => {
     const label = chordSpellLabel(steps[i].chord, keyPc)
     const hidden = tryFirst && shown !== i
-    const { toneNames, chordKeys } = chordToneData(steps[i].chord)
+    const { toneNames, chordKeys } = chordToneData(steps[i].chord, keyPc)
     return (
       <div className={now ? 'chords-step' : 'chords-step chords-step-next'}>
         <span className="chords-step-when">{now ? t('practice.barSingle', { n: steps[i].bar + 1 }) : t('chords.steps.next')}</span>

@@ -191,6 +191,7 @@ describe('mixerState persistence', () => {
       comp: true,
       melody: false,
       pad: false,
+      second: false,
       drums: false,
       click: true,
     })

@@ -37,9 +37,10 @@ import { upTempoSwing } from './library/up-tempo-swing'
 import { bossaSwing, electricBossa, latinJazz, latinSwing, sonMontuno23, sonMontuno32 } from './library/more-latin'
 import { balladDoubleTime, balladEven, evenSixteenths, house, rnb, rock, slowRock } from './library/more-straight'
 import { mediumUpSwing, newOrleansSwing, slowSwing, tradJazz } from './library/more-swing'
+import { SECOND } from './second'
 import type { StyleDefinition } from './types'
 
-export const STYLES: StyleDefinition[] = [
+const LIBRARY: StyleDefinition[] = [
   mediumSwing,
   slowSwing,
   mediumUpSwing,
@@ -94,6 +95,8 @@ export const STYLES: StyleDefinition[] = [
   bluegrass,
   aksak,
 ]
+
+export const STYLES: StyleDefinition[] = LIBRARY.map((style) => (SECOND[style.id] ? { ...style, second: SECOND[style.id] } : style))
 
 export function getStyle(id: string): StyleDefinition {
   return STYLES.find((s) => s.id === id) ?? STYLES[0]

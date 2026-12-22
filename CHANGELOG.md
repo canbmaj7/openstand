@@ -6,6 +6,8 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 ## Unreleased
 
 #### Added
+- **A second harmony instrument** where the music has one: an organ in reggae, rock, shuffle, slow blues and gospel, a guitar in soul, funk, ska and pop, strings in disco, a piano in country. It has its own volume in the mixer.
+- The ii–V–Is of a tune show their thirds and sevenths.
 - **Only 3rds and 7ths**: the comping can play just the two notes that tell each chord from the next, led from one to the other.
 - Hiding the chords gradually follows the music: repeats and ii–Vs go first, the start of each section last. M hides or shows them all.
 - Importing a playlist says which tunes are in the library already, and can take only the new ones.
@@ -82,6 +84,8 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 - New look on phones and narrow screens (`< 960 px`): compact top bar with an overflow menu (Edit, Share, Add to setlist, Style lab, Full screen, Settings, language), stand playback area with an expandable Tune / Mixer / Practice / Chords sheet, bottom navigation, and a library screen with a now-playing mini bar.
 
 #### Fixed
+- Notes of chords and scales are spelled from their root: C7 is C E G Bb, not A#.
+- C-b6 plays its flat sixth, and C13#11 its sharp eleventh.
 - Keyboard shortcuts such as T, F and R work right after a button has been clicked.
 - The bar number is no longer printed over the number of an ending at the start of a row.
 - Screen readers read the chords of a bar in the editor, not only its number.

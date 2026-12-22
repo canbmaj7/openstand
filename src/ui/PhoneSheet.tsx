@@ -192,6 +192,7 @@ export function PhoneSheet({ tab, onSelectTab, onClose, playProps, chordsPanel }
               {...mixer}
               hasMelody={hasMelody(chart)}
               hasPad={Boolean(practice.pad)}
+              hasSecond={playProps.hasSecond}
               hasSubs={hasSubs}
               subs={practice.subs}
               onSubsChange={(subs) => playProps.onPracticeChange({ ...practice, subs })}

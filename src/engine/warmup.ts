@@ -29,6 +29,7 @@ export function warmUpMidi(style: StyleDefinition): Uint8Array {
   return writeMidi(120, [
     { name: 'Bass', channel: CHANNELS.bass, program: style.bass.program, events: sweep(CHANNELS.bass, span(BASS_NOTES)) },
     { name: 'Comp', channel: CHANNELS.comp, program: style.comp.program, events: sweep(CHANNELS.comp, span(COMP_NOTES)) },
+    ...(style.second ? [{ name: 'Second', channel: CHANNELS.second, program: style.second.program, events: sweep(CHANNELS.second, span(COMP_NOTES)) }] : []),
     {
       name: 'Drums',
       channel: CHANNELS.drums,

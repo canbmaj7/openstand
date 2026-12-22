@@ -29,7 +29,7 @@ export function ChordHelperTune({ chords, keyPc, view, voicing, leftHanded, onPi
         chord,
         key: chordKey(chord),
         label: chordSpellLabel(chord, keyPc),
-        piano: showKeyboard ? chordToneData(chord) : null,
+        piano: showKeyboard ? chordToneData(chord, keyPc) : null,
         shape: showKeyboard ? null : 
           instrument === 'ukulele'
             ? ukuleleShapes(chord)[0]

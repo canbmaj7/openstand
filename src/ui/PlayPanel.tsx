@@ -73,6 +73,7 @@ export interface PlayPanelProps {
   practice: PracticeSettings
   onPracticeChange: (next: PracticeSettings) => void
   onPickLoop: () => void
+  hasSecond: boolean // the style has a second harmony instrument
   hideChords: HideChords
   onHideChords: (mode: HideChords) => void
   chordsHelper: ReactNode
@@ -253,6 +254,7 @@ export function PlayPanel(props: PlayPanelProps) {
         {...mixer}
         hasMelody={hasMelody(chart)}
         hasPad={Boolean(practice.pad)}
+        hasSecond={props.hasSecond}
         hasSubs={hasSubs}
         subs={practice.subs}
         onSubsChange={(subs) => props.onPracticeChange({ ...practice, subs })}

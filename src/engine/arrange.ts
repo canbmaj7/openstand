@@ -20,9 +20,9 @@ import { bandSlots, joinHeldChords, soloStarts } from './trade'
 
 // Channel layout, shared with the mixer
 // Reverb send (CC91) written for each part; the mixer's Reverb fader scales these
-export const PART_REVERB = { bass: 20, comp: 40, drums: 35, melody: 45, pad: 70, click: 0 } as const
+export const PART_REVERB = { bass: 20, comp: 40, drums: 35, melody: 45, pad: 70, second: 45, click: 0 } as const
 
-export const CHANNELS = { bass: 0, comp: 1, drums: DRUM_CHANNEL, melody: MELODY_CHANNEL, pad: PAD_CHANNEL, click: CLICK_CHANNEL } as const
+export const CHANNELS = { bass: 0, comp: 1, drums: DRUM_CHANNEL, melody: MELODY_CHANNEL, pad: PAD_CHANNEL, second: 5, click: CLICK_CHANNEL } as const
 export type Part = keyof typeof CHANNELS
 
 // Playback rate is set relative to this tempo, so tempo changes don't regenerate the MIDI
@@ -163,6 +163,13 @@ export function arrange(
       generateDrums(timeline.bars.filter((b) => f.own(b.measure)), f.drums, f.swing, i ? [] : timeline.clicks, f.compound.drums, f.family, f.firstChorus?.drums, options.countInSound),
     )
     .sort((a, b) => a.tick - b.tick)
+  // The second instrument leaves grouped meters to the first: two of the same pattern would only be louder
+  const behind = style.second
+    ? generateComp(
+        compSlots.filter((s) => !s.groups && !inContrast.has(s.measure)), style.second, swing, timeline.countIn,
+        compoundStyle({ ...style, comp: style.second }).comp, style.family, undefined, longChords, undefined, practice.guideTones,
+      ).map((e) => ({ ...e, channel: CHANNELS.second }))
+    : []
   const breaks = breakSpans(chart, timeline)
   // The ending bar belongs to the last chorus; the intro is as quiet as the head it leads to
   const shaped = (events: NoteEvent[]) =>
@@ -206,6 +213,9 @@ export function arrange(
   const melody = generateMelody(chart, timeline, (measure) => (inContrast.has(measure) ? style.contrast!.swing : swing), transpose, choruses, practice)
   if (melody.length) {
     tracks.push({ name: 'Melody', channel: CHANNELS.melody, program: MELODY_PROGRAM, pan: 58, reverb: PART_REVERB.melody, events: melody })
+  }
+  if (style.second) {
+    tracks.push({ name: 'Second', channel: CHANNELS.second, program: style.second.program, pan: 50, reverb: PART_REVERB.second, events: shaped(withBreaks(behind, breaks)) })
   }
   if (practice.pad) {
     tracks.push({ name: 'Pad', channel: CHANNELS.pad, program: PADS[practice.pad], pan: 64, reverb: PART_REVERB.pad, events: withBreaks(generatePad(joinHeldChords(slots)), breaks) })

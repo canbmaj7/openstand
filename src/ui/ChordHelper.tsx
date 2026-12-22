@@ -126,10 +126,10 @@ export function ChordHelperPanel({
   const activeScale = (picked?.chordKey === key && scales.find((s) => s.id === picked.scaleId)) || scales[0]
 
   const label = chordSpellLabel(chord, keyPc)
-  const { preferFlats, toneNames, chordKeys } = chordToneData(chord)
+  const { rootName, toneNames, chordKeys } = chordToneData(chord, keyPc)
   const pcs = (keys: Iterable<number>) => new Set([...keys].map((k) => k % 12))
   const scaleKeys = new Set(activeScale.intervals.map((i) => chord.root + i))
-  const scaleNames = scaleNoteNames(chord.root, activeScale, preferFlats)
+  const scaleNames = scaleNoteNames(chord.root, activeScale, rootName)
   const instrument = view === 'ukulele' ? 'ukulele' : 'guitar'
   // A chord without the chosen kind of voicing (C5, Csus2) falls back to the open shapes
   const jazz = instrument === 'guitar' && voicing !== 'open' ? jazzGuitarShapes(chord, voicing) : []

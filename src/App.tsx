@@ -137,7 +137,9 @@ const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a)
 
 const noteNameFor = (pc: number) => noteName(pc, keyPrefersFlats(pc)).replace('b', '♭').replace('#', '♯')
 
-const compLabelKey = (program: number): TranslationKey => (program >= 24 && program <= 31 ? 'mixer.part.guitar' : 'mixer.part.piano')
+// Two guitars, when the player gives the first part the sound of the second
+const secondLabel = (first: string, second: string) => (first === second ? `${second} 2` : second)
+const compLabelKey = (program: number): TranslationKey => (program >= 24 && program <= 31 ? 'mixer.part.guitar' : program >= 16 && program <= 20 ? 'mixer.part.organ' : program >= 48 && program <= 51 ? 'mixer.part.strings' : 'mixer.part.piano')
 
 export default function App() {
   const t = useT()
@@ -1526,6 +1528,7 @@ export default function App() {
         drums: t('mixer.part.drums'),
         melody: t('mixer.part.melody'),
         pad: t('mixer.part.pad'),
+        second: style.second ? secondLabel(t(compLabelKey(style.comp.program)), t(compLabelKey(style.second.program))) : '',
         click: t('mixer.part.click'),
       },
       volumes,
@@ -1547,6 +1550,7 @@ export default function App() {
     onPickLoop: () => setPicking('first'),
     hideChords,
     onHideChords: setHideChords,
+    hasSecond: Boolean(style.second),
   }
 
   return (

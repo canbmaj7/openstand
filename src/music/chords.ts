@@ -1,6 +1,8 @@
 // Chord symbol parser. Supports common jazz chart notation (C-7, F7b9, Bb^7, Eh7, Do7, C7alt, G/B)
 // plus a few qualities iReal Pro lacks (C5, Csus2, Co^7, C^7sus, C+^7, Cadd11).
 
+import { toneSpelling } from './intervalNames'
+
 export type Quality =
   | 'maj'
   | 'maj7'
@@ -115,6 +117,7 @@ function writtenFifth(chord: Chord): number {
   return 7
 }
 
+const isMinorFlatSix = (chord: Chord) => chord.quality === 'min' && /b6/.test(chord.suffix)
 const isPlainAug = (chord: Chord) => chord.quality === 'aug' && !/[79]/.test(chord.suffix)
 
 // Chord tones for the bass (semitones above the root): root, third, fifth, seventh
@@ -224,6 +227,11 @@ export function rootlessVoicings(chord: Chord): [number[], number[]] {
     }
     case 'min':
     case 'min7': {
+      if (isMinorFlatSix(chord))
+        return [
+          [3, 7, 8, 12],
+          [7, 8, 12, 15],
+        ]
       const add = chord.quality === 'min' ? addedTone(t) : null
       if (add !== null)
         return [
@@ -308,6 +316,7 @@ export function rootlessVoicings(chord: Chord): [number[], number[]] {
 export function closeVoicingTones(chord: Chord): number[] {
   const add = addedTone(chord.tensions)
   if (chord.quality === 'maj') return add === null ? [0, 4, 7] : [0, 4, 7, add]
+  if (isMinorFlatSix(chord)) return [0, 3, 7, 8]
   if (chord.quality === 'min') return add === null ? [0, 3, writtenFifth(chord)] : [0, 3, 7, add]
   if (isPlainAug(chord)) return [0, 4, 8]
   if (chord.quality === 'dim7' && !chord.suffix.includes('7')) return [0, 3, 6]
@@ -334,7 +343,9 @@ export function closeCompTones(chord: Chord): number[] {
   const tones = closeVoicingTones(chord)
   if (tones.length < 4) return tones
   const out = [...tones]
-  for (const colour of colourTones(chord)) out[colour < 17 ? 0 : 2] = colour % 12
+  const colours = colourTones(chord)
+  // A thirteenth has the place of the fifth; the sharp eleventh next to it takes the root's
+  for (const colour of colours) out[colour < 17 || (colour === 18 && colours.includes(21)) ? 0 : 2] = colour % 12
   return out.sort((a, b) => a - b)
 }
 
@@ -349,7 +360,7 @@ export function spellRoot(pc: number, keyPc: number): string {
 }
 
 export function chordKey(chord: Chord): string {
-  return `${chord.root}:${chord.bass}:${chord.quality}:${chord.tensions.join(',')}`
+  return `${chord.root}:${chord.bass}:${chord.quality}:${chord.tensions.join(',')}${isMinorFlatSix(chord) ? 'b6' : ''}`
 }
 
 export function chordSpellLabel(chord: Chord, keyPc: number): string {
@@ -358,10 +369,10 @@ export function chordSpellLabel(chord: Chord, keyPc: number): string {
   return `${rootName}${chord.suffix}${bassPart}`
 }
 
-export function chordToneData(chord: Chord) {
-  const preferFlats = keyPrefersFlats(chord.root)
+export function chordToneData(chord: Chord, keyPc: number) {
+  const rootName = chord.spelled?.root ?? spellRoot(chord.root, keyPc)
   const tones = [...closeVoicingTones(chord), ...colourTones(chord)]
-  const toneNames = tones.map((t) => noteName((chord.root + t) % 12, preferFlats))
+  const toneNames = toneSpelling(rootName, tones, chord.quality === 'aug' || chord.quality === 'augMaj7' || chord.tensions.includes('#5'))
   const chordKeys = new Set(tones.map((t) => chord.root + t))
-  return { preferFlats, toneNames, chordKeys }
+  return { rootName, tones, toneNames, chordKeys }
 }

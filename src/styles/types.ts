@@ -76,6 +76,7 @@ export interface StyleDefinition {
   tempo: { default: number; min: number; max: number }
   bass: BassPart
   comp: CompPart
+  second?: CompPart // another harmony instrument behind the first
   drums: DrumPart
   // What the band changes to outside the A sections (Latin on A and swing on the bridge)
   contrast?: { swing: number; bass: BassPart; comp: CompPart; drums: DrumPart }

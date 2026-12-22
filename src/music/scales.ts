@@ -1,3 +1,4 @@
+import { scaleSpelling } from './intervalNames'
 import { keyPrefersFlats, noteName, type Chord, type Quality } from './chords'
 
 export interface Scale {
@@ -187,7 +188,7 @@ export function scaleNotes(root: number, scale: Scale | readonly number[]): numb
 export function scaleNoteNames(
   root: number,
   scale: Scale | readonly number[],
-  preferFlats = keyPrefersFlats(root),
+  rootName = noteName(root, keyPrefersFlats(root)),
 ): string[] {
-  return scaleNotes(root, scale).map((pc) => noteName(pc, preferFlats))
+  return scaleSpelling(rootName, Array.isArray(scale) ? scale : (scale as Scale).intervals)
 }

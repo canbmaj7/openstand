@@ -118,6 +118,14 @@
   white-space: pre-wrap;
 }
 
+.chords-two-five-guide {
+  display: block;
+  margin-top: 2px;
+  font-weight: 400;
+  font-size: 12px;
+  opacity: 0.75;
+}
+
 .chords-two-five-bars {
   flex: none;
   font-size: 12px;
