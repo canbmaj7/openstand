@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { useT } from '../i18n'
 import { chordKey, chordSpellLabel, chordToneData, type Chord } from '../music/chords'
 import { guitarShapes, ukuleleShapes } from '../music/fretboard'
+import { jazzGuitarShapes, type GuitarVoicing } from '../music/jazzGuitar'
 import type { HelperView } from './ChordHelper'
 import { FretDiagram, PianoKeyboard } from './ChordHelperDiagrams'
 
@@ -11,11 +12,13 @@ interface ChordHelperTuneProps {
   chords: Chord[]
   keyPc: number
   view: HelperView
+  voicing: GuitarVoicing
+  leftHanded: boolean
   onPickChord: (chord: Chord) => void
 }
 
 /** Grid of every distinct chord in the current tune with compact diagrams. */
-export function ChordHelperTune({ chords, keyPc, view, onPickChord }: ChordHelperTuneProps) {
+export function ChordHelperTune({ chords, keyPc, view, voicing, leftHanded, onPickChord }: ChordHelperTuneProps) {
   const t = useT()
   const showKeyboard = view === 'keyboard'
   const instrument = view === 'ukulele' ? 'ukulele' : 'guitar'
@@ -27,9 +30,12 @@ export function ChordHelperTune({ chords, keyPc, view, onPickChord }: ChordHelpe
         key: chordKey(chord),
         label: chordSpellLabel(chord, keyPc),
         piano: showKeyboard ? chordToneData(chord) : null,
-        shape: showKeyboard ? null : (instrument === 'ukulele' ? ukuleleShapes(chord) : guitarShapes(chord))[0],
+        shape: showKeyboard ? null : 
+          instrument === 'ukulele'
+            ? ukuleleShapes(chord)[0]
+            : ((voicing !== 'open' && jazzGuitarShapes(chord, voicing)[0]) || guitarShapes(chord)[0]),
       })),
-    [chords, keyPc, showKeyboard, instrument],
+    [chords, keyPc, showKeyboard, instrument, voicing],
   )
 
   if (items.length === 0) {
@@ -58,7 +64,7 @@ export function ChordHelperTune({ chords, keyPc, view, onPickChord }: ChordHelpe
               scaleKeys={EMPTY_SCALE}
             />
           ) : (
-            shape && <FretDiagram instrument={instrument} label={label} shape={shape} position={1} />
+            shape && <FretDiagram instrument={instrument} label={label} shape={shape} position={1} leftHanded={leftHanded} />
           )}
         </button>
       ))}

@@ -32,9 +32,11 @@ interface LibraryProps {
   onTabChange?: (tab: LibraryTab) => void
   nowPlaying?: ReactNode
   practiceLog: PracticeLog
+  favorites: string[]
 }
 
 const ALL = ''
+const FAVORITES = '\0favorites' // no playlist can have this name
 const PAGE = 250 // tunes listed at first; more on request
 const SORT_KEY = 'openstand:tune-sort'
 
@@ -133,6 +135,7 @@ export function Library({
   onTabChange,
   nowPlaying,
   practiceLog,
+  favorites,
 }: LibraryProps) {
   const t = useT()
   const [uncontrolledTab, setUncontrolledTab] = useState<LibraryTab>('tunes')
@@ -150,7 +153,8 @@ export function Library({
   const [confirming, setConfirming] = useState(false)
 
   const playlists = useMemo(() => [...new Set(tunes.map((tune) => tune.playlist ?? 'Tunes'))], [tunes])
-  const activePlaylist = playlists.includes(playlist) ? playlist : ALL
+  const activePlaylist = playlist === FAVORITES || playlists.includes(playlist) ? playlist : ALL
+  const favoriteIds = useMemo(() => new Set(favorites), [favorites])
 
   const styleNameOf = useCallback(
     (tune: Tune) => styleNames[styleOverrides[tune.id]] ?? tune.chart.sourceStyle ?? getStyle(tune.chart.style).name,
@@ -160,10 +164,10 @@ export function Library({
   const progression = useMemo(() => parseProgression(query), [query])
   const matches = useMemo(() => {
     const filtered = tunes
-      .filter((tune) => activePlaylist === ALL || tune.playlist === activePlaylist)
+      .filter((tune) => activePlaylist === ALL || (activePlaylist === FAVORITES ? favoriteIds.has(tune.id) : tune.playlist === activePlaylist))
       .filter((tune) => tuneMatchesQuery(tune, query, styleNameOf) || (progression && findProgression(tune.chart, progression) >= 0))
     return sortTunes(filtered, sort, styleNameOf)
-  }, [tunes, query, progression, activePlaylist, sort, styleNameOf])
+  }, [tunes, query, progression, activePlaylist, favoriteIds, sort, styleNameOf])
 
   // Another search, playlist or order starts from the top of the list again
   const view = `${activePlaylist}|${sort}|${query}`
@@ -312,6 +316,7 @@ export function Library({
                   }}
                 >
                   <option value={ALL}>{t('library.allPlaylists')}</option>
+                  <option value={FAVORITES}>{t('library.favorites')}</option>
                   {playlists.map((p) => (
                     <option key={p} value={p}>
                       {playlistLabel(p, t)}
@@ -349,7 +354,9 @@ export function Library({
               {t('library.more', { count: matches.length - limit })}
             </button>
           )}
-          {matches.length === 0 && <p className="library-more">{t('library.empty')}</p>}
+          {matches.length === 0 && (
+            <p className="library-more">{t(activePlaylist === FAVORITES && !query.trim() ? 'library.noFavorites' : 'library.empty')}</p>
+          )}
         </div>
       )}
 

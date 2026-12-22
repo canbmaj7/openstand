@@ -101,6 +101,16 @@ export function addPractice(log: PracticeLog, tuneId: string, stretch: PracticeS
   }
 }
 
+/** Adds a log from a backup. A tune in both keeps the entry with more practice, so restoring twice counts nothing twice. */
+export function mergePracticeLog(log: PracticeLog, restored: PracticeLog, ids: ReadonlyMap<string, string>): PracticeLog {
+  const out = { ...log }
+  for (const [oldId, entry] of Object.entries(restored)) {
+    const id = ids.get(oldId) ?? oldId
+    if (!out[id] || out[id].seconds < entry.seconds) out[id] = entry
+  }
+  return out
+}
+
 /** Time, choruses and number of tunes over the last seven days, today included. */
 export function lastWeek(log: PracticeLog, now: number): PracticeTotals & { tunes: number } {
   const week = lastDays(now)

@@ -1,5 +1,7 @@
 // The tune library, stored in the browser (IndexedDB). Nothing leaves the device.
 
+import { loadFavorites, saveFavorites } from './favorites'
+import { loadPracticeLog, mergePracticeLog, savePracticeLog } from './practiceLog'
 import Dexie, { type EntityTable } from 'dexie'
 import { mergeSetlists, type ParsedBackup, type RestoreSummary } from '../formats/backup'
 import { mapStyle } from '../formats/ireal'
@@ -117,7 +119,7 @@ export async function restoreBackup(backup: ParsedBackup, onError?: (message: st
   const computed = await Promise.all(backup.tunes.map(async (bt) => ({ bt, newId: await chartId(bt.chart) })))
 
   try {
-    const { tunesAdded, tunesSkipped, setlistsAdded, setlistsSkipped } = await db.transaction(
+    const { tunesAdded, tunesSkipped, setlistsAdded, setlistsSkipped, idMap } = await db.transaction(
       'rw',
       db.tunes,
       db.setlists,
@@ -164,11 +166,16 @@ export async function restoreBackup(backup: ParsedBackup, onError?: (message: st
           tunesSkipped: skipped,
           setlistsAdded: setlistMerge.added,
           setlistsSkipped: setlistMerge.skipped,
+          idMap,
         }
       },
     )
 
     const styleMerge = mergeMyStyles(backup.styles)
+    if (backup.favorites) {
+      saveFavorites([...new Set([...loadFavorites(), ...backup.favorites.map((id) => idMap.get(id) ?? id)])])
+    }
+    if (backup.practiceLog) savePracticeLog(mergePracticeLog(loadPracticeLog(), backup.practiceLog, idMap))
     return {
       tunes: { added: tunesAdded, skipped: tunesSkipped, invalid: backup.invalidTunes },
       setlists: { added: setlistsAdded, skipped: setlistsSkipped },

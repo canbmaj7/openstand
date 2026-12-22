@@ -203,3 +203,12 @@ describe('mixerState persistence', () => {
     })
   })
 })
+
+test('the click can mark 2 and 4 only; odd bars keep every beat', () => {
+  const beats = (time: TimeSignature) => {
+    const tl = buildTimeline(twoBarChart(time), 0, 1)
+    return generateClicks({ ...tl, bars: tl.bars.filter((b) => b.measure >= 0) }, 'backbeat').map((c) => c.tick / PPQ - tl.countIn)
+  }
+  expect(beats([4, 4])).toEqual([1, 3, 5, 7])
+  expect(beats([3, 4])).toEqual([0, 1, 2, 3, 4, 5])
+})

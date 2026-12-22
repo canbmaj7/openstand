@@ -1,5 +1,7 @@
 // Serialization, validation, and merge helpers for full-library .json backups (format version 1).
 
+import { parseFavorites } from '../library/favorites'
+import { parsePracticeLog, type PracticeLog } from '../library/practiceLog'
 import type { Chart } from '../music/chart'
 import type { Setlist } from '../music/setlist'
 import type { Tune } from '../music/songs'
@@ -23,6 +25,8 @@ export interface Backup {
   tunes: BackupTune[]
   setlists: Setlist[]
   styles: LabStyle[]
+  favorites?: string[] // tune ids
+  practiceLog?: PracticeLog
 }
 
 export interface ParsedBackup extends Backup {
@@ -51,6 +55,7 @@ export function makeBackup(
   setlists: readonly Setlist[],
   styles: readonly LabStyle[],
   exportedAt = new Date().toISOString(),
+  extras: Pick<Backup, 'favorites' | 'practiceLog'> = {},
 ): string {
   const backup: Backup = {
     format: 'openstand-backup',
@@ -67,6 +72,7 @@ export function makeBackup(
       })),
     setlists: setlists.map((s) => ({ ...s, tuneIds: [...s.tuneIds] })),
     styles: [...styles],
+    ...extras,
   }
   return JSON.stringify(backup, null, 2)
 }
@@ -147,6 +153,9 @@ export function parseBackup(text: string): ParsedBackup {
     tunes,
     setlists,
     styles,
+    // Missing from older backups
+    ...(data.favorites !== undefined ? { favorites: parseFavorites(JSON.stringify(data.favorites)) } : {}),
+    ...(data.practiceLog !== undefined ? { practiceLog: parsePracticeLog(JSON.stringify(data.practiceLog)) } : {}),
     invalidTunes,
   }
 }

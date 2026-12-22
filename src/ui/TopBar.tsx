@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { useT, type Lang } from '../i18n'
 import type { Setlist } from '../music/setlist'
 import type { Tune } from '../music/songs'
+import { FavoriteButton } from './FavoriteButton'
 import { AddToSetlist } from './AddToSetlist'
 import { LanguageSelect } from './LanguageSelect'
 import { Popover } from './Popover'
@@ -12,6 +13,8 @@ interface TopBarProps {
   labOpen: boolean
   onToggleLab: () => void
   onEdit: () => void
+  favorite: boolean
+  onToggleFavorite: () => void
   tuneId: string
   tunes: Tune[]
   setlists: Setlist[]
@@ -34,6 +37,8 @@ export function TopBar({
   labOpen,
   onToggleLab,
   onEdit,
+  favorite,
+  onToggleFavorite,
   tuneId,
   tunes,
   setlists,
@@ -85,6 +90,7 @@ export function TopBar({
 
       {!editing && (
         <>
+          <FavoriteButton on={favorite} onToggle={onToggleFavorite} className="topbar-button topbar-favorite" />
           <button type="button" className="topbar-button" onClick={onEdit} title={t('topbar.editTitle')}>
             {t('topbar.edit')}
           </button>

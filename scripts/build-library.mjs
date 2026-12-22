@@ -6,7 +6,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 
 const TARGET = 'public/library/tunes.txt'
-const REMOVED = new Set([])
+const REMOVED = new Set(['New Song 1'])
 // Playlist names in the app, by the first word of the source's
 const NAMES = { Jazz: 'Jazz standards', Brazilian: 'Brazilian', Latin: 'Latin', Blues: 'Blues', Pop: 'Pop', Country: 'Country' }
 

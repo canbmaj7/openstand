@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { LANGUAGES, useT, type Lang } from '../i18n'
 import type { Setlist } from '../music/setlist'
 import type { Tune } from '../music/songs'
+import { FavoriteButton } from './FavoriteButton'
 import { AddToSetlistPanel } from './AddToSetlist'
 
 interface PhoneTopBarProps {
@@ -11,6 +12,8 @@ interface PhoneTopBarProps {
   labOpen: boolean
   onBackToLibrary: () => void
   onEdit: () => void
+  favorite: boolean
+  onToggleFavorite: () => void
   onToggleLab: () => void
   onEnterFullscreen: () => void
   onOpenSettings: () => void
@@ -33,6 +36,8 @@ export function PhoneTopBar({
   labOpen,
   onBackToLibrary,
   onEdit,
+  favorite,
+  onToggleFavorite,
   onToggleLab,
   onEnterFullscreen,
   onOpenSettings,
@@ -89,6 +94,8 @@ export function PhoneTopBar({
         <div className="phone-topbar-name">{title}</div>
         {subtitle && <div className="phone-topbar-sub">{subtitle}</div>}
       </div>
+
+      {!editing && <FavoriteButton on={favorite} onToggle={onToggleFavorite} className="phone-topbar-btn" />}
 
       <div ref={menuWrapRef} className="phone-menu-wrap">
         <button
