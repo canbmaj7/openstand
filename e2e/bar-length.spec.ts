@@ -45,7 +45,7 @@ test('Bar length Double is remembered per tune across reload, resets to Normal, 
 
   // Turn off count-in and speed up tempo so playback advances cleanly through Bar 1 -> Bar 2 in Double mode
   await page.getByRole('button', { name: 'Settings' }).click()
-  await page.getByLabel('Count-in').selectOption('off')
+  await page.getByLabel('Count-in', { exact: true }).selectOption('off')
   await page.keyboard.press('Escape')
   for (let i = 0; i < 8; i++) {
     await page.getByRole('button', { name: 'Faster' }).click()

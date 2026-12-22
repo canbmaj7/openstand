@@ -1,7 +1,9 @@
+import { useContext } from 'react'
 import { useT } from '../i18n'
 import type { Chord } from '../music/chords'
-import { plainChordParts } from '../music/chordText'
+import { plainChordParts, typesetLetters } from '../music/chordText'
 import { formatChordRoot, type ChordNames, type RootParts } from '../music/degrees'
+import { ChartLookContext } from './chartLook'
 
 // SMuFL chord-symbol glyphs (rendered with Petaluma Text), so symbols look hand-copied
 const GLYPH = {
@@ -37,6 +39,11 @@ function typeset(suffix: string): { quality: string; extensions: string } {
   // Co^7 and C+^7 carry their major seventh after the marker
   const extensions = (match[3] ?? '').replace(/\^7?/g, GLYPH.major7).replace(/[b#]/g, accidental)
   return { quality: marker + number, extensions }
+}
+
+function handwrittenLetters(suffix: string): { quality: string; extensions: string } {
+  const { quality, extensions } = typesetLetters(suffix)
+  return { quality, extensions: extensions.replace(/♭/g, GLYPH.flat).replace(/♯/g, GLYPH.sharp) }
 }
 
 function formatBassHandwritten(parts: RootParts): string {
@@ -75,9 +82,10 @@ function ChordBody({
   plain: boolean
   chordNames: ChordNames
 }) {
+  const letters = useContext(ChartLookContext).symbols === 'letters'
   const accidentalBefore = chordNames !== 'letters'
   if (plain) {
-    const parts = plainChordParts(chord, keyPc, chordNames, minor)
+    const parts = plainChordParts(chord, keyPc, chordNames, minor, letters)
     return (
       <>
         {accidentalBefore && parts.accidental && <span className="chord-accidental">{parts.accidental}</span>}
@@ -90,7 +98,7 @@ function ChordBody({
     )
   }
   const rootParts = formatChordRoot(chord.root, keyPc, minor, chordNames, chord.spelled?.root)
-  const { quality, extensions } = typeset(chord.suffix)
+  const { quality, extensions } = letters ? handwrittenLetters(chord.suffix) : typeset(chord.suffix)
   const bassParts = chord.bass !== chord.root ? formatChordRoot(chord.bass, keyPc, minor, chordNames, chord.spelled?.bass) : null
   return (
     <>

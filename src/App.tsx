@@ -56,6 +56,8 @@ import { useEditorHistory } from './ui/useEditorHistory'
 import { FullscreenBar } from './ui/FullscreenBar'
 import { ImportDialog, type ImportResult } from './ui/ImportDialog'
 import type { ClickBeats } from './engine/click'
+import { loadCountInSound, saveCountInSound } from './audio/countInSound'
+import { ChartLookContext, DEFAULT_LOOK, loadLook, saveLook } from './ui/chartLook'
 import { loadClickBeats, saveClickBeats } from './audio/clickBeats'
 import { Library, type LibraryTab } from './ui/Library'
 import { PlayPanel, type PlayPanelProps } from './ui/PlayPanel'
@@ -284,6 +286,9 @@ export default function App() {
   const [mode, setMode] = useState<ModeOption>('original')
   const [chordFont, setChordFont] = useState<ChordFont>(loadChordFont)
   const [chordNames, setChordNames] = useState<ChordNames>(loadChordNames)
+  const [look, setLook] = useState(loadLook)
+  const [countInSound, setCountInSound] = useState(loadCountInSound)
+  const countInSoundRef = useRef(countInSound)
   const [showLyrics, setShowLyrics] = useState(loadShowLyrics)
   const [showMelody, setShowMelody] = useState(loadShowMelody)
   const [lang, setLangState] = useState<Lang>(loadLang)
@@ -537,7 +542,7 @@ export default function App() {
       last ?? roundsFor(chartToUse, opts.practice, opts.choruses),
       practiceOptions(opts.practice, substitutionSeedRef.current, opts.barLength),
       undefined,
-      { click: true, clickBeats: clickBeatsRef.current },
+      { click: true, clickBeats: clickBeatsRef.current, countInSound: countInSoundRef.current },
     )
     timelineRef.current = timeline
     setTimelineBarCount(timeline.bars.length)
@@ -1324,6 +1329,11 @@ export default function App() {
   }
 
   const resetAllSettings = () => {
+    setLook(DEFAULT_LOOK)
+    saveLook(DEFAULT_LOOK)
+    countInSoundRef.current = 'sidestick'
+    setCountInSound('sidestick')
+    saveCountInSound('sidestick')
     setTheme(DEFAULT_THEME)
     setAccent(DEFAULT_ACCENT)
     setChartScale(DEFAULT_CHART_SCALE)
@@ -1476,6 +1486,7 @@ export default function App() {
   }
 
   return (
+    <ChartLookContext value={look}>
     <div
       className="app"
       data-chord-font={chordFont === 'Plain' ? 'plain' : undefined}
@@ -1829,6 +1840,18 @@ export default function App() {
           onChordFont={setChordFont}
           chordNames={chordNames}
           onChordNames={setChordNames}
+          look={look}
+          onLook={(next) => {
+            setLook(next)
+            saveLook(next)
+          }}
+          countInSound={countInSound}
+          onCountInSound={(sound) => {
+            countInSoundRef.current = sound
+            setCountInSound(sound)
+            saveCountInSound(sound)
+          }}
+          onOutput={(id) => playerRef.current?.setOutput(id) ?? Promise.resolve(false)}
           showLyrics={showLyrics}
           onShowLyrics={setShowLyrics}
           showMelody={showMelody}
@@ -1873,5 +1896,6 @@ export default function App() {
         />
       )}
     </div>
+    </ChartLookContext>
   )
 }

@@ -100,7 +100,7 @@ test('play-through persists and advances to the next tune when the first finishe
   await expect(page.locator('[aria-label$="chord chart"]').first()).toHaveAttribute('aria-label', /Rhythm Changes/)
 
   await page.getByRole('button', { name: 'Settings' }).click()
-  await page.getByLabel('Count-in').selectOption('off')
+  await page.getByLabel('Count-in', { exact: true }).selectOption('off')
   await page.keyboard.press('Escape')
 
   const fewer = page.getByRole('button', { name: 'Fewer choruses' })

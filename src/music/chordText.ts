@@ -69,16 +69,25 @@ export function typesetPlain(suffix: string): { quality: string; extensions: str
   return { quality, extensions }
 }
 
+/** Quality written out in letters: m7, maj7, m7♭5, dim7, aug. */
+export function typesetLetters(suffix: string): { quality: string; extensions: string } {
+  const { quality, extensions } = typesetPlain(suffix)
+  const long = (s: string) => s.replace(/Δ/g, 'maj').replace(/^°/, 'dim').replace(/^\+(?!\d*$)/, 'aug').replace(/^\+/, 'aug')
+  // A minor chord with a major seventh reads m(maj7)
+  return { quality: long(quality), extensions: quality === 'm' ? extensions.replace(/Δ(\d*)/, '(maj$1)') : long(extensions) }
+}
+
 export function plainChordParts(
   chord: Chord,
   keyPc = 0,
   chordNames: ChordNames = 'letters',
   minor = false,
+  letters = false,
 ): ChordParts {
   const rootParts = formatChordRoot(chord.root, keyPc, minor, chordNames, chord.spelled?.root)
   const root = rootParts.root
   const accidental = accidentalPlain(rootParts.accidental)
-  const { quality, extensions } = typesetPlain(chord.suffix)
+  const { quality, extensions } = (letters ? typesetLetters : typesetPlain)(chord.suffix)
   let bass = ''
   if (chord.bass !== chord.root) {
     const bassParts = formatChordRoot(chord.bass, keyPc, minor, chordNames, chord.spelled?.bass)

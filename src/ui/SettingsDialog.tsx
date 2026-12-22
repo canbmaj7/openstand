@@ -12,6 +12,8 @@ import { PLAYERS, type PlayerInstrument } from '../music/player'
 import { parseCountIn } from '../music/practice'
 import { closestSwingFeel, SWING_FEELS, swingRatioForId } from '../music/swingFeel'
 import type { SoundChoice, SoundPart } from '../styles/sounds'
+import { COUNT_IN_SOUNDS, parseCountInSound, type CountInSound } from '../audio/countInSound'
+import type { ChartLook } from './chartLook'
 import type { ChartScale } from './chartScale'
 import { INSTRUMENT_KEYS, SWING_FEEL_KEYS } from './practiceLabels'
 import { SettingsAppearanceSection } from './SettingsAppearanceSection'
@@ -32,6 +34,11 @@ export interface SettingsDialogProps {
   onChordFont: (f: ChordFont) => void
   chordNames: ChordNames
   onChordNames: (n: ChordNames) => void
+  look: ChartLook
+  onLook: (look: ChartLook) => void
+  countInSound: CountInSound
+  onCountInSound: (sound: CountInSound) => void
+  onOutput: (id: string) => Promise<boolean>
   showLyrics: boolean
   onShowLyrics: (show: boolean) => void
   showMelody: boolean
@@ -111,6 +118,8 @@ export function SettingsDialog(props: SettingsDialogProps) {
         onChordFont={props.onChordFont}
         chordNames={props.chordNames}
         onChordNames={props.onChordNames}
+        look={props.look}
+        onLook={props.onLook}
         showLyrics={props.showLyrics}
         onShowLyrics={props.onShowLyrics}
         showMelody={props.showMelody}
@@ -188,6 +197,20 @@ export function SettingsDialog(props: SettingsDialogProps) {
             </select>
           </label>
 
+          <label className="settings-row">
+            <div className="settings-row-text">
+              <div className="settings-row-label">{t('settings.countInSound')}</div>
+              <div className="settings-row-hint">{t('settings.countInSoundHint')}</div>
+            </div>
+            <select className="settings-select" aria-label={t('settings.countInSound')} value={props.countInSound} disabled={props.countIn === 'off'} onChange={(e) => props.onCountInSound(parseCountInSound(e.target.value))}>
+              {COUNT_IN_SOUNDS.map((sound) => (
+                <option key={sound} value={sound}>
+                  {t(`countInSound.${sound}`)}
+                </option>
+              ))}
+            </select>
+          </label>
+
           <div className="settings-row">
             <div className="settings-row-text">
               <div className="settings-row-label">{t('settings.click')}</div>
@@ -230,6 +253,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
         onTuning={props.onTuning}
         sync={props.sync}
         onSync={props.onSync}
+        onOutput={props.onOutput}
       />
 
       <SettingsPedalSection pedal={props.pedal} />

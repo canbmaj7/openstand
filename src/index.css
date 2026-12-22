@@ -709,6 +709,27 @@ button:disabled {
   text-align: center;
 }
 
+.mark-section-filled {
+  background: var(--chart-ink);
+  color: var(--chart-bg);
+}
+
+/* The sign for "the same again" in a bar that holds the chord before it */
+.bar-same {
+  grid-column: 1 / -1;
+  align-self: center;
+  justify-self: center;
+  width: calc(26px * var(--sheet-scale));
+  fill: var(--chart-ink);
+  stroke: var(--chart-ink);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.bar-same circle {
+  stroke: none;
+}
+
 .bar:has(> .mark-section) > .bar-number {
   display: none;
 }
@@ -890,7 +911,9 @@ button:disabled {
   font-size: min(calc(var(--chord-dense-size) * var(--chord-factor, 1) * var(--sheet-scale)), calc(20cqi * var(--chord-factor, 1)));
 }
 
-/* Roman numerals run wider than letter names, so two or more chords in a bar get a bit smaller */
+/* Roman numerals and spelled-out qualities (maj7) run wider, so two or more chords in a bar get a bit smaller */
+.sheet[data-symbols='letters'] .bar-pair .chord-main,
+.sheet[data-symbols='letters'] .bar-dense .chord-main,
 .sheet[data-chord-names='roman'] .bar-pair .chord-main,
 .sheet[data-chord-names='roman'] .bar-dense .chord-main {
   font-size: 0.86em;
@@ -2104,6 +2127,16 @@ input.fader::-moz-range-thumb {
 
   .chord.chord-nc {
     font-size: min(calc(var(--chord-nc-size) * var(--sheet-scale)), 5.5vw);
+  }
+
+  /* A time signature leaves little room for the chords, and less with a repeat sign */
+  .sheet .bar-with-time:is(.bar-pair, .bar-dense) .chord-main {
+    font-size: 0.8em;
+  }
+
+  .sheet .bar-repeat-start.bar-with-time:is(.bar-pair, .bar-dense) .chord-main,
+  .sheet[data-symbols='letters'] .bar-with-time:is(.bar-pair, .bar-dense) .chord-main {
+    font-size: 0.72em;
   }
 }
 

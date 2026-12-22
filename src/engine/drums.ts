@@ -1,5 +1,5 @@
 import { aksakDrums } from '../styles/aksak'
-import { DRUM_NOTES } from '../styles/drums'
+import { DRUM_NOTES, type DrumName } from '../styles/drums'
 import type { DrumHit, DrumPart, Groove, StyleFamily } from '../styles/types'
 import { chance, humanize, pick, place, toTicks, type NoteEvent } from './events'
 import { beatMap } from './meter'
@@ -39,12 +39,13 @@ export function generateDrums(
   compound: DrumPart = part,
   family: StyleFamily = 'pop',
   firstChorus?: DrumPart,
+  countInSound: DrumName = 'sidestick',
 ): NoteEvent[] {
   const startsCompound = bars[0]?.compound ?? false
-  // The count-in is played on the cross-stick in every style (a closed hi-hat is too quiet to count by)
+  // The count-in is played on the cross-stick in every style unless the player chose something else (a closed hi-hat is too quiet to count by)
   const velocity = { bar: 112, beat: 94, sub: 64 }
   const events = render(
-    clicks.map(({ at, level }): DrumHit => [at, 'sidestick', velocity[level]]),
+    clicks.map(({ at, level }): DrumHit => [at, countInSound, velocity[level]]),
     0,
     0.5,
   )
