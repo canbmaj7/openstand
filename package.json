@@ -23,6 +23,7 @@
     "@sentry/browser": "^11.28.0",
     "@vercel/analytics": "^2.0.1",
     "dexie": "^4.4.7",
+    "pdfjs-dist": "^6.5.438",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "spessasynth_core": "^4.4.16",

@@ -1,0 +1,79 @@
+.sheet-pages {
+  display: grid;
+  gap: 16px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.sheet-page {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #fff;
+}
+
+.sheet-page + .sheet-page {
+  margin-top: 16px;
+}
+
+.sheet-pages-note,
+.sheet-music-note {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.sheet-pages-note {
+  padding: 24px;
+  text-align: center;
+}
+
+.sheet-music {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.sheet-music-files {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.sheet-music-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sheet-music-action {
+  flex: none;
+  min-height: 36px;
+  padding: 0 7px;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  font-size: 12.5px;
+}
+
+.sheet-music-action:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+.sheet-music-sure {
+  color: #d33a2c;
+  font-weight: 600;
+}
+
+@media print {
+  .sheet-page {
+    break-inside: avoid;
+  }
+}

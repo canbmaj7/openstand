@@ -7,6 +7,7 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 
 #### Added
 - **Melodies**: a MusicXML score (MuseScore, Finale, Sibelius, Dorico) now brings its melody. It is shown on a staff under the chords, moves with the key and your instrument, plays with the band (Mixer > Melody; every chorus, or the first and last with solos in between) and goes back out to MusicXML. Settings > Melody hides it.
+- **Sheet music**: add a PDF or photos of the pages to a tune and read from them while the band plays. The files stay on your device.
 - Two lists to start from, in the library's playlist menu: **Jam session tunes** and **First tunes to learn**.
 - Settings > **I play**: choose your instrument; the chart is written in its key, and the band leaves your part to you.
 - **Copy setlist link**: the whole setlist, with its charts, opens in someone else's browser.
