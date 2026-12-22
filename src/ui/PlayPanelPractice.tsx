@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useT } from '../i18n'
 import type { Chart } from '../music/chart'
 import { parseHideChords, type HideChords } from '../music/hideChords'
@@ -15,6 +16,7 @@ interface PlayPanelPracticeProps {
   mode: ModeOption
   originalMinor?: boolean
   onMode: (mode: ModeOption) => void
+  takes: ReactNode
 }
 
 export function PlayPanelPractice({
@@ -27,6 +29,7 @@ export function PlayPanelPractice({
   mode,
   originalMinor,
   onMode,
+  takes,
 }: PlayPanelPracticeProps) {
   const t = useT()
   const marks = sections(chart)
@@ -230,6 +233,8 @@ export function PlayPanelPractice({
           <option value="minor">{originalMinor ? t('transport.mode.minorOriginal') : t('transport.mode.minor')}</option>
         </select>
       </label>
+
+      {takes}
     </div>
   )
 }

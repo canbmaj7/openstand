@@ -213,6 +213,7 @@ export function PhoneSheet({ tab, onSelectTab, onClose, playProps, chordsPanel }
               mode={playProps.mode}
               originalMinor={playProps.originalMinor}
               onMode={playProps.onMode}
+              takes={playProps.takes}
             />
           )}
 

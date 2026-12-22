@@ -3,6 +3,7 @@ import { Sequencer, WorkletSynthesizer } from 'spessasynth_lib'
 import processorUrl from 'spessasynth_lib/dist/spessasynth_processor.min.js?url'
 import { masterGainFor, SOUNDFONT_URL } from './constants'
 import { applyReverb, DEFAULT_REVERB } from './reverb'
+import { startTake, type RunningTake } from './takeRecorder'
 import { applyTuning, centsForA4, clampA4, DEFAULT_A4 } from './tuning'
 
 export { masterGainFor, SOUNDFONT_URL }
@@ -91,6 +92,7 @@ export class Player {
   private masterGain: GainNode | null = null
   private masterVolume = 100
   private meter: AnalyserNode | null = null
+  private output: AudioNode | null = null
   private meterBuffer = new Float32Array(1024)
 
   private master(ctx: AudioContext): AudioNode {
@@ -99,6 +101,7 @@ export class Player {
     const limiter = new DynamicsCompressorNode(ctx, { threshold: -8, knee: 4, ratio: 12, attack: 0.002, release: 0.15 })
     this.masterGain.connect(limiter).connect(ctx.destination)
     limiter.connect(this.meter)
+    this.output = limiter
     return this.masterGain
   }
 
@@ -106,6 +109,13 @@ export class Player {
   setMasterVolume(volume: number): void {
     this.masterVolume = volume
     if (this.ctx) this.masterGain?.gain.setTargetAtTime(masterGainFor(volume), this.ctx.currentTime, 0.02)
+  }
+
+  // Records the microphone, with the band mixed in when it can't be heard by the microphone
+  record(mic: MediaStream, withBand: boolean): RunningTake | null {
+    if (!this.ctx || !this.output) return null
+    const latency = (this.ctx.outputLatency || 0) + (this.ctx.baseLatency || 0) + this.latencyOffset
+    return startTake(this.ctx, mic, withBand ? { output: this.output, latency } : null)
   }
 
   // Output level now, in dBFS: the peak and the average (RMS) of the last 23 ms
