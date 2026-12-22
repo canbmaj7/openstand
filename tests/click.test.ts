@@ -189,6 +189,7 @@ describe('mixerState persistence', () => {
     expect(parseMuted(JSON.stringify({ bass: false, comp: true, drums: false }))).toEqual({
       bass: false,
       comp: true,
+      melody: false,
       drums: false,
       click: true,
     })

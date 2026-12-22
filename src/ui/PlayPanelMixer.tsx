@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import { DEFAULT_VOLUMES } from '../audio/mixerState'
 import { DEFAULT_REVERB } from '../audio/reverb'
 import type { Part } from '../engine/arrange'
 import type { SubMode } from '../engine/timeline'
@@ -19,6 +20,7 @@ export interface PlayPanelMixerProps {
   onReverb: (reverb: number) => void
   onReset: () => void
   level: () => { peak: number; rms: number }
+  hasMelody: boolean
   hasSubs: boolean
   subs: SubMode
   onSubsChange: (next: SubMode) => void
@@ -52,19 +54,18 @@ export function PlayPanelMixer({
   onReverb,
   onReset,
   level,
+  hasMelody,
   hasSubs,
   subs,
   onSubsChange,
 }: PlayPanelMixerProps) {
   const t = useT()
+  const parts: Part[] = hasMelody ? ['melody', ...BAND_PARTS] : BAND_PARTS
   const mixerChanged =
-    BAND_PARTS.some((p) => muted[p]) ||
+    parts.some((p) => muted[p] || volumes[p] !== DEFAULT_VOLUMES[p]) ||
     masterMuted ||
     master !== 100 ||
-    reverb !== DEFAULT_REVERB ||
-    volumes.bass !== 110 ||
-    volumes.comp !== 85 ||
-    volumes.drums !== 95
+    reverb !== DEFAULT_REVERB
 
   return (
     <div className="panel-mixer">
@@ -98,7 +99,7 @@ export function PlayPanelMixer({
         </div>
       </div>
 
-      {BAND_PARTS.map((part) => (
+      {parts.map((part) => (
         <div key={part} className={muted[part] ? 'hstrip hstrip-muted' : 'hstrip'}>
           <div className="hstrip-head">
             <span className="hstrip-label">{labels[part]}</span>

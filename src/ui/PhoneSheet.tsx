@@ -1,4 +1,5 @@
 import { useEffect, type CSSProperties, type ReactNode } from 'react'
+import { hasMelody } from '../music/melody'
 import { useT } from '../i18n'
 import { keyPrefersFlats, noteName } from '../music/chords'
 import { STYLES } from '../styles'
@@ -193,7 +194,8 @@ export function PhoneSheet({ tab, onSelectTab, onClose, playProps, chordsPanel }
           {tab === 'mixer' && (
             <PlayPanelMixer
               {...mixer}
-              hasSubs={hasSubs}
+              hasMelody={hasMelody(chart)}
+        hasSubs={hasSubs}
               subs={practice.subs}
               onSubsChange={(subs) => playProps.onPracticeChange({ ...practice, subs })}
             />

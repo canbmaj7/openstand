@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { useT } from '../i18n'
 import type { Chart } from '../music/chart'
+import { hasMelody } from '../music/melody'
 import { parseHideChords, type HideChords } from '../music/hideChords'
 import { KEY_STEPS, newRandomKeySeed, RAMP_INTERVALS, sections, type PracticeSettings } from '../music/practice'
 import { INTERVAL_KEYS, KEY_STEP_KEYS } from './practiceLabels'
@@ -192,6 +193,21 @@ export function PlayPanelPractice({
           <option value="8">{t('practice.trade.8')}</option>
         </select>
       </label>
+
+      {hasMelody(chart) && (
+        <label className="prow">
+          <span className="prow-label">{t('practice.melody')}</span>
+          <select
+            className={practice.melody ? 'prow-select prow-select-on' : 'prow-select'}
+            aria-label={t('practice.melody')}
+            value={practice.melody ?? 'all'}
+            onChange={(e) => onPracticeChange({ ...practice, melody: e.target.value === 'head' ? 'head' : undefined })}
+          >
+            <option value="all">{t('practice.melody.all')}</option>
+            <option value="head">{t('practice.melody.head')}</option>
+          </select>
+        </label>
+      )}
 
       <label className="prow" title={t('practice.comping.hint')}>
         <span className="prow-label">{t('practice.comping')}</span>

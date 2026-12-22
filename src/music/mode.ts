@@ -157,6 +157,8 @@ export function switchMode(chart: Chart, target: 'major' | 'minor'): Chart {
     minor: target === 'minor',
     bars: chart.bars.map((bar) => ({
       ...bar,
+      // A major melody does not fit the minor changes, nor the other way round
+      melody: undefined,
       chords: bar.chords.map((chord) => ({
         ...chord,
         symbol: chord.symbol ? transformChordSymbol(chord.symbol, chart.key, target) : null,

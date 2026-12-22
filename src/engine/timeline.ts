@@ -139,6 +139,7 @@ export interface PracticeOptions {
   countIn?: CountInMode // count-in bars: 'auto' (default), 'off', 1, or 2
   barLength?: BarLength // playback duration per written bar: 'half', 'normal' (default), or 'double'
   trade?: TradeBars // trade fours or eights: the band plays that many bars, then leaves as many to the player
+  melody?: 'head' // play a written melody in the first and last chorus only (default: every chorus)
   longChords?: boolean // comping holds each chord until the next one, with no rhythm
 }
 

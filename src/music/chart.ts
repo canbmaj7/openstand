@@ -15,6 +15,14 @@ export interface BarChord {
   small?: true // smaller/passing chord display (iReal Pro `s` ... `l`)
 }
 
+export interface MelodyNote {
+  at: number // quarter notes from the start of the bar
+  beats: number // length in quarter notes
+  pitch: number // MIDI note in the written key (60 = middle C)
+  fifths: number // spelling, on the line of fifths: C = 0, G = 1, F# = 6, F = -1, Bb = -2
+  tie?: true // tied to the note before it
+}
+
 export interface ChartBar {
   chords: BarChord[] // empty = keep playing the previous chord
   cells: number // width in the 16-cell row
@@ -33,6 +41,7 @@ export interface ChartBar {
   directive?: string // D.C. al Coda, D.S. al Fine, Fine…
   comment?: string
   lyrics?: string // lyrics or practice notes shown under the bar
+  melody?: MelodyNote[] // the written melody, one voice
   end?: boolean // the player stops here (iReal "U")
   spacer?: boolean // blank room on the row (e.g. before a coda); not played
 }

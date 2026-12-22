@@ -57,6 +57,7 @@ accompaniment engine reads. The TypeScript types live in [`src/music/chart.ts`](
 | `directive` | string | `D.C. al Coda`, `D.C. al Fine`, `D.S. al Coda`, `D.S. al Fine`, `D.C. al 2nd End.`, `Fine` |
 | `comment` | string | Free text shown on the chart |
 | `lyrics` | string | Lyrics or practice notes shown on a line under the bar. Not part of iReal Pro links; written as lyrics in ChordPro and MusicXML |
+| `melody` | array | The written melody, one voice: `{ "at": 0, "beats": 1.5, "pitch": 67, "fifths": 1 }`. `at` and `beats` count quarter notes, `pitch` is a MIDI note in the written key, `fifths` its spelling on the line of fifths (F = -1, C = 0, G = 1, F# = 6, Bb = -2), and `"tie": true` ties it to the note before. Read from and written to MusicXML; not part of iReal Pro links or ChordPro |
 | `end` | boolean | The player stops here after a jump |
 | `spacer` | boolean | Blank room on the row (e.g. before a coda). Shown, not played |
 

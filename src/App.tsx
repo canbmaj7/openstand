@@ -39,6 +39,7 @@ import { getStyle, STYLES, type StyleDefinition } from './styles'
 import { labFromStyle, styleFromLab, styleSource, labId, STEPS_PER_BEAT, type LabStyle } from './styles/lab'
 import { DEFAULT_SOUNDS, loadSounds, saveSounds, withSounds, type SoundChoice } from './styles/sounds'
 import { Chart } from './ui/Chart'
+import { loadShowMelody, saveShowMelody } from './ui/melodySetting'
 import { loadShowLyrics, saveShowLyrics } from './ui/lyricsSetting'
 import { AppTopBar } from './ui/AppTopBar'
 import { ChordHelper } from './ui/ChordHelper'
@@ -264,6 +265,7 @@ export default function App() {
   const [chordFont, setChordFont] = useState<ChordFont>(loadChordFont)
   const [chordNames, setChordNames] = useState<ChordNames>(loadChordNames)
   const [showLyrics, setShowLyrics] = useState(loadShowLyrics)
+  const [showMelody, setShowMelody] = useState(loadShowMelody)
   const [lang, setLangState] = useState<Lang>(loadLang)
   const [chartScale, setChartScale] = useState<ChartScale>(loadChartScale)
   const [theme, setTheme] = useState<ThemeMode>(loadTheme)
@@ -320,7 +322,7 @@ export default function App() {
     active: fullscreen,
     stageRef,
     sheetRef,
-    deps: [chart, viewTranspose, chartScale, chordNames, chordFont, showLyrics, style.name, lang],
+    deps: [chart, viewTranspose, chartScale, chordNames, chordFont, showLyrics, showMelody, style.name, lang],
   })
   const exportRamp = practice.ramp > 0 ? { bpm: practice.ramp, every: practice.rampEvery, ...(practice.rampBack ? { back: true } : {}) } : undefined
   const hiddenBars = !draft && playing && hideChords !== 'off' ? (i: number) => isBarHidden(i, hiddenFraction(hideChords, chorus)) : undefined
@@ -1303,6 +1305,7 @@ export default function App() {
         bass: t('mixer.part.bass'),
         comp: t(compLabelKey(style.comp.program)),
         drums: t('mixer.part.drums'),
+        melody: t('mixer.part.melody'),
         click: t('mixer.part.click'),
       },
       volumes,
@@ -1453,6 +1456,8 @@ export default function App() {
             startAt={!playing ? selectedChordAt : null}
             hiddenBars={hiddenBars}
             showLyrics={draft ? true : showLyrics}
+            showMelody={showMelody}
+            roomy={!wide}
             onBarClick={draft ? editor.selectBar : picking ? pickBar : undefined}
             onChordClick={
               !draft && !picking
@@ -1639,6 +1644,11 @@ export default function App() {
           onChordNames={setChordNames}
           showLyrics={showLyrics}
           onShowLyrics={setShowLyrics}
+          showMelody={showMelody}
+          onShowMelody={(show) => {
+            setShowMelody(show)
+            saveShowMelody(show)
+          }}
           instrument={instrument}
           onInstrument={setInstrument}
           keyPc={keyPc}

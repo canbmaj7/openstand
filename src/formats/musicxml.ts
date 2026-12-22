@@ -1,6 +1,7 @@
 // MusicXML 4.0 partwise exporter: writes a chart as a single-part chord/slash lead sheet (.musicxml).
 
 import { beatsPerBar, type Chart, type ChartBar, type TimeSignature } from '../music/chart'
+import { shownMelody, spellNote, staffItems, type StaffItem } from '../music/melody'
 import { chordToHarmony, escapeXml, renderHarmonyXml } from './musicxmlChords'
 
 // Key signature fifths for pitch classes 0..11 in major (C=0, Db=-5, D=2, ... B=5)
@@ -105,6 +106,35 @@ function renderSlashNotes(duration: number, divisions: number, indent: string, l
   return lines
 }
 
+const TYPE_NAMES: Record<number, string> = { 4: 'whole', 2: 'half', 1: 'quarter', 0.5: 'eighth', 0.25: '16th', 0.125: '32nd' }
+const LETTER_NAMES = 'CDEFGAB'
+
+function renderMelodyItem(item: StaffItem, tieStart: boolean, divisions: number, indent: string, lyric?: string): string[] {
+  const { base, dots, triplet } = item.value
+  const lines = [`${indent}<note>`]
+  const tieStop = Boolean(item.note && item.tied)
+  if (item.note) {
+    const { step, letter, alter } = spellNote(item.note.pitch, item.note.fifths)
+    const alterXml = alter ? `<alter>${alter}</alter>` : ''
+    lines.push(`${indent}  <pitch><step>${LETTER_NAMES[letter]}</step>${alterXml}<octave>${Math.floor(step / 7)}</octave></pitch>`)
+  } else lines.push(`${indent}  <rest/>`)
+  lines.push(`${indent}  <duration>${Math.round(item.beats * divisions)}</duration>`)
+  if (tieStop) lines.push(`${indent}  <tie type="stop"/>`)
+  if (tieStart) lines.push(`${indent}  <tie type="start"/>`)
+  lines.push(`${indent}  <voice>1</voice>`, `${indent}  <type>${TYPE_NAMES[base]}</type>`)
+  if (dots) lines.push(`${indent}  <dot/>`)
+  if (triplet) lines.push(`${indent}  <time-modification><actual-notes>3</actual-notes><normal-notes>2</normal-notes></time-modification>`)
+  if (tieStop || tieStart) {
+    lines.push(`${indent}  <notations>`)
+    if (tieStop) lines.push(`${indent}    <tied type="stop"/>`)
+    if (tieStart) lines.push(`${indent}    <tied type="start"/>`)
+    lines.push(`${indent}  </notations>`)
+  }
+  if (lyric) lines.push(`${indent}  <lyric number="1">`, `${indent}    <syllabic>single</syllabic>`, `${indent}    <text>${escapeXml(lyric)}</text>`, `${indent}  </lyric>`)
+  lines.push(`${indent}</note>`)
+  return lines
+}
+
 function directionXml(inner: string, indent: string, sound?: string): string[] {
   const lines = [`${indent}<direction placement="above">`, `${indent}  <direction-type>${inner}</direction-type>`]
   if (sound) lines.push(`${indent}  ${sound}`)
@@ -162,6 +192,11 @@ export function chartToMusicXml(chart: Chart, transpose = 0): string {
 
   let activeTime = chart.time
   let activeEnding: number | null = null
+  let melodyTime = chart.time
+  const melodies = playable.map((bar) => {
+    if (bar.time) melodyTime = bar.time
+    return staffItems(shownMelody(chart, bar, transpose), beatsPerBar(melodyTime))
+  })
 
   playable.forEach((bar, i) => {
     const indent = '      '
@@ -213,7 +248,22 @@ export function chartToMusicXml(chart: Chart, transpose = 0): string {
 
     // A bar's lyrics go on its first note, as one lyric line
     const lyric = bar.lyrics?.trim().replace(/\s+/g, ' ') || undefined
-    if (bar.chords.length === 0) {
+    const items = melodies[i]
+    if (items.length) {
+      const chords = bar.chords.map((chord, c) => ({ chord, at: bar.chords.slice(0, c).reduce((sum, x) => sum + x.beats, 0) }))
+      const firstNote = items.findIndex((item) => item.note)
+      items.forEach((item, n) => {
+        for (const { chord, at } of chords) {
+          if (at < item.at - 0.01 || at >= item.at + item.beats - 0.01) continue
+          const harmony = renderHarmonyXml(chordToHarmony(chord.symbol, keyPc, transpose), indent)
+          const offset = Math.round((at - item.at) * divisions)
+          if (offset > 0) harmony.splice(-1, 0, `${indent}  <offset>${offset}</offset>`)
+          lines.push(...harmony)
+        }
+        const next = items[n + 1] ?? melodies[i + 1]?.[0]
+        lines.push(...renderMelodyItem(item, Boolean(item.note && next?.note && next.tied), divisions, indent, n === firstNote ? lyric : undefined))
+      })
+    } else if (bar.chords.length === 0) {
       lines.push(...renderSlashNotes(barDuration, divisions, indent, lyric))
     } else {
       let beatCursor = 0
