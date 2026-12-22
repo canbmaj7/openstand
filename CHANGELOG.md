@@ -87,6 +87,7 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 - New look on phones and narrow screens (`< 960 px`): compact top bar with an overflow menu (Edit, Share, Add to setlist, Style lab, Full screen, Settings, language), stand playback area with an expandable Tune / Mixer / Practice / Chords sheet, bottom navigation, and a library screen with a now-playing mini bar.
 
 #### Fixed
+- Playing takes about a third of the processor time it took on a phone: the app is drawn four times a beat, and the browser moves the highlighter in between.
 - Notes of chords and scales are spelled from their root: C7 is C E G Bb, not A#.
 - C-b6 plays its flat sixth, and C13#11 its sharp eleventh.
 - Keyboard shortcuts such as T, F and R work right after a button has been clicked.

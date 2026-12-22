@@ -125,6 +125,7 @@ export function ChordSymbol({
   onSelect?: (chord: Chord) => void
 }) {
   const t = useT()
+  const { diagrams } = useContext(ChartLookContext)
   const interactive = Boolean(onSelect && !hidden)
   const baseLabel = chordAriaLabel(chord, keyPc, minor, chordNames, chordNames !== 'letters')
   const altLabel = alt ? chordAriaLabel(alt, keyPc, minor, chordNames, true) : ''
@@ -140,6 +141,7 @@ export function ChordSymbol({
         isStart && !hidden && 'chord-start',
         subActive && !hidden && 'chord-sub-active',
         hidden && 'chord-hidden',
+        !hidden && diagrams !== 'off' && 'chord-with-diagram',
       ]
         .filter(Boolean)
         .join(' ')}

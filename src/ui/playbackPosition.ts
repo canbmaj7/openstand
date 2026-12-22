@@ -53,6 +53,20 @@ export function playingChord(chart: Chart, position: Position | null, transpose:
   return parsed ? transposeChord(parsed, transpose) : null
 }
 
+/** How finely the app follows the band, in steps of a beat; what moves in between is left to the browser. */
+export const FOLLOW_STEPS = 4
+
+/** Whether two moments look the same on screen, so nothing has to be drawn again. */
+export function sameMoment(a: Position | null, b: Position | null): boolean {
+  if (!a || !b) return a === b
+  const step = (beat: number | undefined) => (beat === undefined ? -1 : Math.floor(beat * FOLLOW_STEPS + 1e-6))
+  return (
+    step(a.beatInBar) === step(b.beatInBar) &&
+    step(a.playedBeatInBar) === step(b.playedBeatInBar) &&
+    (Object.keys({ ...a, ...b }) as (keyof Position)[]).every((k) => k === 'beatInBar' || k === 'playedBeatInBar' || a[k] === b[k])
+  )
+}
+
 export function positionAt(timeline: Timeline, beat: number): Position | null {
   if (beat < timeline.countIn) {
     const barBeats = timeline.countIn
