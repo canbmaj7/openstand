@@ -1,0 +1,82 @@
+import type { RefObject } from 'react'
+import { useT, type TranslationKey } from '../i18n'
+
+const ROOTS = ['C', 'D', 'E', 'F', 'G', 'A', 'B']
+const QUALITIES = ['maj7', 'm7', '7', 'ø7', 'dim7', '6', 'm6', 'm', '9', '13', '7b9', '7#9', '7#11', '7alt', '7sus', 'sus', 'maj9', 'm9', 'm11', 'maj7#11', 'mmaj7', '69', '+', 'add9']
+const MARKS: { text: string; label: TranslationKey }[] = [
+  { text: '||', label: 'editor.doubleBarline' },
+  { text: '|]', label: 'editor.finalBarline' },
+  { text: '{', label: 'editor.repeatFromHere' },
+  { text: '}', label: 'editor.repeatBack' },
+  { text: '1.', label: 'keypad.firstEnding' },
+  { text: '2.', label: 'keypad.secondEnding' },
+  { text: '[A]', label: 'editor.section' },
+  { text: '[B]', label: 'editor.section' },
+  { text: '[C]', label: 'editor.section' },
+  { text: '[Intro]', label: 'chart.section.intro' },
+  { text: '3/4', label: 'editor.time' },
+  { text: '4/4', label: 'editor.time' },
+  { text: 'segno', label: 'chart.segnoAria' },
+  { text: 'coda', label: 'chart.codaAria' },
+  { text: '"D.C. al Coda"', label: 'editor.jump' },
+  { text: '"D.S. al Coda"', label: 'editor.jump' },
+  { text: '"Fine"', label: 'editor.jump' },
+]
+
+type Field = HTMLInputElement | HTMLTextAreaElement
+
+// Goes through the browser's own typing, so Ctrl+Z takes it back like a typed letter
+function type(field: Field, text: string) {
+  field.focus({ preventScroll: true })
+  if (document.execCommand(text ? 'insertText' : 'delete', false, text)) return
+  const from = text || field.selectionStart !== field.selectionEnd ? field.selectionStart! : Math.max(0, field.selectionStart! - 1)
+  field.setRangeText(text, from, field.selectionEnd!, 'end')
+  field.dispatchEvent(new Event('input', { bubbles: true }))
+}
+
+interface ChordKeypadProps {
+  field: RefObject<Field | null>
+  wholeChart?: boolean // writing the whole chart as text: barlines, sections and jumps as well
+  onNextBar?: () => void
+}
+
+/** Chords by tapping, for a tablet or phone: the root, then what kind of chord it is. */
+export function ChordKeypad({ field, wholeChart, onNextBar }: ChordKeypadProps) {
+  const t = useT()
+  const before = () => field.current?.value.slice(0, field.current.selectionStart ?? undefined) ?? ''
+  const put = (text: string) => field.current && type(field.current, text)
+  const word = (text: string) => put((/(^|\s)$/.test(before()) ? '' : ' ') + text)
+  const root = (text: string) => put((/(^|[\s/(~])$/.test(before()) ? '' : ' ') + text)
+
+  const key = (text: string, onTap: () => void, label?: string, className = '') => (
+    <button key={text} type="button" className={`keypad-key ${className}`} aria-label={label} title={label} onPointerDown={(e) => e.preventDefault()} onClick={onTap}>
+      {text}
+    </button>
+  )
+
+  return (
+    <div className="keypad" role="group" aria-label={t('keypad.aria')}>
+      <div className="keypad-roots">
+        {ROOTS.map((r) => key(r, () => root(r), undefined, 'keypad-root'))}
+        {key('♭', () => put('b'), t('keypad.flat'), 'keypad-root')}
+        {key('♯', () => put('#'), t('keypad.sharp'), 'keypad-root')}
+        {key('⌫', () => put(''), t('keypad.erase'), 'keypad-root')}
+      </div>
+      <div className="keypad-row">{QUALITIES.map((q) => key(q, () => put(q)))}</div>
+      <div className="keypad-row">
+        {key('/', () => put('/'), t('keypad.bass'))}
+        {key('NC', () => word('NC'), t('keypad.noChord'))}
+        {key('%', () => word('%'), t('keypad.repeatBar'))}
+        {wholeChart && MARKS.map(({ text, label }) => key(text, () => word(text), t(label)))}
+        {wholeChart ? (
+          <>
+            {key('|', () => word('| '), t('editor.barline'), 'keypad-next')}
+            {key('↵', () => put('\n'), t('editor.newLine'), 'keypad-next')}
+          </>
+        ) : (
+          onNextBar && key(t('keypad.next'), onNextBar, undefined, 'keypad-next')
+        )}
+      </div>
+    </div>
+  )
+}

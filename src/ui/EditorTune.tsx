@@ -15,6 +15,9 @@ interface EditorTuneProps {
   canDelete: boolean
   confirmDelete: boolean
   saveLabel: string
+  canSave: boolean
+  changed: boolean
+  onSaveCopy: (() => void) | null
   onChange: (next: Chart) => void
   onApplyTimeChange: (next: Chart) => void
   onConfirmDeleteChange: (confirm: boolean) => void
@@ -30,6 +33,9 @@ export function EditorTune({
   canDelete,
   confirmDelete,
   saveLabel,
+  canSave,
+  changed,
+  onSaveCopy,
   onChange,
   onApplyTimeChange,
   onConfirmDeleteChange,
@@ -39,6 +45,7 @@ export function EditorTune({
 }: EditorTuneProps) {
   const t = useT()
   const [moveChords, setMoveChords] = useState(true)
+  const [confirmLeave, setConfirmLeave] = useState(false)
   const changeKey = (key: number) => onChange(moveChords ? transposeChart(chart, key) : { ...chart, key })
   return (
     <div className="editor-row editor-tune">
@@ -122,10 +129,20 @@ export function EditorTune({
           {confirmDelete ? t('editor.deleteTuneConfirm') : t('editor.deleteTune')}
         </button>
       )}
-      <button type="button" className="chip" onClick={onCancel}>
-        {t('common.cancel')}
+      {onSaveCopy && (
+        <button type="button" className="chip" disabled={!canSave} onClick={onSaveCopy}>
+          {t('editor.saveCopy')}
+        </button>
+      )}
+      <button
+        type="button"
+        className={confirmLeave ? 'chip chip-danger' : 'chip'}
+        onClick={() => (changed && !confirmLeave ? setConfirmLeave(true) : onCancel())}
+        onBlur={() => setConfirmLeave(false)}
+      >
+        {confirmLeave ? t('editor.discard') : t('common.cancel')}
       </button>
-      <button type="button" className="chip chip-primary" onClick={onSave}>
+      <button type="button" className="chip chip-primary" disabled={!canSave} onClick={onSave}>
         {saveLabel}
       </button>
     </div>

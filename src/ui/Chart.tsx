@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, type CSSProperties, type ReactNode, type Ref } from 'react'
 import { useT } from '../i18n'
 import { beatsPerBar, isCompound, ROW_CELLS, type Chart as ChartData, type ChartBar, type TimeSignature } from '../music/chart'
-import { keyPrefersFlats, noteName, parseChord, transposeChord, type Chord } from '../music/chords'
+import { keyPrefersFlats, noteName, type Chord } from '../music/chords'
+import { shownChord } from '../music/spelling'
 import type { ChordNames } from '../music/degrees'
 import { groupsAt, timeAt } from '../music/edit'
 import { hasMelody, keySignatureOf, shownMelody, staffHeight, staffLead, staffRange } from '../music/melody'
@@ -64,14 +65,12 @@ function rows(chart: ChartData, transpose: number, widen = 1): PlacedBar[][] {
       column = 0
     }
     const chords = bar.chords.map(({ symbol, alt, beats, small }) => {
-      const parsed = symbol ? parseChord(symbol) : null
-      const parsedAlt = alt ? parseChord(alt) : null
       return {
         symbol,
         beats,
         small,
-        chord: parsed ? transposeChord(parsed, transpose) : null,
-        altChord: parsedAlt ? transposeChord(parsedAlt, transpose) : null,
+        chord: symbol ? shownChord(symbol, transpose, chart.key, chart.minor) : null,
+        altChord: alt ? shownChord(alt, transpose, chart.key, chart.minor) : null,
       }
     })
     const shown = widen === 1 ? bar : { ...bar, cells: Math.min(ROW_CELLS, bar.cells * widen) }

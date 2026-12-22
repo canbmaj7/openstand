@@ -27,6 +27,7 @@ export interface Chord {
   quality: Quality
   tensions: string[] // 'b9', '#9', '#11', 'b13', 'alt' ...
   suffix: string // suffix as written (e.g. "-7", "7b9")
+  spelled?: { root: string; bass: string } // the note names to show; without them the key decides
 }
 
 const LETTERS: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }
@@ -93,9 +94,10 @@ export function keyPrefersFlats(keyPc: number): boolean {
   return FLAT_KEYS.has(((keyPc % 12) + 12) % 12)
 }
 
-export function transposeChord(chord: Chord, semitones: number): Chord {
+export function transposeChord({ spelled, ...chord }: Chord, semitones: number): Chord {
   return {
     ...chord,
+    ...(spelled && semitones % 12 === 0 ? { spelled } : {}),
     root: (chord.root + semitones + 120) % 12,
     bass: (chord.bass + semitones + 120) % 12,
   }
@@ -331,8 +333,8 @@ export function chordKey(chord: Chord): string {
 }
 
 export function chordSpellLabel(chord: Chord, keyPc: number): string {
-  const rootName = spellRoot(chord.root, keyPc)
-  const bassPart = chord.bass !== chord.root ? `/${spellRoot(chord.bass, keyPc)}` : ''
+  const rootName = chord.spelled?.root ?? spellRoot(chord.root, keyPc)
+  const bassPart = chord.bass !== chord.root ? `/${chord.spelled?.bass ?? spellRoot(chord.bass, keyPc)}` : ''
   return `${rootName}${chord.suffix}${bassPart}`
 }
 

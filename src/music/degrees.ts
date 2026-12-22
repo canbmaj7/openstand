@@ -73,9 +73,10 @@ export function formatChordRoot(
   keyPc: number,
   minor: boolean,
   chordNames: ChordNames,
+  spelled?: string,
 ): RootParts {
   if (chordNames === 'letters') {
-    const name = spellRoot(pc, keyPc)
+    const name = spelled ?? spellRoot(pc, keyPc)
     const accidental = name[1] === 'b' || name[1] === '#' ? name[1] : ''
     return { root: name[0] ?? '', accidental, accidentalBefore: false }
   }

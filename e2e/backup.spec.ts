@@ -14,6 +14,7 @@ test('backs up library and restores tunes and setlists into a clean browser cont
   // Create a custom tune
   await page.getByRole('button', { name: 'New', exact: true }).click()
   await page.getByRole('textbox', { name: 'Title' }).fill('Backup Waltz')
+  await page.getByRole('button', { name: 'Write the chords' }).click()
   await page.getByRole('button', { name: 'Save to My tunes' }).click()
   await expect(page.locator('[aria-label="Backup Waltz chord chart"]')).toBeVisible()
 

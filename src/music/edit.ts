@@ -285,6 +285,13 @@ export function pasteBars(chart: Chart, at: number, bars: ChartBar[]): Chart {
   return { ...chart, bars: nextBars }
 }
 
+/** Put `bars` in before the bar at `at`; everything after moves on. */
+export function insertBars(chart: Chart, at: number, bars: ChartBar[]): Chart {
+  if (!bars.length) return chart
+  const added = bars.map((bar) => tidy({ ...cloneBar(bar), barline: bar.barline === 'final' ? undefined : bar.barline }))
+  return { ...chart, bars: [...chart.bars.slice(0, at), ...added, ...chart.bars.slice(at)] }
+}
+
 /** Empty bars in `[from, to]`, keeping bar count, layout row starts, and the closing final barline. */
 export function clearBars(chart: Chart, from: number, to: number): Chart {
   const range = normalizeRange(chart.bars.length, from, to)

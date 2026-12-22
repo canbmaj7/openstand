@@ -8,9 +8,10 @@ const ROOT_RE = /^([A-Ga-g])([b#♭♯]?)(.*)$/
 
 // Quality spellings, tried in order at the start of the suffix
 const QUALITY: [RegExp, string][] = [
-  [/^(ø7?|m7b5|-7b5|min7b5|mi7b5)/, 'h7'],
+  [/^(m7b5|-7b5|min7b5|mi7b5)/, 'h7'],
+  [/^[hø]/, 'h'],
   [/^(mmaj|m\(maj\)|-maj|-Δ|minmaj|-\^)/i, '-^'],
-  [/^(dim\(?maj7?\)?|dimΔ|°Δ|o\^|°\^)/i, 'o^'],
+  [/^(dim\(?maj7?\)?|omaj7?|dimΔ|°Δ|o\^|°\^)/i, 'o^'],
   [/^(aug\(?maj7?\)?|augΔ|\+maj7?|\+Δ|\+\^)/i, '+^'],
   [/^(maj|Maj|MA|M(?=7|9|13|$)|Δ|\^)/, '^'],
   [/^(min|mi|m|-)/, '-'],
@@ -37,9 +38,9 @@ export function toChartSymbol(input: string): string | null {
   }
   // h7 already carries its seventh; a bare Δ means major seventh
   if (quality === 'h7') rest = rest.replace(/^7/, '')
-  if (['^', '-^', 'o^', '+^'].includes(quality) && rest === '') rest = '7'
+  if (['^', '-^', 'o^', '+^'].includes(quality) && rest === '' && !m[3].endsWith('^')) rest = '7'
   rest = rest.replace(/sus4/g, 'sus').replace(/^add2$/, 'add9')
-  if (!/^(\d|b|#|sus|add|alt)*$/.test(rest)) return null
+  if (!/^(\d|b|#|\+|sus|add|alt)*$/.test(rest)) return null
 
   let bass = ''
   if (bassRaw !== undefined) {
@@ -53,15 +54,19 @@ export function toChartSymbol(input: string): string | null {
 
 export type BarInput = { ok: true; chords: BarChord[] } | { ok: false; error: string }
 
-// A bar typed as text: "D-7 G7", "C^7", "NC", "Eb:3 D7:1" (beats after a colon), "" (hold the chord)
+// A bar typed as text: "D-7 G7", "C^7", "NC", "Eb:3 D7:1" (beats after a colon), "Eb / / D7" (a slash holds
+// the chord for another beat), "~G7" (a small, passing chord), "" (hold the chord)
 export function parseBarInput(text: string, time: TimeSignature): BarInput {
   const tokens = text.trim().split(/[\s,|]+/).filter(Boolean)
-  if (tokens.length === 0) return { ok: true, chords: [] }
+  if (tokens.every((token) => token === '/')) return { ok: true, chords: [] }
+  if (tokens.includes('/')) return parseSlashes(tokens, time)
   const barBeats = beatsPerBar(time)
-  const entries: { symbol: string | null; alt?: string }[] = []
+  const entries: Omit<BarChord, 'beats'>[] = []
   const given: (number | null)[] = []
   for (const token of tokens) {
-    const [name, beatsRaw] = token.split(':')
+    const [written, beatsRaw] = token.split(':')
+    const small = written.startsWith('~')
+    const name = small ? written.slice(1) : written
     let symbol: string | null
     let alt: string | undefined
     if (/^(n\.?c\.?|nc)$/i.test(name)) symbol = null
@@ -84,10 +89,10 @@ export function parseBarInput(text: string, time: TimeSignature): BarInput {
     }
     const beats = beatsRaw === undefined ? null : Number(beatsRaw)
     if (beats !== null && !(beats > 0)) return { ok: false, error: `"${token}": beats must be a number` }
-    entries.push(alt !== undefined ? { symbol, alt } : { symbol })
+    entries.push({ symbol, ...(alt !== undefined ? { alt } : {}), ...(small && symbol !== null ? { small: true as const } : {}) })
     given.push(beats)
   }
-  if (entries.length > barBeats * 2) return { ok: false, error: `Too many chords for one bar` }
+  if (entries.length > barBeats * 4) return { ok: false, error: `Too many chords for one bar` }
 
   let beats: number[]
   if (given.every((b) => b === null)) beats = evenSplit(entries.length, time)
@@ -98,21 +103,36 @@ export function parseBarInput(text: string, time: TimeSignature): BarInput {
     const share = open ? (barBeats - fixed) / open : 0
     beats = given.map((b) => b ?? share)
     const total = beats.reduce((a, b) => a + b, 0)
-    if (beats.some((b) => b <= 0) || Math.abs(total - barBeats) > 1e-6)
+    if (beats.some((b) => b <= 0) || Math.abs(total - barBeats) > 0.01)
       return { ok: false, error: `Beats add up to ${total}, the bar has ${barBeats}` }
   }
   return {
     ok: true,
-    chords: entries.map(({ symbol, alt }, i) => (alt !== undefined ? { symbol, alt, beats: beats[i] } : { symbol, beats: beats[i] })),
+    chords: entries.map((entry, i) => ({ ...entry, beats: beats[i] })),
   }
 }
 
-/** Keeps `small: true` on edited chords whose symbol at the same index matches the previous bar. */
-export function preserveSmall(next: BarChord[], previous: readonly BarChord[]): BarChord[] {
-  return next.map((c, i) =>
-    c.symbol !== null && previous[i]?.small && previous[i]?.symbol === c.symbol ? { ...c, small: true } : c,
+// Each chord and each slash is one beat, or an even part of the bar where the count is another
+function parseSlashes(tokens: string[], time: TimeSignature): BarInput {
+  if (tokens[0] === '/') return { ok: false, error: 'Write the chord before the slash' }
+  if (tokens.some((token) => token.includes(':'))) return { ok: false, error: 'Use slashes or beats after a colon, not both' }
+  const slots: number[] = []
+  for (const token of tokens) {
+    if (token === '/') slots[slots.length - 1]++
+    else slots.push(1)
+  }
+  const beat = beatsPerBar(time) / tokens.length
+  return parseBarInput(
+    tokens
+      .filter((token) => token !== '/')
+      .map((token, i) => `${token}:${slots[i] * beat}`)
+      .join(' '),
+    time,
   )
 }
+
+// A chord as a player would type it: Cmaj7 and Bø7 rather than C^7 and Bh7
+const typed = (symbol: string) => symbol.replace(/\^(?=\d)/, 'maj').replace(/^([A-G][b#]?)h/, '$1ø')
 
 // The text shown for a bar; lengths are written only when they differ from an even split
 export function barToInput(chords: BarChord[], time: TimeSignature): string {
@@ -120,8 +140,8 @@ export function barToInput(chords: BarChord[], time: TimeSignature): string {
   const uneven = chords.some((c, i) => Math.abs(c.beats - even[i]) > 1e-6)
   return chords
     .map((c) => {
-      const base = c.symbol === null ? 'NC' : c.alt ? `${c.symbol}(${c.alt})` : c.symbol
-      return base + (uneven ? `:${c.beats}` : '')
+      const base = c.symbol === null ? 'NC' : (c.small ? '~' : '') + (c.alt ? `${typed(c.symbol)}(${typed(c.alt)})` : typed(c.symbol))
+      return base + (uneven ? `:${Math.round(c.beats * 1000) / 1000}` : '')
     })
     .join(' ')
 }

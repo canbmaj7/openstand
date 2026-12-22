@@ -19,6 +19,7 @@ test('recently opened tunes are listed, the latest first', async ({ page }) => {
 test('a deleted tune waits in the trash and can be put back', async ({ page }) => {
   await page.getByRole('button', { name: 'New', exact: true }).click()
   await page.getByLabel('Title', { exact: true }).fill('Throwaway')
+  await page.getByRole('button', { name: 'Write the chords' }).click()
   await page.getByRole('button', { name: /^Save/ }).first().click()
   await menu(page, 'My tunes').first().click()
   await expect(page.locator('.tune .tune-title')).toHaveText(['Throwaway'])
