@@ -109,7 +109,7 @@ import { useFullscreen } from './ui/useFullscreen'
 import { useWideLayout } from './ui/useWideLayout'
 import { getScrollTarget, pageTurn, readScrollMetrics, scrollForNewTune } from './ui/pageTurn'
 
-import { firstChord, playingChord, positionAt, type Position } from './ui/playbackPosition'
+import { firstChord, playingChord, positionAt, type Position, sameMoment } from './ui/playbackPosition'
 
 interface ArrangeOptions {
   styleId: string
@@ -829,10 +829,11 @@ export default function App() {
       const timeline = timelineRef.current
       if (player && timeline) {
         const pos = positionAt(timeline, (player.heardPosition * BASE_BPM) / 60)
-        setPosition(pos)
+        // Drawing the app sixty times a second would keep a phone busy for nothing
+        setPosition((before) => (sameMoment(before, pos) ? before : pos))
         const posChorus = pos ? (endlessRef.current ? pos.chorus : Math.min(pos.chorus, chorusesRef.current - 1)) : 0
         const posHidden = Boolean(pos && pos.measure >= 0 && isBarHidden(barsToHideRef.current, pos.measure, hiddenFraction(hideChordsRef.current, posChorus)))
-        if (!posHidden) setHelperPosition(pos)
+        if (!posHidden) setHelperPosition((before) => (sameMoment(before, pos) ? before : pos))
       }
       frame = requestAnimationFrame(tick)
     }
@@ -1685,6 +1686,7 @@ export default function App() {
                   : undefined
               }
               beatInBar={position?.beatInBar ?? 0}
+              bpm={liveBpm}
               barBeats={position?.barBeats ?? 4}
               range={picking && picking !== 'first' ? [picking.from, picking.from] : draft ? null : (dragged ?? markedLoop ?? practice.loop)}
               selectedBar={draft ? editor.editBar : null}

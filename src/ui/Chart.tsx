@@ -9,6 +9,8 @@ import { groupsAt, timeAt } from '../music/edit'
 import { hasMelody, keySignatureOf, shownMelody, staffHeight, staffLead, staffRange } from '../music/melody'
 import type { StyleDefinition } from '../styles/types'
 import { BarChord } from './ChordSymbol'
+import { Highlight } from './Highlight'
+import { FOLLOW_STEPS } from './playbackPosition'
 import { ChartLookContext } from './chartLook'
 import { MelodyStaff } from './MelodyStaff'
 import './melody.css'
@@ -23,6 +25,7 @@ interface ChartProps {
   activeMeasure: number | null
   activeSubstitution?: (measure: number, chordIndex: number) => boolean
   beatInBar: number
+  bpm?: number // how fast the highlighter goes on by itself until the next step
   barBeats: number
   range?: [number, number] | null // looped bars
   selectedBar?: number | null // the bar being edited
@@ -111,7 +114,8 @@ interface BarProps {
   minor: boolean
   active: boolean
   activeSubstitution?: (measure: number, chordIndex: number) => boolean
-  progress: number
+  progress: number // where the highlighter gets to by the end of this step
+  stepTime: number // seconds
   showTime: TimeSignature | null
   showGroups?: number[]
   inRange: boolean
@@ -138,6 +142,7 @@ function Bar({
   active,
   activeSubstitution,
   progress,
+  stepTime,
   showTime,
   showGroups,
   inRange,
@@ -157,7 +162,7 @@ function Bar({
 }: BarProps) {
   const t = useT()
   const { bar, chords, column, closesRow, index } = placed
-  const { playMark, repeatSign, sections } = useContext(ChartLookContext)
+  const { playMark, repeatSign, sections, diagrams } = useContext(ChartLookContext)
   const classes = ['bar']
   if (bar.spacer) classes.push('bar-spacer')
   // The previous bar already drew a special closing barline on this edge
@@ -177,6 +182,7 @@ function Bar({
   if (onClick && !bar.spacer) classes.push('bar-clickable')
   const lyrics = showLyrics && !bar.spacer ? bar.lyrics?.trim() : undefined
   if (lyrics) classes.push('bar-has-lyrics')
+  if (diagrams !== 'off') classes.push('bar-with-diagrams')
   const interactive = onClick && !bar.spacer
   const reveal = !interactive && hidden && onReveal ? () => onReveal(index) : undefined
   // The bar is one button, so its name has to say the chords inside it too
@@ -249,7 +255,7 @@ function Bar({
           <circle cx="22" cy="17" r="2.6" />
         </svg>
       )}
-      {active && playMark && <span className="bar-highlight" style={{ transform: `scaleX(${progress})` }} />}
+      {active && playMark && <Highlight progress={progress} stepTime={stepTime} />}
       {chords.map(({ chord, altChord, symbol, small }, j) => (
         <BarChord
           key={j}
@@ -296,7 +302,7 @@ function findScrollContainer(el: HTMLElement): HTMLElement | null {
 
 export function Chart(props: ChartProps) {
   const t = useT()
-  const { chart, style, transpose, activeMeasure, activeSubstitution, beatInBar, barBeats, range, selectedBar, selectedRange, plain, chordNames = 'letters', scale = 100, fitScale, sheetRef, startAt, hiddenBars, onReveal, showLyrics = true, showMelody = true, roomy = false, onBarClick, onChordClick, header } = props
+  const { chart, style, transpose, activeMeasure, activeSubstitution, beatInBar, bpm = 120, barBeats, range, selectedBar, selectedRange, plain, chordNames = 'letters', scale = 100, fitScale, sheetRef, startAt, hiddenBars, onReveal, showLyrics = true, showMelody = true, roomy = false, onBarClick, onChordClick, header } = props
   const { symbols } = useContext(ChartLookContext)
   const keyPc = (chart.key + transpose + 12) % 12
   const minor = Boolean(chart.minor)
@@ -415,7 +421,8 @@ export function Chart(props: ChartProps) {
                   active={activeMeasure === placed.index}
                   activeSubstitution={activeSubstitution}
                   barRef={activeMeasure === placed.index ? (el) => { activeBarRef.current = el } : undefined}
-                  progress={Math.min(1, beatInBar / barBeats)}
+                  progress={Math.min(1, (Math.floor(beatInBar * FOLLOW_STEPS + 1e-6) + 1) / FOLLOW_STEPS / barBeats)}
+                  stepTime={60 / bpm / FOLLOW_STEPS}
                   showTime={showTime}
                   showGroups={showTime ? groupsAt(chart, placed.index) : undefined}
                   inRange={!!range && placed.index >= Math.min(...range) && placed.index <= Math.max(...range)}
