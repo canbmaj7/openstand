@@ -383,3 +383,35 @@
   color: var(--muted);
   font-size: 12.5px;
 }
+
+.chords-window-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: -8px -4px 6px 0;
+  padding-left: 4px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.chords-window-bar:active {
+  cursor: grabbing;
+}
+
+.chords-window-close {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--ink-2);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.chords-window-close:hover {
+  background: var(--control);
+  color: var(--ink);
+}

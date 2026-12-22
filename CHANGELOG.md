@@ -6,6 +6,7 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 ## Unreleased
 
 #### Added
+- The chords window can stay open while the band plays, and be dragged out of the way.
 - **Chord diagrams in the chart**: guitar, ukulele or piano, under every chord, on screen and in print (Settings).
 - Look up any chord in Chords, whether it is in the tune or not. The tempo goes up to 360.
 - **A second harmony instrument** where the music has one: an organ in reggae, rock, shuffle, slow blues and gospel, a guitar in soul, funk, ska and pop, strings in disco, a piano in country. It has its own volume in the mixer.

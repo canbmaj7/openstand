@@ -541,6 +541,7 @@ export const en = {
   'chords.search': 'Look up any chord: Cmaj7, F#m7b5',
   'chords.searchAria': 'Look up a chord',
   'chords.searchUnknown': 'Not a chord OpenStand knows',
+  'chords.keepOpen': 'Keep open',
   'topbar.favorite': 'Favorite',
   'library.favorites': 'Favorites',
   'library.noFavorites': 'No favorites yet. Open a tune and tap the star.',
