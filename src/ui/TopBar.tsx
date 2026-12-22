@@ -82,6 +82,12 @@ export function TopBar({
             aria-label={t('library.searchAria')}
             value={searchQuery}
             onChange={(e) => onSearchQuery(e.target.value)}
+            onKeyDown={(e) => {
+              const first = e.key === 'ArrowDown' ? document.querySelector<HTMLElement>('.library-list .tune') : null
+              if (!first) return
+              e.preventDefault()
+              first.focus()
+            }}
           />
         </label>
       )}

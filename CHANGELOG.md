@@ -6,6 +6,10 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 ## Unreleased
 
 #### Added
+- **Build up the solos**: the band plays the first chorus lighter, grows through the solos and comes back down for the last one.
+- Tap a bar whose chords are hidden to look at them; the next chorus hides them again.
+- Install OpenStand from Settings. The metronome can be a rim, a hi-hat, claves or a cowbell.
+- The down arrow goes from the search to the tunes it found, and E edits the tune.
 - **Breaks**: over a bar marked "Break" the band plays the first beat and stops, and comes back in on the next bar.
 - Setlists can be duplicated and sorted by title, composer, style or key; the editor suggests words to write over a bar.
 - **Pad**: strings, a synth, a choir or an organ holds the chords under the band, with a fader of its own.

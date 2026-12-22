@@ -6,6 +6,7 @@ export interface PracticeShortcuts {
   choruses: (delta: -1 | 1) => void
   search: () => void
   help: () => void
+  edit: () => void
   tempo: (delta: number) => void
   tapTempo: () => void
   transpose: (delta: number) => void
@@ -34,6 +35,7 @@ export interface ShortcutInfo {
 
 export const PRACTICE_SHORTCUTS: ShortcutInfo[] = [
   { keys: 'Space', label: 'shortcut.playStop' },
+  { keys: 'E', label: 'shortcut.edit' },
   { keys: 'P', label: 'shortcut.pause' },
   { keys: '/', label: 'shortcut.search' },
   { keys: '[ / ]', label: 'shortcut.choruses' },
@@ -150,6 +152,10 @@ export function handlePracticeShortcut(
     case 'KeyR':
       event.preventDefault()
       if (!event.repeat) actions.markLoop()
+      return
+    case 'KeyE':
+      event.preventDefault()
+      if (!event.repeat) actions.edit()
       return
     case 'KeyP':
       event.preventDefault()

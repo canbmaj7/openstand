@@ -58,6 +58,7 @@ import { ImportDialog, type ImportResult } from './ui/ImportDialog'
 import type { ClickBeats } from './engine/click'
 import { loadCountInSound, saveCountInSound } from './audio/countInSound'
 import { ChartLookContext, DEFAULT_LOOK, loadLook, saveLook } from './ui/chartLook'
+import { loadClickSound, saveClickSound } from './audio/clickSound'
 import { loadClickBeats, saveClickBeats } from './audio/clickBeats'
 import { Library, type LibraryTab } from './ui/Library'
 import { PlayPanel, type PlayPanelProps } from './ui/PlayPanel'
@@ -292,6 +293,8 @@ export default function App() {
   const [look, setLook] = useState(loadLook)
   const [countInSound, setCountInSound] = useState(loadCountInSound)
   const countInSoundRef = useRef(countInSound)
+  const [clickSound, setClickSound] = useState(loadClickSound)
+  const clickSoundRef = useRef(clickSound)
   const [showLyrics, setShowLyrics] = useState(loadShowLyrics)
   const [showMelody, setShowMelody] = useState(loadShowMelody)
   const [lang, setLangState] = useState<Lang>(loadLang)
@@ -360,7 +363,11 @@ export default function App() {
     deps: [chart, viewTranspose, chartScale, chordNames, chordFont, showLyrics, showMelody, style.name, lang],
   })
   const exportRamp = practice.ramp > 0 ? { bpm: practice.ramp, every: practice.rampEvery, ...(practice.rampBack ? { back: true } : {}) } : undefined
-  const hiddenBars = !draft && playing && hideChords !== 'off' ? (i: number) => isBarHidden(i, hiddenFraction(hideChords, chorus)) : undefined
+  // A tap looks at a hidden bar; the next chorus hides it again
+  const lookedAt = `${tune.id}:${chorus}`
+  const [looked, setLooked] = useState<{ at: string; bars: number[] }>({ at: '', bars: [] })
+  const seen = looked.at === lookedAt ? looked.bars : []
+  const hiddenBars = !draft && playing && hideChords !== 'off' ? (i: number) => !seen.includes(i) && isBarHidden(i, hiddenFraction(hideChords, chorus)) : undefined
   const shownChord = selectedChord
     ? transposeChord(selectedChord, viewTranspose)
     : (playing && helperPosition?.slotChord ? transposeChord(helperPosition.slotChord, viewOffset(instrument)) : null) ??
@@ -546,7 +553,7 @@ export default function App() {
       last ?? roundsFor(chartToUse, opts.practice, opts.choruses),
       practiceOptions(opts.practice, substitutionSeedRef.current, opts.barLength),
       undefined,
-      { click: true, clickBeats: clickBeatsRef.current, countInSound: countInSoundRef.current },
+      { click: true, clickBeats: clickBeatsRef.current, clickSound: clickSoundRef.current, countInSound: countInSoundRef.current },
     )
     timelineRef.current = timeline
     setTimelineBarCount(timeline.bars.length)
@@ -710,6 +717,7 @@ export default function App() {
       window.setTimeout(() => document.querySelector<HTMLInputElement>('.topbar-search input, .library input[type="search"]')?.focus(), 0)
     },
     help: () => setSettingsOpen('shortcuts'),
+    edit: () => startEditing(tune),
     tempo: (delta) => changeBpm(bpmRef.current + delta),
     tapTempo,
     transpose: (delta) => changeArrangement({ transpose: offsetToKey(chart.key, (keyPc + delta + 12) % 12) }),
@@ -1369,6 +1377,9 @@ export default function App() {
     countInSoundRef.current = 'sidestick'
     setCountInSound('sidestick')
     saveCountInSound('sidestick')
+    clickSoundRef.current = 'metronome'
+    setClickSound('metronome')
+    saveClickSound('metronome')
     setTheme(DEFAULT_THEME)
     setAccent(DEFAULT_ACCENT)
     setChartScale(DEFAULT_CHART_SCALE)
@@ -1666,6 +1677,7 @@ export default function App() {
               sheetRef={sheetRef}
               startAt={!playing ? selectedChordAt : null}
               hiddenBars={hiddenBars}
+              onReveal={(i) => setLooked({ at: lookedAt, bars: [...seen, i] })}
               showLyrics={draft ? true : showLyrics}
               showMelody={showMelody}
               roomy={!wide}
@@ -1921,6 +1933,13 @@ export default function App() {
             clickBeatsRef.current = beats
             setClickBeats(beats)
             saveClickBeats(beats)
+            changeArrangement({})
+          }}
+          clickSound={clickSound}
+          onClickSound={(sound) => {
+            clickSoundRef.current = sound
+            setClickSound(sound)
+            saveClickSound(sound)
             changeArrangement({})
           }}
           clickMuted={muted.click}

@@ -4,17 +4,18 @@ import { compoundStyle } from '../styles/compound'
 import { inTwo } from '../styles/inTwo'
 import type { StyleDefinition } from '../styles/types'
 import { breakSpans, pedalWithBreaks, withBreaks } from './breaks'
+import { chorusLevel, withBuild } from './build'
 import { generateBass } from './bass'
 import { generateMelody, MELODY_CHANNEL, MELODY_PROGRAM } from './melody'
-import { CLICK_CHANNEL, generateClicks, type ClickBeats } from './click'
+import { CLICK_CHANNEL, generateClicks, type ClickBeats, type ClickSound } from './click'
 import { generateComp, pedalChanges } from './comp'
 import { DRUM_CHANNEL, generateDrums } from './drums'
-import { toTicks } from './events'
+import { toTicks, type NoteEvent } from './events'
 import { timeAt } from '../music/edit'
 import { writeMidi, type ConductorEvent, type TempoChange, type TrackSpec } from './midiWriter'
 import { generatePad, PAD_CHANNEL, PADS } from './pad'
 import { rampStep } from './ramp'
-import { buildTimeline, type PracticeOptions, type Timeline } from './timeline'
+import { buildTimeline, type Bar, type PracticeOptions, type Timeline } from './timeline'
 import { bandSlots, joinHeldChords, soloStarts } from './trade'
 
 // Channel layout, shared with the mixer
@@ -37,6 +38,7 @@ export interface RampOptions {
 export interface ArrangeOptions {
   click?: boolean // add the metronome track (channel 3); off by default so plain MIDI exports keep three parts
   clickBeats?: ClickBeats // which beats it marks (default: all)
+  clickSound?: ClickSound
   ramp?: RampOptions
   countInSound?: DrumName // default: the cross-stick
 }
@@ -99,8 +101,8 @@ function contrastBars(chart: Chart, style: StyleDefinition): Set<number> {
   return out
 }
 
-// The written bar a note belongs to; notes come a hair early or late
-function barFinder({ bars }: Timeline): (tick: number) => number {
+// The bar a note belongs to; notes come a hair early or late
+function barFinder({ bars }: Timeline): (tick: number) => Bar | undefined {
   const starts = bars.map((b) => toTicks(b.start) - 24)
   return (tick) => {
     let lo = 0
@@ -110,7 +112,7 @@ function barFinder({ bars }: Timeline): (tick: number) => number {
       if (starts[mid] <= tick) lo = mid
       else hi = mid - 1
     }
-    return bars[lo]?.measure ?? -1
+    return bars[lo]
   }
 }
 
@@ -153,7 +155,7 @@ export function arrange(
   const bass = feels
     .flatMap((f) => {
       const line = generateBass(slots, f.bass, f.swing, f.compound.bass, f.family, f.firstChorus?.bass)
-      return feels.length === 1 ? line : line.filter((e) => f.own(barAt(e.tick)))
+      return feels.length === 1 ? line : line.filter((e) => f.own(barAt(e.tick)?.measure ?? -1))
     })
     .sort((a, b) => a.tick - b.tick)
   const drums = feels
@@ -162,6 +164,9 @@ export function arrange(
     )
     .sort((a, b) => a.tick - b.tick)
   const breaks = breakSpans(chart, timeline)
+  // The ending bar belongs to the last chorus; the intro is as quiet as the head it leads to
+  const shaped = (events: NoteEvent[]) =>
+    practice.build ? withBuild(events, (tick) => chorusLevel(barAt(tick)?.chorus ?? 0, choruses, practice.build === 'endless')) : events
   const compUsesPedal = (slot: (typeof timeline.slots)[number]) =>
     slot.chorus === 0 && firstChorus?.comp ? !!firstChorus.comp.pedal : !!style.comp.pedal
   const tracks: TrackSpec[] = [
@@ -171,7 +176,7 @@ export function arrange(
       program: style.bass.program,
       pan: 60,
       reverb: PART_REVERB.bass,
-      events: withBreaks(bass, breaks),
+      events: shaped(withBreaks(bass, breaks)),
     },
     {
       name: 'Comp',
@@ -179,7 +184,7 @@ export function arrange(
       program: style.comp.program,
       pan: 74,
       reverb: PART_REVERB.comp,
-      events: withBreaks(comp, breaks),
+      events: shaped(withBreaks(comp, breaks)),
       pedal:
         style.comp.pedal || firstChorus?.comp?.pedal
           ? pedalWithBreaks([
@@ -195,7 +200,7 @@ export function arrange(
       program: style.drums.kit,
       pan: 64,
       reverb: PART_REVERB.drums,
-      events: withBreaks(drums, breaks),
+      events: shaped(withBreaks(drums, breaks)),
     },
   ]
   const melody = generateMelody(chart, timeline, (measure) => (inContrast.has(measure) ? style.contrast!.swing : swing), transpose, choruses, practice)
@@ -213,7 +218,7 @@ export function arrange(
       pan: 64,
       reverb: PART_REVERB.click,
       drums: true,
-      events: generateClicks(timeline, options.clickBeats),
+      events: generateClicks(timeline, options.clickBeats, options.clickSound),
     })
   }
   const midi = writeMidi(bpm, tracks, buildTempoChanges(timeline, bpm, options.ramp), buildConductor(chart, timeline))
