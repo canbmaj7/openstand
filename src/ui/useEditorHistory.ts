@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Chart, ChartBar } from '../music/chart'
-import { clearBars, copyBars, pasteBars, timeAt } from '../music/edit'
+import { clearBars, copyBars, insertBars, pasteBars, timeAt } from '../music/edit'
 import { canRedo, canUndo, createHistory, push, redo as redoHistory, undo as undoHistory, type History } from '../music/history'
 import { barToInput } from '../music/notation'
 import type { Tune } from '../music/songs'
@@ -132,6 +132,15 @@ export function useEditorHistory() {
     commit(pasteBars(chart, selectionRange[0], clipboard))
   }, [chart, selectionRange, clipboard, commit])
 
+  const insertCopied = useCallback(() => {
+    if (!chart || !selectionRange || !clipboard.length) return
+    commit(insertBars(chart, selectionRange[0], clipboard))
+  }, [chart, selectionRange, clipboard, commit])
+
+  const selectAll = useCallback(() => {
+    setSelection((prev) => ({ anchor: 0, focus: Math.max(0, barCount - 1), focusInput: false, focusTick: prev.focusTick }))
+  }, [barCount])
+
   const registerUncommittedCheck = useCallback((fn: () => boolean) => {
     hasUncommittedRef.current = fn
   }, [])
@@ -143,6 +152,7 @@ export function useEditorHistory() {
     cut: cutSelected,
     clear: clearSelected,
     extendSelection,
+    selectAll,
     hasUncommittedInput: () => hasUncommittedRef.current(),
   })
   useEffect(() => {
@@ -153,6 +163,7 @@ export function useEditorHistory() {
       cut: cutSelected,
       clear: clearSelected,
       extendSelection,
+      selectAll,
       hasUncommittedInput: () => hasUncommittedRef.current(),
     }
   })
@@ -187,6 +198,7 @@ export function useEditorHistory() {
     copySelected,
     cutSelected,
     pasteAtSelection,
+    insertCopied,
     clearSelected,
     registerUncommittedCheck,
   }

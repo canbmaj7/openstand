@@ -50,6 +50,7 @@ import { downloadBackup } from './ui/download'
 import { useAudioExport } from './ui/useAudioExport'
 import { ShareMenu } from './ui/ShareMenu'
 import { Editor, EditorHeader } from './ui/Editor'
+import { NewTuneDialog } from './ui/NewTuneDialog'
 import { useEditorHistory } from './ui/useEditorHistory'
 import { FullscreenBar } from './ui/FullscreenBar'
 import { ImportDialog, type ImportResult } from './ui/ImportDialog'
@@ -145,6 +146,7 @@ export default function App() {
   const previewingRef = useRef(false)
   const auditionSeqRef = useRef(0)
   const cancelAutoPlayRef = useRef<() => void>(() => {})
+  const editingRef = useRef(false)
   const onTrackEndedRef = useRef<() => void>(() => {})
   const startNextRef = useRef<() => void>(() => {})
 
@@ -285,6 +287,7 @@ export default function App() {
   const [theme, setTheme] = useState<ThemeMode>(loadTheme)
   const [accent, setAccent] = useState<AccentColor>(loadAccent)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [newTuneOpen, setNewTuneOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [libraryTab, setLibraryTab] = useState<LibraryTab>('tunes')
   const [phoneSheet, setPhoneSheet] = useState<PhoneSheetTab | null>(null)
@@ -322,9 +325,9 @@ export default function App() {
   const shownTranspose = playing ? chorusKeyOffset(practice, chorus, transpose) : transpose
   const viewTranspose = shownTranspose + viewOffset(instrument)
   const shownKeyPc = (chart.key + viewTranspose + 12) % 12
-  const liveBpm = chorusBpm(bpm, practice.ramp, practice.rampEvery, playing ? chorus : 0, practice.rampBack ? choruses : undefined)
+  const liveBpm = draftChart ? draftChart.bpm : chorusBpm(bpm, practice.ramp, practice.rampEvery, playing ? chorus : 0, practice.rampBack ? choruses : undefined)
   const { log: practiceLog, reload: reloadPracticeLog } = usePracticeLog({
-    playing,
+    playing: playing && !draft,
     tuneId: tune.id,
     bpm: liveBpm,
     key: (chart.key + shownTranspose + 120) % 12,
@@ -371,7 +374,7 @@ export default function App() {
           setPlaying(false)
           setPosition(null)
           setHelperPosition(null)
-          if (!userStoppedRef.current) onTrackEndedRef.current()
+          if (!userStoppedRef.current && !editingRef.current) onTrackEndedRef.current()
         }
         await player.init((progress) => active && setReadiness({ kind: 'loading', progress }))
         if (!active) return
@@ -506,7 +509,7 @@ export default function App() {
     playerRef.current?.setRate(liveBpm / BASE_BPM)
   }, [liveBpm])
 
-  const start = async (opts: ArrangeOptions, fromSeconds = 0, chartToUse = chart, fromStartPoint = false) => {
+  const start = async (opts: ArrangeOptions, fromSeconds = 0, chartToUse = chart, startAt: string | null = null) => {
     const player = playerRef.current
     if (!player) return
     auditionSeqRef.current += 1
@@ -530,8 +533,8 @@ export default function App() {
     setTimelineBarCount(timeline.bars.length)
 
     let offsetSeconds = fromSeconds
-    if (fromStartPoint && !opts.practice.loop && selectedChordAt) {
-      const [barStr, chordStr] = selectedChordAt.split(':')
+    if (startAt && !opts.practice.loop) {
+      const [barStr, chordStr] = startAt.split(':')
       const startBeat = startBeatFor(timeline, Number(barStr), Number(chordStr), chartToUse)
       // When starting from a selected chord, count-in is skipped and playback begins directly at the chord.
       offsetSeconds = (startBeat * 60) / BASE_BPM
@@ -647,7 +650,7 @@ export default function App() {
       return
     }
     substitutionSeedRef.current = newSubstitutionSeed()
-    void start({ styleId, transpose, choruses, practice, swing, barLength }, 0, chart, true)
+    void start({ styleId, transpose, choruses, practice, swing, barLength }, 0, chart, selectedChordAt)
   }
   const shortcuts: PracticeShortcuts = {
     toggle: () => {
@@ -703,7 +706,10 @@ export default function App() {
 
   // The registered listener uses the latest arrangement without accumulating handlers.
   const editing = draft !== null
-  const modalOpen = settingsOpen || importOpen
+  useEffect(() => {
+    editingRef.current = editing
+  }, [editing])
+  const modalOpen = settingsOpen || importOpen || newTuneOpen
   const pedal = useMidiPedal((action) => {
     if (editing || modalOpen) return
     if (action === 'toggle') shortcuts.toggle()
@@ -841,7 +847,7 @@ export default function App() {
     }
     startNextRef.current = () => {
       substitutionSeedRef.current = newSubstitutionSeed()
-      void start({ styleId, transpose, choruses, practice, swing, barLength }, 0, chart, false)
+      void start({ styleId, transpose, choruses, practice, swing, barLength })
     }
   })
 
@@ -1145,7 +1151,7 @@ export default function App() {
 
   // ---- Editing ----
 
-  const startEditing = (from: Tune | null) => {
+  const startEditing = (from: Tune | null, initial = emptyChart()) => {
     const start = () => {
       stop()
       setPicking(null)
@@ -1153,17 +1159,41 @@ export default function App() {
       setSelectedChordAt(null)
       setChordsOpen(false)
       setLibraryOpen(false)
-      editor.open(from ? from.chart : emptyChart(), from)
+      editor.open(from ? from.chart : initial, from)
     }
     if (labRef.current) requestCloseLab(start)
     else start()
   }
 
-  const saveDraft = async () => {
+  // The tune as it is being written, once through from the selected bar
+  const listenToDraft = () => {
+    if (playing) return stop()
+    if (!draftChart) return
+    const at = editor.editBar > 0 ? `${editor.editBar}:0` : null
+    void start({ styleId: draftChart.style, transpose: 0, choruses: 1, practice: NO_PRACTICE, swing: undefined, barLength: 'normal' }, 0, draftChart, at)
+  }
+
+  const changeDraft = (next: Parameters<typeof editor.commit>[0]) => {
+    if (playing) stop()
+    editor.commit(next)
+  }
+
+  const unsaved = !!draft && editor.canUndo
+  useEffect(() => {
+    if (!unsaved) return
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault()
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [unsaved])
+
+  const saveDraft = async (asCopy = false) => {
     if (!draft || !draftChart) return
-    const chart = { ...draftChart, title: draftChart.title.trim() || t('editor.untitled') }
+    stop()
+    const title = draftChart.title.trim() || t('editor.untitled')
+    // A copy left with its old title would be hard to tell from the tune it was made from
+    const chart = { ...draftChart, title: asCopy && title === draft.from?.chart.title ? t('editor.copyTitle', { title }) : title }
     let saved: Tune
-    if (draft.from && draft.from.source !== 'example') {
+    if (draft.from && draft.from.source !== 'example' && !asCopy) {
       saved = { ...draft.from, chart, editedAt: Date.now() }
       await saveTune(saved, setNotice)
     } else {
@@ -1462,7 +1492,7 @@ export default function App() {
           styleNames={styleNames}
           onSelect={selectSong}
           onImport={() => setImportOpen(true)}
-          onNew={() => startEditing(null)}
+          onNew={() => setNewTuneOpen(true)}
           disabled={editing}
           query={searchQuery}
           onQueryChange={setSearchQuery}
@@ -1598,7 +1628,7 @@ export default function App() {
       {draft && draftChart ? (
         <Editor
           chart={draftChart}
-          onChange={editor.commit}
+          onChange={changeDraft}
           selected={editor.editBar}
           selectionRange={editor.selectionRange}
           focusInputOnSelect={editor.focusInputOnSelect}
@@ -1611,11 +1641,19 @@ export default function App() {
           onRedo={editor.redo}
           onCopyBars={editor.copySelected}
           onPasteBars={editor.pasteAtSelection}
+          onInsertCopied={editor.insertCopied}
+          playing={playing}
+          canPlay={readiness.kind === 'ready'}
+          onListen={listenToDraft}
+          onSaveCopy={draft.from && draft.from.source !== 'example' ? () => void saveDraft(true) : null}
           onRegisterUncommitted={editor.registerUncommittedCheck}
           saveLabel={draft.from && draft.from.source !== 'example' ? t('editor.save') : t('editor.saveToMyTunes')}
           canDelete={!!draft.from && draft.from.source !== 'example'}
           onSave={() => void saveDraft()}
-          onCancel={editor.close}
+          onCancel={() => {
+            stop()
+            editor.close()
+          }}
           onDelete={() => void deleteDraftTune()}
         />
       ) : (
@@ -1727,6 +1765,18 @@ export default function App() {
         onBackup={() => downloadBackup(tunes, setlists.setlists, myStyles)}
       />
 
+      <NewTuneDialog
+        open={newTuneOpen}
+        onClose={() => setNewTuneOpen(false)}
+        onCreate={(chart) => {
+          setNewTuneOpen(false)
+          startEditing(null, chart)
+        }}
+        onImport={() => {
+          setNewTuneOpen(false)
+          setImportOpen(true)
+        }}
+      />
       {settingsOpen && (
         <SettingsDialog
           player={iPlay}

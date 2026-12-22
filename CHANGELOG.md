@@ -6,6 +6,10 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 ## Unreleased
 
 #### Added
+- **New tune** starts with a short form: title, key, meter, style, tempo, and what to start from: empty bars, A A B A, A B A C, a jazz blues, a minor blues or rhythm changes in your key.
+- Editor > **As text**: write the whole chart as text, such as `[A] Dm7 | G7 | Cmaj7 | % |`. The sheet follows as you type, mistakes are explained, and lyrics and melody stay with their bars.
+- Editor > **Keypad**: chords by tapping. On a touchscreen it takes the place of the keyboard.
+- Editor > **Listen** plays the tune before you save it, from the selected bar. Also new there: **Save as a copy**, **Insert copied** bars, Ctrl+A for all bars, `%` for the bar before, `C / / G7` for held beats and `~G7` for a small chord. Leaving with unsaved changes asks first.
 - **Library menu** down the left side on wide screens: every list is one click away, next to a denser tune list. Click Title, Composer, Style or Key to sort, again to turn the order round. The menu can be hidden, and on smaller screens it opens over the list. Drag a tune onto a setlist to add it.
 - **Recently opened**, **Recently imported**, **Recently edited** and **My tunes** lists, also on phones.
 - **Trash**: deleted tunes and playlists stay for 30 days and can be put back.
@@ -48,6 +52,9 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 - New look on phones and narrow screens (`< 960 px`): compact top bar with an overflow menu (Edit, Share, Add to setlist, Style lab, Full screen, Settings, language), stand playback area with an expandable Tune / Mixer / Practice / Chords sheet, bottom navigation, and a library screen with a now-playing mini bar.
 
 #### Fixed
+- Chords are shown the way they were written: F#o7 in C is no longer shown as Gbo7, and it keeps its function in every key.
+- The editor could not read back half-diminished chords, so bars with one showed an error when selected.
+- Two new tunes with the same title and chords no longer overwrite each other.
 - Printed charts: section letters are no longer cut off at the edge of the page or printed over the bar number, and the chords are larger.
 - Imported tunes marked Dixieland, fiddle tune, old-time, reel, milonga, maxixe, hymn, fusion or with a Turkish makam get a fitting style, and a "Chanson" or "Charleston" is no longer played as Afro-Cuban.
 - The band plays the notes the symbol asks for in `C^7b5`, `C^7#11`, `C^13`, `C-#5`, `C-7#5`, `C-11`, `C+`, `C7b5`, `C11` and `C7susb9`; `7b9` and `7#9` no longer get a natural 13 unless it is written. Pop and rock styles play `Co` as a triad.

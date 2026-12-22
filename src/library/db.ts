@@ -65,7 +65,16 @@ export async function addTunes(
 ): Promise<Tune[]> {
   const now = Date.now()
   const tunes = await Promise.all(
-    charts.map(async (chart, i): Promise<Tune> => ({ id: await chartId(chart), chart, source, playlist, addedAt: now + i })),
+    charts.map(
+      async (chart, i): Promise<Tune> => ({
+        // An import finds itself again by what is in it. Two tunes begun from the same form are two tunes, though.
+        id: source === 'own' ? `own-${now.toString(36)}-${i}-${Math.random().toString(36).slice(2, 10)}` : await chartId(chart),
+        chart,
+        source,
+        playlist,
+        addedAt: now + i,
+      }),
+    ),
   )
   try {
     await db.tunes.bulkPut(tunes)

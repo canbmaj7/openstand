@@ -51,11 +51,11 @@ function chordAriaLabel(
   chordNames: ChordNames,
   includeBass: boolean,
 ): string {
-  const rootParts = formatChordRoot(chord.root, keyPc, minor, chordNames)
+  const rootParts = formatChordRoot(chord.root, keyPc, minor, chordNames, chord.spelled?.root)
   const rootText = rootParts.accidentalBefore
     ? `${rootParts.accidental}${rootParts.root}`
     : `${rootParts.root}${rootParts.accidental}`
-  const bassParts = includeBass && chord.bass !== chord.root ? formatChordRoot(chord.bass, keyPc, minor, chordNames) : null
+  const bassParts = includeBass && chord.bass !== chord.root ? formatChordRoot(chord.bass, keyPc, minor, chordNames, chord.spelled?.bass) : null
   const bassText = bassParts
     ? `/${bassParts.accidentalBefore ? `${bassParts.accidental}${bassParts.root}` : `${bassParts.root}${bassParts.accidental}`}`
     : ''
@@ -89,9 +89,9 @@ function ChordBody({
       </>
     )
   }
-  const rootParts = formatChordRoot(chord.root, keyPc, minor, chordNames)
+  const rootParts = formatChordRoot(chord.root, keyPc, minor, chordNames, chord.spelled?.root)
   const { quality, extensions } = typeset(chord.suffix)
-  const bassParts = chord.bass !== chord.root ? formatChordRoot(chord.bass, keyPc, minor, chordNames) : null
+  const bassParts = chord.bass !== chord.root ? formatChordRoot(chord.bass, keyPc, minor, chordNames, chord.spelled?.bass) : null
   return (
     <>
       {accidentalBefore && rootParts.accidental && (

@@ -1,0 +1,257 @@
+/* ---------- Editor: tools, whole chart as text, chord keypad ---------- */
+
+.editor-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+}
+
+.editor-modes {
+  display: flex;
+  gap: 14px;
+  margin-right: 6px;
+}
+
+.editor-modes button,
+.editor-tool {
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.editor-modes button {
+  border-bottom: 2px solid transparent;
+}
+
+.editor-modes button[aria-pressed='true'] {
+  border-color: var(--ink);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.editor-tool:hover:not(:disabled),
+.editor-modes button:hover,
+.editor-tool[aria-pressed='true'] {
+  color: var(--ink);
+}
+
+.editor-tool[aria-pressed='true'] {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+.editor-tool:disabled {
+  opacity: 0.4;
+}
+
+.editor-text textarea {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1.5px solid var(--ink);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 500 15px/1.65 var(--mono);
+  resize: vertical;
+  white-space: pre;
+}
+
+.editor-text textarea[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.editor-text-note {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.editor-text-note p {
+  margin: 0;
+}
+
+.editor-text-note summary {
+  width: max-content;
+  cursor: pointer;
+}
+
+.editor-text-note dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+  gap: 8px 24px;
+  margin: 10px 0 4px;
+}
+
+.editor-text-note dd {
+  margin: 1px 0 0;
+}
+
+.editor-text-note code {
+  color: var(--ink);
+  font: 500 12.5px var(--mono);
+}
+
+.keypad {
+  display: grid;
+  gap: 6px;
+}
+
+.keypad-roots,
+.keypad-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.keypad-key {
+  min-width: 40px;
+  height: 34px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--control);
+  color: var(--ink);
+  font-size: 13.5px;
+  touch-action: manipulation;
+}
+
+.keypad-key:hover {
+  background: var(--raised);
+}
+
+.keypad-root {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.keypad-next {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.keypad-next:hover {
+  background: var(--ink-2);
+}
+
+@media (pointer: coarse) {
+  .editor {
+    max-height: 58dvh;
+  }
+
+  .keypad-key {
+    height: 42px;
+  }
+
+  .editor-modes button,
+  .editor-tool {
+    min-height: 40px;
+  }
+}
+
+@media (max-width: 600px) {
+  .editor-tools {
+    gap: 2px 12px;
+  }
+
+  .editor-modes {
+    gap: 12px;
+    margin-right: 0;
+  }
+}
+
+/* On a phone the roots share the width, and the rest slides sideways */
+@media (max-width: 600px) {
+  .keypad-roots {
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+
+  .keypad-root {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+  }
+
+  .keypad-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .keypad-row .keypad-key {
+    flex: none;
+  }
+}
+
+/* ---------- New tune ---------- */
+
+.new-tune-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 14px;
+  margin-top: 14px;
+}
+
+.new-tune-fields .text-input,
+.new-tune-fields .select {
+  width: 100%;
+}
+
+.new-tune-wide {
+  grid-column: 1 / -1;
+}
+
+.new-tune-forms {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 14px;
+  margin: 18px 0 4px;
+  padding: 0;
+  border: 0;
+}
+
+.new-tune-forms legend {
+  margin-bottom: 6px;
+  padding: 0;
+}
+
+.new-tune-forms label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+}
+
+.new-tune input[type='radio'] {
+  accent-color: var(--ink);
+}
+
+.new-tune .field-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+}
+
+.new-tune .button {
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .new-tune {
+    padding: 18px 16px;
+  }
+
+  .new-tune .dialog-row {
+    flex-wrap: wrap;
+  }
+
+  .new-tune .library-link {
+    width: 100%;
+    margin-bottom: 6px;
+    text-align: left;
+  }
+}

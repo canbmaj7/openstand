@@ -1,0 +1,77 @@
+import { expect, test } from './fixtures'
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('[aria-label$="chord chart"]').first()).toBeVisible()
+})
+
+test('a new blues comes with chords in the chosen key, plays before it is saved, and can be copied', async ({ page }) => {
+  await page.getByRole('button', { name: 'New', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'New tune' })
+  await dialog.getByLabel('Title').fill('Kitchen Blues')
+  await dialog.getByLabel('Key', { exact: true }).selectOption({ label: 'Bb' })
+  await dialog.getByLabel('Jazz blues').check()
+  await dialog.getByRole('button', { name: 'Write the chords' }).click()
+  await expect(page.locator('.bar[data-measure]')).toHaveCount(12)
+  await expect(page.locator('[data-measure="0"] .sr-only').first()).toHaveText('Bb7')
+
+  const listen = page.getByRole('button', { name: 'Listen' })
+  await expect(listen).toBeEnabled({ timeout: 20_000 })
+  await listen.click()
+  await page.locator('.editor').getByRole('button', { name: 'Stop' }).click()
+  await page.getByRole('button', { name: 'Save to My tunes' }).click()
+  await expect(page.locator('.sheet-title')).toHaveText('Kitchen Blues')
+
+  await page.getByRole('button', { name: 'Edit', exact: true }).click()
+  await page.getByRole('button', { name: 'Save as a copy' }).click()
+  await page.locator('.menu-item', { hasText: 'My tunes' }).first().click()
+  await expect(page.locator('.tune .tune-title')).toHaveText(['Kitchen Blues', 'Kitchen Blues (copy)'])
+})
+
+test('a chart written as text shows on the sheet as it is typed', async ({ page }) => {
+  await page.getByRole('button', { name: 'New', exact: true }).click()
+  await page.getByRole('button', { name: 'Write the chords' }).click()
+  await page.getByRole('button', { name: 'As text' }).click()
+  const text = page.getByLabel('Chart as text')
+  await text.fill('[A] 3/4 Dm7 | G7 | Cmaj7 | % |]')
+  await expect(page.locator('.bar[data-measure]')).toHaveCount(4)
+  await expect(page.locator('[data-measure="3"] .sr-only').first()).toHaveText(/C/)
+
+  // A mistake is explained, and the chart can't be saved with it
+  await text.fill('[A] 3/4 Dm7 | Hm7 |]')
+  await expect(page.getByText("Line 1: Can't read \"Hm7\"")).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Save to My tunes' })).toBeDisabled()
+
+  // A bar clicked on the sheet takes the cursor to its text
+  await text.fill('Dm7 | G7 |\nCmaj7 | A7 |]')
+  await page.locator('[data-measure="2"]').click()
+  expect(await text.evaluate((el: HTMLTextAreaElement) => el.value.slice(0, el.selectionStart))).toMatch(/Cmaj7$/)
+
+  await page.getByRole('button', { name: 'Cancel' }).click()
+  await page.getByRole('button', { name: 'Discard changes?' }).click()
+  await expect(page.locator('.editor')).toHaveCount(0)
+})
+
+test('the keypad types chords bar by bar', async ({ page }) => {
+  await page.getByRole('button', { name: 'New', exact: true }).click()
+  await page.getByRole('button', { name: 'Write the chords' }).click()
+  await page.getByRole('button', { name: 'Keypad', exact: true }).click()
+  const keypad = page.getByRole('group', { name: 'Chord keypad' })
+  const tap = (name: string) => keypad.getByRole('button', { name, exact: true }).click()
+  for (const key of ['E', 'Flat', 'maj7', 'C', '7', 'Next bar']) await tap(key)
+  await tap('Repeat the bar before')
+  await expect(page.getByLabel('Chords in bar 2')).toHaveValue('Ebmaj7 C7')
+  await tap('Erase')
+  await expect(page.getByLabel('Chords in bar 2')).toHaveValue('Ebmaj7 C')
+})
+
+test('two tunes begun from the same form are kept apart', async ({ page }) => {
+  for (let i = 0; i < 2; i++) {
+    await page.getByRole('button', { name: 'New', exact: true }).click()
+    await page.getByRole('button', { name: 'Write the chords' }).click()
+    await page.getByRole('button', { name: 'Save to My tunes' }).click()
+    await expect(page.locator('.editor')).toHaveCount(0)
+  }
+  await page.locator('.menu-item', { hasText: 'My tunes' }).first().click()
+  await expect(page.locator('.tune .tune-title')).toHaveText(['Untitled', 'Untitled'])
+})

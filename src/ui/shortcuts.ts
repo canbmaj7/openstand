@@ -19,6 +19,7 @@ export interface EditorShortcuts {
   cut: () => void
   clear: () => void
   extendSelection: (delta: -1 | 1) => void
+  selectAll?: () => void
   hasUncommittedInput?: () => boolean
 }
 
@@ -72,6 +73,11 @@ function hasSelectedText(target: EventTarget | null): boolean {
   const el = target as HTMLInputElement | null
   if (!el || typeof el.selectionStart !== 'number' || typeof el.selectionEnd !== 'number') return false
   return el.selectionStart !== el.selectionEnd
+}
+
+function wholeTextSelected(target: EventTarget | null): boolean {
+  const el = target as HTMLInputElement | null
+  return !!el && typeof el.selectionStart === 'number' && el.selectionStart === 0 && el.selectionEnd === el.value.length
 }
 
 export function handlePracticeShortcut(
@@ -178,6 +184,14 @@ export function handleEditorShortcut(event: KeyboardEvent, actions: EditorShortc
     event.preventDefault()
     if (isRedo) actions.redo()
     else actions.undo()
+    return true
+  }
+
+  // In the chord box the first Ctrl+A selects its text, the next one every bar
+  if (mod && !event.shiftKey && key === 'a' && actions.selectAll) {
+    if (inText && (!inChordInput || !wholeTextSelected(target))) return false
+    event.preventDefault()
+    actions.selectAll()
     return true
   }
 

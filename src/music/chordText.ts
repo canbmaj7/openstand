@@ -75,13 +75,13 @@ export function plainChordParts(
   chordNames: ChordNames = 'letters',
   minor = false,
 ): ChordParts {
-  const rootParts = formatChordRoot(chord.root, keyPc, minor, chordNames)
+  const rootParts = formatChordRoot(chord.root, keyPc, minor, chordNames, chord.spelled?.root)
   const root = rootParts.root
   const accidental = accidentalPlain(rootParts.accidental)
   const { quality, extensions } = typesetPlain(chord.suffix)
   let bass = ''
   if (chord.bass !== chord.root) {
-    const bassParts = formatChordRoot(chord.bass, keyPc, minor, chordNames)
+    const bassParts = formatChordRoot(chord.bass, keyPc, minor, chordNames, chord.spelled?.bass)
     const bassAcc = accidentalPlain(bassParts.accidental)
     bass = bassParts.accidentalBefore ? `${bassAcc}${bassParts.root}` : `${bassParts.root}${bassAcc}`
   }

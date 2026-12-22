@@ -8,7 +8,7 @@ import { chartToMusic, irealLink } from '../src/formats/irealWrite'
 import { chartToMusicXml } from '../src/formats/musicxml'
 import { chartFromMeasures, type Chart } from '../src/music/chart'
 import { switchMode } from '../src/music/mode'
-import { parseBarInput, preserveSmall } from '../src/music/notation'
+import { barToInput, parseBarInput } from '../src/music/notation'
 import { transposeChart } from '../src/music/transposeChart'
 import { getStyle } from '../src/styles'
 
@@ -108,30 +108,10 @@ describe('iReal Pro small chords (#153)', () => {
     expect(chartToMusic(chart)).toBe('[T44C^7   |A-7   |D-7 G7 |C6   Z')
   })
 
-  test('editor preserveSmall keeps small when symbol matches at index and drops it on change', () => {
-    const prev = [
-      { symbol: 'C7', beats: 2, small: true as const },
-      { symbol: 'B7', beats: 2, small: true as const },
-    ]
-    const sameRes = parseBarInput('C7:3 B7:1', [4, 4])
-    expect(sameRes.ok).toBe(true)
-    if (sameRes.ok) {
-      expect(preserveSmall(sameRes.chords, prev)).toEqual([
-        { symbol: 'C7', beats: 3, small: true },
-        { symbol: 'B7', beats: 1, small: true },
-      ])
-    }
-
-    const changedRes = parseBarInput('C7 Bb7', [4, 4])
-    expect(changedRes.ok).toBe(true)
-    if (changedRes.ok) {
-      const merged = preserveSmall(changedRes.chords, prev)
-      expect(merged).toEqual([
-        { symbol: 'C7', beats: 2, small: true },
-        { symbol: 'Bb7', beats: 2 },
-      ])
-      expect('small' in merged[1]).toBe(false)
-    }
+  test('a tilde writes a small chord, and the editor shows it', () => {
+    const read = parseBarInput('~C7:3 B7:1', [4, 4])
+    expect(read).toEqual({ ok: true, chords: [{ symbol: 'C7', beats: 3, small: true }, { symbol: 'B7', beats: 1 }] })
+    expect(read.ok && barToInput(read.chords, [4, 4])).toBe('~C7:3 B7:1')
   })
 
   test('.openstand.json validation accepts small: true, drops small: false, and rejects non-booleans', () => {
