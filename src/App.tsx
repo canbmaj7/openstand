@@ -23,7 +23,7 @@ import { addRecent, loadRecents } from './library/recents'
 import { loadMyStyles, myStyleId, removeMyStyle, saveMyStyle } from './library/myStyles'
 import { BPM_RANGE, clampBpm, DEFAULT_CHORUSES, MAX_CHORUSES, type TuneSettings } from './library/tuneSettings'
 import { keyPrefersFlats, noteName, transposeChord, type Chord } from './music/chords'
-import { hiddenFraction, isBarHidden, loadHideChords, saveHideChords, type HideChords } from './music/hideChords'
+import { hiddenFraction, hideOrder, isBarHidden, loadHideChords, saveHideChords, type HideChords } from './music/hideChords'
 import { findTwoFives } from './music/findChords'
 import { distinctChords } from './music/tuneChords'
 import { withSwing } from './music/swingFeel'
@@ -364,11 +364,16 @@ export default function App() {
     deps: [chart, viewTranspose, chartScale, chordNames, chordFont, showLyrics, showMelody, style.name, lang],
   })
   const exportRamp = practice.ramp > 0 ? { bpm: practice.ramp, every: practice.rampEvery, ...(practice.rampBack ? { back: true } : {}) } : undefined
+  const barsToHide = useMemo(() => hideOrder(chart), [chart])
+  const barsToHideRef = useRef(barsToHide)
+  useEffect(() => {
+    barsToHideRef.current = barsToHide
+  }, [barsToHide])
   // A tap looks at a hidden bar; the next chorus hides it again
   const lookedAt = `${tune.id}:${chorus}`
   const [looked, setLooked] = useState<{ at: string; bars: number[] }>({ at: '', bars: [] })
   const seen = looked.at === lookedAt ? looked.bars : []
-  const hiddenBars = !draft && playing && hideChords !== 'off' ? (i: number) => !seen.includes(i) && isBarHidden(i, hiddenFraction(hideChords, chorus)) : undefined
+  const hiddenBars = !draft && playing && hideChords !== 'off' ? (i: number) => !seen.includes(i) && isBarHidden(barsToHide, i, hiddenFraction(hideChords, chorus)) : undefined
   const shownChord = selectedChord
     ? transposeChord(selectedChord, viewTranspose)
     : (playing && helperPosition?.slotChord ? transposeChord(helperPosition.slotChord, viewOffset(instrument)) : null) ??
@@ -724,6 +729,7 @@ export default function App() {
     },
     help: () => setSettingsOpen('shortcuts'),
     edit: () => startEditing(tune),
+    memorize: () => setHideChords((mode) => (mode === 'off' ? 'all' : 'off')),
     tempo: (delta) => changeBpm(bpmRef.current + delta),
     tapTempo,
     transpose: (delta) => changeArrangement({ transpose: offsetToKey(chart.key, (keyPc + delta + 12) % 12) }),
@@ -822,7 +828,7 @@ export default function App() {
         const pos = positionAt(timeline, (player.heardPosition * BASE_BPM) / 60)
         setPosition(pos)
         const posChorus = pos ? (endlessRef.current ? pos.chorus : Math.min(pos.chorus, chorusesRef.current - 1)) : 0
-        const posHidden = Boolean(pos && pos.measure >= 0 && isBarHidden(pos.measure, hiddenFraction(hideChordsRef.current, posChorus)))
+        const posHidden = Boolean(pos && pos.measure >= 0 && isBarHidden(barsToHideRef.current, pos.measure, hiddenFraction(hideChordsRef.current, posChorus)))
         if (!posHidden) setHelperPosition(pos)
       }
       frame = requestAnimationFrame(tick)
@@ -1870,6 +1876,7 @@ export default function App() {
         open={importOpen}
         onClose={() => setImportOpen(false)}
         onImport={importText}
+        tunes={tunes}
         onBackup={() => downloadBackup(tunes, setlists.setlists, myStyles)}
       />
 

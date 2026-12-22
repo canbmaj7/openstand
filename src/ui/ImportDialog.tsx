@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { parseIrealLinks, type IrealPlaylist } from '../formats/ireal'
 import type { RestoreSummary } from '../formats/backup'
 import { useT, type TranslateFn } from '../i18n'
+import { knownCharts, type Known } from '../library/duplicates'
+import type { Tune } from '../music/songs'
 import { playlistLabel } from './playlistLabel'
 
 export type ImportResult =
@@ -13,6 +15,7 @@ interface ImportDialogProps {
   onClose: () => void
   onImport: (text: string, filename?: string, wanted?: (list: number, tune: number) => boolean) => Promise<ImportResult>
   onBackup: () => void
+  tunes: Tune[]
 }
 
 const CODE_TOKENS: Record<string, string> = {
@@ -47,7 +50,7 @@ function formatRestoreSummary({ tunes, setlists, styles }: RestoreSummary, t: Tr
   return parts.join(' ')
 }
 
-export function ImportDialog({ open, onClose, onImport, onBackup }: ImportDialogProps) {
+export function ImportDialog({ open, onClose, onImport, onBackup, tunes }: ImportDialogProps) {
   const t = useT()
   const ref = useRef<HTMLDialogElement>(null)
   const [text, setText] = useState('')
@@ -56,9 +59,11 @@ export function ImportDialog({ open, onClose, onImport, onBackup }: ImportDialog
   })
 
   // A playlist is shown first, so only the tunes that are wanted come in
-  const [preview, setPreview] = useState<{ input: string; filename?: string; lists: IrealPlaylist[] } | null>(null)
+  const [preview, setPreview] = useState<{ input: string; filename?: string; lists: IrealPlaylist[]; known: (Known | null)[][] } | null>(null)
   const [left, setLeft] = useState<ReadonlySet<string>>(new Set())
   const count = preview ? preview.lists.reduce((n, l) => n + l.charts.length, 0) - left.size : 0
+
+  const here = preview ? preview.known.flatMap((list, l) => list.flatMap((k, i) => (k === 'same' ? [`${l}:${i}`] : []))) : []
 
   useEffect(() => {
     const dialog = ref.current
@@ -78,7 +83,7 @@ export function ImportDialog({ open, onClose, onImport, onBackup }: ImportDialog
         if (lists.reduce((n, l) => n + l.charts.length, 0) > 1) {
           setLeft(new Set())
           setStatus({ kind: 'idle' })
-          setPreview({ input, filename, lists })
+          setPreview({ input, filename, lists, known: lists.map((l) => knownCharts(l.charts, tunes)) })
           return
         }
       } catch {
@@ -142,6 +147,11 @@ export function ImportDialog({ open, onClose, onImport, onBackup }: ImportDialog
               >
                 {t('import.pickNone')}
               </button>
+              {here.length > 0 && (
+                <button type="button" className="panel-text-btn" onClick={() => setLeft(new Set(here))}>
+                  {t('import.pickNew')}
+                </button>
+              )}
             </div>
             <div className="import-pick">
               {preview.lists.map((list, l) => (
@@ -162,6 +172,9 @@ export function ImportDialog({ open, onClose, onImport, onBackup }: ImportDialog
                           }}
                         />
                         <span className="import-pick-title">{chart.title}</span>
+                        {preview.known[l][i] && (
+                          <span className="import-pick-known">{t(preview.known[l][i] === 'same' ? 'import.here' : 'import.otherVersion')}</span>
+                        )}
                         <span className="import-pick-meta">{[chart.composer, chart.sourceStyle].filter(Boolean).join(' · ')}</span>
                       </label>
                     )

@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest'
-import { hiddenFraction, isBarHidden, parseHideChords } from '../src/music/hideChords'
+import { chartFromMeasures } from '../src/music/chart'
+import { hiddenFraction, hideOrder, isBarHidden, parseHideChords } from '../src/music/hideChords'
 
 describe('parseHideChords', () => {
   test('accepts valid modes and falls back to off', () => {
@@ -31,30 +32,31 @@ describe('hiddenFraction', () => {
   })
 })
 
-describe('isBarHidden', () => {
-  const bars = Array.from({ length: 40 }, (_, i) => i)
+describe('hideOrder', () => {
+  const chart = chartFromMeasures({ title: 'Order', style: 'medium-swing', key: 0, bpm: 120 }, [
+    ['C^7'], ['F7'], ['D-7'], ['G7'], ['C^7'], ['Eb^7'], ['Eb^7'], ['Ab7'],
+    ['C^7'], ['F7'], ['Bb-7'], ['E7'],
+  ])
+  chart.bars[0].section = 'A'
+  chart.bars[8].section = 'B'
+  const order = hideOrder(chart)
+  const hidden = (fraction: number) => chart.bars.flatMap((_, i) => (isBarHidden(order, i, fraction) ? [i] : []))
 
-  test('hides none at fraction 0 and all at fraction 1', () => {
-    expect(bars.every((i) => !isBarHidden(i, 0))).toBe(true)
-    expect(bars.every((i) => isBarHidden(i, 1))).toBe(true)
+  test('hides none at 0, half at a half and all at 1', () => {
+    expect(hidden(0)).toEqual([])
+    expect(hidden(0.5)).toHaveLength(6)
+    expect(hidden(1)).toHaveLength(12)
   })
 
-  test('is monotonic as fraction increases', () => {
-    const fractions = [0, 0.25, 0.5, 0.75, 1]
-    for (let step = 0; step < fractions.length - 1; step++) {
-      const f1 = fractions[step]
-      const f2 = fractions[step + 1]
-      for (const i of bars) {
-        if (isBarHidden(i, f1)) {
-          expect(isBarHidden(i, f2)).toBe(true)
-        }
-      }
-    }
+  test('a bar once hidden stays hidden', () => {
+    for (const [less, more] of [[0.25, 0.5], [0.5, 0.75], [0.75, 1]]) expect(hidden(more)).toEqual(expect.arrayContaining(hidden(less)))
   })
 
-  test('hides roughly half of 40 bars at fraction 0.5', () => {
-    const count = bars.filter((i) => isBarHidden(i, 0.5)).length
-    expect(count).toBeGreaterThanOrEqual(10)
-    expect(count).toBeLessThanOrEqual(30)
+  test('repeats go first, then the ii-V, and the sections start last', () => {
+    // Bar 7 repeats bar 6, and bar 10 is bar 2 again
+    expect(hidden(2 / 12)).toEqual([6, 9])
+    expect(hidden(5 / 12)).toEqual([2, 3, 4, 6, 9])
+    expect(hidden(10 / 12)).not.toEqual(expect.arrayContaining([0]))
+    expect(hidden(10 / 12)).not.toEqual(expect.arrayContaining([8]))
   })
 })

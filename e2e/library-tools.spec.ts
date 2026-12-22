@@ -79,3 +79,21 @@ test('a setlist is put in order by dragging, copied as text and printed whole', 
   await page.evaluate(() => window.dispatchEvent(new Event('afterprint')))
   await expect(page.locator('.print-book')).toHaveCount(0)
 })
+
+test('an import says what is here already and takes only the rest', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Import', exact: true }).first().click()
+  const dialog = page.getByRole('dialog', { name: 'Import tunes' })
+  const list = (...titles: string[]) => `irealb://${encodeURIComponent([...titles.map(song), 'Gig'].join('==='))}`
+  await dialog.locator('textarea').fill(list('First One', 'Second One'))
+  await dialog.getByRole('button', { name: 'Import', exact: true }).click()
+  await dialog.getByRole('button', { name: 'Import 2 tunes' }).click()
+  await expect(dialog.getByRole('status')).toContainText('2')
+  await dialog.locator('textarea').fill(list('First One', 'Second One', 'Third One'))
+  await dialog.getByRole('button', { name: 'Import', exact: true }).click()
+  await expect(dialog.getByText('Already here')).toHaveCount(2)
+  await dialog.getByRole('button', { name: 'Only new' }).click()
+  await expect(dialog.getByRole('checkbox', { name: /Third One/ })).toBeChecked()
+  await dialog.getByRole('button', { name: 'Import 1 tune' }).click()
+  await expect(page.locator('.sheet-title')).toHaveText('Third One')
+})

@@ -6,6 +6,10 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 ## Unreleased
 
 #### Added
+- **Only 3rds and 7ths**: the comping can play just the two notes that tell each chord from the next, led from one to the other.
+- Hiding the chords gradually follows the music: repeats and ii–Vs go first, the start of each section last. M hides or shows them all.
+- Importing a playlist says which tunes are in the library already, and can take only the new ones.
+- The practice log lists the favorites you haven't played yet.
 - **Chords step by step**: the whole tune on guitar, ukulele or piano, each shape chosen close to the one before, with the next one beside it. It follows the band, and can hide the shapes until you have found them yourself.
 - **Build up the solos**: the band plays the first chorus lighter, grows through the solos and comes back down for the last one.
 - Tap a bar whose chords are hidden to look at them; the next chorus hides them again.

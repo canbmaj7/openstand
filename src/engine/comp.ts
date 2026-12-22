@@ -3,6 +3,7 @@ import { guitarShapes } from '../music/fretboard'
 import { aksakComp } from '../styles/aksak'
 import type { CompHit, CompPart, StyleFamily } from '../styles/types'
 import { chance, humanize, pick, place, rand, toTicks, type NoteEvent } from './events'
+import { guideTones } from './guideTones'
 import { patternFor } from './meter'
 import { planPhrases } from './phrases'
 import type { CompingAmount, Slot } from './timeline'
@@ -153,6 +154,7 @@ export function generateComp(
   firstChorus?: CompPart,
   longChords = false,
   amount?: CompingAmount,
+  guide = false, // only thirds and sevenths
 ): NoteEvent[] {
   const events: NoteEvent[] = []
   let prev: number[] = []
@@ -166,12 +168,12 @@ export function generateComp(
     const { rhythms, twoBar, anticipation = 0 } = activePart
     const feel = slot.groups || slot.compound ? 0.5 : swing
     const strummed = activePart.voicing === 'guitar' && activePart.program !== NYLON
-    const voicing = chooseVoicing(slot.chord, activePart.voicing, prev)
+    const voicing = guide ? guideTones(slot.chord, prev) : chooseVoicing(slot.chord, activePart.voicing, prev)
     prev = voicing
 
     if (slot.measure === -1) {
       // Final chord: one long hit, adding a low root in the left hand for piano styles
-      const notes = activePart.voicing === 'guitar' ? voicing : [slot.chord.root + 36, ...voicing]
+      const notes = guide || activePart.voicing === 'guitar' ? voicing : [slot.chord.root + 36, ...voicing]
       const step = strummed ? 0.06 : 0
       notes.forEach((note, i) => {
         events.push({ tick: toTicks(slot.start + i * step), channel: CHANNEL, note, velocity: activePart.velocity[1], duration: toTicks(slot.beats - 0.5 - i * step) })

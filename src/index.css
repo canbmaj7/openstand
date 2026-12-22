@@ -2770,6 +2770,14 @@ input.fader::-moz-range-thumb {
   white-space: nowrap;
 }
 
+.import-pick-known {
+  flex: none;
+  order: 1;
+  margin-left: auto;
+  color: var(--ink-2);
+  font-size: 12.5px;
+}
+
 .import-pick-meta {
   overflow: hidden;
   color: var(--muted);
