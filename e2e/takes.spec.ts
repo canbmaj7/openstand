@@ -44,6 +44,22 @@ test('records a take with the band, keeps it with the tune, saves and deletes it
 
   await takes.getByRole('button', { name: /^Listen/ }).click()
   await expect(takes.locator('audio')).toBeVisible()
+  // Mixed again: the band louder and the player earlier, kept after a reload and saved as heard
+  const src = await takes.locator('audio').getAttribute('src')
+  await takes.getByLabel('Balance').fill('-6')
+  await takes.getByLabel('Your timing').fill('40')
+  await expect(takes.getByText('band +6 dB')).toBeVisible()
+  await expect(takes.getByText('40 ms earlier')).toBeVisible()
+  await expect(takes.locator('audio')).not.toHaveAttribute('src', src!)
+  const [mixed] = await Promise.all([page.waitForEvent('download'), takes.getByRole('button', { name: 'Save' }).click()])
+  expect(mixed.suggestedFilename()).toMatch(/\.wav$/)
+  const again = await decode(page, (await mixed.path())!)
+  expect(again.seconds).toBeGreaterThan(4)
+  expect(again.rms).toBeGreaterThan(0.005)
+  await page.reload()
+  await takes.getByRole('button', { name: /^Listen/ }).click()
+  await expect(takes.getByLabel('Balance')).toHaveValue('-6')
+
   await takes.getByRole('button', { name: 'Delete' }).click()
   await takes.getByRole('button', { name: 'Delete it?' }).click()
   await expect(takes).toHaveCount(0)

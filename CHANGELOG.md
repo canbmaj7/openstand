@@ -6,6 +6,7 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 ## Unreleased
 
 #### Added
+- A recording made with headphones can be mixed again: how loud you are next to the band, and a few milliseconds earlier or later.
 - The chords window can stay open while the band plays, and be dragged out of the way.
 - **Chord diagrams in the chart**: guitar, ukulele or piano, under every chord, on screen and in print (Settings).
 - Look up any chord in Chords, whether it is in the tune or not. The tempo goes up to 360.
