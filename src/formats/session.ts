@@ -1,6 +1,7 @@
 // A practice session in a share link: how a tune is to be played, for a student or a band.
 
 import { isPadSound } from '../engine/pad'
+import { parseTrade } from '../engine/trade'
 import { sanitizeTuneSettings, type TuneSettings } from '../library/tuneSettings'
 import { KEY_STEPS, parseSubstitutions, type PracticeSettings } from '../music/practice'
 
@@ -29,10 +30,13 @@ export function parseSession(raw: unknown, bars: number): Session | null {
   if (KEY_STEPS.some((k) => k.step === p.keyStep)) practice.keyStep = p.keyStep as number
   if (isRecord(p.randomKeys) && whole(p.randomKeys.seed, 0, 0x7fffffff)) practice.randomKeys = { seed: p.randomKeys.seed }
   if (whole(p.keyEvery, 1, 4)) practice.keyEvery = p.keyEvery
-  if (whole(p.ramp, 0, 20)) practice.ramp = p.ramp
+  if (whole(p.ramp, -20, 20)) practice.ramp = p.ramp
   if (whole(p.rampEvery, 1, 4)) practice.rampEvery = p.rampEvery
   if (p.rampBack === true) practice.rampBack = true
-  if (p.trade === 4 || p.trade === 8) practice.trade = p.trade
+  if (whole(p.rampTop, 40, 360)) practice.rampTop = p.rampTop
+  const trade = parseTrade(p.trade)
+  if (trade) practice.trade = trade
+  if (p.silent === 1 || p.silent === 2 || p.silent === 4) practice.silent = p.silent
   if (p.longChords === true) practice.longChords = true
   if (p.comping === 'sparse' || p.comping === 'busy') practice.comping = p.comping
   if (p.guideTones === true) practice.guideTones = true

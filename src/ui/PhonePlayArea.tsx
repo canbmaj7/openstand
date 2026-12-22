@@ -24,11 +24,12 @@ export function PhonePlayArea(props: PhonePlayAreaProps) {
     [...STYLES, ...(props.extraStyles ?? [])].find((s) => s.id === props.styleId)?.name ?? props.styleId
 
   const practiceActive =
-    practice.ramp > 0 ||
+    practice.ramp !== 0 ||
     practice.keyStep !== 0 ||
     Boolean(practice.randomKeys) ||
     practice.loop !== null ||
     Boolean(practice.trade) ||
+    Boolean(practice.silent) ||
     Boolean(practice.longChords) ||
     Boolean(practice.comping) ||
     Boolean(practice.build) ||
@@ -73,8 +74,8 @@ export function PhonePlayArea(props: PhonePlayAreaProps) {
                 <>
                   {playing && props.chorusNum && props.barNum ? (
                     <div className="panel-readout-split">
-                      {props.yourTurn ? (
-                        <span className="readout-turn">{t('transport.yourTurn')}</span>
+                      {props.turn ? (
+                        <span className="readout-turn">{t(props.turn === 'silent' ? 'transport.silent' : 'transport.yourTurn')}</span>
                       ) : (
                         <span>{props.chorusText}</span>
                       )}

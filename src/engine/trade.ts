@@ -1,7 +1,10 @@
 import type { Bar, Slot } from './timeline'
 
 /** Bars per turn when trading: the band plays that many, then leaves that many to the player. */
-export type TradeBars = 4 | 8
+export type TradeBars = 2 | 4 | 8 | 'chorus'
+
+export const TRADES: readonly TradeBars[] = [2, 4, 8, 'chorus']
+export const parseTrade = (value: unknown): TradeBars | undefined => TRADES.find((t) => String(t) === String(value))
 
 // Turns are counted from the top and run on across choruses, as players do on a 12-bar blues:
 // in its second chorus the band starts with the soloist's four.
@@ -9,7 +12,7 @@ export function markTrades(bars: Bar[], trade: TradeBars): Bar[] {
   let n = 0
   return bars.map((bar) => {
     if (bar.measure < 0 || bar.intro) return bar
-    const solo = Math.floor(n++ / trade) % 2 === 1
+    const solo = (trade === 'chorus' ? bar.chorus : Math.floor(n++ / trade)) % 2 === 1
     return solo ? { ...bar, solo: true as const } : bar
   })
 }

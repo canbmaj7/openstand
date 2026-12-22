@@ -60,6 +60,7 @@ import { ImportDialog, type ImportResult } from './ui/ImportDialog'
 import type { ClickBeats } from './engine/click'
 import { loadCountInSound, saveCountInSound } from './audio/countInSound'
 import { ChartLookContext, DEFAULT_LOOK, loadLook, saveLook } from './ui/chartLook'
+import { TuneNote } from './ui/TuneNote'
 import { send } from './ui/sendTo'
 import { loadClickSound, saveClickSound } from './audio/clickSound'
 import { loadClickBeats, saveClickBeats } from './audio/clickBeats'
@@ -350,7 +351,7 @@ export default function App() {
   const shownTranspose = playing ? chorusKeyOffset(practice, chorus, transpose) : transpose
   const viewTranspose = shownTranspose + viewOffset(instrument)
   const shownKeyPc = (chart.key + viewTranspose + 12) % 12
-  const liveBpm = draftChart ? draftChart.bpm : chorusBpm(bpm, practice.ramp, practice.rampEvery, playing ? chorus : 0, practice.rampBack && !practice.endless ? choruses : undefined)
+  const liveBpm = draftChart ? draftChart.bpm : chorusBpm(bpm, practice.ramp, practice.rampEvery, playing ? chorus : 0, practice.rampBack && !practice.endless ? choruses : undefined, practice.rampTop)
   const { log: practiceLog, reload: reloadPracticeLog } = usePracticeLog({
     playing: playing && !draft,
     tuneId: tune.id,
@@ -367,7 +368,7 @@ export default function App() {
     sheetRef,
     deps: [chart, viewTranspose, chartScale, chordNames, chordFont, showLyrics, showMelody, style.name, lang],
   })
-  const exportRamp = practice.ramp > 0 ? { bpm: practice.ramp, every: practice.rampEvery, ...(practice.rampBack ? { back: true } : {}) } : undefined
+  const exportRamp = practice.ramp !== 0 ? { bpm: practice.ramp, every: practice.rampEvery, ...(practice.rampBack ? { back: true } : {}), ...(practice.rampTop ? { top: practice.rampTop } : {}) } : undefined
   const barsToHide = useMemo(() => hideOrder(chart), [chart])
   const barsToHideRef = useRef(barsToHide)
   useEffect(() => {
@@ -896,22 +897,38 @@ export default function App() {
     [showTune, updateSavedTune],
   )
 
-  const resetTune = () => {
-    resetSavedTune(tune.id)
-    const nextStyleId = labRef.current ? LAB_STYLE : tune.chart.style
-    if (labRef.current) labReturnStyleRef.current = tune.chart.style
-    setStyleId(nextStyleId)
-    setTranspose(0)
-    bpmRef.current = tune.chart.bpm
-    setBpm(tune.chart.bpm)
+  // What a reset took away, until the player changes something or opens another tune
+  const [beforeReset, setBeforeReset] = useState<{ tuneId: string; settings: TuneSettings; styleId: string; transpose: number; bpm: number; choruses: number; swing: typeof swing; barLength: typeof barLength } | null>(null)
+
+  const arrangeTune = (next: Omit<NonNullable<typeof beforeReset>, 'tuneId' | 'settings'>) => {
+    setStyleId(next.styleId)
+    setTranspose(next.transpose)
+    bpmRef.current = next.bpm
+    setBpm(next.bpm)
     tapTempoRef.current?.reset()
-    setChoruses(DEFAULT_CHORUSES)
-    setSwing(undefined)
-    setBarLength('normal')
+    setChoruses(next.choruses)
+    setSwing(next.swing)
+    setBarLength(next.barLength)
     const player = playerRef.current
     if (playing && player) {
-      void start({ styleId: nextStyleId, transpose: 0, choruses: DEFAULT_CHORUSES, practice, swing: undefined, barLength: 'normal' }, player.position)
+      void start({ styleId: next.styleId, transpose: next.transpose, choruses: next.choruses, practice, swing: next.swing, barLength: next.barLength }, player.position)
     }
+  }
+
+  const resetTune = () => {
+    const settings = tuneSettings[tune.id]
+    if (settings) setBeforeReset({ tuneId: tune.id, settings, styleId, transpose, bpm, choruses, swing, barLength })
+    resetSavedTune(tune.id)
+    if (labRef.current) labReturnStyleRef.current = tune.chart.style
+    arrangeTune({ styleId: labRef.current ? LAB_STYLE : tune.chart.style, transpose: 0, bpm: tune.chart.bpm, choruses: DEFAULT_CHORUSES, swing: undefined, barLength: 'normal' })
+  }
+
+  const undoReset = () => {
+    if (!beforeReset) return
+    updateSavedTune(tune.id, beforeReset.settings, { style: tune.chart.style, bpm: tune.chart.bpm })
+    if (labRef.current && beforeReset.settings.style) labReturnStyleRef.current = beforeReset.settings.style
+    arrangeTune({ ...beforeReset, styleId: labRef.current ? LAB_STYLE : beforeReset.styleId })
+    setBeforeReset(null)
   }
 
   const setlists = useSetlists({
@@ -1099,9 +1116,10 @@ export default function App() {
       const target = e.target as HTMLElement | null
       const text = e.clipboardData?.getData('text') ?? ''
       if (/irealb(ook)?:\/\//.test(text)) {
-        if (target?.closest('input, textarea')) return
+        // A search field has no use for a link; what the player types elsewhere is left alone
+        if (target?.closest('input:not([type=search]), textarea')) return
         e.preventDefault()
-        void importText(text)
+        void importText(text).catch((err: unknown) => setNotice(err instanceof Error ? err.message : String(err)))
         return
       }
       const current = pasteEditorRef.current
@@ -1323,7 +1341,8 @@ export default function App() {
   const readout = (() => {
     if (picking) return picking === 'first' ? t('transport.pickLoopFirst') : t('transport.pickLoopLast')
     const extras = [
-      position?.solo ? t('transport.yourTurn') : '',
+      position?.solo && !position.silent ? t('transport.yourTurn') : '',
+      position?.silent ? t('transport.silent') : '',
       (practice.keyStep || practice.randomKeys) && position && !position.countIn
         ? t('transport.inKey', { key: noteNameFor((chart.key + shownTranspose + 12) % 12) })
         : '',
@@ -1481,6 +1500,7 @@ export default function App() {
       <>
         <TakesPanel takes={takes} bandPlaying={playing} />
         <SheetMusicPanel music={sheetMusic} />
+        <TuneNote key={tune.id} tuneId={tune.id} />
       </>
     ),
     readiness,
@@ -1501,7 +1521,7 @@ export default function App() {
     onLastChorus: playing && practice.endless && !lastRound ? playLastChorus : undefined,
     canPlayInTwo: Boolean(inTwo(style) ?? style.firstChorus),
     barNum: position && position.measure >= 0 ? position.measure + 1 : undefined,
-    yourTurn: Boolean(position?.solo),
+    turn: position?.silent ? 'silent' : position?.solo ? 'solo' : undefined,
     setlistStatus: setlistStatusText,
     notice,
     styleId,
@@ -1528,6 +1548,7 @@ export default function App() {
     onChoruses: (n) => changeArrangement({ choruses: n }),
     hasTuneSettings: Boolean(tuneSettings[tune.id]),
     onResetTune: resetTune,
+    onUndoReset: beforeReset?.tuneId === tune.id ? undoReset : undefined,
     barLength,
     onBarLength: (next) => changeArrangement({ barLength: next }),
     mixer: {

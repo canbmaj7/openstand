@@ -6,6 +6,13 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 ## Unreleased
 
 #### Added
+- Silent bars: the whole band stops for some bars, so you can test your time.
+- Trade twos or whole choruses with the band, not only fours and eights.
+- The tempo can also slow down each chorus, and it can stop at a tempo you choose.
+- Bring back your own tempo, key and style after resetting a tune.
+- Paste an iReal Pro link into the search field to import it.
+- Your own notes for each tune, kept in backups.
+- A button that opens any tune from the list.
 - The chords window can be made larger by its corner.
 - On a phone or tablet, a chart, a setlist or a recording can be sent straight to another app.
 - The tune list can be made wider or narrower by dragging its edge.

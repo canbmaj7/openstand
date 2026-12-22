@@ -283,6 +283,19 @@ export function Library({
       {confirming ? t('library.removeConfirm') : t('library.remove')}
     </button>
   )
+  // For a jam or a practice session: any tune of the list that is shown
+  const others = matches.length - (matches.some((tune) => tune.id === selectedId) ? 1 : 0)
+  const pickOne = () => {
+    const from = matches.filter((tune) => tune.id !== selectedId)
+    onSelect(from[Math.floor(Math.random() * from.length)].id)
+  }
+  const anyTune = (
+    <button type="button" className="library-any" aria-label={t('library.anyTune')} title={t('library.anyTune')} disabled={others < 1} onClick={pickOne}>
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M3.5 7.5h3.2c1.9 0 3.6 1 4.6 2.6l1.9 3.3a5.3 5.3 0 0 0 4.6 2.6h2.7M3.5 16h3.2c1.6 0 3-.7 4-1.9M13.4 9.4a5.3 5.3 0 0 1 4.4-1.9h2.7M18 5l2.5 2.5L18 10M18 13.5l2.5 2.5-2.5 2.5" />
+      </svg>
+    </button>
+  )
   const option = (v: string) => (
     <option key={v} value={v}>
       {viewLabel(v, t)}
@@ -389,6 +402,7 @@ export function Library({
           </h2>
           {pane === 'tunes' && !inTrash && <span className="library-count">{matches.length.toLocaleString()}</span>}
           <span className="library-actions">
+            {pane === 'tunes' && !inTrash && anyTune}
             {!menuOpen && (
               <button type="button" className="library-import" onClick={onImport}>
                 {t('library.import')}
@@ -472,6 +486,7 @@ export function Library({
                 </label>
               )}
               {viewSelect}
+              {anyTune}
             </div>
           )}
 

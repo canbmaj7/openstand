@@ -2,6 +2,7 @@
 
 import { parseFavorites } from '../library/favorites'
 import { parsePracticeLog, type PracticeLog } from '../library/practiceLog'
+import { parseTuneNotes, type TuneNotes } from '../library/tuneNotes'
 import type { Chart } from '../music/chart'
 import type { Setlist } from '../music/setlist'
 import type { Tune } from '../music/songs'
@@ -27,6 +28,7 @@ export interface Backup {
   styles: LabStyle[]
   favorites?: string[] // tune ids
   practiceLog?: PracticeLog
+  notes?: TuneNotes
 }
 
 export interface ParsedBackup extends Backup {
@@ -55,7 +57,7 @@ export function makeBackup(
   setlists: readonly Setlist[],
   styles: readonly LabStyle[],
   exportedAt = new Date().toISOString(),
-  extras: Pick<Backup, 'favorites' | 'practiceLog'> = {},
+  extras: Pick<Backup, 'favorites' | 'practiceLog' | 'notes'> = {},
 ): string {
   const backup: Backup = {
     format: 'openstand-backup',
@@ -156,6 +158,7 @@ export function parseBackup(text: string): ParsedBackup {
     // Missing from older backups
     ...(data.favorites !== undefined ? { favorites: parseFavorites(JSON.stringify(data.favorites)) } : {}),
     ...(data.practiceLog !== undefined ? { practiceLog: parsePracticeLog(JSON.stringify(data.practiceLog)) } : {}),
+    ...(data.notes !== undefined ? { notes: parseTuneNotes(JSON.stringify(data.notes)) } : {}),
     invalidTunes,
   }
 }
