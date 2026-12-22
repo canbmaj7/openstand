@@ -5,6 +5,7 @@ import { guitarShapes, ukuleleShapes } from '../music/fretboard'
 import { GUITAR_VOICINGS, jazzGuitarShapes, type GuitarVoicing } from '../music/jazzGuitar'
 import type { TwoFive } from '../music/findChords'
 import { scaleNoteNames, scalesForChord } from '../music/scales'
+import type { Clef } from '../music/scaleStaff'
 import { FretDiagram, PianoKeyboard } from './ChordHelperDiagrams'
 import { ChordHelperScales } from './ChordHelperScales'
 import { loadLeftHanded, saveLeftHanded } from './leftHanded'
@@ -70,6 +71,7 @@ interface ChordHelperProps {
   onPickChord: (chord: Chord) => void
   open: boolean
   onOpenChange: (open: boolean) => void
+  clef: Clef // the one the player reads
   canAudition: boolean
   onAudition: (chord: Chord, scale?: number[]) => void
   className?: string
@@ -97,6 +99,7 @@ export function ChordHelperPanel({
   following,
   onFollowChange,
   onPickChord,
+  clef,
   canAudition,
   onAudition,
 }: ChordHelperPanelProps) {
@@ -301,6 +304,9 @@ export function ChordHelperPanel({
             scales={scales}
             activeScaleId={activeScale.id}
             scaleNames={scaleNames}
+            root={chord.root}
+            chordPcs={pcs(chordKeys)}
+            clef={clef}
             canAudition={canAudition}
             onSelectScale={(scaleId) => setPicked({ chordKey: key, scaleId })}
             onAuditionScale={(intervals) => onAudition(chord, intervals)}

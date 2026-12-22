@@ -1,10 +1,15 @@
 import { useT, type TranslationKey } from '../i18n'
 import type { Scale } from '../music/scales'
+import { scaleOnStaff, type Clef } from '../music/scaleStaff'
+import { ScaleStaff } from './ScaleStaff'
 
 interface ChordHelperScalesProps {
   scales: Scale[]
   activeScaleId: string
   scaleNames: string[]
+  root: number
+  chordPcs: Set<number>
+  clef: Clef
   canAudition: boolean
   onSelectScale: (scaleId: string) => void
   onAuditionScale: (intervals: number[]) => void
@@ -37,20 +42,29 @@ export function ChordHelperScales({
   scales,
   activeScaleId,
   scaleNames,
+  root,
+  chordPcs,
+  clef,
   canAudition,
   onSelectScale,
   onAuditionScale,
 }: ChordHelperScalesProps) {
   const t = useT()
+  const intervals = (scales.find((s) => s.id === activeScaleId) ?? scales[0]).intervals
 
   return (
     <div className="chords-scales">
       <div className="chords-scale-bar">
         <span className="label">{t('chords.scales')}</span>
-        <output className="chords-scale-notes" aria-label={t('chords.scaleNotesAria')}>
+        <output className="sr-only" aria-label={t('chords.scaleNotesAria')}>
           {scaleNames.join(' ')}
         </output>
       </div>
+      <ScaleStaff
+        notes={scaleOnStaff(root, intervals, scaleNames, clef)}
+        chordTones={[...intervals, 12].map((i) => chordPcs.has((root + i) % 12))}
+        clef={clef}
+      />
       <div className="chords-scale-list">
         {scales.map((s) => {
           const keys = SCALE_KEYS[s.id]

@@ -1432,6 +1432,7 @@ export default function App() {
       setSelectedChord(transposeChord(c, -viewTranspose))
       setSelectedChordAt(null)
     },
+    clef: iPlay === 'bass' || iPlay === 'trombone' ? ('bass' as const) : ('treble' as const),
     canAudition: readiness.kind === 'ready' && !playing,
     onAudition: (c: Chord, scale?: number[]) => void audition(c, scale),
   }

@@ -197,10 +197,38 @@
   gap: 8px;
 }
 
-.chords-scale-notes {
-  font: 500 12.5px/1.2 var(--mono);
-  color: var(--ink);
-  letter-spacing: 0.03em;
+.scale-staff {
+  max-width: 100%;
+  font-size: 8.6px;
+  overflow: visible;
+}
+
+.scale-staff text {
+  fill: var(--ink);
+  font-family: 'Petaluma Text';
+  font-size: 4px;
+}
+
+.scale-staff-line,
+.scale-staff-ledger {
+  stroke: var(--ink);
+  stroke-width: 0.12;
+}
+
+.scale-staff-line {
+  opacity: 0.45;
+}
+
+.scale-staff .scale-staff-name {
+  fill: var(--ink-2);
+  font-family: var(--sans);
+  font-size: 1.75px;
+  text-anchor: middle;
+}
+
+.scale-staff .scale-staff-tone {
+  fill: var(--ink);
+  font-weight: 700;
 }
 
 .chords-scale-list {
