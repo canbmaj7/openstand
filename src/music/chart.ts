@@ -27,6 +27,7 @@ export interface ChartBar {
   chords: BarChord[] // empty = keep playing the previous chord
   cells: number // width in the 16-cell row
   rowStart?: boolean
+  gap?: number // extra space above this bar's row, 1 (a little) to 3 (about a row)
   section?: string // rehearsal mark: A, B, C, i (intro), v (verse)…
   time?: TimeSignature // time signature change at this bar
   groups?: number[] // beat grouping in eighth notes from this bar on (e.g. [2, 2, 2, 3])
@@ -62,6 +63,7 @@ export interface Chart {
 }
 
 export const ROW_CELLS = 16
+export const MAX_GAP = 3
 
 export function beatsPerBar([beats, unit]: TimeSignature): number {
   // Eighth-note meters are counted in quarter notes (6/8 → 3 beats)

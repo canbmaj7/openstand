@@ -112,7 +112,7 @@ export function PhonePlayArea(props: PhonePlayAreaProps) {
                 <button
                   type="button"
                   className="phone-stat-btn"
-                  aria-label={`${t('transport.choruses')} ${practice.endless ? '∞' : choruses}`}
+                  aria-label={`${practice.endless ? '∞' : choruses} ${t('transport.choruses')}`}
                   onClick={() => props.onOpenSheet('tune')}
                 >
                   <span className="phone-stat-val">{practice.endless ? '∞' : choruses}</span>

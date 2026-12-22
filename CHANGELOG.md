@@ -6,6 +6,7 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 ## Unreleased
 
 #### Added
+- Space above a row, to set the parts of a tune apart: in the editor, and read from and written to iReal Pro links.
 - **Pause**: while the band plays, the play button pauses it, and pressing it again goes on from the same beat. P does the same.
 - Shortcuts: / searches the library, [ and ] take away or add a chorus, ? shows them all.
 - **Earlier versions**: editing a tune keeps the chart it replaces, and the editor can bring the last twelve back.
@@ -69,6 +70,7 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 
 #### Fixed
 - Keyboard shortcuts such as T, F and R work right after a button has been clicked.
+- Screen readers read the chords of a bar in the editor, not only its number.
 - Long descriptions in the Share menu no longer run out of it.
 - Chords are shown the way they were written: F#o7 in C is no longer shown as Gbo7, and it keeps its function in every key.
 - The editor could not read back half-diminished chords, so bars with one showed an error when selected.

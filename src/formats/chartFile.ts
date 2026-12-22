@@ -1,3 +1,4 @@
+import { MAX_GAP } from '../music/chart'
 // Serialization and strict validation for .openstand.json chart files (format version 1).
 
 import type { BarChord, Chart, ChartBar, MelodyNote, TimeSignature } from '../music/chart'
@@ -84,6 +85,9 @@ function validateBar(raw: unknown, index: number): ChartBar {
   if (raw.melody !== undefined) validateMelody(raw.melody, index)
   if (raw.repeatTimes !== undefined && !isPosNum(raw.repeatTimes)) {
     throw new Error(`Invalid bar ${index + 1}: "repeatTimes" must be a positive number.`)
+  }
+  if (raw.gap !== undefined && !(isPosNum(raw.gap) && Number.isInteger(raw.gap) && raw.gap <= MAX_GAP)) {
+    throw new Error(`Invalid bar ${index + 1}: "gap" must be a whole number from 1 to ${MAX_GAP}.`)
   }
   if (raw.ending !== undefined && !isPosNum(raw.ending)) {
     throw new Error(`Invalid bar ${index + 1}: "ending" must be a positive number.`)

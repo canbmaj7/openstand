@@ -41,15 +41,15 @@ test('editor undo/redo and copy/paste of bars', async ({ page }) => {
   await expect(page.locator('[data-measure="0"] .chord').first().locator('.sr-only')).toHaveText('G7')
 
   // Select bars 1..2 with Shift+click, copy, and paste into bar 5
-  await page.getByRole('button', { name: 'Bar 1', exact: true }).click()
-  await page.getByRole('button', { name: 'Bar 2', exact: true }).click({ modifiers: ['Shift'] })
-  await expect(page.getByRole('button', { name: 'Bar 1', exact: true })).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.getByRole('button', { name: 'Bar 2', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: /^Bar 1:/ }).click()
+  await page.getByRole('button', { name: /^Bar 2:/ }).click({ modifiers: ['Shift'] })
+  await expect(page.getByRole('button', { name: /^Bar 1:/ })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('button', { name: /^Bar 2:/ })).toHaveAttribute('aria-pressed', 'true')
 
   await copyBtn.click()
   await expect(pasteBtn).toBeEnabled()
 
-  await page.getByRole('button', { name: 'Bar 5', exact: true }).click()
+  await page.getByRole('button', { name: /^Bar 5:/ }).click()
   await page.keyboard.press('Control+v')
 
   await expect(page.locator('[data-measure="4"] .chord').first().locator('.sr-only')).toHaveText('G7')
@@ -65,10 +65,10 @@ test('editor undo/redo and copy/paste of bars', async ({ page }) => {
   await expect(page.locator('[data-measure="5"] .chord').first().locator('.sr-only')).toHaveText('Bb7')
 
   // Shift+ArrowRight extends selection from bar 5 to bar 6, and Delete empties both bars
-  await page.getByRole('button', { name: 'Bar 5', exact: true }).focus()
+  await page.getByRole('button', { name: /^Bar 5:/ }).focus()
   await page.keyboard.press('Shift+ArrowRight')
-  await expect(page.getByRole('button', { name: 'Bar 5', exact: true })).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.getByRole('button', { name: 'Bar 6', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('button', { name: /^Bar 5:/ })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('button', { name: /^Bar 6:/ })).toHaveAttribute('aria-pressed', 'true')
   await page.keyboard.press('Delete')
   await expect(page.locator('[data-measure="4"] .chord')).toHaveCount(0)
   await expect(page.locator('[data-measure="5"] .chord')).toHaveCount(0)

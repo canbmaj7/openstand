@@ -169,6 +169,15 @@ export function EditorMarks({
         />
         {t('editor.newLine')}
       </label>
+      <label className="field">
+        <span className="label">{t('editor.gap')}</span>
+        <select className="select" value={bar.gap ?? 0} onChange={(e) => onPatch({ gap: Number(e.target.value) || undefined })}>
+          <option value={0}>{t('editor.gap.0')}</option>
+          <option value={1}>{t('editor.gap.1')}</option>
+          <option value={2}>{t('editor.gap.2')}</option>
+          <option value={3}>{t('editor.gap.3')}</option>
+        </select>
+      </label>
     </div>
   )
 }
