@@ -22,6 +22,9 @@ export interface PlayPanelProps {
   position: string
   progress: number
   chorusNum?: number
+  chorusText: string // which chorus is playing, and whether it is the last
+  onLastChorus?: () => void // while the band plays on until stopped
+  canPlayInTwo: boolean // the style's bass walks, so it can start in two
   barNum?: number
   yourTurn?: boolean // trading: the band has dropped out for the player
   setlistStatus?: string | null
@@ -136,7 +139,7 @@ export function PlayPanel(props: PlayPanelProps) {
                       {props.yourTurn ? (
                         <span className="readout-turn">{t('transport.yourTurn')}</span>
                       ) : (
-                        <span>{t('transport.chorusProgress', { chorus: props.chorusNum, total: choruses })}</span>
+                        <span>{props.chorusText}</span>
                       )}
                       <span>{t('transport.barProgress', { bar: props.barNum })}</span>
                     </div>
@@ -144,6 +147,11 @@ export function PlayPanel(props: PlayPanelProps) {
                     <span>{props.position}</span>
                   )}
                   {props.setlistStatus && <span className="readout-setlist">{props.setlistStatus}</span>}
+                  {props.onLastChorus && (
+                    <button type="button" className="panel-text-btn readout-last" title={t('transport.playLastHint')} onClick={props.onLastChorus}>
+                      {t('transport.playLast')}
+                    </button>
+                  )}
                 </>
               )
             )}
@@ -181,17 +189,17 @@ export function PlayPanel(props: PlayPanelProps) {
               type="button"
               className="stat-step"
               aria-label={t('transport.fewerChoruses')}
-              disabled={choruses <= 1}
+              disabled={practice.endless || choruses <= 1}
               onClick={() => props.onChoruses(choruses - 1)}
             >
               −
             </button>
-            <output className="stepper-value stat-value">{choruses}</output>
+            <output className="stepper-value stat-value">{practice.endless ? '∞' : choruses}</output>
             <button
               type="button"
               className="stat-step"
               aria-label={t('transport.moreChoruses')}
-              disabled={choruses >= props.maxChoruses}
+              disabled={practice.endless || choruses >= props.maxChoruses}
               onClick={() => props.onChoruses(choruses + 1)}
             >
               +
@@ -291,6 +299,7 @@ export function PlayPanel(props: PlayPanelProps) {
         mode={props.mode}
         originalMinor={props.originalMinor}
         onMode={props.onMode}
+        canPlayInTwo={props.canPlayInTwo}
         takes={props.takes}
       />
 

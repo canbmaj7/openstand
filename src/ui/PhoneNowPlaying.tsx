@@ -8,7 +8,7 @@ interface PhoneNowPlayingProps {
   bpm: number
   playing: boolean
   chorusNum?: number
-  totalChoruses: number
+  totalChoruses: number | string
   barNum?: number
   readiness: Readiness
   onOpenStand: () => void

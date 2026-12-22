@@ -1,10 +1,12 @@
 // Practice settings: loop part of a tune, go round the keys, speed up each chorus
 
-import type { BarLength, CountInMode, MeasureSpan, PracticeOptions, SubMode } from '../engine/timeline'
+import type { BarLength, CompingAmount, CountInMode, IntroBars, MeasureSpan, PracticeOptions, SubMode } from '../engine/timeline'
 import { rampStep } from '../engine/ramp'
 import type { TradeBars } from '../engine/trade'
 import { clampBpm } from '../library/tuneSettings'
-import type { Chart } from './chart'
+import { practiceOrder } from '../engine/timeline'
+import { beatsPerBar, type Chart } from './chart'
+import { timeAt } from './edit'
 
 export interface PracticeSettings {
   loop: [number, number] | null // written bar indices
@@ -17,6 +19,10 @@ export interface PracticeSettings {
   trade?: TradeBars // trade fours or eights with the band
   melody?: 'head' // a written melody in the first and last chorus only
   longChords?: boolean // comping holds each chord instead of playing a rhythm
+  comping?: CompingAmount // less or more comping than the style has
+  intro?: IntroBars // the band leads in with the last bars of the form
+  headInTwo?: boolean // the bass plays the first chorus in two
+  endless?: boolean // no last chorus until the player asks for it
   subs: SubMode // play optional chord substitutions
   countIn: CountInMode // count-in bars: 'auto', 'off', 1, or 2
 }
@@ -36,7 +42,20 @@ export function practiceOptions(settings: PracticeSettings, substitutionSeed?: n
     ...(settings.trade ? { trade: settings.trade } : {}),
     ...(settings.melody ? { melody: settings.melody } : {}),
     ...(settings.longChords ? { longChords: true } : {}),
+    ...(settings.comping ? { comping: settings.comping } : {}),
+    ...(settings.intro ? { intro: settings.intro } : {}),
+    ...(settings.headInTwo ? { headInTwo: true } : {}),
   }
+}
+
+// "Until stopped" is written out as this much music, some forty minutes of it
+const ENDLESS_BEATS = 5000
+
+/** How many choruses to write for the settings: the number chosen, or enough to go on and on. */
+export function roundsFor(chart: Chart, settings: PracticeSettings, choruses: number): number {
+  if (!settings.endless) return choruses
+  const beats = practiceOrder(chart, settings.loop).reduce((sum, i) => sum + beatsPerBar(timeAt(chart, i)), 0)
+  return Math.max(12, Math.ceil(ENDLESS_BEATS / Math.max(1, beats)))
 }
 
 export function newRandomKeySeed(): number {
@@ -136,7 +155,7 @@ export function sections(chart: Chart): { name: string; from: number; to: number
 // If not found or if chord offset cannot be determined, falls back to the bar start.
 export function startBeatFor(
   timeline: {
-    bars: { start: number; beats: number; measure: number }[]
+    bars: { start: number; beats: number; measure: number; intro?: true }[]
     measures?: MeasureSpan[]
     slots: { chorus: number; measure: number; start: number }[]
     countIn: number
@@ -145,7 +164,7 @@ export function startBeatFor(
   chordIndex: number,
   chart?: Chart,
 ): number {
-  const firstBar = timeline.measures?.find((m) => m.measure === barIndex) ?? timeline.bars.find((b) => b.measure === barIndex)
+  const firstBar = timeline.measures?.find((m) => m.measure === barIndex && !m.intro) ?? timeline.bars.find((b) => b.measure === barIndex && !b.intro)
   if (!firstBar) return timeline.countIn
 
   if (chart && chart.bars[barIndex]) {
