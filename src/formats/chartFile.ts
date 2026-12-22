@@ -1,6 +1,6 @@
 // Serialization and strict validation for .openstand.json chart files (format version 1).
 
-import type { BarChord, Chart, ChartBar, TimeSignature } from '../music/chart'
+import type { BarChord, Chart, ChartBar, MelodyNote, TimeSignature } from '../music/chart'
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 const isPosNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v > 0
@@ -35,6 +35,28 @@ function validateBarChord(raw: unknown, barIndex: number, chordIndex: number): B
 const BOOL_BAR_FIELDS = ['rowStart', 'repeatStart', 'repeatEnd', 'segno', 'coda', 'fermata', 'end', 'spacer'] as const
 const STR_BAR_FIELDS = ['section', 'directive', 'comment', 'lyrics'] as const
 
+function validateMelody(raw: unknown, index: number): MelodyNote[] {
+  const ok =
+    Array.isArray(raw) &&
+    raw.length <= 256 &&
+    raw.every(
+      (n) =>
+        isRecord(n) &&
+        typeof n.at === 'number' &&
+        n.at >= 0 &&
+        isPosNum(n.beats) &&
+        Number.isInteger(n.pitch) &&
+        (n.pitch as number) >= 0 &&
+        (n.pitch as number) <= 127 &&
+        Number.isInteger(n.fifths) &&
+        Math.abs(n.fifths as number) <= 24 &&
+        // The spelling has to name the pitch
+        ((((n.fifths as number) * 7 - (n.pitch as number)) % 12) + 12) % 12 === 0,
+    )
+  if (!ok) throw new Error(`Invalid bar ${index + 1}: "melody" must be a list of notes.`)
+  return raw as MelodyNote[]
+}
+
 function validateBar(raw: unknown, index: number): ChartBar {
   if (!isRecord(raw)) throw new Error(`Invalid bar ${index + 1}: expected an object.`)
   if (!Array.isArray(raw.chords)) throw new Error(`Invalid bar ${index + 1}: "chords" must be an array.`)
@@ -59,6 +81,7 @@ function validateBar(raw: unknown, index: number): ChartBar {
   if (raw.groups !== undefined && !isPosIntArray(raw.groups)) {
     throw new Error(`Invalid bar ${index + 1}: "groups" must be a non-empty array of positive integers.`)
   }
+  if (raw.melody !== undefined) validateMelody(raw.melody, index)
   if (raw.repeatTimes !== undefined && !isPosNum(raw.repeatTimes)) {
     throw new Error(`Invalid bar ${index + 1}: "repeatTimes" must be a positive number.`)
   }

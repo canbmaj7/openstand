@@ -36,7 +36,7 @@ writeFileSync('tune.mid', midi)
 | `parseIrealLinks(input)` / `irealLink(charts, playlist?)` | Parse and write `irealb://` and `irealbook://` links |
 | `parseChartFile(json)` / `chartToFile(chart)` / `validateChart(data)` | Read, serialize, and validate `.openstand.json` charts |
 | `chartToChordPro(chart, transpose?)` / `parseChordPro(text)` | Write a chart as a ChordPro chord grid (with lyrics); read a ChordPro song (grid or chords over lyrics) |
-| `chartToMusicXml(chart)` / `parseMusicXml(xml)` | Write a chart as a MusicXML lead sheet; read the chord symbols, repeats, time signatures and lyrics of a MusicXML score |
+| `chartToMusicXml(chart)` / `parseMusicXml(xml)` | Write a chart as a MusicXML lead sheet; read the chord symbols, melody, repeats, time signatures and lyrics of a MusicXML score |
 | `mxlToXml(bytes)` | Unzip a compressed `.mxl` score to MusicXML text (needs `DecompressionStream`: Node 22+ or a browser) |
 | `STYLES` / `getStyle(id)` | Built-in style list and lookup by style ID |
 | `parseChord` / `transposeChord` / `chordTones` / `chordLabel` | Chord symbol parsing, transposition, and voicing helpers |

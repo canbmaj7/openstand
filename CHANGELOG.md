@@ -6,6 +6,7 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 ## Unreleased
 
 #### Added
+- **Melodies**: a MusicXML score (MuseScore, Finale, Sibelius, Dorico) now brings its melody. It is shown on a staff under the chords, moves with the key and your instrument, plays with the band (Mixer > Melody; every chorus, or the first and last with solos in between) and goes back out to MusicXML. Settings > Melody hides it.
 - **Favorites**: tap the star above the chart, then pick Favorites in the library's playlist menu.
 - Settings > Click > **2 and 4**: the click sounds where a drummer closes the hi-hat, instead of on every beat.
 - Chords & scales > Guitar: **Shell**, **Drop 3** and **Drop 2** voicings up the neck next to the open shapes, and left-handed diagrams.

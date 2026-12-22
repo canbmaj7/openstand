@@ -1,6 +1,7 @@
 // Moves a written chart to another key: every chord root and slash bass shifts, the chord suffix text stays as written
 
 import type { Chart } from './chart'
+import { shownMelody } from './melody'
 import { spellRoot } from './chords'
 
 const LETTER_PC: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }
@@ -48,6 +49,7 @@ export function transposeChart(chart: Chart, newKey: number): Chart {
     key: newKey,
     bars: chart.bars.map((bar) => ({
       ...bar,
+      ...(bar.melody ? { melody: shownMelody(chart, bar, semitones) } : {}),
       chords: bar.chords.map((chord) => ({
         ...chord,
         symbol: chord.symbol === null ? null : move(chord.symbol),

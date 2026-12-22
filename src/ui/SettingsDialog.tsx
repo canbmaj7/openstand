@@ -32,6 +32,8 @@ export interface SettingsDialogProps {
   onChordNames: (n: ChordNames) => void
   showLyrics: boolean
   onShowLyrics: (show: boolean) => void
+  showMelody: boolean
+  onShowMelody: (show: boolean) => void
   instrument: InstrumentId
   onInstrument: (id: InstrumentId) => void
   keyPc: number
@@ -107,6 +109,8 @@ export function SettingsDialog(props: SettingsDialogProps) {
         onChordNames={props.onChordNames}
         showLyrics={props.showLyrics}
         onShowLyrics={props.onShowLyrics}
+        showMelody={props.showMelody}
+        onShowMelody={props.onShowMelody}
       />
 
       <section className="settings-section">

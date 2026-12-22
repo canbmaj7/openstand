@@ -2,10 +2,12 @@
 // It reads the first part of an uncompressed score-partwise file (.musicxml / .xml; MuseScore,
 // Finale, Dorico, Sibelius and OpenStand's own export): title, composer, key, tempo, time
 // signatures, chords with their position in the bar, repeats, endings, barlines, rehearsal marks,
-// segno/coda, D.C./D.S./Fine, fermatas, line breaks and the words of the first lyric line.
+// segno/coda, D.C./D.S./Fine, fermatas, line breaks, the melody (the first voice of the top staff)
+// and the words of the first lyric line.
 
-import { beatsPerBar, type BarChord, type Chart, type ChartBar, type TimeSignature } from '../music/chart'
+import { beatsPerBar, type BarChord, type Chart, type ChartBar, type MelodyNote, type TimeSignature } from '../music/chart'
 import { parseChord } from '../music/chords'
+import { keySignatureOf } from '../music/melody'
 import { toChartSymbol } from '../music/notation'
 import { mapStyle } from './ireal'
 import { child, childText, kids, parseXml, textOf, type XmlElement } from './xml'
@@ -180,6 +182,8 @@ export function parseMusicXml(text: string): Chart {
   let bpm: number | null = null
   let prevSymbol: string | null = null
   let pendingEnding: number | undefined
+  let melodyVoice: string | null = null // the first voice with notes on the staff
+  let respell = 0 // the app writes six sharps as six flats
   const bars: ChartBar[] = []
 
   for (const measure of kids(part, 'measure')) {
@@ -187,6 +191,7 @@ export function parseMusicXml(text: string): Chart {
     const harmonies: Harmony[] = []
     const words: string[] = []
     const comments: string[] = []
+    const notes: MelodyNote[] = [] // in divisions until the bar is read
     let cursor = 0
     let length = 0
     let lyric = ''
@@ -202,6 +207,7 @@ export function parseMusicXml(text: string): Chart {
             const sig = FIFTHS_PC(Math.round(Number(childText(keyEl, 'fifths')) || 0))
             const minor = childText(keyEl, 'mode') === 'minor'
             key = { key: minor ? (sig + 9) % 12 : sig, minor }
+            respell = keySignatureOf(key.key, minor) - Math.round(Number(childText(keyEl, 'fifths')) || 0)
           }
           const timeEl = child(el, 'time')
           const beats = Number(childText(timeEl, 'beats'))
@@ -225,7 +231,27 @@ export function parseMusicXml(text: string): Chart {
           const dur = Number(childText(el, 'duration')) || 0
           const isChordTone = Boolean(child(el, 'chord'))
           const isGrace = Boolean(child(el, 'grace'))
+          const start = isChordTone ? cursor - dur : cursor
           if (!isChordTone && !isGrace) cursor += dur
+          const step = childText(el, 'pitch', 'step').toUpperCase()
+          const voice = `${childText(el, 'staff') || '1'}:${childText(el, 'voice') || '1'}`
+          if (step in STEP_PC && dur > 0 && !isGrace && !child(el, 'cue') && childText(el, 'notehead') !== 'slash') {
+            melodyVoice ??= voice
+            if (voice === melodyVoice) {
+              const alter = Math.round(Number(childText(el, 'pitch', 'alter')) || 0)
+              const note: MelodyNote = {
+                at: start,
+                beats: dur,
+                pitch: (Number(childText(el, 'pitch', 'octave')) + 1) * 12 + STEP_PC[step] + alter,
+                fifths: 'FCGDAEB'.indexOf(step) - 1 + 7 * alter + respell,
+              }
+              if (kids(el, 'tie').some((tie) => tie.attrs.type === 'stop')) note.tie = true
+              // Of a chord, the top note is the melody
+              const same = notes.findIndex((n) => n.at === start)
+              if (same < 0) notes.push(note)
+              else if (notes[same].pitch < note.pitch) notes[same] = note
+            }
+          }
           const ly = kids(el, 'lyric').find((l) => (l.attrs.number ?? '1') === '1') ?? kids(el, 'lyric')[0]
           const syl = childText(ly, 'text')
           if (ly && syl) {
@@ -302,6 +328,15 @@ export function parseMusicXml(text: string): Chart {
     const meter = time ?? [4, 4]
     const barBeats = beatsPerBar(meter)
     const total = Math.max(length, Math.round(barBeats * divisions))
+    // A pickup is written as a short bar; here its notes come at the end of a full one
+    const pickup = bars.length === 0 && (measure.attrs.implicit === 'yes' || measure.attrs.number === '0') ? total - length : 0
+    if (pickup) for (const h of harmonies) h.at += pickup
+    if (notes.length) {
+      const beats = (n: number) => Math.round((n / total) * barBeats * 1000) / 1000
+      bar.melody = notes
+        .filter((n) => n.pitch >= 0 && n.pitch <= 127)
+        .map((n) => ({ ...n, at: beats(n.at + pickup), beats: beats(n.beats) }))
+    }
     bar.chords = chordsOf(harmonies, total, barBeats, prevSymbol)
     if (bar.chords.length) prevSymbol = bar.chords[bar.chords.length - 1].symbol
     bars.push(bar)

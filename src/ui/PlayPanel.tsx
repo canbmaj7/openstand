@@ -1,6 +1,7 @@
 import { type CSSProperties, type ReactNode } from 'react'
 import type { Part } from '../engine/arrange'
 import type { BarLength } from '../engine/timeline'
+import { hasMelody } from '../music/melody'
 import { useT } from '../i18n'
 import type { Chart } from '../music/chart'
 import { keyPrefersFlats, noteName } from '../music/chords'
@@ -272,6 +273,7 @@ export function PlayPanel(props: PlayPanelProps) {
 
       <PlayPanelMixer
         {...mixer}
+        hasMelody={hasMelody(chart)}
         hasSubs={hasSubs}
         subs={practice.subs}
         onSubsChange={(subs) => props.onPracticeChange({ ...practice, subs })}

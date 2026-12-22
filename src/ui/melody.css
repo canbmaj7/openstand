@@ -1,0 +1,114 @@
+/* A staff with the melody under the chords of each bar */
+
+.sheet-melody {
+  --staff-space: 7px;
+}
+
+.sheet-melody .bar {
+  grid-template-rows: minmax(calc(52px * var(--sheet-scale)), auto) auto;
+}
+
+.sheet-melody .bar > .chord {
+  grid-row: 1;
+}
+
+.sheet-melody .bar-lead {
+  padding-left: calc(var(--staff-lead) * var(--staff-space) * var(--sheet-scale) + 8px);
+}
+
+.sheet-melody .bar-lead.bar-with-time {
+  padding-left: calc(var(--staff-lead) * var(--staff-space) * var(--sheet-scale) + var(--bar-time-pad) * var(--sheet-scale));
+}
+
+.sheet-melody .bar-lead.bar-repeat-start {
+  padding-left: calc(var(--staff-lead) * var(--staff-space) * var(--sheet-scale) + var(--bar-repeat-pad) * var(--sheet-scale));
+}
+
+.sheet-melody .bar-lead.bar-repeat-start.bar-with-time {
+  padding-left: calc(var(--staff-lead) * var(--staff-space) * var(--sheet-scale) + var(--bar-repeat-time-pad) * var(--sheet-scale));
+}
+
+/* The time signature and repeats sit on the staff, after the clef */
+.sheet-melody .timesig,
+.sheet-melody .glyph-repeat {
+  top: auto;
+  bottom: calc((var(--staff-below) + 2) * var(--staff-space) * var(--sheet-scale));
+  translate: 0 50%;
+}
+
+.sheet-melody .timesig {
+  font-size: calc(4 * var(--staff-space) * var(--sheet-scale));
+  line-height: 0.5;
+  gap: 0;
+}
+
+.sheet-melody .bar-lead .timesig {
+  left: calc(var(--staff-lead) * var(--staff-space) * var(--sheet-scale) + 4px);
+}
+
+.sheet-melody .bar-lead.bar-repeat-start .timesig {
+  left: calc(var(--staff-lead) * var(--staff-space) * var(--sheet-scale) + var(--bar-repeat-time-left) * var(--sheet-scale));
+}
+
+.sheet-melody .bar-lead .glyph-repeat-left {
+  left: calc(var(--staff-lead) * var(--staff-space) * var(--sheet-scale));
+}
+
+.melody {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  display: block;
+  height: calc(var(--staff-h) * 1em);
+  font-family: 'Petaluma Text';
+  font-size: calc(var(--staff-space) * var(--sheet-scale));
+  line-height: 1;
+  color: var(--chart-ink);
+  pointer-events: none;
+}
+
+/* The lines run from barline to barline, past the bar's padding: placed in the bar, not the cell */
+.melody-lines {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: calc(var(--staff-h) * 1em);
+}
+
+.melody-notes {
+  display: block;
+}
+
+.melody text {
+  fill: currentColor;
+}
+
+.melody line,
+.melody-tie {
+  stroke: currentColor;
+  stroke-width: 0.12em;
+  fill: none;
+}
+
+.melody-lines line {
+  stroke-width: 0.09em;
+  opacity: 0.6;
+}
+
+.melody .melody-beams line {
+  stroke-width: 0.5em;
+}
+
+.melody-tie {
+  stroke-width: 1.3px;
+}
+
+@media (max-width: 600px) {
+  .sheet-melody {
+    --staff-space: 6px;
+  }
+
+  .sheet-melody .bar {
+    grid-template-rows: minmax(calc(42px * var(--sheet-scale)), auto) auto;
+  }
+}

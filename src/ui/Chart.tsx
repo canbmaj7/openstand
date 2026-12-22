@@ -1,11 +1,14 @@
 import { useEffect, useMemo, useRef, type CSSProperties, type ReactNode, type Ref } from 'react'
 import { useT } from '../i18n'
-import { ROW_CELLS, type Chart as ChartData, type ChartBar, type TimeSignature } from '../music/chart'
+import { beatsPerBar, isCompound, ROW_CELLS, type Chart as ChartData, type ChartBar, type TimeSignature } from '../music/chart'
 import { keyPrefersFlats, noteName, parseChord, transposeChord, type Chord } from '../music/chords'
 import type { ChordNames } from '../music/degrees'
-import { groupsAt } from '../music/edit'
+import { groupsAt, timeAt } from '../music/edit'
+import { hasMelody, keySignatureOf, shownMelody, staffHeight, staffLead, staffRange } from '../music/melody'
 import type { StyleDefinition } from '../styles/types'
 import { BarChord } from './ChordSymbol'
+import { MelodyStaff } from './MelodyStaff'
+import './melody.css'
 
 // SMuFL glyphs from Petaluma Text
 const GLYPH = { repeatLeft: '', repeatRight: '', segno: '', coda: '', fermata: '' }
@@ -28,6 +31,8 @@ interface ChartProps {
   sheetRef?: Ref<HTMLElement>
   startAt?: string | null
   hiddenBars?: (barIndex: number) => boolean
+  showMelody?: boolean // the melody on a staff under the chords (default on)
+  roomy?: boolean // half as many bars to a row when there is a staff (phones)
   showLyrics?: boolean // lyrics line under the bars (default on)
   onBarClick?: (index: number, shiftKey?: boolean) => void
   onChordClick?: (chord: Chord, barIndex: number, chordIndex: number) => void
@@ -44,7 +49,8 @@ interface PlacedBar {
 
 const prettyKey = (name: string) => name.replace('b', '♭').replace('#', '♯')
 
-function rows(chart: ChartData, transpose: number): PlacedBar[][] {
+// `widen` 2 gives every bar twice the width, so rows hold half as many
+function rows(chart: ChartData, transpose: number, widen = 1): PlacedBar[][] {
   const out: PlacedBar[][] = []
   let row: PlacedBar[] = []
   let column = 0
@@ -52,7 +58,7 @@ function rows(chart: ChartData, transpose: number): PlacedBar[][] {
   const hasRows = chart.bars.some((b) => b.rowStart)
   chart.bars.forEach((bar, index) => {
     const startsRow = hasRows ? Boolean(bar.rowStart) : index % 4 === 0
-    if (row.length && (startsRow || column + bar.cells > ROW_CELLS)) {
+    if (row.length && (startsRow || column + bar.cells * widen > ROW_CELLS)) {
       out.push(row)
       row = []
       column = 0
@@ -68,8 +74,9 @@ function rows(chart: ChartData, transpose: number): PlacedBar[][] {
         altChord: parsedAlt ? transposeChord(parsedAlt, transpose) : null,
       }
     })
-    row.push({ index, bar, column, chords, closesRow: false })
-    column += bar.cells
+    const shown = widen === 1 ? bar : { ...bar, cells: Math.min(ROW_CELLS, bar.cells * widen) }
+    row.push({ index, bar: shown, column, chords, closesRow: false })
+    column += shown.cells
   })
   if (row.length) out.push(row)
   for (const r of out) r[r.length - 1].closesRow = true
@@ -108,6 +115,8 @@ interface BarProps {
   startChordIndex?: number | null
   hidden?: boolean
   showLyrics: boolean
+  staff?: ReactNode
+  lead?: boolean // starts a row with a clef
   onClick?: (index: number, shiftKey?: boolean) => void
   onChordClick?: (chord: Chord, barIndex: number, chordIndex: number) => void
   barRef?: (el: HTMLDivElement | null) => void
@@ -131,6 +140,8 @@ function Bar({
   startChordIndex,
   hidden = false,
   showLyrics,
+  staff,
+  lead,
   onClick,
   onChordClick,
   barRef,
@@ -146,6 +157,7 @@ function Bar({
   else if (bar.barline) classes.push(`bar-${bar.barline}`)
   else if (closesRow && !bar.spacer) classes.push('bar-close')
   if (showTime) classes.push('bar-with-time')
+  if (lead) classes.push('bar-lead')
   if (showTime && showGroups) classes.push('bar-with-groups')
   if (chords.length > 2) classes.push('bar-dense')
   else if (chords.length === 2 && bar.cells <= 4) classes.push('bar-pair')
@@ -228,6 +240,7 @@ function Bar({
           onSelect={onChordClick ? (selectedChord) => onChordClick(selectedChord, index, j) : undefined}
         />
       ))}
+      {staff}
       {bar.fermata && (
         <span className="mark-fermata" aria-label={t('chart.fermataAria')}>
           {GLYPH.fermata}
@@ -256,10 +269,16 @@ function findScrollContainer(el: HTMLElement): HTMLElement | null {
 
 export function Chart(props: ChartProps) {
   const t = useT()
-  const { chart, style, transpose, activeMeasure, activeSubstitution, beatInBar, barBeats, range, selectedBar, selectedRange, plain, chordNames = 'letters', scale = 100, fitScale, sheetRef, startAt, hiddenBars, showLyrics = true, onBarClick, onChordClick, header } = props
+  const { chart, style, transpose, activeMeasure, activeSubstitution, beatInBar, barBeats, range, selectedBar, selectedRange, plain, chordNames = 'letters', scale = 100, fitScale, sheetRef, startAt, hiddenBars, showLyrics = true, showMelody = true, roomy = false, onBarClick, onChordClick, header } = props
   const keyPc = (chart.key + transpose + 12) % 12
   const minor = Boolean(chart.minor)
-  const layout = useMemo(() => rows(chart, transpose), [chart, transpose])
+  const withMelody = showMelody && hasMelody(chart)
+  const layout = useMemo(() => rows(chart, transpose, withMelody && roomy ? 2 : 1), [chart, transpose, withMelody, roomy])
+  const staff = useMemo(() => {
+    if (!withMelody) return null
+    const melodies = chart.bars.map((bar) => shownMelody(chart, bar, transpose))
+    return { melodies, range: staffRange(melodies), signature: keySignatureOf(chart.key + transpose, chart.minor) }
+  }, [chart, transpose, withMelody])
   const hasLyrics = showLyrics && chart.bars.some((b) => !b.spacer && b.lyrics?.trim())
   const keyName = prettyKey(noteName(keyPc, keyPrefersFlats(keyPc))) + (chart.minor ? '−' : '')
   const [startBar, startChord] = startAt ? startAt.split(':').map(Number) : [-1, -1]
@@ -333,11 +352,12 @@ export function Chart(props: ChartProps) {
   return (
     <article
       ref={sheetRef}
-      className={hasLyrics ? 'sheet sheet-lyrics' : 'sheet'}
+      className={`sheet${hasLyrics ? ' sheet-lyrics' : ''}${staff ? ' sheet-melody' : ''}`}
       data-chord-names={chordNames === 'letters' ? undefined : chordNames}
       style={
         {
           '--chart-scale': String(scale / 100),
+          ...(staff ? { '--staff-below': staff.range.below, '--staff-lead': staffLead(staff.signature), '--staff-h': staffHeight(staff.range) } : {}),
           ...(fitScale !== undefined ? { '--fit-scale': String(fitScale) } : {}),
         } as CSSProperties
       }
@@ -377,6 +397,21 @@ export function Chart(props: ChartProps) {
                   startChordIndex={placed.index === startBar ? startChord : null}
                   hidden={Boolean(hiddenBars?.(placed.index))}
                   showLyrics={showLyrics}
+                  lead={staff !== null && b === 0 && !placed.bar.spacer}
+                  staff={
+                    staff && !placed.bar.spacer ? (
+                      <MelodyStaff
+                        notes={staff.melodies[placed.index]}
+                        barBeats={beatsPerBar(timeAt(chart, placed.index))}
+                        pulse={isCompound(timeAt(chart, placed.index)) ? 1.5 : 1}
+                        signature={staff.signature}
+                        range={staff.range}
+                        lead={b === 0}
+                        tieIn={Boolean(staff.melodies[placed.index][0]?.tie)}
+                        tieOut={Boolean(staff.melodies[placed.index + 1]?.[0]?.tie)}
+                      />
+                    ) : undefined
+                  }
                   onClick={onBarClick}
                   onChordClick={onChordClick}
                 />

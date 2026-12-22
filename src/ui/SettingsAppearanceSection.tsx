@@ -17,6 +17,8 @@ interface SettingsAppearanceSectionProps {
   onChordNames: (n: ChordNames) => void
   showLyrics: boolean
   onShowLyrics: (show: boolean) => void
+  showMelody: boolean
+  onShowMelody: (show: boolean) => void
 }
 
 const THEME_OPTIONS: readonly { value: ThemeMode; labelKey: TranslationKey }[] = [
@@ -56,6 +58,8 @@ export function SettingsAppearanceSection({
   onChordNames,
   showLyrics,
   onShowLyrics,
+  showMelody,
+  onShowMelody,
 }: SettingsAppearanceSectionProps) {
   const t = useT()
 
@@ -161,6 +165,16 @@ export function SettingsAppearanceSection({
             <div className="settings-row-hint">{t('settings.lyricsHint')}</div>
           </div>
           <button type="button" role="switch" className="settings-switch" aria-label={t('display.lyrics')} aria-checked={showLyrics} onClick={() => onShowLyrics(!showLyrics)}>
+            <span className="settings-switch-knob" />
+          </button>
+        </div>
+
+        <div className="settings-row">
+          <div className="settings-row-text">
+            <div className="settings-row-label">{t('display.melody')}</div>
+            <div className="settings-row-hint">{t('settings.melodyHint')}</div>
+          </div>
+          <button type="button" role="switch" className="settings-switch" aria-label={t('display.melody')} aria-checked={showMelody} onClick={() => onShowMelody(!showMelody)}>
             <span className="settings-switch-knob" />
           </button>
         </div>

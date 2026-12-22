@@ -2,6 +2,7 @@ import type { Chart } from '../music/chart'
 import { compoundStyle } from '../styles/compound'
 import type { StyleDefinition } from '../styles/types'
 import { generateBass } from './bass'
+import { generateMelody, MELODY_CHANNEL, MELODY_PROGRAM } from './melody'
 import { CLICK_CHANNEL, generateClicks, type ClickBeats } from './click'
 import { generateComp, pedalChanges } from './comp'
 import { DRUM_CHANNEL, generateDrums } from './drums'
@@ -14,9 +15,9 @@ import { bandSlots, joinHeldChords, soloStarts } from './trade'
 
 // Channel layout, shared with the mixer
 // Reverb send (CC91) written for each part; the mixer's Reverb fader scales these
-export const PART_REVERB = { bass: 20, comp: 40, drums: 35, click: 0 } as const
+export const PART_REVERB = { bass: 20, comp: 40, drums: 35, melody: 45, click: 0 } as const
 
-export const CHANNELS = { bass: 0, comp: 1, drums: DRUM_CHANNEL, click: CLICK_CHANNEL } as const
+export const CHANNELS = { bass: 0, comp: 1, drums: DRUM_CHANNEL, melody: MELODY_CHANNEL, click: CLICK_CHANNEL } as const
 export type Part = keyof typeof CHANNELS
 
 // Playback rate is set relative to this tempo, so tempo changes don't regenerate the MIDI
@@ -138,6 +139,10 @@ export function arrange(
       events: generateDrums(timeline.bars, style.drums, swing, timeline.clicks, compound.drums, style.family, firstChorus?.drums),
     },
   ]
+  const melody = generateMelody(chart, timeline, swing, transpose, choruses, practice)
+  if (melody.length) {
+    tracks.push({ name: 'Melody', channel: CHANNELS.melody, program: MELODY_PROGRAM, pan: 58, reverb: PART_REVERB.melody, events: melody })
+  }
   if (options.click) {
     tracks.push({
       name: 'Click',

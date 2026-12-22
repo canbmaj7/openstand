@@ -15,6 +15,7 @@ export interface PracticeSettings {
   rampEvery: number // choruses between speed-up steps (1–4)
   rampBack?: boolean // speed up to the middle, then slow back down
   trade?: TradeBars // trade fours or eights with the band
+  melody?: 'head' // a written melody in the first and last chorus only
   longChords?: boolean // comping holds each chord instead of playing a rhythm
   subs: SubMode // play optional chord substitutions
   countIn: CountInMode // count-in bars: 'auto', 'off', 1, or 2
@@ -33,6 +34,7 @@ export function practiceOptions(settings: PracticeSettings, substitutionSeed?: n
     countIn: settings.countIn,
     ...(barLength && barLength !== 'normal' ? { barLength } : {}),
     ...(settings.trade ? { trade: settings.trade } : {}),
+    ...(settings.melody ? { melody: settings.melody } : {}),
     ...(settings.longChords ? { longChords: true } : {}),
   }
 }
