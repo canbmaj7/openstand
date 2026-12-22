@@ -59,3 +59,12 @@ test('on a smaller screen the menu opens over the list and closes after a choice
   await expect(page.locator('.library-menu')).toHaveCount(0)
   await expect(page.locator('.library-title')).toHaveText('Exercises')
 })
+
+test('the tune list scrolls by itself', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 500 })
+  const list = page.locator('.library-scroll')
+  await list.hover()
+  await page.mouse.wheel(0, 300)
+  await expect.poll(() => list.evaluate((el) => el.scrollTop)).toBeGreaterThan(0)
+  await expect(page.getByRole('button', { name: 'Sort by Title' })).toBeInViewport()
+})
