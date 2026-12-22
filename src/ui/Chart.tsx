@@ -34,6 +34,7 @@ interface ChartProps {
   sheetRef?: Ref<HTMLElement>
   startAt?: string | null
   hiddenBars?: (barIndex: number) => boolean
+  onReveal?: (barIndex: number) => void // a look at a bar whose chords are hidden
   showMelody?: boolean // the melody on a staff under the chords (default on)
   roomy?: boolean // half as many bars to a row when there is a staff (phones)
   showLyrics?: boolean // lyrics line under the bars (default on)
@@ -120,6 +121,7 @@ interface BarProps {
   chordNames?: ChordNames
   startChordIndex?: number | null
   hidden?: boolean
+  onReveal?: (barIndex: number) => void
   showLyrics: boolean
   staff?: ReactNode
   lead?: boolean // starts a row with a clef
@@ -145,6 +147,7 @@ function Bar({
   chordNames,
   startChordIndex,
   hidden = false,
+  onReveal,
   showLyrics,
   staff,
   lead,
@@ -175,6 +178,7 @@ function Bar({
   const lyrics = showLyrics && !bar.spacer ? bar.lyrics?.trim() : undefined
   if (lyrics) classes.push('bar-has-lyrics')
   const interactive = onClick && !bar.spacer
+  const reveal = !interactive && hidden && onReveal ? () => onReveal(index) : undefined
   // The bar is one button, so its name has to say the chords inside it too
   const spoken = chords.map(({ chord, symbol }) => (chord ? chordAriaLabel(chord, keyPc, minor, chordNames ?? 'letters', true) : (symbol ?? 'N.C.'))).join(' ')
 
@@ -182,6 +186,8 @@ function Bar({
     gridColumn: `${column + 1} / span ${bar.cells}`,
     gridTemplateColumns: chords.map((c) => `${c.beats}fr`).join(' ') || '1fr',
   }
+
+  if (reveal) classes.push('bar-clickable')
 
   const note = [bar.comment, bar.directive, bar.repeatTimes && bar.repeatTimes > 2 ? `${bar.repeatTimes}x` : '']
     .filter(Boolean)
@@ -193,11 +199,11 @@ function Bar({
       data-measure={index}
       className={classes.join(' ')}
       style={style}
-      role={interactive ? 'button' : undefined}
-      tabIndex={interactive ? 0 : undefined}
-      aria-label={interactive ? [t('chart.barAria', { n: index + 1 }), hidden ? '' : spoken].filter(Boolean).join(': ') : undefined}
+      role={interactive || reveal ? 'button' : undefined}
+      tabIndex={interactive || reveal ? 0 : undefined}
+      aria-label={interactive ? [t('chart.barAria', { n: index + 1 }), hidden ? '' : spoken].filter(Boolean).join(': ') : reveal ? t('chart.revealAria', { n: index + 1 }) : undefined}
       aria-pressed={interactive ? selected || inSelection : undefined}
-      onClick={interactive ? (e) => onClick(index, e.shiftKey) : undefined}
+      onClick={interactive ? (e) => onClick(index, e.shiftKey) : reveal}
       onKeyDown={
         interactive
           ? (e) => {
@@ -205,7 +211,12 @@ function Bar({
               e.preventDefault()
               onClick(index, e.shiftKey)
             }
-          : undefined
+          : reveal &&
+            ((e) => {
+              if (e.key !== 'Enter' && e.key !== ' ') return
+              e.preventDefault()
+              reveal()
+            })
       }
     >
       {bar.rowStart && !bar.spacer && <span className="bar-number">{index + 1}</span>}
@@ -285,7 +296,7 @@ function findScrollContainer(el: HTMLElement): HTMLElement | null {
 
 export function Chart(props: ChartProps) {
   const t = useT()
-  const { chart, style, transpose, activeMeasure, activeSubstitution, beatInBar, barBeats, range, selectedBar, selectedRange, plain, chordNames = 'letters', scale = 100, fitScale, sheetRef, startAt, hiddenBars, showLyrics = true, showMelody = true, roomy = false, onBarClick, onChordClick, header } = props
+  const { chart, style, transpose, activeMeasure, activeSubstitution, beatInBar, barBeats, range, selectedBar, selectedRange, plain, chordNames = 'letters', scale = 100, fitScale, sheetRef, startAt, hiddenBars, onReveal, showLyrics = true, showMelody = true, roomy = false, onBarClick, onChordClick, header } = props
   const { symbols } = useContext(ChartLookContext)
   const keyPc = (chart.key + transpose + 12) % 12
   const minor = Boolean(chart.minor)
@@ -414,6 +425,7 @@ export function Chart(props: ChartProps) {
                   chordNames={chordNames}
                   startChordIndex={placed.index === startBar ? startChord : null}
                   hidden={Boolean(hiddenBars?.(placed.index))}
+                  onReveal={onReveal}
                   showLyrics={showLyrics}
                   lead={staff !== null && b === 0 && !placed.bar.spacer}
                   staff={

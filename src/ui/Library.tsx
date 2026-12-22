@@ -102,7 +102,8 @@ function moveFocus(e: KeyboardEvent<HTMLElement>) {
   if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
   const row = (e.target as HTMLElement).closest('li')
   const next = e.key === 'ArrowDown' ? row?.nextElementSibling : row?.previousElementSibling
-  const button = next?.querySelector<HTMLElement>('button')
+  // Above the first tune is the search it was found with
+  const button = next?.querySelector<HTMLElement>('button') ?? (e.key === 'ArrowUp' ? document.querySelector<HTMLElement>('.topbar-search input') : null)
   if (!button) return
   e.preventDefault()
   button.focus()

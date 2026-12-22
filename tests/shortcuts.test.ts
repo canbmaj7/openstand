@@ -22,6 +22,7 @@ function actions() {
     choruses: vi.fn(),
     search: vi.fn(),
     help: vi.fn(),
+    edit: vi.fn(),
     tempo: vi.fn(),
     tapTempo: vi.fn(),
     transpose: vi.fn(),

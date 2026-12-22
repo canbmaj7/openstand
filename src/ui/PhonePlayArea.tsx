@@ -31,6 +31,7 @@ export function PhonePlayArea(props: PhonePlayAreaProps) {
     Boolean(practice.trade) ||
     Boolean(practice.longChords) ||
     Boolean(practice.comping) ||
+    Boolean(practice.build) ||
     Boolean(practice.pad) ||
     Boolean(practice.intro) ||
     Boolean(practice.headInTwo) ||

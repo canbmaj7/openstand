@@ -148,6 +148,7 @@ export interface PracticeOptions {
   longChords?: boolean // comping holds each chord until the next one, with no rhythm
   comping?: CompingAmount // how much the comping plays (default: as the style is written)
   intro?: IntroBars // the band first plays the end of the form, this many bars of it (not in a loop)
+  build?: 'choruses' | 'endless' // a lighter first chorus, then solos that grow (in waves when there is no last one)
   pad?: PadSound // held chords under the band
   headInTwo?: boolean // walking styles play the first chorus with the bass in two
 }

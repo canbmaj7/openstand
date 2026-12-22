@@ -79,6 +79,11 @@ export function PlayPanelPractice({
         </div>
       )}
 
+      <div className="prow" title={t('practice.build.hint')}>
+        <span className="prow-label">{t('practice.build')}</span>
+        {toggle(t('practice.build'), Boolean(practice.build), () => onPracticeChange({ ...practice, build: !practice.build || undefined }))}
+      </div>
+
       <label className="prow" title={t('practice.comping.hint')}>
         <span className="prow-label">{t('practice.comping')}</span>
         <select

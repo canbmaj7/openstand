@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { ClickBeats } from '../engine/click'
+import type { ClickBeats, ClickSound } from '../engine/click'
 import { SettingsPedalSection } from './SettingsPedalSection'
 import type { MidiPedal } from './useMidiPedal'
 import type { CountInMode } from '../engine/timeline'
@@ -12,6 +12,8 @@ import { PLAYERS, type PlayerInstrument } from '../music/player'
 import { parseCountIn } from '../music/practice'
 import { closestSwingFeel, SWING_FEELS, swingRatioForId } from '../music/swingFeel'
 import type { SoundChoice, SoundPart } from '../styles/sounds'
+import { CLICK_SOUNDS, parseClickSound } from '../audio/clickSound'
+import { InstallRow } from './InstallRow'
 import { COUNT_IN_SOUNDS, parseCountInSound, type CountInSound } from '../audio/countInSound'
 import type { ChartLook } from './chartLook'
 import type { ChartScale } from './chartScale'
@@ -57,6 +59,8 @@ export interface SettingsDialogProps {
   onCountIn: (c: CountInMode) => void
   pedal: MidiPedal
   clickBeats: ClickBeats
+  clickSound: ClickSound
+  onClickSound: (sound: ClickSound) => void
   onClickBeats: (beats: ClickBeats) => void
   clickMuted: boolean
   clickVolume: number
@@ -247,6 +251,20 @@ export function SettingsDialog(props: SettingsDialogProps) {
               <option value="backbeat">{t('settings.clickBeats.backbeat')}</option>
             </select>
           </label>
+
+          <label className="settings-row">
+            <div className="settings-row-text">
+              <div className="settings-row-label">{t('settings.clickSound')}</div>
+              <div className="settings-row-hint">{t('settings.clickSoundHint')}</div>
+            </div>
+            <select className="settings-select" aria-label={t('settings.clickSound')} value={props.clickSound} disabled={props.clickMuted} onChange={(e) => props.onClickSound(parseClickSound(e.target.value))}>
+              {CLICK_SOUNDS.map((sound) => (
+                <option key={sound} value={sound}>
+                  {t(`countInSound.${sound as 'metronome' | CountInSound}`)}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
       </section>
 
@@ -265,6 +283,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
       <section className="settings-section">
         <h2 className="settings-group-title">{t('settings.group.library')}</h2>
         <div className="settings-card">
+          <InstallRow />
           <label className="settings-row">
             <div className="settings-row-text">
               <div className="settings-row-label">{t('display.language')}</div>
