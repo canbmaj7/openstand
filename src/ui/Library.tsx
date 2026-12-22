@@ -5,7 +5,7 @@ import type { PracticeLog } from '../library/practiceLog'
 import { keyPrefersFlats, noteName } from '../music/chords'
 import { findProgression, parseProgression } from '../music/findChords'
 import type { Tune } from '../music/songs'
-import { parseTuneSort, sortTunes, tuneMatchesQuery, type TuneSort } from '../music/sortTunes'
+import { parseTuneSort, sortTunes, matchRank, tuneMatchesQuery, tuneNearlyMatches, type TuneSort } from '../music/sortTunes'
 import { getStyle } from '../styles'
 import { LibraryMenu, TUNE_DRAG } from './LibraryMenu'
 import { ALL, emptyMessage, groupViews, isDated, SMART_VIEWS, TRASH, tunesIn, viewLabel } from './libraryViews'
@@ -236,12 +236,18 @@ export function Library({
 
   const progression = useMemo(() => parseProgression(query), [query])
   const matches = useMemo(() => {
-    const filtered = tunesIn(current === TRASH ? ALL : current, tunes, favorites, recents).filter(
-      (tune) => tuneMatchesQuery(tune, query, styleNameOf) || (progression && findProgression(tune.chart, progression) >= 0),
+    const here = tunesIn(current === TRASH ? ALL : current, tunes, favorites, recents)
+    let filtered = here.filter(
+      (tune) => tuneMatchesQuery(tune, query, styleNameOf, progression !== null) || (progression && findProgression(tune.chart, progression) >= 0),
     )
+    if (!filtered.length && query.trim()) filtered = here.filter((tune) => tuneNearlyMatches(tune, query, styleNameOf))
     if (isDated(current)) return filtered
     const sorted = sortTunes(filtered, sort, styleNameOf)
-    return reversed ? sorted.reverse() : sorted
+    if (reversed) return sorted.reverse()
+    // The tune that was meant comes before those that only mention it
+    if (sort !== 'title' || !query.trim()) return sorted
+    const ranks = new Map(sorted.map((tune) => [tune, matchRank(tune, query, styleNameOf)]))
+    return sorted.sort((a, b) => ranks.get(a)! - ranks.get(b)!)
   }, [tunes, query, progression, current, favorites, recents, sort, reversed, styleNameOf])
 
   // Another search, playlist or order starts from the top of the list again
