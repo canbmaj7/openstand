@@ -85,6 +85,8 @@ import { DEFAULT_CHART_SCALE, loadChartScale, saveChartScale, stepScale, type Ch
 import { applyTheme, DEFAULT_ACCENT, DEFAULT_THEME, loadAccent, loadTheme, saveAccent, saveTheme, type AccentColor, type ThemeMode } from './ui/themeSetting'
 import { handlePracticeShortcut, isChordInputElement, isTextInputElement, type PracticeShortcuts } from './ui/shortcuts'
 import { useMidiPedal } from './ui/useMidiPedal'
+import { TakesPanel } from './ui/TakesPanel'
+import { useTakes } from './ui/useTakes'
 import { useFitScale } from './ui/useFitScale'
 import { useFullscreen } from './ui/useFullscreen'
 import { useWideLayout } from './ui/useWideLayout'
@@ -313,6 +315,7 @@ export default function App() {
     chorus: position?.ending ? choruses : chorus,
     looping: !!practice.loop,
   })
+  const takes = useTakes({ player: () => playerRef.current, playing, tuneId: tune.id, title: chart.title, bpm })
   const fitScale = useFitScale({
     active: fullscreen,
     stageRef,
@@ -1258,6 +1261,7 @@ export default function App() {
   )
 
   const playProps: Omit<PlayPanelProps, 'chordsHelper'> = {
+    takes: <TakesPanel takes={takes} bandPlaying={playing} />,
     readiness,
     playing,
     onToggle: toggle,

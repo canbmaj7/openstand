@@ -68,6 +68,7 @@ export interface PlayPanelProps {
   hideChords: HideChords
   onHideChords: (mode: HideChords) => void
   chordsHelper: ReactNode
+  takes: ReactNode
 }
 
 const pctStyle = (value: number, max: number): CSSProperties =>
@@ -288,6 +289,7 @@ export function PlayPanel(props: PlayPanelProps) {
         mode={props.mode}
         originalMinor={props.originalMinor}
         onMode={props.onMode}
+        takes={props.takes}
       />
 
       <div className="panel-chords">{props.chordsHelper}</div>
