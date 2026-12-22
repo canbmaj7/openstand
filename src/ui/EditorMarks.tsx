@@ -3,7 +3,9 @@ import type { Chart, ChartBar, TimeSignature } from '../music/chart'
 import { BarTimeField } from './BarTimeField'
 
 const SECTIONS = ['A', 'B', 'C', 'D', 'i', 'v']
-const DIRECTIVES = ['Fine', 'D.C. al Fine', 'D.C. al Coda', 'D.S. al Fine', 'D.S. al Coda']
+const DIRECTIVES = ['Fine', 'D.C. al Fine', 'D.C. al Coda', 'D.S. al Fine', 'D.S. al Coda', 'D.C. al 1st End.', 'D.C. al 2nd End.', 'D.S. al 1st End.', 'D.S. al 2nd End.']
+// Words players write over a bar. "Break" is also played: the band stops after the first beat.
+const TEXTS = ['Break', 'Solos', 'Head', 'Vamp', 'Open', 'Rubato', 'Swing', 'Latin', 'Half time', 'Double time', 'Last time']
 
 interface EditorMarksProps {
   chart: Chart
@@ -138,7 +140,18 @@ export function EditorMarks({
       />
       <label className="field field-text">
         <span className="label">{t('editor.text')}</span>
-        <input className="text-input" value={bar.comment ?? ''} onChange={(e) => onPatch({ comment: e.target.value || undefined })} />
+        <input
+          className="text-input"
+          list="bar-texts"
+          title={t('editor.textTitle')}
+          value={bar.comment ?? ''}
+          onChange={(e) => onPatch({ comment: e.target.value || undefined })}
+        />
+        <datalist id="bar-texts">
+          {TEXTS.map((text) => (
+            <option key={text} value={text} />
+          ))}
+        </datalist>
       </label>
       <label className="field field-text field-lyrics">
         <span className="label">{t('editor.lyrics')}</span>

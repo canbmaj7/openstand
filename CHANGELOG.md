@@ -6,6 +6,8 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 ## Unreleased
 
 #### Added
+- **Breaks**: over a bar marked "Break" the band plays the first beat and stops, and comes back in on the next bar.
+- Setlists can be duplicated and sorted by title, composer, style or key; the editor suggests words to write over a bar.
 - **Pad**: strings, a synth, a choir or an organ holds the chords under the band, with a fader of its own.
 - Forty more exercises: cadences, turnarounds, blues and rhythm changes through every key, cycles of one kind of chord, and vamps to stay on.
 - Space above a row, to set the parts of a tune apart: in the editor, and read from and written to iReal Pro links.

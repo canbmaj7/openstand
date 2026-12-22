@@ -3,6 +3,7 @@ import type { DrumName } from '../styles/drums'
 import { compoundStyle } from '../styles/compound'
 import { inTwo } from '../styles/inTwo'
 import type { StyleDefinition } from '../styles/types'
+import { breakSpans, pedalWithBreaks, withBreaks } from './breaks'
 import { generateBass } from './bass'
 import { generateMelody, MELODY_CHANNEL, MELODY_PROGRAM } from './melody'
 import { CLICK_CHANNEL, generateClicks, type ClickBeats } from './click'
@@ -160,6 +161,7 @@ export function arrange(
       generateDrums(timeline.bars.filter((b) => f.own(b.measure)), f.drums, f.swing, i ? [] : timeline.clicks, f.compound.drums, f.family, f.firstChorus?.drums, options.countInSound),
     )
     .sort((a, b) => a.tick - b.tick)
+  const breaks = breakSpans(chart, timeline)
   const compUsesPedal = (slot: (typeof timeline.slots)[number]) =>
     slot.chorus === 0 && firstChorus?.comp ? !!firstChorus.comp.pedal : !!style.comp.pedal
   const tracks: TrackSpec[] = [
@@ -169,7 +171,7 @@ export function arrange(
       program: style.bass.program,
       pan: 60,
       reverb: PART_REVERB.bass,
-      events: bass,
+      events: withBreaks(bass, breaks),
     },
     {
       name: 'Comp',
@@ -177,14 +179,14 @@ export function arrange(
       program: style.comp.program,
       pan: 74,
       reverb: PART_REVERB.comp,
-      events: comp,
+      events: withBreaks(comp, breaks),
       pedal:
         style.comp.pedal || firstChorus?.comp?.pedal
-          ? [
+          ? pedalWithBreaks([
               ...pedalChanges(comp, compSlots.filter(compUsesPedal)),
               // Nothing rings on into the player's turn
               ...(hasDrummer ? soloStarts(timeline.bars) : []).map((beat) => ({ tick: toTicks(beat), value: 0 })),
-            ]
+            ], breaks)
           : undefined,
     },
     {
@@ -193,7 +195,7 @@ export function arrange(
       program: style.drums.kit,
       pan: 64,
       reverb: PART_REVERB.drums,
-      events: drums,
+      events: withBreaks(drums, breaks),
     },
   ]
   const melody = generateMelody(chart, timeline, (measure) => (inContrast.has(measure) ? style.contrast!.swing : swing), transpose, choruses, practice)
@@ -201,7 +203,7 @@ export function arrange(
     tracks.push({ name: 'Melody', channel: CHANNELS.melody, program: MELODY_PROGRAM, pan: 58, reverb: PART_REVERB.melody, events: melody })
   }
   if (practice.pad) {
-    tracks.push({ name: 'Pad', channel: CHANNELS.pad, program: PADS[practice.pad], pan: 64, reverb: PART_REVERB.pad, events: generatePad(joinHeldChords(slots)) })
+    tracks.push({ name: 'Pad', channel: CHANNELS.pad, program: PADS[practice.pad], pan: 64, reverb: PART_REVERB.pad, events: withBreaks(generatePad(joinHeldChords(slots)), breaks) })
   }
   if (options.click) {
     tracks.push({

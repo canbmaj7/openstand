@@ -207,3 +207,16 @@
   gap: 4px 12px;
   margin: 0 0 12px -4px;
 }
+
+.setlist-sort {
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+}
+
+.setlist-sort:disabled {
+  opacity: 0.4;
+}
