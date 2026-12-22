@@ -67,6 +67,7 @@ export function ShareMenu({
   onClose,
 }: ShareMenuProps) {
   const t = useT()
+  const query = encodeURIComponent([baseChart.title, baseChart.composer].filter(Boolean).join(' '))
 
   return (
     <div className="share-panel">
@@ -177,6 +178,15 @@ export function ShareMenu({
         <span className="share-name">{t('share.saveFile')}</span>
         <span className="share-desc">{t('share.saveFileDesc')}</span>
       </button>
+      <p className="share-find">
+        {t('share.findRecordings')}{' '}
+        <a href={`https://www.youtube.com/results?search_query=${query}`} target="_blank" rel="noreferrer">
+          YouTube
+        </a>{' '}
+        <a href={`https://open.spotify.com/search/${query}`} target="_blank" rel="noreferrer">
+          Spotify
+        </a>
+      </p>
     </div>
   )
 }

@@ -24,6 +24,7 @@ import './settings.css'
 
 export interface SettingsDialogProps {
   onClose: () => void
+  atShortcuts?: boolean // opened to look up the keyboard shortcuts
   theme: ThemeMode
   onTheme: (t: ThemeMode) => void
   accent: AccentColor
@@ -75,13 +76,16 @@ export interface SettingsDialogProps {
 
 export function SettingsDialog(props: SettingsDialogProps) {
   const t = useT()
+  const { atShortcuts } = props
   const ref = useRef<HTMLDialogElement>(null)
   const [confirmReset, setConfirmReset] = useState(false)
 
   useEffect(() => {
     const dialog = ref.current
-    if (dialog && !dialog.open) dialog.showModal()
-  }, [])
+    if (!dialog || dialog.open) return
+    dialog.showModal()
+    if (atShortcuts) dialog.querySelector('.settings-shortcuts')?.scrollIntoView()
+  }, [atShortcuts])
 
   const concertKey = noteName(props.keyPc, keyPrefersFlats(props.keyPc))
   const styleSwingText = props.styleSwing === 0.5 ? t('practice.swing.straightLower') : `${Math.round(props.styleSwing * 100)}%`

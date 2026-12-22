@@ -1451,7 +1451,11 @@ input[type='range']::-moz-range-thumb {
 
 .share-panel {
   display: grid;
-  width: 290px;
+  grid-template-columns: minmax(0, 1fr);
+  width: 320px;
+  max-height: calc(100dvh - 90px);
+  overflow-y: auto;
+  white-space: normal;
 }
 
 .share-option {
@@ -2691,4 +2695,80 @@ input.fader::-moz-range-thumb {
 .library-show-more:hover {
   background: var(--raised);
   color: var(--ink);
+}
+
+.share-find {
+  margin: 4px 0 0;
+  padding: 10px 12px 8px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.share-find a {
+  margin-left: 8px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.import-pick-head {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin: 12px 0 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.import-pick-head > span {
+  flex: 1;
+}
+
+.import-pick {
+  max-height: min(46dvh, 420px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-block: 1px solid var(--line);
+}
+
+.import-pick fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0 0 8px;
+  border: 0;
+}
+
+.import-pick legend {
+  padding: 10px 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.import-pick-row input {
+  accent-color: var(--ink);
+}
+
+.import-pick-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+  content-visibility: auto;
+  contain-intrinsic-height: 34px;
+}
+
+.import-pick-title {
+  flex: none;
+  max-width: 60%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.import-pick-meta {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

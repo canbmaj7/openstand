@@ -1,4 +1,5 @@
 import { DEFAULT_REVERB } from '../audio/reverb'
+import { PlayPair } from './PlayPair'
 import type { Part } from '../engine/arrange'
 import { useT } from '../i18n'
 import { keyPrefersFlats, noteName } from '../music/chords'
@@ -136,37 +137,7 @@ export function PhonePlayArea(props: PhonePlayAreaProps) {
             </>
           )}
 
-          <div className="panel-play-pair phone-play-pair">
-            <button
-              type="button"
-              className={playing ? 'panel-stop panel-stop-active phone-stop' : 'panel-stop phone-stop'}
-              disabled={!playing}
-              aria-hidden={!playing || undefined}
-              tabIndex={playing ? 0 : -1}
-              aria-label={playing ? t('transport.stop') : undefined}
-              onClick={props.onToggle}
-            >
-              <span className="panel-stop-square" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              className="panel-play phone-play-btn"
-              disabled={readiness.kind !== 'ready' || playing}
-              aria-label={
-                loading ? t('transport.loadingSoundsAria') : playing ? t('transport.playing') : t('transport.play')
-              }
-              title={readiness.kind === 'ready' && !playing ? t('transport.playTitle') : undefined}
-              onClick={props.onToggle}
-            >
-              {loading ? (
-                <span className="panel-loading-pct">{Math.round(readiness.progress * 100)}%</span>
-              ) : (
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M7 4.5v15l13-7.5z" />
-                </svg>
-              )}
-            </button>
-          </div>
+          <PlayPair readiness={readiness} playing={playing} paused={props.paused} onToggle={props.onToggle} onStop={props.onStop} onPause={props.onPause} phone />
         </div>
 
         {!labOpen && (

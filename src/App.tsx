@@ -18,7 +18,7 @@ import { loadLang, saveLang, setLang, useT, type Lang, type TranslationKey } fro
 import { reportError } from './errorReports'
 import { chartFromHash, labFromHash, sessionFromHash, setlistFromHash, shareUrl, styleShareUrl } from './formats/share'
 import { makeSession, type Session } from './formats/session'
-import { addTunes, emptyTrash, loadTrash, loadTunes, removePlaylist, removeTune, restoreBackup, restoreTrash, saveTune, type TrashedTune } from './library/db'
+import { addTunes, emptyTrash, keepVersion, loadTrash, loadTunes, removePlaylist, removeTune, restoreBackup, restoreTrash, saveTune, type TrashedTune } from './library/db'
 import { addRecent, loadRecents } from './library/recents'
 import { loadMyStyles, myStyleId, removeMyStyle, saveMyStyle } from './library/myStyles'
 import { BPM_RANGE, clampBpm, DEFAULT_CHORUSES, MAX_CHORUSES, type TuneSettings } from './library/tuneSettings'
@@ -87,6 +87,7 @@ import {
   type PracticeSettings,
 } from './music/practice'
 import { createTapTempo, type TapTempo } from './music/tapTempo'
+import { PrintBook } from './ui/PrintBook'
 import { StyleLab } from './ui/StyleLab'
 import { switchMode } from './music/mode'
 import { useTuneSettings } from './ui/useTuneSettings'
@@ -218,6 +219,7 @@ export default function App() {
     bpmRef.current = bpm
   }, [bpm])
   const [importOpen, setImportOpen] = useState(false)
+  const [printBook, setPrintBook] = useState<Tune[] | null>(null)
   const [shareState, setShareState] = useState<'idle' | 'copied' | 'failed'>('idle')
   const [choruses, setChoruses] = useState(() => initialSaved?.choruses ?? DEFAULT_CHORUSES)
   const [swing, setSwing] = useState<number | undefined>(() => initialSaved?.swing)
@@ -229,6 +231,7 @@ export default function App() {
     chorusesRef.current = choruses
   }, [choruses])
   const [playing, setPlaying] = useState(false)
+  const [pausedAt, setPausedAt] = useState<number | null>(null) // where the band waits, in seconds of the arrangement
   const [timelineBarCount, setTimelineBarCount] = useState(0)
   const [position, setPosition] = useState<Position | null>(null)
   const [helperPosition, setHelperPosition] = useState<Position | null>(null)
@@ -295,7 +298,7 @@ export default function App() {
   const [chartScale, setChartScale] = useState<ChartScale>(loadChartScale)
   const [theme, setTheme] = useState<ThemeMode>(loadTheme)
   const [accent, setAccent] = useState<AccentColor>(loadAccent)
-  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState<boolean | 'shortcuts'>(false)
   const [newTuneOpen, setNewTuneOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [libraryTab, setLibraryTab] = useState<LibraryTab>('tunes')
@@ -534,6 +537,7 @@ export default function App() {
     cancelAutoPlayRef.current()
     userStoppedRef.current = false
     setNotice(null)
+    setPausedAt(null)
     setLastRound(last)
     const { midi, timeline } = arrange(
       chartToUse,
@@ -574,9 +578,16 @@ export default function App() {
     userStoppedRef.current = true
     playerRef.current?.stop()
     setPlaying(false)
+    setPausedAt(null)
     setPosition(null)
     setHelperPosition(null)
   }, [])
+
+  const pause = () => {
+    const at = playerRef.current?.position ?? 0
+    stop()
+    setPausedAt(at)
+  }
 
   const audition = async (chord: Chord, scale?: number[]) => {
     const player = playerRef.current
@@ -623,6 +634,7 @@ export default function App() {
     const player = playerRef.current
     const loopChanged = String(next.practice.loop) !== String(practice.loop)
     if (playing && player) void start(next, loopChanged ? 0 : player.position)
+    else if (loopChanged) setPausedAt(null)
   }
 
   const changeBpm = (nextBpm: number) => {
@@ -664,8 +676,14 @@ export default function App() {
       stop()
       return
     }
+    const options = { styleId, transpose, choruses, practice, swing, barLength }
+    // A chord picked while the band waits says where to go on instead
+    if (pausedAt !== null && !selectedChordAt) {
+      void start(options, pausedAt, chart, null, lastRound)
+      return
+    }
     substitutionSeedRef.current = newSubstitutionSeed()
-    void start({ styleId, transpose, choruses, practice, swing, barLength }, 0, chart, selectedChordAt)
+    void start(options, 0, chart, selectedChordAt)
   }
   // Playing until stopped: this chorus becomes the last one, and the band ends it together
   const playLastChorus = () => {
@@ -678,6 +696,20 @@ export default function App() {
     toggle: () => {
       if (readiness.kind === 'ready') toggle()
     },
+    pause: () => {
+      if (playing) pause()
+      else if (pausedAt !== null) toggle()
+    },
+    choruses: (delta) => {
+      const next = Math.max(1, Math.min(MAX_CHORUSES, choruses + delta))
+      if (!practice.endless && next !== choruses) changeArrangement({ choruses: next })
+    },
+    search: () => {
+      if (!wide) setLibraryOpen(true)
+      // On a phone the library has to be on screen first
+      window.setTimeout(() => document.querySelector<HTMLInputElement>('.topbar-search input, .library input[type="search"]')?.focus(), 0)
+    },
+    help: () => setSettingsOpen('shortcuts'),
     tempo: (delta) => changeBpm(bpmRef.current + delta),
     tapTempo,
     transpose: (delta) => changeArrangement({ transpose: offsetToKey(chart.key, (keyPc + delta + 12) % 12) }),
@@ -731,7 +763,7 @@ export default function App() {
   useEffect(() => {
     editingRef.current = editing
   }, [editing])
-  const modalOpen = settingsOpen || importOpen || newTuneOpen
+  const modalOpen = Boolean(settingsOpen) || importOpen || newTuneOpen
   const pedal = useMidiPedal((action) => {
     if (editing || modalOpen) return
     if (action === 'toggle') shortcuts.toggle()
@@ -793,6 +825,7 @@ export default function App() {
     userStoppedRef.current = true
     playerRef.current?.stop()
     setPlaying(false)
+    setPausedAt(null)
     setPosition(null)
     setHelperPosition(null)
     setSongId(next.id)
@@ -972,7 +1005,7 @@ export default function App() {
   }, [clearSetlist, openSession, openSharedSetlist, showTune])
 
   const importText = useCallback(
-    async (text: string, filename?: string): Promise<ImportResult> => {
+    async (text: string, filename?: string, wanted?: (list: number, tune: number) => boolean): Promise<ImportResult> => {
       if (filename?.toLowerCase().endsWith('.json') || /^\s*\{\s*"/.test(text)) {
         let isBackup = false
         try {
@@ -1012,7 +1045,7 @@ export default function App() {
         showTune(added)
         return { kind: 'tunes', tunes: 1, playlists: ['Imported tunes'] }
       }
-      const lists = parseIrealLinks(text)
+      const lists = parseIrealLinks(text).map((list, l) => (wanted ? { ...list, charts: list.charts.filter((_, i) => wanted(l, i)) } : list))
       const added: Tune[] = []
       for (const list of lists) added.push(...(await addTunes(list.charts, 'import', list.name, setNotice)))
       if (added.length) {
@@ -1217,6 +1250,7 @@ export default function App() {
     let saved: Tune
     if (draft.from && draft.from.source !== 'example' && !asCopy) {
       saved = { ...draft.from, chart, editedAt: Date.now() }
+      if (JSON.stringify(chart) !== JSON.stringify(draft.from.chart)) await keepVersion(draft.from)
       await saveTune(saved, setNotice)
     } else {
       const [added] = await addTunes([chart], 'own', 'My tunes', setNotice)
@@ -1271,6 +1305,7 @@ export default function App() {
     ]
       .filter(Boolean)
       .join('  ')
+    if (pausedAt !== null && !position) return t('transport.paused')
     if (!position) {
       const rangeText = loopLabel ?? t('transport.barsCount', { count: chart.bars.filter((b) => !b.spacer).length })
       return t('transport.readoutIdle', { range: rangeText, choruses: practice.endless ? '∞' : choruses })
@@ -1414,7 +1449,10 @@ export default function App() {
     ),
     readiness,
     playing,
+    paused: pausedAt !== null,
     onToggle: toggle,
+    onStop: stop,
+    onPause: pause,
     position: readout,
     progress: progressRatio,
     chorusNum: position && !position.countIn && !position.ending && !position.intro ? position.chorus + 1 : undefined,
@@ -1590,6 +1628,7 @@ export default function App() {
             onToggleShuffle: setlists.toggleShuffle,
             onToggleRepeat: setlists.toggleRepeat,
             onAddTune: setlists.add,
+            onPrint: setPrintBook,
           }}
         />
 
@@ -1687,6 +1726,7 @@ export default function App() {
           playing={playing}
           canPlay={readiness.kind === 'ready'}
           onListen={listenToDraft}
+          tuneId={draft.from?.id}
           onSaveCopy={draft.from && draft.from.source !== 'example' ? () => void saveDraft(true) : null}
           onRegisterUncommitted={editor.registerUncommittedCheck}
           saveLabel={draft.from && draft.from.source !== 'example' ? t('editor.save') : t('editor.saveToMyTunes')}
@@ -1763,7 +1803,10 @@ export default function App() {
         <FullscreenBar
           readiness={readiness}
           playing={playing}
+          paused={pausedAt !== null}
           onToggle={toggle}
+          onStop={stop}
+          onPause={pause}
           position={readout}
           setlistStatus={setlistStatusText}
           notice={notice}
@@ -1778,7 +1821,7 @@ export default function App() {
           chordPanelProps={chordPanelProps}
           libraryOpen={libraryOpen}
           libraryTab={libraryTab}
-          settingsOpen={settingsOpen}
+          settingsOpen={Boolean(settingsOpen)}
           labOpen={!!lab}
           chordsOpen={chordsOpen}
           phoneSheet={phoneSheet}
@@ -1821,6 +1864,7 @@ export default function App() {
       />
       {settingsOpen && (
         <SettingsDialog
+          atShortcuts={settingsOpen === 'shortcuts'}
           player={iPlay}
           onPlayer={(player) => {
             const setup = playerSetup(player)
@@ -1896,6 +1940,16 @@ export default function App() {
         />
       )}
     </div>
+      {printBook && (
+        <PrintBook
+          tunes={printBook}
+          transposeOf={(tune) => (tuneSettings[tune.id]?.transpose ?? 0) + viewOffset(instrument)}
+          chordNames={chordNames}
+          plain={chordFont === 'Plain'}
+          scale={chartScale}
+          onDone={() => setPrintBook(null)}
+        />
+      )}
     </ChartLookContext>
   )
 }

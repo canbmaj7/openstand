@@ -18,6 +18,10 @@ function keyEvent(code: string, patch: Partial<KeyboardEvent> = {}) {
 function actions() {
   return {
     toggle: vi.fn(),
+    pause: vi.fn(),
+    choruses: vi.fn(),
+    search: vi.fn(),
+    help: vi.fn(),
     tempo: vi.fn(),
     tapTempo: vi.fn(),
     transpose: vi.fn(),

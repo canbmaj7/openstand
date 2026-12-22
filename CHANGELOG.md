@@ -6,6 +6,12 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 ## Unreleased
 
 #### Added
+- **Pause**: while the band plays, the play button pauses it, and pressing it again goes on from the same beat. P does the same.
+- Shortcuts: / searches the library, [ and ] take away or add a chorus, ? shows them all.
+- **Earlier versions**: editing a tune keeps the chart it replaces, and the editor can bring the last twelve back.
+- Importing a playlist shows its tunes first, so you can leave some out.
+- Setlists: drag tunes into order, copy the list as text, and print every chart, one to a page.
+- The Share menu looks a tune up on YouTube or Spotify.
 - Settings for the chart: chord symbols as signs or letters (C−7 or Cm7), filled section letters, a % sign in blank bars, and the mark on the playing bar can be turned off.
 - Parts for instruments in F and G.
 - The count-in can be a hi-hat, claves or a cowbell, and in Chrome and Edge the band can play through a chosen audio output.
@@ -62,6 +68,8 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 - New look on phones and narrow screens (`< 960 px`): compact top bar with an overflow menu (Edit, Share, Add to setlist, Style lab, Full screen, Settings, language), stand playback area with an expandable Tune / Mixer / Practice / Chords sheet, bottom navigation, and a library screen with a now-playing mini bar.
 
 #### Fixed
+- Keyboard shortcuts such as T, F and R work right after a button has been clicked.
+- Long descriptions in the Share menu no longer run out of it.
 - Chords are shown the way they were written: F#o7 in C is no longer shown as Gbo7, and it keeps its function in every key.
 - The editor could not read back half-diminished chords, so bars with one showed an error when selected.
 - Two new tunes with the same title and chords no longer overwrite each other.

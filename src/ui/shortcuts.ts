@@ -2,6 +2,10 @@ import type { TranslationKey } from '../i18n'
 
 export interface PracticeShortcuts {
   toggle: () => void
+  pause: () => void
+  choruses: (delta: -1 | 1) => void
+  search: () => void
+  help: () => void
   tempo: (delta: number) => void
   tapTempo: () => void
   transpose: (delta: number) => void
@@ -30,6 +34,9 @@ export interface ShortcutInfo {
 
 export const PRACTICE_SHORTCUTS: ShortcutInfo[] = [
   { keys: 'Space', label: 'shortcut.playStop' },
+  { keys: 'P', label: 'shortcut.pause' },
+  { keys: '/', label: 'shortcut.search' },
+  { keys: '[ / ]', label: 'shortcut.choruses' },
   { keys: 'Up / Down', label: 'shortcut.tempoBpm' },
   { keys: 'T', label: 'shortcut.tapTempo' },
   { keys: 'Right / Left', label: 'shortcut.transposeSemitone' },
@@ -37,6 +44,7 @@ export const PRACTICE_SHORTCUTS: ShortcutInfo[] = [
   { keys: 'L', label: 'shortcut.clearLoop' },
   { keys: '- / +', label: 'shortcut.chartSize' },
   { keys: 'F', label: 'shortcut.fullScreen' },
+  { keys: '?', label: 'shortcut.help' },
   { keys: 'Page Down / Page Up', label: 'shortcut.turnThePagePedalNextprevious' },
 ]
 
@@ -88,11 +96,11 @@ export function handlePracticeShortcut(
 ) {
   const target = event.target as HTMLElement | null
   const control = target?.closest?.('input, select, textarea, button, [role="button"], [contenteditable]:not([contenteditable="false"])')
-  // A pointer-clicked button keeps browser focus, but Space and page-turner
-  // pedals should still work as practice shortcuts. Keyboard-focused buttons
-  // keep their native action.
+  // A pointer-clicked button keeps browser focus, but Space, page-turner
+  // pedals and the letter keys should still work as practice shortcuts. Arrows
+  // stay with the button, and keyboard-focused buttons keep their native action.
   const buttonAfterPointerClick =
-    (event.code === 'Space' || event.code === 'PageDown' || event.code === 'PageUp') &&
+    !event.code?.startsWith('Arrow') &&
     pointerFocusedButton !== null &&
     target?.closest?.('button, [role="button"]') === pointerFocusedButton
   if (
@@ -104,6 +112,14 @@ export function handlePracticeShortcut(
     event.metaKey ||
     (control && !buttonAfterPointerClick)
   ) return
+
+  // These two are where the keyboard's layout puts them
+  if (event.key === '/' || event.key === '?') {
+    event.preventDefault()
+    if (event.key === '/') actions.search()
+    else actions.help()
+    return
+  }
 
   // Leave all other keys and browser shortcuts to their normal handlers.
   switch (event.code) {
@@ -134,6 +150,15 @@ export function handlePracticeShortcut(
     case 'KeyR':
       event.preventDefault()
       if (!event.repeat) actions.markLoop()
+      return
+    case 'KeyP':
+      event.preventDefault()
+      if (!event.repeat) actions.pause()
+      return
+    case 'BracketLeft':
+    case 'BracketRight':
+      event.preventDefault()
+      actions.choruses(event.code === 'BracketLeft' ? -1 : 1)
       return
     case 'KeyT':
       event.preventDefault()

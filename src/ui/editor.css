@@ -255,3 +255,15 @@
     text-align: left;
   }
 }
+
+.editor-versions {
+  max-width: 180px;
+  height: 32px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 13px;
+}
