@@ -7,6 +7,7 @@ import type { TwoFive } from '../music/findChords'
 import { scaleNoteNames, scalesForChord } from '../music/scales'
 import { FretDiagram, PianoKeyboard } from './ChordHelperDiagrams'
 import { ChordHelperScales } from './ChordHelperScales'
+import { NeckDiagram } from './NeckDiagram'
 import { ChordHelperTune } from './ChordHelperTune'
 import { TwoFives } from './TwoFives'
 import { Popover } from './Popover'
@@ -120,6 +121,7 @@ export function ChordHelperPanel({
 
   const label = chordSpellLabel(chord, keyPc)
   const { preferFlats, toneNames, chordKeys } = chordToneData(chord)
+  const pcs = (keys: Iterable<number>) => new Set([...keys].map((k) => k % 12))
   const scaleKeys = new Set(activeScale.intervals.map((i) => chord.root + i))
   const scaleNames = scaleNoteNames(chord.root, activeScale, preferFlats)
   const instrument = view === 'ukulele' ? 'ukulele' : 'guitar'
@@ -247,6 +249,20 @@ export function ChordHelperPanel({
                   <FretDiagram key={i} instrument={instrument} label={label} shape={shape} position={i + 1} leftHanded={leftHanded} />
                 ))}
               </div>
+              <NeckDiagram
+                instrument={instrument}
+                label={label}
+                scaleName={activeScale.name}
+                root={chord.root}
+                chordPcs={pcs(chordKeys)}
+                scalePcs={pcs(scaleKeys)}
+                leftHanded={leftHanded}
+              />
+              <p className="chords-neck-key">
+                <span className="neck-swatch neck-swatch-root" /> {t('chords.neckRoot')}
+                <span className="neck-swatch neck-swatch-chord" /> {t('chords.neckChord')}
+                <span className="neck-swatch neck-swatch-scale" /> {t('chords.neckScale')}
+              </p>
             </>
           )}
 
