@@ -11,6 +11,7 @@ export const DEFAULT_VOLUMES: Record<Part, number> = {
   pad: 62,
   second: 70,
   click: 95,
+  count: 95,
 }
 
 export const DEFAULT_MUTED: Record<Part, boolean> = {
@@ -21,6 +22,7 @@ export const DEFAULT_MUTED: Record<Part, boolean> = {
   pad: false,
   second: false,
   click: true,
+  count: false,
 }
 
 const PARTS = Object.keys(CHANNELS) as Part[]

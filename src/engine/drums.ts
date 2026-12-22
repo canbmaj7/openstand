@@ -28,6 +28,16 @@ function render(hits: DrumHit[], start: number, swing: number, from = 0, to = In
   return out
 }
 
+/** The count-in, on the cross-stick in every style unless the player chose something else (a closed hi-hat is too quiet to count by). */
+export function generateCountIn(clicks: Click[], sound: DrumName = 'sidestick'): NoteEvent[] {
+  const velocity = { bar: 112, beat: 94, sub: 64 }
+  return render(
+    clicks.map(({ at, level }): DrumHit => [at, sound, velocity[level]]),
+    0,
+    0.5,
+  )
+}
+
 // Plays each bar by its position in the form: first bar, middle bars (two-bar grooves), last bar.
 // Bars in a compound meter (6/8) play `compound`, the style's 6/8 grooves, with straight eighths.
 // Bars with an odd/aksak grouping play `aksakDrums` for the style family with straight eighths.
@@ -39,16 +49,10 @@ export function generateDrums(
   compound: DrumPart = part,
   family: StyleFamily = 'pop',
   firstChorus?: DrumPart,
-  countInSound: DrumName = 'sidestick',
+  countInSound?: DrumName,
 ): NoteEvent[] {
   const startsCompound = bars[0]?.compound ?? false
-  // The count-in is played on the cross-stick in every style unless the player chose something else (a closed hi-hat is too quiet to count by)
-  const velocity = { bar: 112, beat: 94, sub: 64 }
-  const events = render(
-    clicks.map(({ at, level }): DrumHit => [at, countInSound, velocity[level]]),
-    0,
-    0.5,
-  )
+  const events = generateCountIn(clicks, countInSound)
   let groove: Groove | null = null
   let grooveBar = 0
   let wasCompound = startsCompound

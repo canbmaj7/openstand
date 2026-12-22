@@ -567,7 +567,7 @@ export default function App() {
       last ?? roundsFor(chartToUse, opts.practice, opts.choruses),
       practiceOptions(opts.practice, substitutionSeedRef.current, opts.barLength),
       undefined,
-      { click: true, clickBeats: clickBeatsRef.current, clickSound: clickSoundRef.current, countInSound: countInSoundRef.current },
+      { click: true, clickBeats: clickBeatsRef.current, clickSound: clickSoundRef.current, countInSound: countInSoundRef.current, countInApart: true },
     )
     timelineRef.current = timeline
     setTimelineBarCount(timeline.bars.length)
@@ -1380,7 +1380,7 @@ export default function App() {
   ]
 
   const resetMixer = () => {
-    setVolumes((all) => ({ ...DEFAULT_VOLUMES, click: all.click }))
+    setVolumes((all) => ({ ...DEFAULT_VOLUMES, click: all.click, count: all.count }))
     setMuted((all) => ({ ...DEFAULT_MUTED, click: all.click }))
     setMaster(100)
     setMasterMuted(false)
@@ -1532,6 +1532,7 @@ export default function App() {
         pad: t('mixer.part.pad'),
         second: style.second ? secondLabel(t(compLabelKey(style.comp.program)), t(compLabelKey(style.second.program))) : '',
         click: t('mixer.part.click'),
+        count: t('settings.countInVolume'),
       },
       volumes,
       muted,
@@ -1932,6 +1933,8 @@ export default function App() {
             setCountInSound(sound)
             saveCountInSound(sound)
           }}
+          countInVolume={volumes.count}
+          onCountInVolume={(v) => setVolumes((all) => ({ ...all, count: v }))}
           onOutput={(id) => playerRef.current?.setOutput(id) ?? Promise.resolve(false)}
           showLyrics={showLyrics}
           onShowLyrics={setShowLyrics}
