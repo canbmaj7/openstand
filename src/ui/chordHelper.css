@@ -123,6 +123,43 @@
   fill: var(--paper);
 }
 
+.piano-voicings {
+  display: grid;
+  gap: 10px;
+}
+
+.piano-voicing {
+  display: grid;
+  gap: 4px;
+}
+
+.piano-voicing-notes {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 12.5px;
+}
+
+.piano-voicing-notes b {
+  color: var(--ink);
+}
+
+.piano-voicing-notes .chords-hear {
+  margin-left: auto;
+}
+
+/* The left hand, where both hands play */
+.piano-tone-mark.piano-left {
+  fill: var(--ink);
+}
+
+.piano-tone-mark-black.piano-left {
+  fill: var(--ink);
+  stroke: var(--mark);
+}
+
 .chords-guitars {
   display: grid;
   grid-template-columns: 1fr 1fr;
