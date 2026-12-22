@@ -6,6 +6,10 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 ## Unreleased
 
 #### Added
+- The chords window can be made larger by its corner.
+- On a phone or tablet, a chart, a setlist or a recording can be sent straight to another app.
+- The tune list can be made wider or narrower by dragging its edge.
+- Ctrl+S saves the tune being edited, and Ctrl+K goes to the search.
 - Piano voicings in the chords window: the two rootless positions for the left hand, and one for both hands, each to be heard.
 - The scales in the chords window are written on a staff, chord tones with filled heads; in the bass clef if you play the bass or the trombone.
 - The chord keypad makes a chord a beat longer or shorter, writes it small, and adds an alternate chord above it.

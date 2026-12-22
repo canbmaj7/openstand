@@ -60,6 +60,7 @@ import { ImportDialog, type ImportResult } from './ui/ImportDialog'
 import type { ClickBeats } from './engine/click'
 import { loadCountInSound, saveCountInSound } from './audio/countInSound'
 import { ChartLookContext, DEFAULT_LOOK, loadLook, saveLook } from './ui/chartLook'
+import { send } from './ui/sendTo'
 import { loadClickSound, saveClickSound } from './audio/clickSound'
 import { loadClickBeats, saveClickBeats } from './audio/clickBeats'
 import { Library, type LibraryTab } from './ui/Library'
@@ -1461,6 +1462,10 @@ export default function App() {
       irealState={irealState}
       audioState={audioState}
       onCopyOpenStand={() => void copy(() => shareUrl(baseChart), setShareState)}
+      onSend={() => {
+        void shareUrl(baseChart).then((url) => send({ title: baseChart.title, url }))
+        close()
+      }}
       sessionState={sessionState}
       onCopySession={() =>
         void copy(() => shareUrl(baseChart, makeSession({ style: styleId, bpm, transpose, choruses, swing, barLength }, practice)), setSessionState)

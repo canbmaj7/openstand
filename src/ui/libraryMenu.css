@@ -2,11 +2,39 @@
 
 @media (min-width: 960px) {
   .library {
-    width: 272px;
+    width: min(var(--list-w), 34vw);
   }
 
   .library-with-menu {
-    width: 464px;
+    width: calc(192px + min(var(--list-w), 34vw));
+  }
+
+  /* Wider to the hand than to the eye */
+  .list-edge {
+    position: absolute;
+    z-index: 15;
+    top: 0;
+    right: -5px;
+    bottom: 0;
+    width: 9px;
+    cursor: col-resize;
+    touch-action: none;
+  }
+
+  .list-edge::after {
+    position: absolute;
+    top: 0;
+    right: 4px;
+    bottom: 0;
+    width: 2px;
+    background: transparent;
+    content: '';
+  }
+
+  .list-edge:hover::after,
+  .list-edge:focus-visible::after,
+  .list-edge-held::after {
+    background: var(--accent);
   }
 
   .library .library-scroll {

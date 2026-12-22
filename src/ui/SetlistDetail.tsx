@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { irealLink } from '../formats/irealWrite'
 import { setlistShareUrl } from '../formats/share'
+import { canSend, send } from './sendTo'
 import { useT } from '../i18n'
 import { keyPrefersFlats, noteName } from '../music/chords'
 import { setlistText, type Setlist, type SetlistSort } from '../music/setlist'
@@ -186,6 +187,16 @@ export function SetlistDetail(props: SetlistDetailProps) {
         </button>
       </div>
       <div className="setlist-share">
+        {canSend() && (
+          <button
+            type="button"
+            className="panel-text-btn"
+            disabled={items.length === 0}
+            onClick={() => void setlistShareUrl(setlist.name, items.map((item) => item.tune.chart)).then((url) => send({ title: setlist.name, url }))}
+          >
+            {t('share.send')}
+          </button>
+        )}
         {(['openstand', 'ireal', 'text'] as const).map((kind) => (
           <button key={kind} type="button" className="panel-text-btn" disabled={items.length === 0} onClick={() => void copyLink(kind)}>
             {link?.kind !== kind

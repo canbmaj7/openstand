@@ -181,6 +181,23 @@ export function Editor({
     }
   }, [index, chart, focusInputOnSelect, focusTick])
 
+  // Ctrl+S is the Save button; the browser's own would save the web page
+  const saveRef = useRef(() => {})
+  useEffect(() => {
+    saveRef.current = () => {
+      if (!textErrors.length) onSave()
+    }
+  })
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 's') return
+      e.preventDefault()
+      if (!e.repeat) saveRef.current()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
   const [versions, setVersions] = useState<TuneVersion[]>([])
   useEffect(() => {
     if (!tuneId) return

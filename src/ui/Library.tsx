@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { useT, type TranslationKey } from '../i18n'
 import type { TrashedTune } from '../library/db'
 import type { PracticeLog } from '../library/practiceLog'
@@ -8,6 +8,8 @@ import type { Tune } from '../music/songs'
 import { parseTuneSort, sortTunes, matchRank, tuneMatchesQuery, tuneNearlyMatches, type TuneSort } from '../music/sortTunes'
 import { getStyle } from '../styles'
 import { LibraryMenu, TUNE_DRAG } from './LibraryMenu'
+import { ListEdge } from './ListEdge'
+import { loadListWidth } from './listWidth'
 import { ALL, emptyMessage, groupViews, isDated, SMART_VIEWS, TRASH, tunesIn, viewLabel } from './libraryViews'
 import { PracticeList } from './PracticeList'
 import { Setlists, type SetlistsProps } from './Setlists'
@@ -201,6 +203,7 @@ export function Library({
   const roomy = useMedia(ROOM_FOR_MENU)
   const [menuKept, setMenuKept] = useState(loadMenuOpen)
   const [menuOver, setMenuOver] = useState(false) // over the list, where there is no room beside it
+  const [listWidth, setListWidth] = useState(loadListWidth)
   const menuOpen = wide && (roomy ? menuKept : menuOver)
 
   const groups = useMemo(() => groupViews(tunes), [tunes])
@@ -297,7 +300,8 @@ export function Library({
   )
 
   return (
-    <nav className={!wide ? 'library library-phone' : menuOpen ? (roomy ? 'library library-with-menu' : 'library library-menu-over') : 'library'} aria-label={t('library.navAria')} inert={disabled}>
+    <nav className={!wide ? 'library library-phone' : menuOpen ? (roomy ? 'library library-with-menu' : 'library library-menu-over') : 'library'} aria-label={t('library.navAria')} inert={disabled} style={wide ? ({ '--list-w': `${listWidth}px` } as CSSProperties) : undefined}>
+      {wide && <ListEdge width={listWidth} onWidth={setListWidth} />}
       {!wide && (
         <div className="phone-lib-header">
           <div className="phone-lib-brand">

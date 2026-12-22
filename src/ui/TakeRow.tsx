@@ -4,6 +4,7 @@ import { fileExtension } from '../audio/takeRecorder'
 import { getLang, useT } from '../i18n'
 import type { Take } from '../library/takes'
 import { downloadBlob } from './download'
+import { canSend, canSendFile, send } from './sendTo'
 
 const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`
 // How far the slider is filled, for a range that goes as far below zero as above
@@ -72,11 +73,21 @@ export function TakeRow({ take, bandPlaying, onRemove, onMix }: TakeRowProps) {
     setMix(next)
     onMix(next)
   }
-  const save = async () => {
+  /** What is heard now, as a file. */
+  const file = async () => {
     let blob = take.blob
     if (take.parts && isMixed(mix)) blob = open && audio ? audio.blob : await openParts(take.parts).then((render) => render(mix), () => take.blob)
     const name = take.title.replace(/[^\p{L}\p{N} -]/gu, '').trim() || 'take'
-    downloadBlob(blob, `${name} ${new Date(take.createdAt).toISOString().slice(0, 10)}.${blob.type === 'audio/wav' ? 'wav' : fileExtension(blob.type)}`, blob.type)
+    const ending = blob.type === 'audio/wav' ? 'wav' : fileExtension(blob.type)
+    return new File([blob], `${name} ${new Date(take.createdAt).toISOString().slice(0, 10)}.${ending}`, { type: blob.type.split(';')[0] })
+  }
+  const save = async () => {
+    const saved = await file()
+    downloadBlob(saved, saved.name, saved.type)
+  }
+  const sendIt = async () => {
+    const saved = await file()
+    if (!canSendFile(saved) || !(await send({ files: [saved], title: take.title }))) downloadBlob(saved, saved.name, saved.type)
   }
 
   return (
@@ -88,6 +99,11 @@ export function TakeRow({ take, bandPlaying, onRemove, onMix }: TakeRowProps) {
             {clock(take.seconds)} · {take.bpm} {t('practice.bpmUnit')}
           </span>
         </button>
+        {canSend() && (
+          <button type="button" className="take-action" onClick={() => void sendIt()}>
+            {t('share.send')}
+          </button>
+        )}
         <button type="button" className="take-action" onClick={() => void save()}>
           {t('takes.download')}
         </button>

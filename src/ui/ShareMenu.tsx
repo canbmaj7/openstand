@@ -5,6 +5,7 @@ import type { PracticeSettings } from '../music/practice'
 import { practiceOptions } from '../music/practice'
 import { downloadChartFile, downloadChordPro, downloadMidi, downloadMusicXml } from './download'
 import { AUDIO_EXPORT_OPTIONS, audioExportLabel, type AudioExportRequest, type AudioExportState } from './useAudioExport'
+import { canSend } from './sendTo'
 import type { BarLength } from '../engine/timeline'
 
 import type { Part } from '../engine/arrange'
@@ -33,6 +34,7 @@ interface ShareMenuProps {
   onCopySession: () => void
   audioState: AudioExportState
   onCopyOpenStand: () => void
+  onSend: () => void
   onCopyIreal: () => void
   onExportAudio: (format: 'wav' | 'mp3', opts: AudioExportRequest, onDone: () => void) => Promise<void>
   onClose: () => void
@@ -62,6 +64,7 @@ export function ShareMenu({
   onCopySession,
   audioState,
   onCopyOpenStand,
+  onSend,
   onCopyIreal,
   onExportAudio,
   onClose,
@@ -71,6 +74,12 @@ export function ShareMenu({
 
   return (
     <div className="share-panel">
+      {canSend() && (
+        <button className="share-option" onClick={onSend}>
+          <span className="share-name">{t('share.send')}</span>
+          <span className="share-desc">{t('share.sendDesc')}</span>
+        </button>
+      )}
       <button className="share-option" onClick={onCopyOpenStand}>
         <span className="share-name">
           {shareState === 'copied'
