@@ -1,0 +1,68 @@
+.chords-steps {
+  display: grid;
+  gap: 10px;
+}
+
+.chords-steps-pair {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  align-items: end;
+  gap: 12px;
+}
+
+.chords-steps-pair-keyboard {
+  grid-template-columns: 1fr;
+}
+
+.chords-step {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.chords-step-next {
+  opacity: 0.7;
+}
+
+.chords-step-when,
+.chords-steps-note,
+.chords-steps-near {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.chords-step-name {
+  font-size: 20px;
+  overflow-wrap: anywhere;
+}
+
+.chords-step-next .chords-step-name {
+  font-size: 15px;
+}
+
+.chords-step-hidden {
+  aspect-ratio: 122 / 108;
+  border: 1px dashed var(--line);
+  border-radius: 6px;
+  background: none;
+  color: var(--ink-2);
+}
+
+.chords-steps-pair-keyboard .chords-step-hidden {
+  aspect-ratio: 280 / 74;
+}
+
+.chords-steps-nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.chords-steps-count {
+  min-width: 56px;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}

@@ -32,6 +32,7 @@ import { CHORD_FONT_KEY, loadChordFont, type ChordFont } from './music/chordText
 import { loadChordNames, saveChordNames, type ChordNames } from './music/degrees'
 import { loadPlayer, playerSetup, savePlayer } from './music/player'
 import { isInstrumentId, viewOffset, type InstrumentId } from './music/instrument'
+import { stepAt, tuneSteps } from './music/guitarPath'
 import { EXERCISES } from './music/exercises'
 import { EXAMPLES, type Tune } from './music/songs'
 import { loadFavorites, saveFavorites, toggleFavorite } from './library/favorites'
@@ -374,6 +375,11 @@ export default function App() {
       (playing ? playingChord(chart, helperPosition, viewTranspose) : null) ??
       firstChord(chart, viewTranspose)
   const tuneChords = useMemo(() => distinctChords(chart, viewTranspose), [chart, viewTranspose])
+  const steps = useMemo(() => tuneSteps(chart, viewTranspose), [chart, viewTranspose])
+  const playingStep =
+    playing && helperPosition && helperPosition.measure >= 0 && !helperPosition.ending
+      ? stepAt(steps, helperPosition.measure, helperPosition.barBeats > 0 ? helperPosition.beatInBar / helperPosition.barBeats : 0)
+      : -1
   const twoFives = useMemo(
     () => findTwoFives(chart).map((p) => ({ ...p, chords: p.chords.map((c) => transposeChord(c, viewTranspose)) })),
     [chart, viewTranspose],
@@ -1402,6 +1408,8 @@ export default function App() {
     chord: shownChord,
     tuneChords,
     twoFives,
+    steps,
+    playingStep,
     loop: practice.loop,
     onLoop: (loop: [number, number] | null) => changePractice({ ...practice, loop }),
     keyPc: shownKeyPc,
