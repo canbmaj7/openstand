@@ -7,8 +7,10 @@ import type { TwoFive } from '../music/findChords'
 import { scaleNoteNames, scalesForChord } from '../music/scales'
 import { FretDiagram, PianoKeyboard } from './ChordHelperDiagrams'
 import { ChordHelperScales } from './ChordHelperScales'
+import { loadLeftHanded, saveLeftHanded } from './leftHanded'
 import { NeckDiagram } from './NeckDiagram'
 import type { TuneStep } from '../music/guitarPath'
+import { ChordSearch } from './ChordSearch'
 import { ChordHelperSteps } from './ChordHelperSteps'
 import { ChordHelperTune } from './ChordHelperTune'
 import { TwoFives } from './TwoFives'
@@ -23,10 +25,8 @@ export type HelperScope = 'chord' | 'tune' | 'steps'
 const HELPER_VIEW_KEY = 'openstand:helper-view'
 const HELPER_SCOPE_KEY = 'openstand:helper-scope'
 const HELPER_VOICING_KEY = 'openstand:helper-voicing'
-const LEFT_HANDED_KEY = 'openstand:left-handed'
 
 const isGuitarVoicing = (value: unknown): value is GuitarVoicing => GUITAR_VOICINGS.includes(value as GuitarVoicing)
-const isSwitch = (value: unknown): value is 'on' | 'off' => value === 'on' || value === 'off'
 
 function isHelperView(value: unknown): value is HelperView {
   return value === 'both' || value === 'keyboard' || value === 'guitar' || value === 'ukulele'
@@ -105,7 +105,7 @@ export function ChordHelperPanel({
   const [scope, setScope] = useState<HelperScope>(() => loadSetting(HELPER_SCOPE_KEY, 'chord', isHelperScope))
 
   const [voicing, setVoicing] = useState<GuitarVoicing>(() => loadSetting(HELPER_VOICING_KEY, 'open', isGuitarVoicing))
-  const [leftHanded, setLeftHanded] = useState(() => loadSetting(LEFT_HANDED_KEY, 'off', isSwitch) === 'on')
+  const [leftHanded, setLeftHanded] = useState(loadLeftHanded)
 
   const handleViewChange = (next: HelperView) => {
     setView(next)
@@ -177,7 +177,7 @@ export function ChordHelperPanel({
           checked={leftHanded}
           onChange={(e) => {
             setLeftHanded(e.target.checked)
-            saveSetting(LEFT_HANDED_KEY, e.target.checked ? 'on' : 'off')
+            saveLeftHanded(e.target.checked)
           }}
         />
         {t('chords.leftHanded')}
@@ -239,6 +239,7 @@ export function ChordHelperPanel({
         </>
       ) : (
         <>
+          <ChordSearch onPick={onPickChord} />
           <div className="chords-head">
             <div className="chords-title-group">
               <h2 className="chords-name">{label}</h2>

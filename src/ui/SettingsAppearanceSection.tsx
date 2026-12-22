@@ -1,5 +1,5 @@
 import { useT, type TranslationKey } from '../i18n'
-import type { ChartLook } from './chartLook'
+import { DIAGRAMS, type ChartLook } from './chartLook'
 import type { ChordFont } from '../music/chordText'
 import type { ChordNames } from '../music/degrees'
 import { CHART_SCALES, stepScale, type ChartScale } from './chartScale'
@@ -177,6 +177,20 @@ export function SettingsAppearanceSection({
             ))}
           </div>
         </div>
+
+        <label className="settings-row">
+          <div className="settings-row-text">
+            <div className="settings-row-label">{t('look.diagrams')}</div>
+            <div className="settings-row-hint">{t('look.diagramsHint')}</div>
+          </div>
+          <select className="settings-select" aria-label={t('look.diagrams')} value={look.diagrams} onChange={(e) => onLook({ ...look, diagrams: DIAGRAMS.find((d) => d === e.target.value) ?? 'off' })}>
+            {DIAGRAMS.map((d) => (
+              <option key={d} value={d}>
+                {t(`look.diagrams.${d}`)}
+              </option>
+            ))}
+          </select>
+        </label>
 
         {(
           [

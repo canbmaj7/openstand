@@ -27,7 +27,7 @@ export type Part = keyof typeof CHANNELS
 
 // Playback rate is set relative to this tempo, so tempo changes don't regenerate the MIDI
 export const BASE_BPM = 120
-const BPM_RANGE: [number, number] = [40, 300]
+const BPM_RANGE: [number, number] = [40, 360]
 
 export interface RampOptions {
   bpm: number

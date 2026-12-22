@@ -929,6 +929,43 @@ button:disabled {
   align-items: baseline;
 }
 
+/* The diagram stands under its symbol, and the bar grows to hold both */
+.chord:has(> .chart-diagram) {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(6px * var(--sheet-scale));
+  padding-block: calc(12px * var(--sheet-scale)) calc(6px * var(--sheet-scale));
+}
+
+.chart-diagram {
+  --mark: var(--highlighter);
+  max-width: 100%;
+}
+
+.chart-diagram-piano {
+  width: min(calc(92px * var(--sheet-scale)), 100%);
+}
+
+.chart-diagram svg {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: calc(58px * var(--sheet-scale));
+  border: 0;
+  background: none;
+}
+
+/* Clear of the double line at the end of the bar */
+:is(.bar-double, .bar-final, .bar-repeat-end):has(.chart-diagram) {
+  padding-right: calc(16px * var(--sheet-scale));
+}
+
+.chart-diagram-piano svg {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--chart-ink);
+}
+
 .chord-alt {
   position: absolute;
   left: 0;

@@ -82,7 +82,7 @@ describe('KEY_STEPS and chorusBpm', () => {
     expect(Array.from({ length: 6 }, (_, c) => chorusBpm(120, 6, 2, c))).toEqual([120, 120, 126, 126, 132, 132])
     expect(Array.from({ length: 7 }, (_, c) => chorusBpm(120, 5, 3, c))).toEqual([120, 120, 120, 125, 125, 125, 130])
     expect(Array.from({ length: 9 }, (_, c) => chorusBpm(120, 10, 4, c))).toEqual([120, 120, 120, 120, 130, 130, 130, 130, 140])
-    expect(chorusBpm(290, 20, 1, 3)).toBe(300)
+    expect(chorusBpm(350, 20, 1, 3)).toBe(360)
   })
 
   test('practiceOptions forwards randomKeys when present', () => {
