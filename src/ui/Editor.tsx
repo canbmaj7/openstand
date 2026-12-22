@@ -379,7 +379,7 @@ export function Editor({
         </div>
       </div>
 
-      {keypad && <ChordKeypad field={inputRef} onNextBar={() => go(index + 1)} />}
+      {keypad && <ChordKeypad field={inputRef} time={time} onNextBar={() => go(index + 1)} />}
 
       <EditorMarks
         chart={chart}

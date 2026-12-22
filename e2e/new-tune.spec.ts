@@ -63,6 +63,17 @@ test('the keypad types chords bar by bar', async ({ page }) => {
   await expect(page.getByLabel('Chords in bar 2')).toHaveValue('Ebmaj7 C7')
   await tap('Erase')
   await expect(page.getByLabel('Chords in bar 2')).toHaveValue('Ebmaj7 C')
+
+  // The chord at the cursor: longer, small, and with another one above it
+  const bar = page.getByLabel('Chords in bar 2')
+  for (const key of ['7', 'This chord a beat shorter', 'Small, as a passing chord']) await tap(key)
+  await expect(bar).toHaveValue('Ebmaj7:3 ~C7:1')
+  await expect(page.locator('[data-measure="1"] .chord-small')).toHaveCount(1)
+  await tap('Small, as a passing chord')
+  await tap('This chord a beat longer')
+  for (const key of ['Another chord above this one', 'G', 'Flat', '7', 'Another chord above this one']) await tap(key)
+  await expect(bar).toHaveValue('Ebmaj7 C7(Gb7)')
+  await expect(page.locator('.editor-input-error')).toHaveCount(0)
 })
 
 test('two tunes begun from the same form are kept apart', async ({ page }) => {
