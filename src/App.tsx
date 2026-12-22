@@ -47,6 +47,7 @@ import { Chart } from './ui/Chart'
 import { loadShowMelody, saveShowMelody } from './ui/melodySetting'
 import { loadShowLyrics, saveShowLyrics } from './ui/lyricsSetting'
 import { AppTopBar } from './ui/AppTopBar'
+import { loadChordsPinned } from './ui/chordsPin'
 import { ChordHelper } from './ui/ChordHelper'
 import { downloadBackup } from './ui/download'
 import { useAudioExport } from './ui/useAudioExport'
@@ -867,7 +868,7 @@ export default function App() {
     setPicking(null)
     setSelectedChord(null)
     setSelectedChordAt(null)
-    setChordsOpen(false)
+    if (!loadChordsPinned()) setChordsOpen(false)
     setPhoneSheet(null)
     setLibraryOpen(false)
     try {

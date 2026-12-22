@@ -10,6 +10,8 @@ import { ChordHelperScales } from './ChordHelperScales'
 import { loadLeftHanded, saveLeftHanded } from './leftHanded'
 import { NeckDiagram } from './NeckDiagram'
 import type { TuneStep } from '../music/guitarPath'
+import { loadChordsPinned, saveChordsPinned } from './chordsPin'
+import { ChordsWindow } from './ChordsWindow'
 import { ChordSearch } from './ChordSearch'
 import { ChordHelperSteps } from './ChordHelperSteps'
 import { ChordHelperTune } from './ChordHelperTune'
@@ -317,6 +319,11 @@ export function ChordHelper({
   ...panelProps
 }: ChordHelperProps) {
   const t = useT()
+  const [pinned, setPinned] = useState(loadChordsPinned)
+  const pin = (next: boolean) => {
+    setPinned(next)
+    saveChordsPinned(next)
+  }
 
   return (
     <Popover
@@ -324,6 +331,7 @@ export function ChordHelper({
       className={className ? `chords ${className}` : 'chords'}
       active={!panelProps.following}
       open={open}
+      stays={pinned}
       onOpenChange={onOpenChange}
       label={
         buttonLabel ? (
@@ -339,7 +347,11 @@ export function ChordHelper({
         )
       }
     >
-      {() => <ChordHelperPanel {...panelProps} />}
+      {(close) => (
+        <ChordsWindow pinned={pinned} onPin={pin} onClose={close}>
+          <ChordHelperPanel {...panelProps} />
+        </ChordsWindow>
+      )}
     </Popover>
   )
 }

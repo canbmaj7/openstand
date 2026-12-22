@@ -7,13 +7,14 @@ interface PopoverProps {
   title?: string
   active?: boolean // shows a dot on the button when a setting is on
   className?: string
+  stays?: boolean // a click elsewhere doesn't close it
   open?: boolean
   onOpenChange?: (open: boolean) => void
   children: (close: () => void) => ReactNode
 }
 
 // A button with a panel that pops up above it; closes on outside click or Escape
-export function Popover({ id, label, ariaLabel, title, active, className, open: controlledOpen, onOpenChange, children }: PopoverProps) {
+export function Popover({ id, label, ariaLabel, title, active, className, stays = false, open: controlledOpen, onOpenChange, children }: PopoverProps) {
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false)
   const open = controlledOpen ?? uncontrolledOpen
   const setOpen = (next: boolean) => {
@@ -25,6 +26,7 @@ export function Popover({ id, label, ariaLabel, title, active, className, open: 
   useEffect(() => {
     if (!open) return
     const onPointer = (e: PointerEvent) => {
+      if (stays) return
       const target = e.target as Element | null
       if (!rootRef.current?.contains(target) && !target?.closest(`[data-opens="${id}"]`)) setOpen(false)
     }

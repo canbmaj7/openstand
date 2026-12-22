@@ -543,6 +543,7 @@ export const tr: Record<keyof typeof en, string> = {
   'chords.search': 'Bir akor yaz: Cmaj7, F#m7b5',
   'chords.searchAria': 'Akor ara',
   'chords.searchUnknown': 'OpenStand bu akoru tanımıyor',
+  'chords.keepOpen': 'Açık kalsın',
   'topbar.favorite': 'Favori',
   'library.favorites': 'Favoriler',
   'library.noFavorites': 'Henüz favori yok. Bir parça aç ve yıldıza dokun.',
