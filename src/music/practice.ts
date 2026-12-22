@@ -1,6 +1,7 @@
 // Practice settings: loop part of a tune, go round the keys, speed up each chorus
 
 import type { BarLength, CompingAmount, CountInMode, IntroBars, MeasureSpan, PracticeOptions, SubMode } from '../engine/timeline'
+import type { PadSound } from '../engine/pad'
 import { rampStep } from '../engine/ramp'
 import type { TradeBars } from '../engine/trade'
 import { clampBpm } from '../library/tuneSettings'
@@ -20,6 +21,7 @@ export interface PracticeSettings {
   melody?: 'head' // a written melody in the first and last chorus only
   longChords?: boolean // comping holds each chord instead of playing a rhythm
   comping?: CompingAmount // less or more comping than the style has
+  pad?: PadSound // held chords under the band
   intro?: IntroBars // the band leads in with the last bars of the form
   headInTwo?: boolean // the bass plays the first chorus in two
   endless?: boolean // no last chorus until the player asks for it
@@ -43,6 +45,7 @@ export function practiceOptions(settings: PracticeSettings, substitutionSeed?: n
     ...(settings.melody ? { melody: settings.melody } : {}),
     ...(settings.longChords ? { longChords: true } : {}),
     ...(settings.comping ? { comping: settings.comping } : {}),
+    ...(settings.pad ? { pad: settings.pad } : {}),
     ...(settings.intro ? { intro: settings.intro } : {}),
     ...(settings.headInTwo ? { headInTwo: true } : {}),
   }

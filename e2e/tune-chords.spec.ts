@@ -6,7 +6,7 @@ test.beforeEach(async ({ page }) => {
 })
 
 test('This tune view shows distinct tune chords, persists across reloads, and picks a chord to study', async ({ page }) => {
-  await page.getByRole('button', { name: /Chords/ }).click()
+  await page.getByRole('button', { name: /^Chords/ }).click()
   const helper = page.getByLabel('Chord helper')
   await expect(helper).toBeVisible()
 
@@ -23,7 +23,7 @@ test('This tune view shows distinct tune chords, persists across reloads, and pi
   // Reload and re-open Chords popover -> This tune selection persists
   await page.reload()
   await expect(page.getByRole('img', { name: /chord chart$/ }).or(page.locator('[aria-label$="chord chart"]')).first()).toBeVisible()
-  await page.getByRole('button', { name: /Chords/ }).click()
+  await page.getByRole('button', { name: /^Chords/ }).click()
   await expect(helper).toBeVisible()
   await expect(thisTuneBtn).toHaveAttribute('aria-pressed', 'true')
   expect(await cells.count()).toBeGreaterThan(3)
@@ -40,7 +40,7 @@ test('This tune view shows distinct tune chords, persists across reloads, and pi
 
 test('This tune view fits within 390px phone viewport without horizontal overflow', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.getByRole('button', { name: /Chords/ }).click()
+  await page.getByRole('button', { name: /^Chords/ }).click()
   const helper = page.getByLabel('Chord helper')
   await expect(helper).toBeVisible()
 
@@ -72,7 +72,7 @@ test('This tune view fits within 390px phone viewport without horizontal overflo
 })
 
 test('This tune lists the ii-V-Is, and a tap loops one', async ({ page }) => {
-  await page.getByRole('button', { name: /Chords/ }).click()
+  await page.getByRole('button', { name: /^Chords/ }).click()
   const helper = page.getByLabel('Chord helper')
   await helper.getByRole('button', { name: 'This tune' }).click()
   const first = helper.locator('.chords-two-five').first()

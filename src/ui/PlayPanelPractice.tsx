@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { useT } from '../i18n'
 import type { Chart } from '../music/chart'
+import { isPadSound, PADS, type PadSound } from '../engine/pad'
 import { hasMelody } from '../music/melody'
 import { parseHideChords, type HideChords } from '../music/hideChords'
 import { KEY_STEPS, newRandomKeySeed, RAMP_INTERVALS, sections, type PracticeSettings } from '../music/practice'
@@ -93,6 +94,23 @@ export function PlayPanelPractice({
           <option value="style">{t('practice.comping.style')}</option>
           <option value="busy">{t('practice.comping.busy')}</option>
           <option value="long">{t('practice.comping.long')}</option>
+        </select>
+      </label>
+
+      <label className="prow" title={t('practice.pad.hint')}>
+        <span className="prow-label">{t('mixer.part.pad')}</span>
+        <select
+          className={practice.pad ? 'prow-select prow-select-on' : 'prow-select'}
+          aria-label={t('mixer.part.pad')}
+          value={practice.pad ?? 'off'}
+          onChange={(e) => onPracticeChange({ ...practice, pad: isPadSound(e.target.value) ? e.target.value : undefined })}
+        >
+          <option value="off">{t('practice.trade.off')}</option>
+          {(Object.keys(PADS) as PadSound[]).map((sound) => (
+            <option key={sound} value={sound}>
+              {t(`practice.pad.${sound}`)}
+            </option>
+          ))}
         </select>
       </label>
 

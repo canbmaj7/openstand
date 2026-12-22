@@ -21,6 +21,7 @@ export interface PlayPanelMixerProps {
   onReset: () => void
   level: () => { peak: number; rms: number }
   hasMelody: boolean
+  hasPad: boolean
   hasSubs: boolean
   subs: SubMode
   onSubsChange: (next: SubMode) => void
@@ -55,12 +56,13 @@ export function PlayPanelMixer({
   onReset,
   level,
   hasMelody,
+  hasPad,
   hasSubs,
   subs,
   onSubsChange,
 }: PlayPanelMixerProps) {
   const t = useT()
-  const parts: Part[] = hasMelody ? ['melody', ...BAND_PARTS] : BAND_PARTS
+  const parts: Part[] = [...(hasMelody ? (['melody'] as const) : []), ...BAND_PARTS, ...(hasPad ? (['pad'] as const) : [])]
   const mixerChanged =
     parts.some((p) => muted[p] || volumes[p] !== DEFAULT_VOLUMES[p]) ||
     masterMuted ||

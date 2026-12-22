@@ -35,7 +35,7 @@ test('hears a chord and scale from the chord helper without affecting Play state
   await page.getByRole('button', { name: 'Play' }).click()
   await expect(page.getByRole('button', { name: 'Stop' })).toBeVisible()
   // Clicking Play closes open popovers on outside pointerdown; re-open Chords to check disabled state during playback
-  await page.getByRole('button', { name: /Chords/ }).click()
+  await page.getByRole('button', { name: /^Chords/ }).click()
   await expect(helper).toBeVisible()
   await expect(hearChord).toBeDisabled()
   await expect(hearFirstScale).toBeDisabled()
