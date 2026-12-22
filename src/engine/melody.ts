@@ -19,7 +19,7 @@ export function generateMelody(chart: Chart, timeline: Timeline, swing: number, 
   let b = 0
   for (const span of timeline.measures ?? timeline.bars) {
     const melody = span.measure >= 0 ? chart.bars[span.measure]?.melody : undefined
-    if (!melody?.length) continue
+    if (!melody?.length || span.intro) continue
     // Head, solos, head: the melody rests in between
     if (headOnly && span.chorus > 0 && span.chorus < choruses - 1) continue
     const written = beatsPerBar(timeAt(chart, span.measure))

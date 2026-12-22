@@ -29,6 +29,10 @@ export function PhonePlayArea(props: PhonePlayAreaProps) {
     practice.loop !== null ||
     Boolean(practice.trade) ||
     Boolean(practice.longChords) ||
+    Boolean(practice.comping) ||
+    Boolean(practice.intro) ||
+    Boolean(practice.headInTwo) ||
+    Boolean(practice.endless) ||
     props.hideChords !== 'off' ||
     props.mode !== 'original'
 
@@ -68,7 +72,7 @@ export function PhonePlayArea(props: PhonePlayAreaProps) {
                       {props.yourTurn ? (
                         <span className="readout-turn">{t('transport.yourTurn')}</span>
                       ) : (
-                        <span>{t('transport.chorusProgress', { chorus: props.chorusNum, total: choruses })}</span>
+                        <span>{props.chorusText}</span>
                       )}
                       <span>{t('transport.barProgress', { bar: props.barNum })}</span>
                     </div>
@@ -76,6 +80,11 @@ export function PhonePlayArea(props: PhonePlayAreaProps) {
                     <span>{props.position}</span>
                   )}
                   {props.setlistStatus && <span className="readout-setlist">{props.setlistStatus}</span>}
+                  {props.onLastChorus && (
+                    <button type="button" className="panel-text-btn readout-last" title={t('transport.playLastHint')} onClick={props.onLastChorus}>
+                      {t('transport.playLast')}
+                    </button>
+                  )}
                 </>
               )
             )}
@@ -102,10 +111,10 @@ export function PhonePlayArea(props: PhonePlayAreaProps) {
                 <button
                   type="button"
                   className="phone-stat-btn"
-                  aria-label={`${t('transport.choruses')} ${choruses}`}
+                  aria-label={`${t('transport.choruses')} ${practice.endless ? '∞' : choruses}`}
                   onClick={() => props.onOpenSheet('tune')}
                 >
-                  <span className="phone-stat-val">{choruses}</span>
+                  <span className="phone-stat-val">{practice.endless ? '∞' : choruses}</span>
                   <span className="label phone-stat-label">{t('transport.choruses')}</span>
                 </button>
               </div>

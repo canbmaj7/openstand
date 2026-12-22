@@ -101,17 +101,17 @@ export function PhoneSheet({ tab, onSelectTab, onClose, playProps, chordsPanel }
                       type="button"
                       className="stat-step"
                       aria-label={t('transport.fewerChoruses')}
-                      disabled={choruses <= 1}
+                      disabled={practice.endless || choruses <= 1}
                       onClick={() => playProps.onChoruses(choruses - 1)}
                     >
                       −
                     </button>
-                    <output className="stepper-value stat-value">{choruses}</output>
+                    <output className="stepper-value stat-value">{practice.endless ? '∞' : choruses}</output>
                     <button
                       type="button"
                       className="stat-step"
                       aria-label={t('transport.moreChoruses')}
-                      disabled={choruses >= maxChoruses}
+                      disabled={practice.endless || choruses >= maxChoruses}
                       onClick={() => playProps.onChoruses(choruses + 1)}
                     >
                       +
@@ -212,6 +212,7 @@ export function PhoneSheet({ tab, onSelectTab, onClose, playProps, chordsPanel }
               }}
               hideChords={playProps.hideChords}
               onHideChords={playProps.onHideChords}
+              canPlayInTwo={playProps.canPlayInTwo}
               mode={playProps.mode}
               originalMinor={playProps.originalMinor}
               onMode={playProps.onMode}

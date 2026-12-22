@@ -106,6 +106,7 @@ export interface Bar {
   compound?: boolean // in 6/8, 9/8 or 12/8
   groups?: number[] // eighth-note beat grouping for aksak / odd meters
   solo?: true // the player's turn when trading: bass and comping rest, the drums keep time
+  intro?: true // before the first chorus
 }
 
 // Span of one written bar on the timeline (present when barLength scales written bars)
@@ -114,6 +115,7 @@ export interface MeasureSpan {
   beats: number
   measure: number
   chorus: number
+  intro?: true
 }
 
 export interface Timeline {
@@ -126,6 +128,8 @@ export interface Timeline {
 }
 
 export type SubMode = 'off' | 'alternate' | 'random'
+export type CompingAmount = 'sparse' | 'busy'
+export type IntroBars = 4 | 8
 export type BarLength = 'half' | 'normal' | 'double'
 
 // Practice options: loop a range of written bars, change key every chorus, play chord substitutions
@@ -141,6 +145,9 @@ export interface PracticeOptions {
   trade?: TradeBars // trade fours or eights: the band plays that many bars, then leaves as many to the player
   melody?: 'head' // play a written melody in the first and last chorus only (default: every chorus)
   longChords?: boolean // comping holds each chord until the next one, with no rhythm
+  comping?: CompingAmount // how much the comping plays (default: as the style is written)
+  intro?: IntroBars // the band first plays the end of the form, this many bars of it (not in a loop)
+  headInTwo?: boolean // walking styles play the first chorus with the bass in two
 }
 
 function shouldSubRandom(chorus: number, measure: number, chordIndex: number, seed: number): boolean {
@@ -237,13 +244,26 @@ export function buildTimeline(chart: Chart, transpose: number, choruses: number,
   const countIn = countInBeats(chart, countInMode)
   let beat = countIn
 
-  let carried: { measure: number; chordIndex: number; chord: BarChord } | null = null
-  if (practice.loop) {
-    for (let bi = order[0] - 1; bi >= 0 && !carried; bi--) {
-      const chs = chart.bars[bi].chords
-      if (chs.length > 0) carried = { measure: bi, chordIndex: chs.length - 1, chord: chs[chs.length - 1] }
+  // The chord sounding before the first of the given bars
+  const chordBefore = (before: number[]): { measure: number; chordIndex: number; chord: BarChord } | null => {
+    for (const measure of before.toReversed()) {
+      const chs = chart.bars[measure].chords
+      if (chs.length > 0) return { measure, chordIndex: chs.length - 1, chord: chs[chs.length - 1] }
     }
+    return null
   }
+
+  // The band plays the end of the form to lead in, the usual way to start a tune without a written intro
+  const introBars = practice.intro && !practice.loop && order.length > practice.intro ? practice.intro : 0
+  const passes = [
+    ...(introBars ? [{ chorus: 0, intro: true, order: order.slice(-introBars), carried: chordBefore(order.slice(0, -introBars)) }] : []),
+    ...Array.from({ length: choruses }, (_, chorus) => ({
+      chorus,
+      intro: false,
+      order,
+      carried: practice.loop ? chordBefore(Array.from({ length: Math.max(0, order[0]) }, (_, i) => i)) : null,
+    })),
+  ]
 
   const sameMeter = (a: (typeof meters)[number], b: (typeof meters)[number]) =>
     a.time[0] === b.time[0] &&
@@ -325,7 +345,8 @@ export function buildTimeline(chart: Chart, transpose: number, choruses: number,
     return { held, heldSub }
   }
 
-  for (let chorus = 0; chorus < choruses; chorus++) {
+  for (const { chorus, intro, order, carried } of passes) {
+    const from = { bars: bars.length, measures: measures?.length ?? 0 }
     // A blank bar keeps the chord that was sounding at the end of the previous one;
     // a loop starting on a blank bar picks up the chord written before it
     const initial = carried ? resolveBarChord(carried.chord, chorus, carried.measure, carried.chordIndex) : { chord: null, sub: false }
@@ -394,6 +415,10 @@ export function buildTimeline(chart: Chart, transpose: number, choruses: number,
         beat += beats
         n += 1
       }
+    }
+    if (intro) {
+      for (const bar of bars.slice(from.bars)) Object.assign(bar, { intro: true, isFirst: false })
+      for (const span of measures?.slice(from.measures) ?? []) span.intro = true
     }
   }
 

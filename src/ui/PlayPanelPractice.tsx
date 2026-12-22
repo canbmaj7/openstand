@@ -17,6 +17,7 @@ interface PlayPanelPracticeProps {
   mode: ModeOption
   originalMinor?: boolean
   onMode: (mode: ModeOption) => void
+  canPlayInTwo: boolean
   takes: ReactNode
 }
 
@@ -30,6 +31,7 @@ export function PlayPanelPractice({
   mode,
   originalMinor,
   onMode,
+  canPlayInTwo,
   takes,
 }: PlayPanelPracticeProps) {
   const t = useT()
@@ -39,8 +41,61 @@ export function PlayPanelPractice({
   const sectionLabel = (name: string) =>
     name === 'Intro' ? t('chart.section.intro') : name === 'Verse' ? t('chart.section.verse') : name
 
+  const toggle = (label: string, on: boolean, onClick: () => void) => (
+    <button type="button" role="switch" className="panel-switch" aria-label={label} aria-checked={on} onClick={onClick}>
+      <span className="panel-switch-knob" />
+    </button>
+  )
+
   return (
     <div className="panel-practice">
+      <div className="prow">
+        <span className="prow-label">{t('practice.endless')}</span>
+        {toggle(t('practice.endless'), Boolean(practice.endless), () => onPracticeChange({ ...practice, endless: !practice.endless || undefined }))}
+      </div>
+
+      <label className="prow" title={t('practice.intro.hint')}>
+        <span className="prow-label">{t('practice.intro')}</span>
+        <select
+          className={practice.intro ? 'prow-select prow-select-on' : 'prow-select'}
+          aria-label={t('practice.intro')}
+          value={practice.intro ?? 'off'}
+          onChange={(e) => {
+            const bars = Number(e.target.value)
+            onPracticeChange({ ...practice, intro: bars === 4 || bars === 8 ? bars : undefined })
+          }}
+        >
+          <option value="off">{t('practice.trade.off')}</option>
+          <option value="4">{t('practice.intro.4')}</option>
+          <option value="8">{t('practice.intro.8')}</option>
+        </select>
+      </label>
+
+      {canPlayInTwo && (
+        <div className="prow" title={t('practice.inTwo.hint')}>
+          <span className="prow-label">{t('practice.inTwo')}</span>
+          {toggle(t('practice.inTwo'), Boolean(practice.headInTwo), () => onPracticeChange({ ...practice, headInTwo: !practice.headInTwo || undefined }))}
+        </div>
+      )}
+
+      <label className="prow" title={t('practice.comping.hint')}>
+        <span className="prow-label">{t('practice.comping')}</span>
+        <select
+          className={practice.longChords || practice.comping ? 'prow-select prow-select-on' : 'prow-select'}
+          aria-label={t('practice.comping')}
+          value={practice.longChords ? 'long' : (practice.comping ?? 'style')}
+          onChange={(e) => {
+            const v = e.target.value
+            onPracticeChange({ ...practice, longChords: v === 'long', comping: v === 'sparse' || v === 'busy' ? v : undefined })
+          }}
+        >
+          <option value="sparse">{t('practice.comping.sparse')}</option>
+          <option value="style">{t('practice.comping.style')}</option>
+          <option value="busy">{t('practice.comping.busy')}</option>
+          <option value="long">{t('practice.comping.long')}</option>
+        </select>
+      </label>
+
       <div className="prow">
         <span className="prow-label" id="ramp-label">
           {t('practice.speedUp')}
@@ -208,19 +263,6 @@ export function PlayPanelPractice({
           </select>
         </label>
       )}
-
-      <label className="prow" title={t('practice.comping.hint')}>
-        <span className="prow-label">{t('practice.comping')}</span>
-        <select
-          className={practice.longChords ? 'prow-select prow-select-on' : 'prow-select'}
-          aria-label={t('practice.comping')}
-          value={practice.longChords ? 'long' : 'style'}
-          onChange={(e) => onPracticeChange({ ...practice, longChords: e.target.value === 'long' })}
-        >
-          <option value="style">{t('practice.comping.style')}</option>
-          <option value="long">{t('practice.comping.long')}</option>
-        </select>
-      </label>
 
       <label className="prow">
         <span className="prow-label">{t('practice.hideChords')}</span>

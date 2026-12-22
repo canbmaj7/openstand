@@ -5,7 +5,7 @@ import type { CompHit, CompPart, StyleFamily } from '../styles/types'
 import { chance, humanize, pick, place, rand, toTicks, type NoteEvent } from './events'
 import { patternFor } from './meter'
 import { planPhrases } from './phrases'
-import type { Slot } from './timeline'
+import type { CompingAmount, Slot } from './timeline'
 
 const CHANNEL = 1
 // Standard guitar tuning (E2 A2 D3 G3 B3 E4) in MIDI note numbers
@@ -114,6 +114,33 @@ function strum(voicing: number[], duration: number, spread: number, up: boolean)
   return strings.map((note, i) => ({ note, delay: i * step, duration: duration - i * step, accent: up ? -3 * i : 0 }))
 }
 
+// Fewer hits: a strummed guitar keeps its beats and leaves out the strokes between them, a piano says
+// each chord once and seldom more
+function thinOut(hits: CompHit[], slot: Slot, strummed: boolean): CompHit[] {
+  if (strummed) {
+    const beats = hits.filter(([at]) => Number.isInteger(at))
+    return beats.length ? beats : hits.slice(0, 1)
+  }
+  if (hits.length < 2) return hits
+  const kept = pick(hits.slice(0, 2))
+  const room = slot.beats - kept[0] - 0.1
+  const longer: CompHit = [kept[0], Math.max(kept[1], Math.min(room, kept[1] * 1.6)), kept[2]]
+  const answer = hits.at(-1)!
+  return chance(0.2) && answer[0] - kept[0] >= 2 ? [longer, answer] : [longer]
+}
+
+// More hits: short, soft ones off the beat where the rhythm leaves a hole
+function fillIn(hits: CompHit[], slot: Slot): CompHit[] {
+  const out: CompHit[] = [...hits]
+  for (let at = 0.5; at < slot.beats - 0.4; at += 1) {
+    const free = out.every(([p]) => Math.abs(p - at) >= 0.95)
+    if (free && chance(0.6)) out.push([at, 0.4])
+  }
+  out.sort((a, b) => a[0] - b[0])
+  // A held chord gives way to the hit after it
+  return out.map(([at, dur, vel], i) => [at, Math.min(dur, (out[i + 1]?.[0] ?? Infinity) - at), vel])
+}
+
 // Chords lasting 3 beats in a style written for 4 play beats 1, 2 and 4 of a 4-beat rhythm;
 // chords in a compound meter (6/8) play `compound`, the style's 6/8 rhythms, with straight eighths.
 export function generateComp(
@@ -125,6 +152,7 @@ export function generateComp(
   family: StyleFamily = 'pop',
   firstChorus?: CompPart,
   longChords = false,
+  amount?: CompingAmount,
 ): NoteEvent[] {
   const events: NoteEvent[] = []
   let prev: number[] = []
@@ -177,6 +205,7 @@ export function generateComp(
         ({ at, dur, vel }): CompHit => [at, dur, vel],
       )
     }
+    if (amount && !longChords) hits = (amount === 'sparse' ? thinOut : fillIn)(hits, slot, strummed)
     if (!hits.length) return
 
     // Sometimes anticipate the chord by an eighth (not in grouped meters)

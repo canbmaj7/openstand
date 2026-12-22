@@ -33,6 +33,10 @@ export function parseSession(raw: unknown, bars: number): Session | null {
   if (p.rampBack === true) practice.rampBack = true
   if (p.trade === 4 || p.trade === 8) practice.trade = p.trade
   if (p.longChords === true) practice.longChords = true
+  if (p.comping === 'sparse' || p.comping === 'busy') practice.comping = p.comping
+  if (p.intro === 4 || p.intro === 8) practice.intro = p.intro
+  if (p.headInTwo === true) practice.headInTwo = true
+  if (p.endless === true) practice.endless = true
   if (p.melody === 'head') practice.melody = 'head'
   if (p.subs !== undefined) practice.subs = parseSubstitutions(p.subs)
   return { ...sanitizeTuneSettings(raw), practice }

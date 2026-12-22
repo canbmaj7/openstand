@@ -38,6 +38,7 @@ import { loadFavorites, saveFavorites, toggleFavorite } from './library/favorite
 import { loadTuneLibrary, recallLibraryTune, rememberLibraryTune, withoutImported } from './library/tuneLibrary'
 
 const BUILTIN_TUNES: Tune[] = [...EXAMPLES, ...EXERCISES]
+import { inTwo } from './styles/inTwo'
 import { getStyle, STYLES, type StyleDefinition } from './styles'
 import { labFromStyle, styleFromLab, styleSource, labId, STEPS_PER_BEAT, type LabStyle } from './styles/lab'
 import { DEFAULT_SOUNDS, loadSounds, saveSounds, withSounds, type SoundChoice } from './styles/sounds'
@@ -79,6 +80,7 @@ import {
   practiceOptions,
   saveCountIn,
   saveSubstitutions,
+  roundsFor,
   startBeatFor,
   type PracticeSettings,
 } from './music/practice'
@@ -218,6 +220,8 @@ export default function App() {
   const [choruses, setChoruses] = useState(() => initialSaved?.choruses ?? DEFAULT_CHORUSES)
   const [swing, setSwing] = useState<number | undefined>(() => initialSaved?.swing)
   const [barLength, setBarLength] = useState<BarLength>(() => initialSaved?.barLength ?? 'normal')
+  const endlessRef = useRef(false)
+  const [lastRound, setLastRound] = useState<number | null>(null)
   const chorusesRef = useRef(choruses)
   useEffect(() => {
     chorusesRef.current = choruses
@@ -321,17 +325,22 @@ export default function App() {
   const keyPc = (chart.key + transpose + 12) % 12
 
   // During practice the chorus decides the key on the stand and the tempo
-  const chorus = position ? Math.min(position.chorus, choruses - 1) : 0
+  // "Until stopped" has no last chorus until the player asks for it
+  useEffect(() => {
+    endlessRef.current = Boolean(practice.endless)
+  }, [practice.endless])
+  const rounds = practice.endless ? (lastRound ?? Infinity) : choruses
+  const chorus = position ? Math.min(position.chorus, rounds - 1) : 0
   const shownTranspose = playing ? chorusKeyOffset(practice, chorus, transpose) : transpose
   const viewTranspose = shownTranspose + viewOffset(instrument)
   const shownKeyPc = (chart.key + viewTranspose + 12) % 12
-  const liveBpm = draftChart ? draftChart.bpm : chorusBpm(bpm, practice.ramp, practice.rampEvery, playing ? chorus : 0, practice.rampBack ? choruses : undefined)
+  const liveBpm = draftChart ? draftChart.bpm : chorusBpm(bpm, practice.ramp, practice.rampEvery, playing ? chorus : 0, practice.rampBack && !practice.endless ? choruses : undefined)
   const { log: practiceLog, reload: reloadPracticeLog } = usePracticeLog({
     playing: playing && !draft,
     tuneId: tune.id,
     bpm: liveBpm,
     key: (chart.key + shownTranspose + 120) % 12,
-    chorus: position?.ending ? choruses : chorus,
+    chorus: position?.ending ? position.chorus : chorus,
     looping: !!practice.loop,
   })
   const sheetMusic = useSheetMusic(tune.id)
@@ -509,7 +518,7 @@ export default function App() {
     playerRef.current?.setRate(liveBpm / BASE_BPM)
   }, [liveBpm])
 
-  const start = async (opts: ArrangeOptions, fromSeconds = 0, chartToUse = chart, startAt: string | null = null) => {
+  const start = async (opts: ArrangeOptions, fromSeconds = 0, chartToUse = chart, startAt: string | null = null, last: number | null = null) => {
     const player = playerRef.current
     if (!player) return
     auditionSeqRef.current += 1
@@ -520,11 +529,12 @@ export default function App() {
     cancelAutoPlayRef.current()
     userStoppedRef.current = false
     setNotice(null)
+    setLastRound(last)
     const { midi, timeline } = arrange(
       chartToUse,
       resolvePlayStyle(opts.styleId, opts.swing),
       opts.transpose,
-      opts.choruses,
+      last ?? roundsFor(chartToUse, opts.practice, opts.choruses),
       practiceOptions(opts.practice, substitutionSeedRef.current, opts.barLength),
       undefined,
       { click: true, clickBeats: clickBeatsRef.current },
@@ -652,6 +662,13 @@ export default function App() {
     substitutionSeedRef.current = newSubstitutionSeed()
     void start({ styleId, transpose, choruses, practice, swing, barLength }, 0, chart, selectedChordAt)
   }
+  // Playing until stopped: this chorus becomes the last one, and the band ends it together
+  const playLastChorus = () => {
+    const player = playerRef.current
+    if (!player || !position || position.ending) return
+    void start({ styleId, transpose, choruses, practice, swing, barLength }, player.position, chart, null, position.chorus + 1)
+  }
+
   const shortcuts: PracticeShortcuts = {
     toggle: () => {
       if (readiness.kind === 'ready') toggle()
@@ -753,7 +770,7 @@ export default function App() {
       if (player && timeline) {
         const pos = positionAt(timeline, (player.heardPosition * BASE_BPM) / 60)
         setPosition(pos)
-        const posChorus = pos ? Math.min(pos.chorus, chorusesRef.current - 1) : 0
+        const posChorus = pos ? (endlessRef.current ? pos.chorus : Math.min(pos.chorus, chorusesRef.current - 1)) : 0
         const posHidden = Boolean(pos && pos.measure >= 0 && isBarHidden(pos.measure, hiddenFraction(hideChordsRef.current, posChorus)))
         if (!posHidden) setHelperPosition(pos)
       }
@@ -1251,12 +1268,16 @@ export default function App() {
       .join('  ')
     if (!position) {
       const rangeText = loopLabel ?? t('transport.barsCount', { count: chart.bars.filter((b) => !b.spacer).length })
-      return t('transport.readoutIdle', { range: rangeText, choruses })
+      return t('transport.readoutIdle', { range: rangeText, choruses: practice.endless ? '∞' : choruses })
     }
     if (position.countIn) return t('transport.countInReadout', { count: position.countIn })
     if (position.ending) return t('transport.ending')
     // Non-breaking spaces keep each part on one line when the readout wraps on phones
-    const base = t('transport.playingReadout', { chorus: position.chorus + 1, total: choruses, bar: position.measure + 1 })
+    const base = position.intro
+      ? t('transport.intro')
+      : practice.endless && !lastRound
+        ? t('transport.playingReadoutEndless', { chorus: position.chorus + 1, bar: position.measure + 1 })
+        : t('transport.playingReadout', { chorus: position.chorus + 1, total: rounds, bar: position.measure + 1 })
     return `${base}${extras ? `  ${extras}` : ''}`
   })()
 
@@ -1264,6 +1285,8 @@ export default function App() {
   const totalTimelineBars = timelineBarCount || chart.bars.length * choruses
   const progressRatio = !playing || !position
     ? 0
+    : practice.endless && !position.ending
+      ? Math.max(0, position.measure) / Math.max(1, chart.bars.length)
     : position.ending
       ? 1
       : position.countIn > 0
@@ -1384,7 +1407,15 @@ export default function App() {
     onToggle: toggle,
     position: readout,
     progress: progressRatio,
-    chorusNum: position && !position.countIn && !position.ending ? position.chorus + 1 : undefined,
+    chorusNum: position && !position.countIn && !position.ending && !position.intro ? position.chorus + 1 : undefined,
+    chorusText:
+      rounds > 1 && chorus === rounds - 1
+        ? t('transport.lastChorus', { chorus: chorus + 1 })
+        : rounds === Infinity
+          ? t('transport.chorusEndless', { chorus: chorus + 1 })
+          : t('transport.chorusProgress', { chorus: chorus + 1, total: rounds }),
+    onLastChorus: playing && practice.endless && !lastRound ? playLastChorus : undefined,
+    canPlayInTwo: Boolean(inTwo(style) ?? style.firstChorus),
     barNum: position && position.measure >= 0 ? position.measure + 1 : undefined,
     yourTurn: Boolean(position?.solo),
     setlistStatus: setlistStatusText,
@@ -1519,7 +1550,7 @@ export default function App() {
               bpm={liveBpm}
               playing={playing}
               chorusNum={playProps.chorusNum}
-              totalChoruses={choruses}
+              totalChoruses={rounds === Infinity ? '∞' : rounds}
               barNum={playProps.barNum}
               readiness={readiness}
               onOpenStand={() => setLibraryOpen(false)}

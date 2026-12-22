@@ -8,7 +8,7 @@ export type TradeBars = 4 | 8
 export function markTrades(bars: Bar[], trade: TradeBars): Bar[] {
   let n = 0
   return bars.map((bar) => {
-    if (bar.measure < 0) return bar
+    if (bar.measure < 0 || bar.intro) return bar
     const solo = Math.floor(n++ / trade) % 2 === 1
     return solo ? { ...bar, solo: true as const } : bar
   })

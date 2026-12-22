@@ -6,6 +6,11 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 ## Unreleased
 
 #### Added
+- **Play until stopped**: the band goes on until you stop it. **Last chorus** makes it end together at the end of the chorus.
+- **Intro**: the band leads in with the last four or eight bars of the tune.
+- **First chorus in two**: in the walking styles the bass plays half notes under the tune and walks from the second chorus on.
+- Comping can be **Sparse** or **Busy**, next to Long chords and the style's own.
+- The readout says when the last chorus is playing.
 - **New tune** starts with a short form: title, key, meter, style, tempo, and what to start from: empty bars, A A B A, A B A C, a jazz blues, a minor blues or rhythm changes in your key.
 - Editor > **As text**: write the whole chart as text, such as `[A] Dm7 | G7 | Cmaj7 | % |`. The sheet follows as you type, mistakes are explained, and lyrics and melody stay with their bars.
 - Editor > **Keypad**: chords by tapping. On a touchscreen it takes the place of the keyboard.

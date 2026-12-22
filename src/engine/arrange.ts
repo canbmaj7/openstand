@@ -1,5 +1,6 @@
 import type { Chart } from '../music/chart'
 import { compoundStyle } from '../styles/compound'
+import { inTwo } from '../styles/inTwo'
 import type { StyleDefinition } from '../styles/types'
 import { generateBass } from './bass'
 import { generateMelody, MELODY_CHANNEL, MELODY_PROGRAM } from './melody'
@@ -92,7 +93,8 @@ export function arrange(
   options: ArrangeOptions = {},
 ): Arrangement {
   const timeline = buildTimeline(chart, transpose, choruses, practice)
-  const { swing, firstChorus } = style
+  const { swing } = style
+  const firstChorus = practice.headInTwo ? (style.firstChorus ?? inTwo(style)) : style.firstChorus
   // The same band in 6/8, for bars in a compound meter
   const compound = timeline.bars.some((b) => b.compound) ? compoundStyle(style) : style
   // Bass and comping rest in the player's turns when trading. A band without a drummer (gypsy jazz)
@@ -102,7 +104,7 @@ export function arrange(
   const longChords = practice.longChords ?? false
   const turns = hasDrummer ? slots : timeline.slots
   const compSlots = longChords ? joinHeldChords(turns) : turns
-  const comp = generateComp(compSlots, style.comp, swing, timeline.countIn, compound.comp, style.family, firstChorus?.comp, longChords)
+  const comp = generateComp(compSlots, style.comp, swing, timeline.countIn, compound.comp, style.family, firstChorus?.comp, longChords, practice.comping)
   const compUsesPedal = (slot: (typeof timeline.slots)[number]) =>
     slot.chorus === 0 && firstChorus?.comp ? !!firstChorus.comp.pedal : !!style.comp.pedal
   const tracks: TrackSpec[] = [
