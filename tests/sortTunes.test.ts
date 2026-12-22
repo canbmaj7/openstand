@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { chartFromMeasures } from '../src/music/chart'
 import type { Tune } from '../src/music/songs'
-import { parseTuneSort, sortTunes, tuneMatchesQuery } from '../src/music/sortTunes'
+import { matchRank, parseTuneSort, sortTunes, tuneMatchesQuery, tuneNearlyMatches } from '../src/music/sortTunes'
 
 function makeTune(
   id: string,
@@ -152,5 +152,46 @@ describe('tuneMatchesQuery', () => {
     expect(tuneMatchesQuery(tune, 'all day', styleOf)).toBe(true)
     expect(tuneMatchesQuery(tune, 'si', styleOf)).toBe(false)
     expect(tuneMatchesQuery(tune, 'rainy', styleOf)).toBe(false)
+  })
+})
+
+describe('search by words', () => {
+  const tunes = [
+    makeTune('a', 'Say Si Si (In Spain They Say)'),
+    makeTune('b', 'Spain', { composer: 'Chick Corea' }),
+    makeTune('c', 'Girl From Ipanema, The', { composer: 'Antonio-Carlos Jobim', sourceStyle: 'Bossa Nova' }),
+    makeTune('d', "Don't Get Around Much Anymore", { composer: 'Duke Ellington' }),
+    makeTune('e', 'Wave', { composer: 'Antonio-Carlos Jobim' }),
+  ]
+  const find = (q: string) => tunes.filter((t) => tuneMatchesQuery(t, q, styleOf)).map((t) => t.id)
+
+  test('in any order, over title, composer and style, without apostrophes', () => {
+    expect(find('girl ipanema')).toEqual(['c'])
+    expect(find('jobim wave')).toEqual(['e'])
+    expect(find('jobim bossa')).toEqual(['c'])
+    expect(find('dont get around')).toEqual(['d'])
+    expect(find('don’t get')).toEqual(['d'])
+    expect(find('ipanema corea')).toEqual([])
+    expect(find('?!')).toEqual([])
+  })
+
+  test('chords are not taken for the letters of a title', () => {
+    expect(tuneMatchesQuery(tunes[3], 'D G A', styleOf)).toBe(true)
+    expect(tuneMatchesQuery(tunes[3], 'D G A', styleOf, true)).toBe(false)
+  })
+
+  test('the tune itself comes before one that mentions it', () => {
+    const rank = (i: number, q: string) => matchRank(tunes[i], q, styleOf)
+    expect(rank(1, 'spain')).toBeLessThan(rank(0, 'spain'))
+    expect(rank(2, 'the girl from ipanema')).toBeLessThan(4)
+    expect(rank(2, 'girl from ipanema')).toBe(0)
+  })
+
+  test('one slip of the finger is forgiven', () => {
+    const near = (q: string) => tunes.filter((t) => tuneNearlyMatches(t, q, styleOf)).map((t) => t.id)
+    expect(near('ipanma')).toEqual(['c'])
+    expect(near('gril ipanema')).toEqual(['c'])
+    expect(near('elington')).toEqual(['d'])
+    expect(near('xyzzy')).toEqual([])
   })
 })
