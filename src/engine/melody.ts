@@ -13,8 +13,9 @@ export const MELODY_PROGRAM = 11 // vibraphone: clear over the band, and nobody'
 
 const VELOCITY = 92
 
-export function generateMelody(chart: Chart, timeline: Timeline, swing: number, transpose: number, choruses: number, practice: PracticeOptions): NoteEvent[] {
+export function generateMelody(chart: Chart, timeline: Timeline, swingAt: number | ((measure: number) => number), transpose: number, choruses: number, practice: PracticeOptions): NoteEvent[] {
   const headOnly = practice.melody === 'head' && !practice.loop && choruses > 2
+  const swingOf = typeof swingAt === 'number' ? () => swingAt : swingAt
   const events: { start: number; end: number; pitch: number }[] = []
   let b = 0
   for (const span of timeline.measures ?? timeline.bars) {
@@ -26,7 +27,7 @@ export function generateMelody(chart: Chart, timeline: Timeline, swing: number, 
     const stretch = span.beats / written
     const shift = melodyShift(chorusKeyOffset(practice, span.chorus, transpose))
     while (b + 1 < timeline.bars.length && timeline.bars[b + 1].start <= span.start + 1e-6) b++
-    const feel = timeline.bars[b].compound || timeline.bars[b].groups || stretch !== 1 ? 0.5 : swing
+    const feel = timeline.bars[b].compound || timeline.bars[b].groups || stretch !== 1 ? 0.5 : swingOf(span.measure)
     for (const note of melody) {
       if (note.at >= written) continue
       const start = span.start + place(note.at, feel) * stretch

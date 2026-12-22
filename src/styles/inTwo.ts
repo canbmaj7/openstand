@@ -1,9 +1,10 @@
 // The head in two: the bass plays half notes under the tune and walks when the solos start.
 
+import { note } from './write'
 import { swingTwoFour } from './library/swing-two-four'
-import type { BassNote, BassPart, StyleDefinition } from './types'
+import type { BassPart, StyleDefinition } from './types'
 
-const note = (at: number, dur: number, tone: BassNote['tone'], vel?: number): BassNote => ({ at, dur, tone, ...(vel ? { vel } : {}) })
+
 
 const TWO: Extract<BassPart, { mode: 'pattern' }>['patterns'] = {
   '4': [

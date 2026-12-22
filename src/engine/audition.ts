@@ -1,4 +1,4 @@
-import { closeVoicingTones, type Chord } from '../music/chords'
+import { closeVoicingTones, colourTones, type Chord } from '../music/chords'
 import { CHANNELS, PART_REVERB } from './arrange'
 import { PPQ, type NoteEvent } from './events'
 import { writeMidi } from './midiWriter'
@@ -38,7 +38,7 @@ export function auditionMidi(chord: Chord, options: AuditionOptions): Uint8Array
     duration: chordDuration,
   })
 
-  for (const interval of closeVoicingTones(chord)) {
+  for (const interval of [...closeVoicingTones(chord), ...colourTones(chord)]) {
     events.push({
       tick: 0,
       channel: CHANNELS.comp,

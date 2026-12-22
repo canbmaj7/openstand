@@ -21,7 +21,7 @@ test('opens Aksak 9/8 Vamp, displays grouping, plays cleanly, and shows Grouping
   await expect(page.getByRole('button', { name: 'Play' })).toBeVisible()
 
   await page.getByRole('button', { name: 'Edit', exact: true }).click()
-  await page.locator('.editor-tune').getByLabel('Time').selectOption('7/8')
+  await page.locator('.editor-tune').getByLabel(/^Time/).selectOption('7/8')
   const grouping = page.locator('.editor-tune').getByLabel('Grouping')
   await expect(grouping).toBeVisible()
   await expect(grouping).toHaveValue('3+2+2')

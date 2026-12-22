@@ -108,6 +108,16 @@ export function withSounds(style: StyleDefinition, sounds: SoundChoice): StyleDe
     comp: compWithSound(style.comp, style.family, sounds.comp),
     drums: sounds.drums === null ? style.drums : { ...style.drums, kit: sounds.drums },
     ...(firstChorus ? { firstChorus } : {}),
+    ...(style.contrast
+      ? {
+          contrast: {
+            swing: style.contrast.swing,
+            bass: sounds.bass === null ? style.contrast.bass : { ...style.contrast.bass, program: sounds.bass },
+            comp: compWithSound(style.contrast.comp, 'jazz', sounds.comp),
+            drums: sounds.drums === null ? style.contrast.drums : { ...style.contrast.drums, kit: sounds.drums },
+          },
+        }
+      : {}),
   }
 }
 

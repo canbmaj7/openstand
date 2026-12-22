@@ -34,23 +34,39 @@ import { soul } from './library/soul'
 import { swingTwoFour } from './library/swing-two-four'
 import { tango } from './library/tango'
 import { upTempoSwing } from './library/up-tempo-swing'
+import { bossaSwing, electricBossa, latinJazz, latinSwing, sonMontuno23, sonMontuno32 } from './library/more-latin'
+import { balladDoubleTime, balladEven, evenSixteenths, house, rnb, rock, slowRock } from './library/more-straight'
+import { mediumUpSwing, newOrleansSwing, slowSwing, tradJazz } from './library/more-swing'
 import type { StyleDefinition } from './types'
 
 export const STYLES: StyleDefinition[] = [
   mediumSwing,
+  slowSwing,
+  mediumUpSwing,
   swingTwoFour,
   upTempoSwing,
   ballad,
+  balladEven,
+  balladDoubleTime,
   jazzWaltz,
   gypsyJazz,
+  tradJazz,
+  newOrleansSwing,
   secondLine,
   evenEighths,
+  evenSixteenths,
+  latinJazz,
+  latinSwing,
   bossaNova,
+  electricBossa,
+  bossaSwing,
   samba,
   partidoAlto,
   baiao,
   choro,
   afroCuban,
+  sonMontuno23,
+  sonMontuno32,
   bolero,
   tango,
   chaCha,
@@ -59,10 +75,14 @@ export const STYLES: StyleDefinition[] = [
   cumbia,
   calypso,
   popRock,
+  rock,
+  slowRock,
   smoothJazz,
   disco,
   funk,
   soul,
+  rnb,
+  house,
   hipHop,
   gospel,
   shuffle,

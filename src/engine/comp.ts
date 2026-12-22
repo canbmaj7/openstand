@@ -1,4 +1,4 @@
-import { chordTones, closeVoicingTones, rootlessVoicings, type Chord } from '../music/chords'
+import { chordTones, closeCompTones, closeVoicingTones, rootlessVoicings, type Chord } from '../music/chords'
 import { guitarShapes } from '../music/fretboard'
 import { aksakComp } from '../styles/aksak'
 import type { CompHit, CompPart, StyleFamily } from '../styles/types'
@@ -67,7 +67,7 @@ function guitarVoicingForms(chord: Chord): number[][] {
 function voicingForms(chord: Chord, kind: CompPart['voicing']): number[][] {
   if (kind === 'rootless') return rootlessVoicings(chord)
   if (kind === 'guitar') return guitarVoicingForms(chord)
-  const tones = closeVoicingTones(chord)
+  const tones = closeCompTones(chord)
   return tones.map((_, r) => [...tones.slice(r), ...tones.slice(0, r).map((t) => t + 12)])
 }
 

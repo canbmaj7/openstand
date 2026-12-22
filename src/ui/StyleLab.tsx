@@ -1,7 +1,7 @@
 import { useState } from 'react'
+import { StyleOptions } from './StyleOptions'
 import { useT, type TranslationKey } from '../i18n'
 import type { DrumName } from '../styles/drums'
-import { STYLES } from '../styles'
 import {
   BASS_ROWS,
   DRUM_ROWS,
@@ -211,13 +211,7 @@ export function StyleLab(props: StyleLabProps) {
         <label className="field">
           <span className="label">{t('styleLab.startFrom')}</span>
           <select className="select" value={props.startFromId} onChange={(e) => onStartFrom(e.target.value)}>
-            <optgroup label={t('styleLab.stylesGroup')}>
-              {STYLES.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
-            </optgroup>
+            <StyleOptions />
             {props.myStyles.length > 0 && (
               <optgroup label={t('styleLab.myStylesGroup')}>
                 {props.myStyles.map((s) => (

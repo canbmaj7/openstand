@@ -318,6 +318,26 @@ export function closeVoicingTones(chord: Chord): number[] {
   return chordTones(chord)
 }
 
+/** The ninths, elevenths and thirteenths written in a chord symbol, above the octave. */
+export function colourTones(chord: Chord): number[] {
+  if (!/7|9|11|13/.test(chord.suffix) || chord.suffix.includes('add') || chord.tensions.includes('alt')) return []
+  const altered = { b9: 13, '#9': 15, '#11': 18, b13: 20 } as const
+  const out: number[] = (Object.keys(altered) as (keyof typeof altered)[]).filter((t) => chord.suffix.includes(t)).map((t) => altered[t])
+  const plain = chord.suffix.match(/(?<![b#\d])(9|11|13)/)?.[1]
+  if (plain) out.push({ '9': 14, '11': 17, '13': 21 }[plain]!)
+  const own = new Set(closeVoicingTones(chord).map((t) => t % 12))
+  return out.filter((t) => !own.has(t % 12)).sort((a, b) => a - b)
+}
+
+/** Close-position notes for comping: a written colour takes the place of the root or the fifth, which the bass has. */
+export function closeCompTones(chord: Chord): number[] {
+  const tones = closeVoicingTones(chord)
+  if (tones.length < 4) return tones
+  const out = [...tones]
+  for (const colour of colourTones(chord)) out[colour < 17 ? 0 : 2] = colour % 12
+  return out.sort((a, b) => a - b)
+}
+
 const MAJOR_SCALE = [0, 2, 4, 5, 7, 9, 11]
 
 // Spells a chord root in the context of a key: notes of the key's major scale follow the
@@ -340,7 +360,7 @@ export function chordSpellLabel(chord: Chord, keyPc: number): string {
 
 export function chordToneData(chord: Chord) {
   const preferFlats = keyPrefersFlats(chord.root)
-  const tones = closeVoicingTones(chord)
+  const tones = [...closeVoicingTones(chord), ...colourTones(chord)]
   const toneNames = tones.map((t) => noteName((chord.root + t) % 12, preferFlats))
   const chordKeys = new Set(tones.map((t) => chord.root + t))
   return { preferFlats, toneNames, chordKeys }

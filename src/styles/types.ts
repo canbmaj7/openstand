@@ -77,5 +77,7 @@ export interface StyleDefinition {
   bass: BassPart
   comp: CompPart
   drums: DrumPart
+  // What the band changes to outside the A sections (Latin on A and swing on the bridge)
+  contrast?: { swing: number; bass: BassPart; comp: CompPart; drums: DrumPart }
   firstChorus?: { bass?: BassPart; drums?: DrumPart; comp?: CompPart }
 }

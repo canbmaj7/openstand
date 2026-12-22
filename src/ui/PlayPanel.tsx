@@ -1,4 +1,5 @@
 import { type CSSProperties, type ReactNode } from 'react'
+import { StyleOptions } from './StyleOptions'
 import type { Part } from '../engine/arrange'
 import type { BarLength } from '../engine/timeline'
 import { hasMelody } from '../music/melody'
@@ -8,7 +9,6 @@ import { keyPrefersFlats, noteName } from '../music/chords'
 import type { HideChords } from '../music/hideChords'
 import type { InstrumentId } from '../music/instrument'
 import type { PracticeSettings } from '../music/practice'
-import { STYLES } from '../styles'
 import { BarLengthControl } from './BarLengthControl'
 import { PlayPanelMixer } from './PlayPanelMixer'
 import { PlayPanelPractice } from './PlayPanelPractice'
@@ -248,11 +248,7 @@ export function PlayPanel(props: PlayPanelProps) {
       <div className="panel-style-row">
         <label className="control control-style">
           <select className="panel-style-select" value={props.styleId} onChange={(e) => props.onStyle(e.target.value)}>
-            {[...STYLES, ...(props.extraStyles ?? [])].map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
+            <StyleOptions extra={props.extraStyles} />
           </select>
           <span className="label stat-label">{t('transport.style')}</span>
         </label>

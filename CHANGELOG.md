@@ -6,6 +6,8 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 ## Unreleased
 
 #### Added
+- **Seventeen new styles**: Slow Swing, Medium Up Swing, Trad Jazz, New Orleans Swing, Ballad Even 8ths, Ballad Double Time, Even 16ths, Latin Jazz, Electric Bossa, Son Montuno 2-3 and 3-2, Rock, Slow Rock, R&B and House, and two that change feel with the form: **Latin / Swing** and **Bossa / Swing** play the A sections in one and the others in the other. Imported tunes named after these styles now get them.
+- Close voicings, the chord helper and the chord preview include the ninth, eleventh or thirteenth written in the symbol.
 - **Play until stopped**: the band goes on until you stop it. **Last chorus** makes it end together at the end of the chorus.
 - **Intro**: the band leads in with the last four or eight bars of the tune.
 - **First chorus in two**: in the walking styles the bass plays half notes under the tune and walks from the second chorus on.
