@@ -3,9 +3,12 @@ import { irealLink } from '../formats/irealWrite'
 import { setlistShareUrl } from '../formats/share'
 import { useT } from '../i18n'
 import { keyPrefersFlats, noteName } from '../music/chords'
-import type { Setlist } from '../music/setlist'
+import { setlistText, type Setlist } from '../music/setlist'
 import type { Tune } from '../music/songs'
 import { getStyle } from '../styles'
+
+type LinkKind = 'openstand' | 'ireal' | 'text'
+const COPY_LABELS = { openstand: 'setlist.copyLink', ireal: 'share.copyIreal', text: 'setlist.copyText' } as const
 
 export interface SetlistDetailProps {
   setlist: Setlist
@@ -27,6 +30,7 @@ export interface SetlistDetailProps {
   onToggleShuffle: () => void
   onToggleRepeat: () => void
   onAddTune: (setlistId: string, tuneId: string) => void
+  onPrint: (tunes: Tune[]) => void
 }
 
 export function SetlistDetail(props: SetlistDetailProps) {
@@ -35,17 +39,20 @@ export function SetlistDetail(props: SetlistDetailProps) {
   const [renaming, setRenaming] = useState(false)
   const [renameText, setRenameText] = useState('')
   const [confirmDelete, setConfirmDelete] = useState(false)
-  const [link, setLink] = useState<{ kind: 'openstand' | 'ireal'; state: 'copied' | 'failed' } | null>(null)
+  const [link, setLink] = useState<{ kind: LinkKind; state: 'copied' | 'failed' } | null>(null)
   const copyTimerRef = useRef(0)
 
   useEffect(() => () => window.clearTimeout(copyTimerRef.current), [])
 
   const activePos = activeSetlistId === setlist.id ? items.findIndex((item) => item.tune.id === selectedId) : -1
 
-  const copyLink = async (kind: 'openstand' | 'ireal') => {
+  const [dragged, setDragged] = useState<number | null>(null)
+  const [over, setOver] = useState<number | null>(null)
+
+  const copyLink = async (kind: LinkKind) => {
     const charts = items.map((item) => item.tune.chart)
     try {
-      await navigator.clipboard.writeText(kind === 'ireal' ? irealLink(charts, setlist.name) : await setlistShareUrl(setlist.name, charts))
+      await navigator.clipboard.writeText(kind === 'text' ? setlistText(setlist.name, charts) : kind === 'ireal' ? irealLink(charts, setlist.name) : await setlistShareUrl(setlist.name, charts))
       setLink({ kind, state: 'copied' })
     } catch {
       setLink({ kind, state: 'failed' })
@@ -175,13 +182,18 @@ export function SetlistDetail(props: SetlistDetailProps) {
         >
           {t('setlist.addThisTune')}
         </button>
-        {(['openstand', 'ireal'] as const).map((kind) => (
-          <button key={kind} type="button" className="chip" disabled={items.length === 0} onClick={() => void copyLink(kind)}>
+      </div>
+      <div className="setlist-share">
+        {(['openstand', 'ireal', 'text'] as const).map((kind) => (
+          <button key={kind} type="button" className="panel-text-btn" disabled={items.length === 0} onClick={() => void copyLink(kind)}>
             {link?.kind !== kind
-              ? t(kind === 'ireal' ? 'share.copyIreal' : 'setlist.copyLink')
-              : t(link.state === 'copied' ? 'share.linkCopied' : 'share.copyFailed')}
+              ? t(COPY_LABELS[kind])
+              : t(link.state === 'failed' ? 'share.copyFailed' : kind === 'text' ? 'setlist.textCopied' : 'share.linkCopied')}
           </button>
         ))}
+        <button type="button" className="panel-text-btn" disabled={items.length === 0} onClick={() => props.onPrint(items.map((item) => item.tune))}>
+          {t('setlist.print')}
+        </button>
       </div>
 
       <ul className="library-list">
@@ -192,7 +204,34 @@ export function SetlistDetail(props: SetlistDetailProps) {
           return (
             <li
               key={`${item.tune.id}-${item.rawIndex}`}
-              className={isActive ? 'setlist-row setlist-row-active' : 'setlist-row'}
+              className={[
+                'setlist-row',
+                isActive && 'setlist-row-active',
+                dragged === pos && 'setlist-row-dragged',
+                dragged !== null && over === pos && over !== dragged && (over > dragged ? 'setlist-row-below' : 'setlist-row-above'),
+              ]
+                .filter(Boolean)
+                .join(' ')}
+              draggable
+              onDragStart={(e) => {
+                e.dataTransfer.effectAllowed = 'move'
+                e.dataTransfer.setData('text/plain', item.tune.chart.title)
+                setDragged(pos)
+              }}
+              onDragOver={(e) => {
+                if (dragged === null) return
+                e.preventDefault()
+                setOver(pos)
+              }}
+              onDrop={(e) => {
+                if (dragged === null) return
+                e.preventDefault()
+                if (dragged !== pos) props.onMoveTune(setlist.id, items[dragged].rawIndex, item.rawIndex)
+              }}
+              onDragEnd={() => {
+                setDragged(null)
+                setOver(null)
+              }}
             >
               <button
                 type="button"

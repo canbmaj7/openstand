@@ -8,6 +8,7 @@ import { STYLES } from '../styles'
 import { ChordKeypad } from './ChordKeypad'
 import { EditorMarks } from './EditorMarks'
 import { EditorText } from './EditorText'
+import { loadVersions, type TuneVersion } from '../library/db'
 import { EditorTune } from './EditorTune'
 import { TIMES } from './times'
 import { useMedia } from './useWideLayout'
@@ -88,6 +89,7 @@ interface EditorProps {
   playing: boolean
   canPlay: boolean
   onListen: () => void
+  tuneId?: string // the saved tune being edited
   onSaveCopy: (() => void) | null
   onRegisterUncommitted: (fn: () => boolean) => void
   saveLabel: string
@@ -116,6 +118,7 @@ export function Editor({
   playing,
   canPlay,
   onListen,
+  tuneId,
   onSaveCopy,
   onRegisterUncommitted,
   saveLabel,
@@ -178,6 +181,16 @@ export function Editor({
     }
   }, [index, chart, focusInputOnSelect, focusTick])
 
+  const [versions, setVersions] = useState<TuneVersion[]>([])
+  useEffect(() => {
+    if (!tuneId) return
+    let live = true
+    void loadVersions(tuneId).then((found) => live && setVersions(found))
+    return () => {
+      live = false
+    }
+  }, [tuneId])
+
   const patch = (p: Partial<ChartBar>) => onChange(updateBar(chart, index, p))
 
   const applyTimeChange = (next: Chart) => {
@@ -232,6 +245,26 @@ export function Editor({
             </button>
           ))}
         </div>
+        {versions.length > 0 && (
+          <select
+            className="editor-versions"
+            aria-label={t('editor.versions')}
+            value=""
+            onChange={(e) => {
+              const version = versions.find((v) => v.id === e.target.value)
+              if (version) onChange(version.chart)
+            }}
+          >
+            <option value="" disabled>
+              {t('editor.versions')}
+            </option>
+            {versions.map((v) => (
+              <option key={v.id} value={v.id}>
+                {t('editor.versionBefore', { date: new Date(v.savedAt).toLocaleString(document.documentElement.lang || undefined, { dateStyle: 'medium', timeStyle: 'short' }) })}
+              </option>
+            ))}
+          </select>
+        )}
         <button
           type="button"
           className="editor-tool"

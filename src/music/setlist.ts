@@ -1,5 +1,8 @@
 // Pure data types and operations for user-created setlists.
 
+import type { Chart } from './chart'
+import { keyPrefersFlats, noteName } from './chords'
+
 export interface Setlist {
   id: string
   name: string
@@ -86,4 +89,10 @@ export function nextShuffledTuneId(
 
   const nextId = pick(pool)
   return { nextId, played: new Set([nextId]) }
+}
+
+/** The setlist as plain text, to send to the band: "1. Blue Bossa (Kenny Dorham), Cm". */
+export function setlistText(name: string, charts: Chart[]): string {
+  const lines = charts.map((c, i) => `${i + 1}. ${c.title}${c.composer ? ` (${c.composer})` : ''}, ${noteName(c.key, keyPrefersFlats(c.key))}${c.minor ? 'm' : ''}`)
+  return [name, '', ...lines].join('\n')
 }

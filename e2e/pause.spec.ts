@@ -1,0 +1,38 @@
+import { expect, test } from './fixtures'
+
+test('pause keeps the place, stop gives it up', async ({ page }) => {
+  test.setTimeout(60_000)
+  await page.goto('/')
+  const panel = page.locator('.play-panel')
+  await expect(panel.getByRole('button', { name: 'Play', exact: true })).toBeEnabled({ timeout: 20_000 })
+  await page.locator('.sheet').click({ position: { x: 5, y: 5 } })
+  for (let i = 0; i < 20; i++) await page.keyboard.press('ArrowUp')
+  await panel.getByRole('button', { name: 'Play', exact: true }).click()
+  await expect(panel.locator('.readout')).toContainText('Bar 4', { timeout: 20_000 })
+  await panel.getByRole('button', { name: 'Pause' }).click()
+  await expect(panel.locator('.readout')).toContainText('Paused')
+
+  await panel.getByRole('button', { name: 'Go on' }).click()
+  await expect(panel.locator('.readout')).toContainText(/Bar [45]/)
+  await page.keyboard.press('p')
+  await expect(panel.locator('.readout')).toContainText('Paused')
+  await panel.getByRole('button', { name: 'Stop' }).click()
+  await expect(panel.getByRole('button', { name: 'Play', exact: true })).toBeVisible()
+  await expect(panel.locator('.readout')).toContainText('12 bars')
+})
+
+test('keys for the library, the choruses and the list of keys', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('.sheet .bar').first()).toBeVisible()
+  await page.keyboard.press(']')
+  await expect(page.locator('.readout').first()).toContainText('× 4')
+  await page.keyboard.press('[')
+  await expect(page.locator('.readout').first()).toContainText('× 3')
+  await page.keyboard.press('?')
+  await expect(page.locator('.settings-shortcuts')).toBeInViewport()
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('/')
+  await expect(page.locator('.topbar-search input')).toBeFocused()
+  await page.keyboard.type('blues')
+  await expect(page.locator('.tune').first()).toContainText(/blues/i)
+})

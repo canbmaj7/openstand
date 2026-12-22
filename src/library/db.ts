@@ -20,12 +20,23 @@ export interface TrashedTune {
 
 const TRASH_DAYS = 30
 
+/** A tune's chart as it was before it was edited. */
+export interface TuneVersion {
+  id: string
+  tuneId: string
+  savedAt: number // when this chart was replaced
+  chart: Chart
+}
+
+const VERSIONS_KEPT = 12
+
 export const db = new Dexie('openstand') as Dexie & {
   tunes: EntityTable<Tune, 'id'>
   setlists: EntityTable<Setlist, 'id'>
   takes: EntityTable<Take, 'id'>
   sheets: EntityTable<SheetMusic, 'tuneId'>
   trash: EntityTable<TrashedTune, 'id'>
+  versions: EntityTable<TuneVersion, 'id'>
 }
 
 db.version(1).stores({ tunes: 'id, playlist, addedAt' })
@@ -33,6 +44,7 @@ db.version(2).stores({ tunes: 'id, playlist, addedAt', setlists: 'id, updatedAt'
 db.version(3).stores({ tunes: 'id, playlist, addedAt', setlists: 'id, updatedAt', takes: 'id, tuneId' })
 db.version(4).stores({ tunes: 'id, playlist, addedAt', setlists: 'id, updatedAt', takes: 'id, tuneId', sheets: 'tuneId' })
 db.version(5).stores({ tunes: 'id, playlist, addedAt', setlists: 'id, updatedAt', takes: 'id, tuneId', sheets: 'tuneId', trash: 'id, deletedAt' })
+db.version(6).stores({ tunes: 'id, playlist, addedAt', setlists: 'id, updatedAt', takes: 'id, tuneId', sheets: 'tuneId', trash: 'id, deletedAt', versions: 'id, tuneId' })
 
 export type { Setlist }
 
@@ -140,6 +152,27 @@ export async function saveTune(tune: Tune, onError?: (message: string) => void):
   } catch {
     onError?.(STORAGE_ERROR)
     return false
+  }
+}
+
+/** The charts a tune had before, the latest first. */
+export async function loadVersions(tuneId: string): Promise<TuneVersion[]> {
+  try {
+    const found = await db.versions.where('tuneId').equals(tuneId).toArray()
+    return found.sort((a, b) => b.savedAt - a.savedAt)
+  } catch {
+    return []
+  }
+}
+
+/** Keeps the chart an edit is about to replace; the oldest ones make room. */
+export async function keepVersion(tune: Tune, now = Date.now()): Promise<void> {
+  try {
+    await db.versions.put({ id: `${tune.id}:${now}`, tuneId: tune.id, savedAt: now, chart: tune.chart })
+    const old = (await loadVersions(tune.id)).slice(VERSIONS_KEPT)
+    if (old.length) await db.versions.bulkDelete(old.map((v) => v.id))
+  } catch {
+    // Storage may be closed or unavailable; the edit itself is still saved
   }
 }
 

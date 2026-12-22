@@ -188,3 +188,22 @@
     display: none;
   }
 }
+
+.setlist-row-dragged {
+  opacity: 0.45;
+}
+
+.setlist-row-above {
+  box-shadow: 0 -2px 0 0 var(--ink);
+}
+
+.setlist-row-below {
+  box-shadow: 0 2px 0 0 var(--ink);
+}
+
+.setlist-share {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0 0 12px -4px;
+}
