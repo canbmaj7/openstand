@@ -8,6 +8,7 @@ import { mapStyle } from '../formats/ireal'
 import type { Chart } from '../music/chart'
 import type { Setlist } from '../music/setlist'
 import type { Tune } from '../music/songs'
+import type { SheetMusic } from './sheetMusic'
 import type { Take } from './takes'
 import { mergeMyStyles } from './myStyles'
 
@@ -15,11 +16,13 @@ export const db = new Dexie('openstand') as Dexie & {
   tunes: EntityTable<Tune, 'id'>
   setlists: EntityTable<Setlist, 'id'>
   takes: EntityTable<Take, 'id'>
+  sheets: EntityTable<SheetMusic, 'tuneId'>
 }
 
 db.version(1).stores({ tunes: 'id, playlist, addedAt' })
 db.version(2).stores({ tunes: 'id, playlist, addedAt', setlists: 'id, updatedAt' })
 db.version(3).stores({ tunes: 'id, playlist, addedAt', setlists: 'id, updatedAt', takes: 'id, tuneId' })
+db.version(4).stores({ tunes: 'id, playlist, addedAt', setlists: 'id, updatedAt', takes: 'id, tuneId', sheets: 'tuneId' })
 
 export type { Setlist }
 

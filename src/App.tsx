@@ -88,7 +88,10 @@ import { DEFAULT_CHART_SCALE, loadChartScale, saveChartScale, stepScale, type Ch
 import { applyTheme, DEFAULT_ACCENT, DEFAULT_THEME, loadAccent, loadTheme, saveAccent, saveTheme, type AccentColor, type ThemeMode } from './ui/themeSetting'
 import { handlePracticeShortcut, isChordInputElement, isTextInputElement, type PracticeShortcuts } from './ui/shortcuts'
 import { useMidiPedal } from './ui/useMidiPedal'
+import { SheetMusicPages } from './ui/SheetMusicPages'
+import { SheetMusicPanel } from './ui/SheetMusicPanel'
 import { TakesPanel } from './ui/TakesPanel'
+import { useSheetMusic } from './ui/useSheetMusic'
 import { useTakes } from './ui/useTakes'
 import { useFitScale } from './ui/useFitScale'
 import { useFullscreen } from './ui/useFullscreen'
@@ -321,6 +324,7 @@ export default function App() {
     chorus: position?.ending ? choruses : chorus,
     looping: !!practice.loop,
   })
+  const sheetMusic = useSheetMusic(tune.id)
   const takes = useTakes({ player: () => playerRef.current, playing, tuneId: tune.id, title: chart.title, bpm })
   const fitScale = useFitScale({
     active: fullscreen,
@@ -1310,7 +1314,12 @@ export default function App() {
   )
 
   const playProps: Omit<PlayPanelProps, 'chordsHelper'> = {
-    takes: <TakesPanel takes={takes} bandPlaying={playing} />,
+    takes: (
+      <>
+        <TakesPanel takes={takes} bandPlaying={playing} />
+        <SheetMusicPanel music={sheetMusic} />
+      </>
+    ),
     readiness,
     playing,
     onToggle: toggle,
@@ -1479,53 +1488,57 @@ export default function App() {
           className={['stage', editing && 'stage-editing', picking && 'stage-picking'].filter(Boolean).join(' ')}
           onClick={() => setLibraryOpen(false)}
         >
-          <Chart
-            chart={chart}
-            style={style}
-            transpose={draft ? 0 : viewTranspose}
-            activeMeasure={position && position.measure >= 0 ? position.measure : null}
-            activeSubstitution={
-              playing
-                ? (measure, chordIndex) =>
-                    shouldUseSubstitution(practice.subs, chorus, measure, chordIndex, substitutionSeedRef.current)
-                : undefined
-            }
-            beatInBar={position?.beatInBar ?? 0}
-            barBeats={position?.barBeats ?? 4}
-            range={picking && picking !== 'first' ? [picking.from, picking.from] : draft ? null : practice.loop}
-            selectedBar={draft ? editor.editBar : null}
-            selectedRange={draft ? editor.selectionRange : null}
-            plain={chordFont === 'Plain'}
-            chordNames={draft ? 'letters' : chordNames}
-            scale={chartScale}
-            fitScale={fullscreen ? fitScale : undefined}
-            sheetRef={sheetRef}
-            startAt={!playing ? selectedChordAt : null}
-            hiddenBars={hiddenBars}
-            showLyrics={draft ? true : showLyrics}
-            showMelody={showMelody}
-            roomy={!wide}
-            onBarClick={draft ? editor.selectBar : picking ? pickBar : undefined}
-            onChordClick={
-              !draft && !picking
-                ? (c, barIndex, chordIndex) => {
-                    const at = `${barIndex}:${chordIndex}`
-                    // Clicking the open chord again closes the helper and clears the start point
-                    if (chordsOpen && selectedChordAt === at) {
-                      setChordsOpen(false)
-                      setSelectedChord(null)
-                      setSelectedChordAt(null)
-                      return
+          {sheetMusic.sheet && sheetMusic.shown && !editing && !picking ? (
+            <SheetMusicPages sheet={sheetMusic.sheet} title={chart.title} />
+          ) : (
+            <Chart
+              chart={chart}
+              style={style}
+              transpose={draft ? 0 : viewTranspose}
+              activeMeasure={position && position.measure >= 0 ? position.measure : null}
+              activeSubstitution={
+                playing
+                  ? (measure, chordIndex) =>
+                      shouldUseSubstitution(practice.subs, chorus, measure, chordIndex, substitutionSeedRef.current)
+                  : undefined
+              }
+              beatInBar={position?.beatInBar ?? 0}
+              barBeats={position?.barBeats ?? 4}
+              range={picking && picking !== 'first' ? [picking.from, picking.from] : draft ? null : practice.loop}
+              selectedBar={draft ? editor.editBar : null}
+              selectedRange={draft ? editor.selectionRange : null}
+              plain={chordFont === 'Plain'}
+              chordNames={draft ? 'letters' : chordNames}
+              scale={chartScale}
+              fitScale={fullscreen ? fitScale : undefined}
+              sheetRef={sheetRef}
+              startAt={!playing ? selectedChordAt : null}
+              hiddenBars={hiddenBars}
+              showLyrics={draft ? true : showLyrics}
+              showMelody={showMelody}
+              roomy={!wide}
+              onBarClick={draft ? editor.selectBar : picking ? pickBar : undefined}
+              onChordClick={
+                !draft && !picking
+                  ? (c, barIndex, chordIndex) => {
+                      const at = `${barIndex}:${chordIndex}`
+                      // Clicking the open chord again closes the helper and clears the start point
+                      if (chordsOpen && selectedChordAt === at) {
+                        setChordsOpen(false)
+                        setSelectedChord(null)
+                        setSelectedChordAt(null)
+                        return
+                      }
+                      setPhoneSheet(null)
+                      setSelectedChord(transposeChord(c, -viewTranspose))
+                      setSelectedChordAt(at)
+                      setChordsOpen(true)
                     }
-                    setPhoneSheet(null)
-                    setSelectedChord(transposeChord(c, -viewTranspose))
-                    setSelectedChordAt(at)
-                    setChordsOpen(true)
-                  }
-                : undefined
-            }
-            header={draftChart ? <EditorHeader chart={draftChart} onChange={editor.commit} /> : undefined}
-          />
+                  : undefined
+              }
+              header={draftChart ? <EditorHeader chart={draftChart} onChange={editor.commit} /> : undefined}
+            />
+          )}
         </main>
 
         {showRightPanel && (
