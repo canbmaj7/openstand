@@ -803,6 +803,15 @@ button:disabled {
   cursor: pointer;
 }
 
+/* Holding a bar starts a loop, not the phone's text selection */
+@media (pointer: coarse) {
+  .bar {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+}
+
 .bar-clickable:hover {
   background: color-mix(in srgb, var(--highlighter) 22%, transparent);
 }

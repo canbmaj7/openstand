@@ -6,6 +6,7 @@ export interface PracticeShortcuts {
   tapTempo: () => void
   transpose: (delta: number) => void
   clearLoop: () => void
+  markLoop: () => void
   scale: (delta: -1 | 1) => void
   fullscreen: () => void
   pageTurn: (dir: -1 | 1) => void
@@ -31,6 +32,7 @@ export const PRACTICE_SHORTCUTS: ShortcutInfo[] = [
   { keys: 'Up / Down', label: 'shortcut.tempoBpm' },
   { keys: 'T', label: 'shortcut.tapTempo' },
   { keys: 'Right / Left', label: 'shortcut.transposeSemitone' },
+  { keys: 'R', label: 'pedal.loop' },
   { keys: 'L', label: 'shortcut.clearLoop' },
   { keys: '- / +', label: 'shortcut.chartSize' },
   { keys: 'F', label: 'shortcut.fullScreen' },
@@ -122,6 +124,10 @@ export function handlePracticeShortcut(
     case 'KeyL':
       event.preventDefault()
       actions.clearLoop()
+      return
+    case 'KeyR':
+      event.preventDefault()
+      if (!event.repeat) actions.markLoop()
       return
     case 'KeyT':
       event.preventDefault()

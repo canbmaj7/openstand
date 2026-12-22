@@ -91,6 +91,7 @@ import { useMidiPedal } from './ui/useMidiPedal'
 import { SheetMusicPages } from './ui/SheetMusicPages'
 import { SheetMusicPanel } from './ui/SheetMusicPanel'
 import { TakesPanel } from './ui/TakesPanel'
+import { useDragLoop } from './ui/useDragLoop'
 import { useSheetMusic } from './ui/useSheetMusic'
 import { useTakes } from './ui/useTakes'
 import { useFitScale } from './ui/useFitScale'
@@ -258,6 +259,7 @@ export default function App() {
   const [hideChords, setHideChords] = useState<HideChords>(loadHideChords)
   const hideChordsRef = useRef(hideChords)
   const [picking, setPicking] = useState<null | 'first' | { from: number }>(null)
+  const [loopStart, setLoopStart] = useState<number | null>(null) // marked while playing, waiting for the end
   const [selectedChord, setSelectedChord] = useState<Chord | null>(null)
   const [selectedChordAt, setSelectedChordAt] = useState<string | null>(null)
   const [chordsOpen, setChordsOpen] = useState(false)
@@ -651,7 +653,19 @@ export default function App() {
     transpose: (delta) => changeArrangement({ transpose: offsetToKey(chart.key, (keyPc + delta + 12) % 12) }),
     clearLoop: () => {
       setPicking(null)
+      setLoopStart(null)
       if (practice.loop) changePractice({ ...practice, loop: null })
+    },
+    // Like a looper pedal: the first press starts the loop at the bar being played, the second ends it, the third lets go
+    markLoop: () => {
+      const bar = playing && position && position.measure >= 0 ? position.measure : null
+      if (practice.loop) changePractice({ ...practice, loop: null })
+      else if (bar === null) setLoopStart(null)
+      else if (loopStart === null) setLoopStart(bar)
+      else {
+        setLoopStart(null)
+        changePractice({ ...practice, loop: [Math.min(loopStart, bar), Math.max(loopStart, bar)] })
+      }
     },
     scale: (delta) => setChartScale((current) => stepScale(current, delta)),
     fullscreen: toggleFullscreen,
@@ -689,6 +703,7 @@ export default function App() {
     if (editing || modalOpen) return
     if (action === 'toggle') shortcuts.toggle()
     else if (action === 'tap') shortcuts.tapTempo()
+    else if (action === 'loop') shortcuts.markLoop()
     else shortcuts.pageTurn(action === 'next' ? 1 : -1)
   })
   // A new version never reloads the page in the middle of playing, an edit or the style lab
@@ -760,6 +775,7 @@ export default function App() {
     setSwing(saved?.swing)
     setBarLength(saved?.barLength ?? 'normal')
     setPractice((p) => ({ ...p, loop: null }))
+    setLoopStart(null)
     setPicking(null)
     setSelectedChord(null)
     setSelectedChordAt(null)
@@ -1173,6 +1189,10 @@ export default function App() {
     }
   }
 
+  const markedLoop: [number, number] | null =
+    playing && loopStart !== null ? [loopStart, position && position.measure > loopStart ? position.measure : loopStart] : null
+  const dragged = useDragLoop(stageRef, !draft && !picking, (loop) => changePractice({ ...practice, loop }))
+
   const loopLabel = practice.loop
     ? practice.loop[0] === practice.loop[1]
       ? t('practice.barSingle', { n: practice.loop[0] + 1 })
@@ -1504,7 +1524,7 @@ export default function App() {
               }
               beatInBar={position?.beatInBar ?? 0}
               barBeats={position?.barBeats ?? 4}
-              range={picking && picking !== 'first' ? [picking.from, picking.from] : draft ? null : practice.loop}
+              range={picking && picking !== 'first' ? [picking.from, picking.from] : draft ? null : (dragged ?? markedLoop ?? practice.loop)}
               selectedBar={draft ? editor.editBar : null}
               selectedRange={draft ? editor.selectionRange : null}
               plain={chordFont === 'Plain'}

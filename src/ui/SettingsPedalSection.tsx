@@ -7,6 +7,7 @@ const ACTION_KEYS: Record<PedalAction, TranslationKey> = {
   next: 'pedal.next',
   previous: 'pedal.previous',
   tap: 'pedal.tap',
+  loop: 'pedal.loop',
 }
 
 export function SettingsPedalSection({ pedal }: { pedal: MidiPedal }) {

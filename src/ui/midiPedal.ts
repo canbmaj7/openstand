@@ -1,8 +1,8 @@
 // A MIDI foot controller (or any pad or key) for playing, turning the page and tapping the tempo.
 // Each action listens for one message, on any channel, that the player assigns by pressing the pedal.
 
-export type PedalAction = 'toggle' | 'next' | 'previous' | 'tap'
-export const PEDAL_ACTIONS: readonly PedalAction[] = ['toggle', 'next', 'previous', 'tap']
+export type PedalAction = 'toggle' | 'next' | 'previous' | 'tap' | 'loop'
+export const PEDAL_ACTIONS: readonly PedalAction[] = ['toggle', 'next', 'previous', 'tap', 'loop']
 export type PedalMap = Partial<Record<PedalAction, string>> // action -> "cc 64", "note 60", "program 3"
 
 export interface PedalSettings {

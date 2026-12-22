@@ -104,6 +104,16 @@ function chooseVoicing(chord: Chord, kind: CompPart['voicing'], prev: number[]):
   return best
 }
 
+const NYLON = 24 // plucked with the fingers, all strings at once
+
+// A pick crosses the strings one after another: down from the lowest on the beat, back up over the
+// top strings between beats. The strings are damped together.
+function strum(voicing: number[], duration: number, spread: number, up: boolean): { note: number; delay: number; duration: number; accent: number }[] {
+  const strings = up ? [...voicing].reverse().slice(0, 3) : voicing
+  const step = Math.min(up ? spread * 0.7 : spread, (duration * 0.4) / strings.length)
+  return strings.map((note, i) => ({ note, delay: i * step, duration: duration - i * step, accent: up ? -3 * i : 0 }))
+}
+
 // Chords lasting 3 beats in a style written for 4 play beats 1, 2 and 4 of a 4-beat rhythm;
 // chords in a compound meter (6/8) play `compound`, the style's 6/8 rhythms, with straight eighths.
 export function generateComp(
@@ -127,15 +137,17 @@ export function generateComp(
     const planned = phrased?.get(slot)
     const { rhythms, twoBar, anticipation = 0 } = activePart
     const feel = slot.groups || slot.compound ? 0.5 : swing
+    const strummed = activePart.voicing === 'guitar' && activePart.program !== NYLON
     const voicing = chooseVoicing(slot.chord, activePart.voicing, prev)
     prev = voicing
 
     if (slot.measure === -1) {
       // Final chord: one long hit, adding a low root in the left hand for piano styles
       const notes = activePart.voicing === 'guitar' ? voicing : [slot.chord.root + 36, ...voicing]
-      for (const note of notes) {
-        events.push({ tick: toTicks(slot.start), channel: CHANNEL, note, velocity: activePart.velocity[1], duration: toTicks(slot.beats - 0.5) })
-      }
+      const step = strummed ? 0.06 : 0
+      notes.forEach((note, i) => {
+        events.push({ tick: toTicks(slot.start + i * step), channel: CHANNEL, note, velocity: activePart.velocity[1], duration: toTicks(slot.beats - 0.5 - i * step) })
+      })
       return
     }
 
@@ -174,6 +186,21 @@ export function generateComp(
 
     for (const [at, duration, vel] of hits) {
       const velocity = vel ?? rand(activePart.velocity[0], activePart.velocity[1])
+      if (strummed) {
+        const stroke = humanize({ tick: toTicks(slot.start + place(at, feel)), channel: CHANNEL, note: 0, velocity, duration: 0 }, 6, 4)
+        // In 6/8 and grouped meters the pulses fall between beats too; every stroke goes down
+        const up = !Number.isInteger(at) && !slot.compound && !slot.groups
+        for (const string of strum(voicing, duration, 0.03, up)) {
+          events.push({
+            ...stroke,
+            tick: stroke.tick + toTicks(string.delay),
+            note: string.note,
+            velocity: Math.max(1, Math.min(127, stroke.velocity + string.accent)),
+            duration: toTicks(string.duration),
+          })
+        }
+        continue
+      }
       for (const note of voicing) {
         events.push(
           humanize(

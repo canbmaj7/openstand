@@ -11,6 +11,7 @@ import { getStyle, STYLES } from '../src/styles'
 import { compoundStyle } from '../src/styles/compound'
 import { EXAMPLES } from '../src/music/songs'
 import { DRUM_NOTES } from '../src/styles/drums'
+import { strokeStarts } from './strokes'
 
 const tune = (time: TimeSignature, style = 'pop-rock') =>
   chartFromMeasures({ title: 'T', style, key: 0, bpm: 120, time }, [
@@ -135,7 +136,7 @@ describe('meters', () => {
       const style = compoundStyle(base)
       const parts = [
         generateDrums(timeline.bars, base.drums, base.swing, timeline.clicks, style.drums),
-        generateComp(timeline.slots, base.comp, base.swing, timeline.countIn, style.comp),
+        strokeStarts(generateComp(timeline.slots, base.comp, base.swing, timeline.countIn, style.comp)),
         generateBass(timeline.slots, base.bass, base.swing, style.bass),
       ]
       for (const part of parts) {

@@ -1,25 +1,10 @@
 import { describe, expect, test } from 'vitest'
 import { generateComp } from '../src/engine/comp'
-import type { NoteEvent } from '../src/engine/events'
 import { buildTimeline } from '../src/engine/timeline'
 import { chartFromMeasures } from '../src/music/chart'
 import { getStyle } from '../src/styles'
 import { withSounds } from '../src/styles/sounds'
-
-// Group comp note events into simultaneous chord strikes (humanize jitters ticks by ±6).
-function strikesOf(events: NoteEvent[]): NoteEvent[][] {
-  const sorted = [...events].sort((a, b) => a.tick - b.tick)
-  const groups: NoteEvent[][] = []
-  for (const event of sorted) {
-    const last = groups[groups.length - 1]
-    if (last && event.tick - last[0].tick <= 30) {
-      last.push(event)
-    } else {
-      groups.push([event])
-    }
-  }
-  return groups
-}
+import { strokesOf } from './strokes'
 
 const averageLeap = (from: number[], to: number[]) =>
   from.reduce((sum, p) => sum + Math.min(...to.map((q) => Math.abs(p - q))), 0) / from.length
@@ -70,7 +55,7 @@ describe('withSounds guitar comping', () => {
     const timeline = buildTimeline(chart, 0, 1)
     const middleSlots = timeline.slots.filter((s) => s.measure >= 0)
     const events = generateComp(middleSlots, waltz.comp, waltz.swing, timeline.countIn)
-    expect(strikesOf(events)).toHaveLength(9)
+    expect(strokesOf(events)).toHaveLength(9)
   })
 
   test('non-jazz styles with guitar keep their own rhythm and only change voicing and pedal', () => {
@@ -127,7 +112,7 @@ describe('generateComp with guitar voicing', () => {
     ])
     const timeline = buildTimeline(chart, 0, 1)
     const events = generateComp(timeline.slots, style.comp, style.swing, timeline.countIn)
-    const strikes = strikesOf(events)
+    const strikes = strokesOf(events)
 
     expect(strikes.length).toBeGreaterThan(20)
 
@@ -156,5 +141,35 @@ describe('generateComp with guitar voicing', () => {
     }
     const meanLeap = totalLeap / (chordVoicings.length - 1)
     expect(meanLeap).toBeLessThan(5)
+  })
+})
+
+describe('strumming', () => {
+  const chart = chartFromMeasures({ title: 'Pompe', style: 'gypsy-jazz', key: 0, bpm: 190, time: [4, 4] }, [['Am6'], ['Dm6'], ['E7'], ['Am6']])
+  const timeline = buildTimeline(chart, 0, 4)
+  const slots = timeline.slots.filter((s) => s.measure >= 0)
+  const style = getStyle('gypsy-jazz')
+  const strokes = strokesOf(generateComp(slots, style.comp, style.swing, timeline.countIn))
+  const onBeat = (tick: number) => Math.abs(tick / 480 - Math.round(tick / 480)) < 0.02
+
+  test('down on the beat from the lowest string, up between beats from the highest', () => {
+    for (const stroke of strokes) {
+      const notes = stroke.map((e) => e.note)
+      const rising = [...notes].sort((a, b) => a - b)
+      expect(notes).toEqual(onBeat(stroke[0].tick) ? rising : rising.reverse())
+    }
+    expect(strokes.some((stroke) => !onBeat(stroke[0].tick))).toBe(true)
+  })
+
+  test('the strings are damped together', () => {
+    for (const stroke of strokes) {
+      const ends = stroke.map((e) => e.tick + e.duration)
+      expect(Math.max(...ends) - Math.min(...ends)).toBeLessThanOrEqual(2)
+    }
+  })
+
+  test('a nylon guitar is plucked: all strings at once', () => {
+    const events = generateComp(slots, { ...style.comp, program: 24 }, style.swing, timeline.countIn)
+    for (const pluck of strokesOf(events)) expect(pluck[pluck.length - 1].tick - pluck[0].tick).toBeLessThanOrEqual(12)
   })
 })
