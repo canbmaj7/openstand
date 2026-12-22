@@ -23,6 +23,7 @@ function actions() {
     search: vi.fn(),
     help: vi.fn(),
     edit: vi.fn(),
+    memorize: vi.fn(),
     tempo: vi.fn(),
     tapTempo: vi.fn(),
     transpose: vi.fn(),

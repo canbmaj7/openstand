@@ -148,7 +148,7 @@ export function arrange(
   ]
   const comp = feels
     .flatMap((f) =>
-      generateComp(compSlots.filter((s) => f.own(s.measure)), f.comp, f.swing, timeline.countIn, f.compound.comp, f.family, f.firstChorus?.comp, longChords, practice.comping),
+      generateComp(compSlots.filter((s) => f.own(s.measure)), f.comp, f.swing, timeline.countIn, f.compound.comp, f.family, f.firstChorus?.comp, longChords, practice.comping, practice.guideTones),
     )
     .sort((a, b) => a.tick - b.tick)
   const barAt = barFinder(timeline)

@@ -102,6 +102,11 @@ export function PlayPanelPractice({
         </select>
       </label>
 
+      <div className="prow" title={t('practice.guideTones.hint')}>
+        <span className="prow-label">{t('practice.guideTones')}</span>
+        {toggle(t('practice.guideTones'), Boolean(practice.guideTones), () => onPracticeChange({ ...practice, guideTones: !practice.guideTones || undefined }))}
+      </div>
+
       <label className="prow" title={t('practice.pad.hint')}>
         <span className="prow-label">{t('mixer.part.pad')}</span>
         <select
@@ -287,7 +292,7 @@ export function PlayPanelPractice({
         </label>
       )}
 
-      <label className="prow">
+      <label className="prow" title={t('practice.hideChords.hint')}>
         <span className="prow-label">{t('practice.hideChords')}</span>
         <select
           className={hideChords !== 'off' ? 'prow-select prow-select-on' : 'prow-select'}

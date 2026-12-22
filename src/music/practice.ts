@@ -21,6 +21,7 @@ export interface PracticeSettings {
   melody?: 'head' // a written melody in the first and last chorus only
   longChords?: boolean // comping holds each chord instead of playing a rhythm
   comping?: CompingAmount // less or more comping than the style has
+  guideTones?: boolean // comping plays only thirds and sevenths
   build?: boolean // a lighter first chorus, solos that grow
   pad?: PadSound // held chords under the band
   intro?: IntroBars // the band leads in with the last bars of the form
@@ -46,6 +47,7 @@ export function practiceOptions(settings: PracticeSettings, substitutionSeed?: n
     ...(settings.melody ? { melody: settings.melody } : {}),
     ...(settings.longChords ? { longChords: true } : {}),
     ...(settings.comping ? { comping: settings.comping } : {}),
+    ...(settings.guideTones ? { guideTones: true } : {}),
     ...(settings.build ? { build: settings.endless ? ('endless' as const) : ('choruses' as const) } : {}),
     ...(settings.pad ? { pad: settings.pad } : {}),
     ...(settings.intro ? { intro: settings.intro } : {}),

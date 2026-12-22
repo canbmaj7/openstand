@@ -8,6 +8,7 @@ import './practiceList.css'
 interface PracticeListProps {
   log: PracticeLog
   tunes: Tune[]
+  favorites: string[]
   selectedId: string
   onSelect: (id: string) => void
 }
@@ -24,7 +25,7 @@ function when(days: number, t: TranslateFn): string {
 }
 
 /** What was practised: the week in three numbers, the tune to go on with, and every tune played. */
-export function PracticeList({ log, tunes, selectedId, onSelect }: PracticeListProps) {
+export function PracticeList({ log, tunes, favorites, selectedId, onSelect }: PracticeListProps) {
   const t = useT()
   const [opened] = useState(() => Date.now())
   // Never behind the log itself, however long the list has been open
@@ -34,6 +35,7 @@ export function PracticeList({ log, tunes, selectedId, onSelect }: PracticeListP
     () => tunes.flatMap((tune) => (log[tune.id] ? [{ tune, entry: log[tune.id] }] : [])).sort((a, b) => b.entry.last - a.entry.last),
     [log, tunes],
   )
+  const waiting = tunes.filter((tune) => favorites.includes(tune.id) && !log[tune.id])
   if (!rows.length) return <p className="library-more">{t('log.empty')}</p>
 
   const keyOf = (tune: Tune, pc: number) => `${noteName(pc, keyPrefersFlats(pc))}${tune.chart.minor ? '−' : ''}`
@@ -82,6 +84,21 @@ export function PracticeList({ log, tunes, selectedId, onSelect }: PracticeListP
           </li>
         ))}
       </ul>
+      {waiting.length > 0 && (
+        <>
+          <h2 className="label">{t('log.waiting')}</h2>
+          <ul className="library-list">
+            {waiting.map((tune) => (
+              <li key={tune.id}>
+                <button className="tune" aria-current={tune.id === selectedId ? 'true' : undefined} onClick={() => onSelect(tune.id)}>
+                  <span className="tune-title">{tune.chart.title}</span>
+                  <span className="tune-meta">{[tune.chart.composer, keyOf(tune, tune.chart.key)].filter(Boolean).join(' · ')}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       <p className="practice-note">{t('log.private')}</p>
     </div>
   )

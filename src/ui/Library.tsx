@@ -393,7 +393,7 @@ export function Library({
 
       {pane === 'practice' ? (
         <div className="library-scroll">
-          <PracticeList log={practiceLog} tunes={tunes} selectedId={selectedId} onSelect={onSelect} />
+          <PracticeList log={practiceLog} tunes={tunes} favorites={favorites} selectedId={selectedId} onSelect={onSelect} />
         </div>
       ) : pane === 'setlists' ? (
         <div className="library-scroll">
