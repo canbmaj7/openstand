@@ -135,11 +135,11 @@ describe('second-line, even-eighths, and smooth-jazz styles', () => {
   test('maps iReal Pro Second Line, Even 8ths, and Smooth names without breaking Swing, New Orleans, or Pop-Rock', () => {
     expect(mapStyle('Jazz-Second Line')).toBe('second-line')
     expect(mapStyle('Second Line')).toBe('second-line')
-    expect(mapStyle('New Orleans')).toBe('medium-swing')
+    expect(mapStyle('New Orleans')).toBe('new-orleans-swing')
     expect(mapStyle('Jazz-Even 8ths')).toBe('even-eighths')
     expect(mapStyle('Even 8ths')).toBe('even-eighths')
     expect(mapStyle('Pop-Even 8ths')).toBe('pop-rock')
-    expect(mapStyle('Rock-Even 8ths')).toBe('pop-rock')
+    expect(mapStyle('Rock-Even 8ths')).toBe('rock')
     expect(mapStyle('Jazz-Smooth')).toBe('smooth-jazz')
     expect(mapStyle('Pop-Smooth')).toBe('smooth-jazz')
     expect(mapStyle('Smooth Jazz')).toBe('smooth-jazz')

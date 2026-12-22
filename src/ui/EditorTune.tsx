@@ -1,10 +1,10 @@
 import { useState } from 'react'
+import { StyleOptions } from './StyleOptions'
 import { useT } from '../i18n'
 import type { Chart, TimeSignature } from '../music/chart'
 import { keyPrefersFlats, noteName } from '../music/chords'
 import { setGroups, setTime } from '../music/edit'
 import { transposeChart } from '../music/transposeChart'
-import { STYLES } from '../styles'
 import { GroupingField } from './GroupingField'
 
 const sameTime = (a: TimeSignature, b: TimeSignature) => a[0] === b[0] && a[1] === b[1]
@@ -99,11 +99,7 @@ export function EditorTune({
           value={chart.style}
           onChange={(e) => onChange({ ...chart, style: e.target.value, sourceStyle: undefined })}
         >
-          {STYLES.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.name}
-            </option>
-          ))}
+          <StyleOptions />
         </select>
       </label>
       <label className="field">

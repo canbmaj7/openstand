@@ -98,8 +98,8 @@ describe('country style', () => {
     expect(mapStyle('Two-Step')).toBe('country')
     expect(mapStyle('Train Beat')).toBe('country')
     expect(mapStyle('Country Waltz', [3, 4])).toBe('country')
-    expect(mapStyle('Country Ballad')).toBe('pop-rock')
-    expect(mapStyle('Country Ballad', [3, 4])).toBe('pop-rock')
+    expect(mapStyle('Country Ballad')).toBe('slow-rock')
+    expect(mapStyle('Country Ballad', [3, 4])).toBe('slow-rock')
   })
 
   test('includes the Country Two-Step 16-bar example tune in G', () => {

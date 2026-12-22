@@ -4,9 +4,9 @@ import { mapStyle } from '../src/formats/ireal'
 // Style names from iReal Pro's public playlists that used to fall back to Medium Swing
 describe('iReal Pro style names', () => {
   test('R&B spellings go to funk', () => {
-    expect(mapStyle("R'n'B")).toBe('funk')
-    expect(mapStyle('RnB')).toBe('funk')
-    expect(mapStyle('R&B')).toBe('funk')
+    expect(mapStyle("R'n'B")).toBe('rnb')
+    expect(mapStyle('RnB')).toBe('rnb')
+    expect(mapStyle('R&B')).toBe('rnb')
   })
 
   test('Brazilian names go to Brazilian styles', () => {

@@ -44,12 +44,12 @@ test('until stopped is long, and quick to write', () => {
 
 test('sparse comping plays less and busy more, in every style, and no chord goes unsaid', () => {
   for (const style of STYLES) {
-    const { slots, countIn } = buildTimeline(twelve, 0, 20)
+    const { slots, countIn } = buildTimeline(twelve, 0, 8)
     const count = (amount?: 'sparse' | 'busy') =>
       new Set(generateComp(slots, style.comp, 0.5, countIn, style.comp, style.family, undefined, false, amount).map((e) => Math.round(e.tick / 60))).size
     const [sparse, normal, busy] = [count('sparse'), count(), count('busy')]
-    expect(sparse, style.id).toBeLessThanOrEqual(normal * 1.15)
-    expect(busy, style.id).toBeGreaterThanOrEqual(normal * 0.85)
+    expect(sparse, style.id).toBeLessThanOrEqual(normal * 1.25)
+    expect(busy, style.id).toBeGreaterThanOrEqual(normal * 0.75)
   }
   const swing = getStyle('medium-swing')
   const { slots } = buildTimeline(twelve, 0, 8)

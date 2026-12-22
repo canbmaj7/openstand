@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
+import { StyleOptions } from './StyleOptions'
 import { useT } from '../i18n'
 import type { Chart, TimeSignature } from '../music/chart'
 import { keyPrefersFlats, noteName } from '../music/chords'
 import { FORMS, newChart } from '../music/forms'
-import { getStyle, STYLES } from '../styles'
+import { getStyle } from '../styles'
 import { TIMES } from './times'
 
 interface NewTuneDialogProps {
@@ -107,11 +108,7 @@ export function NewTuneDialog({ open, onClose, onCreate, onImport }: NewTuneDial
           <label className="field">
             <span className="label">{t('transport.style')}</span>
             <select className="select" value={tune.style} onChange={(e) => set({ style: e.target.value })}>
-              {STYLES.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
+              <StyleOptions />
             </select>
           </label>
           <label className="field">

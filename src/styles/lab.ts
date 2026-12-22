@@ -197,6 +197,7 @@ export function styleFromLab(lab: LabStyle): StyleDefinition {
   const base = { ...getStyle(lab.base) }
   // The lab edits a single groove across all choruses, so drop chorus-specific overrides from the base style.
   delete base.firstChorus
+  delete base.contrast
   const one = barSteps(lab)
   const key = String(lab.beats) as '3' | '4'
 

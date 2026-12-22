@@ -83,6 +83,33 @@ export interface Arrangement {
   timeline: Timeline
 }
 
+// The written bars where a style plays its other feel: every section but A and the intro
+function contrastBars(chart: Chart, style: StyleDefinition): Set<number> {
+  const out = new Set<number>()
+  if (!style.contrast) return out
+  let section = 'A'
+  chart.bars.forEach((bar, i) => {
+    section = bar.section ?? section
+    if (!/^(a|i)/i.test(section)) out.add(i)
+  })
+  return out
+}
+
+// The written bar a note belongs to; notes come a hair early or late
+function barFinder({ bars }: Timeline): (tick: number) => number {
+  const starts = bars.map((b) => toTicks(b.start) - 24)
+  return (tick) => {
+    let lo = 0
+    let hi = bars.length - 1
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1
+      if (starts[mid] <= tick) lo = mid
+      else hi = mid - 1
+    }
+    return bars[lo]?.measure ?? -1
+  }
+}
+
 export function arrange(
   chart: Chart,
   style: StyleDefinition,
@@ -104,7 +131,32 @@ export function arrange(
   const longChords = practice.longChords ?? false
   const turns = hasDrummer ? slots : timeline.slots
   const compSlots = longChords ? joinHeldChords(turns) : turns
-  const comp = generateComp(compSlots, style.comp, swing, timeline.countIn, compound.comp, style.family, firstChorus?.comp, longChords, practice.comping)
+  // A style may change its feel outside the A sections (Latin on A, swing on the bridge): each feel
+  // plays the bars that are its own
+  const inContrast = contrastBars(chart, style)
+  const feels = [
+    { ...style, compound, own: (measure: number) => !inContrast.has(measure), firstChorus },
+    ...(style.contrast && inContrast.size
+      ? [{ ...style, ...style.contrast, compound: compoundStyle({ ...style, ...style.contrast }), own: (measure: number) => inContrast.has(measure), firstChorus: undefined }]
+      : []),
+  ]
+  const comp = feels
+    .flatMap((f) =>
+      generateComp(compSlots.filter((s) => f.own(s.measure)), f.comp, f.swing, timeline.countIn, f.compound.comp, f.family, f.firstChorus?.comp, longChords, practice.comping),
+    )
+    .sort((a, b) => a.tick - b.tick)
+  const barAt = barFinder(timeline)
+  const bass = feels
+    .flatMap((f) => {
+      const line = generateBass(slots, f.bass, f.swing, f.compound.bass, f.family, f.firstChorus?.bass)
+      return feels.length === 1 ? line : line.filter((e) => f.own(barAt(e.tick)))
+    })
+    .sort((a, b) => a.tick - b.tick)
+  const drums = feels
+    .flatMap((f, i) =>
+      generateDrums(timeline.bars.filter((b) => f.own(b.measure)), f.drums, f.swing, i ? [] : timeline.clicks, f.compound.drums, f.family, f.firstChorus?.drums),
+    )
+    .sort((a, b) => a.tick - b.tick)
   const compUsesPedal = (slot: (typeof timeline.slots)[number]) =>
     slot.chorus === 0 && firstChorus?.comp ? !!firstChorus.comp.pedal : !!style.comp.pedal
   const tracks: TrackSpec[] = [
@@ -114,7 +166,7 @@ export function arrange(
       program: style.bass.program,
       pan: 60,
       reverb: PART_REVERB.bass,
-      events: generateBass(slots, style.bass, swing, compound.bass, style.family, firstChorus?.bass),
+      events: bass,
     },
     {
       name: 'Comp',
@@ -138,10 +190,10 @@ export function arrange(
       program: style.drums.kit,
       pan: 64,
       reverb: PART_REVERB.drums,
-      events: generateDrums(timeline.bars, style.drums, swing, timeline.clicks, compound.drums, style.family, firstChorus?.drums),
+      events: drums,
     },
   ]
-  const melody = generateMelody(chart, timeline, swing, transpose, choruses, practice)
+  const melody = generateMelody(chart, timeline, (measure) => (inContrast.has(measure) ? style.contrast!.swing : swing), transpose, choruses, practice)
   if (melody.length) {
     tracks.push({ name: 'Melody', channel: CHANNELS.melody, program: MELODY_PROGRAM, pan: 58, reverb: PART_REVERB.melody, events: melody })
   }

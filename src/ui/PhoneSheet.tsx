@@ -1,8 +1,8 @@
 import { useEffect, type CSSProperties, type ReactNode } from 'react'
+import { StyleOptions } from './StyleOptions'
 import { hasMelody } from '../music/melody'
 import { useT } from '../i18n'
 import { keyPrefersFlats, noteName } from '../music/chords'
-import { STYLES } from '../styles'
 import { BarLengthControl } from './BarLengthControl'
 import type { PlayPanelProps } from './PlayPanel'
 import { PlayPanelMixer } from './PlayPanelMixer'
@@ -160,11 +160,7 @@ export function PhoneSheet({ tab, onSelectTab, onClose, playProps, chordsPanel }
               <div className="panel-style-row">
                 <label className="control control-style">
                   <select className="panel-style-select" value={playProps.styleId} onChange={(e) => playProps.onStyle(e.target.value)}>
-                    {[...STYLES, ...(playProps.extraStyles ?? [])].map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.name}
-                      </option>
-                    ))}
+                    <StyleOptions extra={playProps.extraStyles} />
                   </select>
                   <span className="label stat-label">{t('transport.style')}</span>
                 </label>
