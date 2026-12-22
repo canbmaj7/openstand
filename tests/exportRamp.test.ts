@@ -78,7 +78,7 @@ describe('export tempo ramp', () => {
     ])
   })
 
-  test('writes only 2 FF 51 events for every=2 across 4 choruses and clamps at 300 bpm', () => {
+  test('writes only 2 FF 51 events for every=2 across 4 choruses and clamps at 360 bpm', () => {
     const { midi } = arrange(tune, style, 0, 4, { countIn: 'off' }, 120, {
       ramp: { bpm: 10, every: 2 },
     })
@@ -87,12 +87,12 @@ describe('export tempo ramp', () => {
       { tick: 32 * PPQ, mpqn: mpqn(130) },
     ])
 
-    const clamped = arrange(tune, style, 0, 3, { countIn: 'off' }, 290, {
+    const clamped = arrange(tune, style, 0, 3, { countIn: 'off' }, 350, {
       ramp: { bpm: 20, every: 1 },
     })
     expect(readTempoTrackEvents(clamped.midi)).toEqual([
-      { tick: 0, mpqn: mpqn(290) },
-      { tick: 16 * PPQ, mpqn: mpqn(300) },
+      { tick: 0, mpqn: mpqn(350) },
+      { tick: 16 * PPQ, mpqn: mpqn(360) },
     ])
   })
 

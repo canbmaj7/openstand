@@ -360,3 +360,26 @@
   border-color: var(--ink);
   background: var(--ink);
 }
+
+.chords-search {
+  display: grid;
+  gap: 4px;
+}
+
+.chords-search input {
+  width: 100%;
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--control);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+}
+
+.chords-search-unknown {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+}

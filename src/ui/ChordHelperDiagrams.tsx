@@ -75,12 +75,14 @@ export function FretDiagram({
   shape,
   position,
   leftHanded = false,
+  tight = false,
 }: {
   instrument: 'guitar' | 'ukulele'
   label: string
   shape: FretShape
   position: number
   leftHanded?: boolean
+  tight?: boolean // no margins, for a small drawing in the chart
 }) {
   const t = useT()
   const strings = shape.frets.length
@@ -94,7 +96,7 @@ export function FretDiagram({
   return (
     <svg
       className="chords-guitar"
-      viewBox="-6 0 122 108"
+      viewBox={tight ? (shape.baseFret > 1 ? `${left - 32} 0 ${right - left + 39} 101` : `${left - 6} 0 ${right - left + 13} 101`) : '-6 0 122 108'}
       role="img"
       aria-label={t('chords.fretAria', { chord: label, instrument: instrumentName, position, frets: fretsLabel })}
     >

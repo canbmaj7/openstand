@@ -6,10 +6,13 @@ export interface ChartLook {
   symbols: 'signs' | 'letters' // C−7 and CΔ, or Cm7 and Cmaj7
   sections: 'framed' | 'filled' // the rehearsal letters
   playMark: boolean // the highlighter over the bar being played
+  diagrams: 'off' | 'guitar' | 'ukulele' | 'piano' // how to hold each chord, under its symbol
   repeatSign: boolean // % in bars that hold the chord before
 }
 
-export const DEFAULT_LOOK: ChartLook = { symbols: 'signs', sections: 'framed', playMark: true, repeatSign: false }
+export const DIAGRAMS = ['off', 'guitar', 'ukulele', 'piano'] as const
+
+export const DEFAULT_LOOK: ChartLook = { symbols: 'signs', sections: 'framed', playMark: true, repeatSign: false, diagrams: 'off' }
 
 export const ChartLookContext = createContext<ChartLook>(DEFAULT_LOOK)
 
@@ -28,6 +31,7 @@ export function parseLook(raw: string | null): ChartLook {
     sections: saved.sections === 'filled' ? 'filled' : 'framed',
     playMark: saved.playMark !== false,
     repeatSign: saved.repeatSign === true,
+    diagrams: DIAGRAMS.find((d) => d === saved.diagrams) ?? 'off',
   }
 }
 

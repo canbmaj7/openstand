@@ -18,7 +18,7 @@ export interface TuneDefaults {
 export const TUNE_SETTINGS_KEY = 'openstand:tune-settings'
 export const LEGACY_TUNE_STYLES_KEY = 'openstand:tune-styles'
 
-export const BPM_RANGE: [number, number] = [40, 300]
+export const BPM_RANGE: [number, number] = [40, 360]
 export const SWING_RANGE: [number, number] = [0.5, 0.75]
 export const MAX_CHORUSES = 24
 export const DEFAULT_CHORUSES = 3

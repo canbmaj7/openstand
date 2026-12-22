@@ -3,6 +3,7 @@ import { useT } from '../i18n'
 import type { Chord } from '../music/chords'
 import { chordAriaLabel, plainChordParts, typesetLetters } from '../music/chordText'
 import { formatChordRoot, type ChordNames, type RootParts } from '../music/degrees'
+import { ChartDiagram } from './ChartDiagram'
 import { ChartLookContext } from './chartLook'
 
 // SMuFL chord-symbol glyphs (rendered with Petaluma Text), so symbols look hand-copied
@@ -173,10 +174,12 @@ export function ChordSymbol({
       <span className="chord-main" aria-hidden="true">
         <ChordBody chord={chord} keyPc={keyPc} minor={minor} plain={plain} chordNames={chordNames} />
       </span>
-      {hidden && (
+      {hidden ? (
         <span className="chord-hidden-mark" aria-hidden="true">
           –
         </span>
+      ) : (
+        <ChartDiagram chord={chord} />
       )}
     </span>
   )

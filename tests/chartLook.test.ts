@@ -23,7 +23,7 @@ test('chord symbols in letters', () => {
 })
 
 test('a saved look is read back, and anything else falls back', () => {
-  const look = { symbols: 'letters', sections: 'filled', playMark: false, repeatSign: true } as const
+  const look = { symbols: 'letters', sections: 'filled', playMark: false, repeatSign: true, diagrams: 'ukulele' } as const
   expect(parseLook(JSON.stringify(look))).toEqual(look)
   for (const raw of [null, '', 'null', '[]', '{"symbols":3}', '{']) expect(parseLook(raw)).toEqual(DEFAULT_LOOK)
 })
