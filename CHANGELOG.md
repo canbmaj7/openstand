@@ -6,6 +6,7 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 ## Unreleased
 
 #### Added
+- The scales in the chords window are written on a staff, chord tones with filled heads; in the bass clef if you play the bass or the trombone.
 - The chord keypad makes a chord a beat longer or shorter, writes it small, and adds an alternate chord above it.
 - The count-in has its own volume in Settings, and is heard when the drums are turned down or off.
 - Better search: the words can be in any order and without apostrophes ("jobim wave", "dont get around"), the tune you mean comes first, and a mistyped letter is forgiven.
