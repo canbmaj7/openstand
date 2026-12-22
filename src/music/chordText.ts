@@ -110,3 +110,22 @@ export function plainChordText(
   const rootPart = chordNames === 'letters' ? `${parts.root}${parts.accidental}` : `${parts.accidental}${parts.root}`
   return `${rootPart}${parts.quality}${parts.extensions}${bassPart}`
 }
+
+/** A chord as a screen reader says it. */
+export function chordAriaLabel(
+  chord: Chord,
+  keyPc: number,
+  minor: boolean,
+  chordNames: ChordNames,
+  includeBass: boolean,
+): string {
+  const rootParts = formatChordRoot(chord.root, keyPc, minor, chordNames, chord.spelled?.root)
+  const rootText = rootParts.accidentalBefore
+    ? `${rootParts.accidental}${rootParts.root}`
+    : `${rootParts.root}${rootParts.accidental}`
+  const bassParts = includeBass && chord.bass !== chord.root ? formatChordRoot(chord.bass, keyPc, minor, chordNames, chord.spelled?.bass) : null
+  const bassText = bassParts
+    ? `/${bassParts.accidentalBefore ? `${bassParts.accidental}${bassParts.root}` : `${bassParts.root}${bassParts.accidental}`}`
+    : ''
+  return `${rootText}${chord.suffix}${bassText}`
+}

@@ -5,7 +5,7 @@
 // The music string of irealb:// links is lightly scrambled; once restored it is
 // a sequence of 16-cell rows: chords, blank cells, barlines and markings.
 
-import { beatsPerBar, evenSplit, type BarChord, type Chart, type ChartBar, type TimeSignature } from '../music/chart'
+import { MAX_GAP, beatsPerBar, evenSplit, type BarChord, type Chart, type ChartBar, type TimeSignature } from '../music/chart'
 import { parseChord } from '../music/chords'
 import { getStyle } from '../styles'
 
@@ -146,6 +146,7 @@ export function parseMusic(music: string, time: TimeSignature): { bars: ChartBar
   let small = false
   let cellCount = 0 // cells used so far, for row layout
   let copyNextFrom: number | null = null
+  let nextGap = 0 // space written inside a bar belongs to the row after it
 
   const closeBar = () => {
     const hasContent = current.cells.length > 0 || current.copyOf !== undefined
@@ -169,7 +170,8 @@ export function parseMusic(music: string, time: TimeSignature): { bars: ChartBar
       cells: Math.max(1, current.cells.length),
       rowStart: startCell % 16 === 0 || undefined,
     })
-    current = { cells: [], marks: {} }
+    current = { cells: [], marks: nextGap ? { gap: nextGap } : {} }
+    nextGap = 0
     if (copyNextFrom !== null) {
       current.copyOf = copyNextFrom
       copyNextFrom = null
@@ -294,6 +296,10 @@ export function parseMusic(music: string, time: TimeSignature): { bars: ChartBar
       }
       current.cells.push(small ? { chord: normalizeChord(symbol), small: true } : { chord: normalizeChord(symbol) })
       s = s.slice(m[0].length)
+    } else if (s[0] === 'Y') {
+      if (current.cells.length || current.copyOf !== undefined) nextGap = Math.min(MAX_GAP, nextGap + 1)
+      else current.marks.gap = Math.min(MAX_GAP, (current.marks.gap ?? 0) + 1)
+      s = s.slice(1)
     } else if (s[0] === 's') {
       small = true
       s = s.slice(1)
@@ -301,7 +307,7 @@ export function parseMusic(music: string, time: TimeSignature): { bars: ChartBar
       small = false
       s = s.slice(1)
     } else {
-      // Y (vertical space), commas and anything unknown carry no music
+      // Commas and anything unknown carry no music
       s = s.slice(1)
     }
   }

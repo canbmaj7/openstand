@@ -3,6 +3,7 @@ import { useT } from '../i18n'
 import { beatsPerBar, isCompound, ROW_CELLS, type Chart as ChartData, type ChartBar, type TimeSignature } from '../music/chart'
 import { keyPrefersFlats, noteName, type Chord } from '../music/chords'
 import { shownChord } from '../music/spelling'
+import { chordAriaLabel } from '../music/chordText'
 import type { ChordNames } from '../music/degrees'
 import { groupsAt, timeAt } from '../music/edit'
 import { hasMelody, keySignatureOf, shownMelody, staffHeight, staffLead, staffRange } from '../music/melody'
@@ -47,6 +48,11 @@ interface PlacedBar {
   column: number
   chords: { chord: Chord | null; altChord: Chord | null; symbol: string | null; beats: number; small?: boolean }[]
   closesRow: boolean
+}
+
+const rowGap = (row: PlacedBar[]) => {
+  const gap = Math.max(...row.map(({ bar }) => bar.gap ?? 0))
+  return gap ? { marginTop: `calc(var(--chord-size) * ${gap * 0.6})` } : undefined
 }
 
 const prettyKey = (name: string) => name.replace('b', '♭').replace('#', '♯')
@@ -169,6 +175,8 @@ function Bar({
   const lyrics = showLyrics && !bar.spacer ? bar.lyrics?.trim() : undefined
   if (lyrics) classes.push('bar-has-lyrics')
   const interactive = onClick && !bar.spacer
+  // The bar is one button, so its name has to say the chords inside it too
+  const spoken = chords.map(({ chord, symbol }) => (chord ? chordAriaLabel(chord, keyPc, minor, chordNames ?? 'letters', true) : (symbol ?? 'N.C.'))).join(' ')
 
   const style: CSSProperties = {
     gridColumn: `${column + 1} / span ${bar.cells}`,
@@ -187,7 +195,7 @@ function Bar({
       style={style}
       role={interactive ? 'button' : undefined}
       tabIndex={interactive ? 0 : undefined}
-      aria-label={interactive ? t('chart.barAria', { n: index + 1 }) : undefined}
+      aria-label={interactive ? [t('chart.barAria', { n: index + 1 }), hidden ? '' : spoken].filter(Boolean).join(': ') : undefined}
       aria-pressed={interactive ? selected || inSelection : undefined}
       onClick={interactive ? (e) => onClick(index, e.shiftKey) : undefined}
       onKeyDown={
@@ -383,7 +391,7 @@ export function Chart(props: ChartProps) {
 
       <div className="rows">
         {layout.map((row, r) => (
-          <div className="row" key={r}>
+          <div className="row" key={r} style={rowGap(row)}>
             {row.map((placed, b) => {
               const showTime = placed.index === 0 ? chart.time : (placed.bar.time ?? null)
               return (

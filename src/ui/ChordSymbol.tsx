@@ -1,7 +1,7 @@
 import { useContext } from 'react'
 import { useT } from '../i18n'
 import type { Chord } from '../music/chords'
-import { plainChordParts, typesetLetters } from '../music/chordText'
+import { chordAriaLabel, plainChordParts, typesetLetters } from '../music/chordText'
 import { formatChordRoot, type ChordNames, type RootParts } from '../music/degrees'
 import { ChartLookContext } from './chartLook'
 
@@ -49,24 +49,6 @@ function handwrittenLetters(suffix: string): { quality: string; extensions: stri
 function formatBassHandwritten(parts: RootParts): string {
   const acc = parts.accidental ? accidental(parts.accidental) : ''
   return parts.accidentalBefore ? `${acc}${parts.root}` : `${parts.root}${acc}`
-}
-
-function chordAriaLabel(
-  chord: Chord,
-  keyPc: number,
-  minor: boolean,
-  chordNames: ChordNames,
-  includeBass: boolean,
-): string {
-  const rootParts = formatChordRoot(chord.root, keyPc, minor, chordNames, chord.spelled?.root)
-  const rootText = rootParts.accidentalBefore
-    ? `${rootParts.accidental}${rootParts.root}`
-    : `${rootParts.root}${rootParts.accidental}`
-  const bassParts = includeBass && chord.bass !== chord.root ? formatChordRoot(chord.bass, keyPc, minor, chordNames, chord.spelled?.bass) : null
-  const bassText = bassParts
-    ? `/${bassParts.accidentalBefore ? `${bassParts.accidental}${bassParts.root}` : `${bassParts.root}${bassParts.accidental}`}`
-    : ''
-  return `${rootText}${chord.suffix}${bassText}`
 }
 
 function ChordBody({

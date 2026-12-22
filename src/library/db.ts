@@ -64,7 +64,8 @@ export async function loadTunes(): Promise<Tune[]> {
 
 // A stable id from the chart's content, so importing the same tune twice doesn't duplicate it
 export async function chartId(chart: Chart): Promise<string> {
-  const data = new TextEncoder().encode(JSON.stringify(chart))
+  // Space between rows was not always read from imports; without it a tune still finds the copy already here
+  const data = new TextEncoder().encode(JSON.stringify(chart, (key, value: unknown) => (key === 'gap' ? undefined : value)))
   const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', data))
   return Array.from(hash.slice(0, 9), (b) => b.toString(16).padStart(2, '0')).join('')
 }

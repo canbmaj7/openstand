@@ -8,7 +8,7 @@ test('changing a single bar time signature in the editor shows on the chart and 
   await expect(page.locator('[aria-label$="chord chart"]').first()).toBeVisible()
 
   await page.getByRole('button', { name: 'Edit', exact: true }).click()
-  await page.getByRole('button', { name: 'Bar 3' }).click()
+  await page.getByRole('button', { name: /^Bar 3\b/ }).click()
 
   const onlyThisBar = page.getByLabel('Only this bar')
   await expect(onlyThisBar).toBeChecked()

@@ -121,7 +121,7 @@ export function chartToMusic(chart: Chart): string {
     else if (prevClose === 'start' || ((bar.section || bar.spacer) && !['}', ']', 'Z'].includes(prevClose))) open = '['
     // A bar that opens with its own sign closes the previous one
     if (!open && prevClose === '') open = '|'
-    out += open
+    out += 'Y'.repeat(bar.gap ?? 0) + open
 
     if (bar.section) out += `*${bar.section}`
     if (i === 0 || bar.time) out += timeToken(i === 0 ? chart.time : time)
