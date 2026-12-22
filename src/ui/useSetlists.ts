@@ -102,6 +102,22 @@ export function useSetlists({ tunes, songId, showTune, startNext, onError }: Use
     [commitSetlists, onError],
   )
 
+  // From a link. Opening the same link again opens the setlist it made the first time.
+  const addShared = useCallback(
+    async (name: string, tuneIds: string[]) => {
+      const base = createSetlist(name)
+      const ids = [...new Set(tuneIds)]
+      const saved = await loadSetlists(onError)
+      const same = saved.find((s) => s.name === base.name && s.tuneIds.join() === ids.join())
+      const shared = same ?? { ...base, tuneIds: ids }
+      if (!same) await saveSetlist(shared, onError)
+      await reload()
+      setOpenSetlistId(shared.id)
+      setActiveSetlistId(shared.id)
+    },
+    [onError, reload],
+  )
+
   const rename = useCallback(
     (id: string, name: string) => {
       const trimmed = name.trim()
@@ -280,6 +296,7 @@ export function useSetlists({ tunes, songId, showTune, startNext, onError }: Use
     repeat,
     toggleRepeat,
     create,
+    addShared,
     rename,
     remove,
     add,

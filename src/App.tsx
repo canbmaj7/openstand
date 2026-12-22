@@ -16,7 +16,7 @@ import { parseIrealLinks } from './formats/ireal'
 import { irealLink } from './formats/irealWrite'
 import { loadLang, saveLang, setLang, useT, type Lang, type TranslationKey } from './i18n'
 import { reportError } from './errorReports'
-import { chartFromHash, labFromHash, sessionFromHash, shareUrl, styleShareUrl } from './formats/share'
+import { chartFromHash, labFromHash, sessionFromHash, setlistFromHash, shareUrl, styleShareUrl } from './formats/share'
 import { makeSession, type Session } from './formats/session'
 import { addTunes, loadTunes, removePlaylist, removeTune, restoreBackup, saveTune } from './library/db'
 import { loadMyStyles, myStyleId, removeMyStyle, saveMyStyle } from './library/myStyles'
@@ -29,6 +29,7 @@ import { withSwing } from './music/swingFeel'
 import { emptyChart } from './music/edit'
 import { CHORD_FONT_KEY, loadChordFont, type ChordFont } from './music/chordText'
 import { loadChordNames, saveChordNames, type ChordNames } from './music/degrees'
+import { loadPlayer, playerSetup, savePlayer } from './music/player'
 import { isInstrumentId, viewOffset, type InstrumentId } from './music/instrument'
 import { EXERCISES } from './music/exercises'
 import { EXAMPLES, type Tune } from './music/songs'
@@ -199,6 +200,7 @@ export default function App() {
       return 'C'
     }
   })
+  const [iPlay, setIPlay] = useState(loadPlayer)
   const [bpm, setBpm] = useState(() => initialSaved?.bpm ?? initialTune.chart.bpm)
   const bpmRef = useRef(bpm)
   useEffect(() => {
@@ -817,7 +819,21 @@ export default function App() {
     }
   })
 
-  const { clearActive: clearSetlist, reload: reloadSetlists } = setlists
+  const { clearActive: clearSetlist, reload: reloadSetlists, addShared: addSharedSetlist } = setlists
+
+  // A setlist from a link: its tunes are saved, and it opens on the first one
+  const openSharedSetlist = useCallback(
+    async (hash: string): Promise<Tune[]> => {
+      const shared = await setlistFromHash(hash)
+      if (!shared) return []
+      const added = await addTunes(shared.charts, 'link', 'Shared with me', setNotice)
+      await addSharedSetlist(shared.name, added.map((t) => t.id))
+      setLibraryTab('setlists')
+      history.replaceState(null, '', window.location.pathname)
+      return added
+    },
+    [addSharedSetlist, setLibraryTab],
+  )
   const selectSong = (id: string) => {
     const next = tunes.find((t) => t.id === id)
     if (next) {
@@ -835,6 +851,7 @@ export default function App() {
       const shared = await chartFromHash(window.location.hash)
       const sharedStyle = await labFromHash(window.location.hash)
       if (sharedStyle) openSharedStyleRef.current(sharedStyle)
+      const setlistTunes = shared ? [] : await openSharedSetlist(window.location.hash)
       let open: Tune | undefined
       let session: Session | null = null
       if (shared) {
@@ -843,6 +860,9 @@ export default function App() {
         open = added
         session = await sessionFromHash(window.location.hash, shared)
         history.replaceState(null, '', window.location.pathname)
+      } else if (setlistTunes.length) {
+        all = [...all.filter((t) => !setlistTunes.some((s) => s.id === t.id)), ...setlistTunes]
+        open = setlistTunes[0]
       } else {
         try {
           open = [...all, ...recallLibraryTune()].find((t) => t.id === localStorage.getItem(LAST_TUNE))
@@ -857,7 +877,7 @@ export default function App() {
     return () => {
       cancelled = true
     }
-  }, [openSession])
+  }, [openSession, openSharedSetlist])
 
   // The tune library comes after the app is up; the stand and the player don't wait for it
   useEffect(() => {
@@ -880,7 +900,13 @@ export default function App() {
       const sharedStyle = await labFromHash(window.location.hash)
       const shared = await chartFromHash(window.location.hash)
       if (sharedStyle) openSharedStyleRef.current(sharedStyle)
-      if (!shared) return
+      if (!shared) {
+        const added = await openSharedSetlist(window.location.hash)
+        if (!added.length) return
+        setTunes((all) => [...all.filter((t) => !added.some((s) => s.id === t.id)), ...added])
+        showTune(added[0])
+        return
+      }
       const [added] = await addTunes([shared], 'link', 'Shared with me', setNotice)
       setTunes((all) => [...all.filter((t) => t.id !== added.id), added])
       clearSetlist()
@@ -889,7 +915,7 @@ export default function App() {
     }
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
-  }, [clearSetlist, openSession])
+  }, [clearSetlist, openSession, openSharedSetlist, showTune])
 
   const importText = useCallback(
     async (text: string, filename?: string): Promise<ImportResult> => {
@@ -1652,6 +1678,14 @@ export default function App() {
 
       {settingsOpen && (
         <SettingsDialog
+          player={iPlay}
+          onPlayer={(player) => {
+            const setup = playerSetup(player)
+            setIPlay(player)
+            savePlayer(player)
+            setInstrument(setup.instrument)
+            setMuted((all) => ({ ...all, ...setup.muted }))
+          }}
           onClose={() => setSettingsOpen(false)}
           theme={theme}
           onTheme={setTheme}

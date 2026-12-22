@@ -8,6 +8,7 @@ import { keyPrefersFlats, noteName } from '../music/chords'
 import type { ChordFont } from '../music/chordText'
 import type { ChordNames } from '../music/degrees'
 import { INSTRUMENTS, type InstrumentId } from '../music/instrument'
+import { PLAYERS, type PlayerInstrument } from '../music/player'
 import { parseCountIn } from '../music/practice'
 import { closestSwingFeel, SWING_FEELS, swingRatioForId } from '../music/swingFeel'
 import type { SoundChoice, SoundPart } from '../styles/sounds'
@@ -15,6 +16,7 @@ import type { ChartScale } from './chartScale'
 import { INSTRUMENT_KEYS, SWING_FEEL_KEYS } from './practiceLabels'
 import { SettingsAppearanceSection } from './SettingsAppearanceSection'
 import { SettingsSoundsSection } from './SettingsSoundsSection'
+import { EDITOR_SHORTCUTS, PRACTICE_SHORTCUTS } from './shortcuts'
 import type { AccentColor, ThemeMode } from './themeSetting'
 import './settings.css'
 
@@ -34,6 +36,8 @@ export interface SettingsDialogProps {
   onShowLyrics: (show: boolean) => void
   showMelody: boolean
   onShowMelody: (show: boolean) => void
+  player: PlayerInstrument | null
+  onPlayer: (player: PlayerInstrument) => void
   instrument: InstrumentId
   onInstrument: (id: InstrumentId) => void
   keyPc: number
@@ -116,6 +120,23 @@ export function SettingsDialog(props: SettingsDialogProps) {
       <section className="settings-section">
         <h2 className="settings-group-title">{t('settings.group.playback')}</h2>
         <div className="settings-card">
+          <label className="settings-row">
+            <div className="settings-row-text">
+              <div className="settings-row-label">{t('settings.iPlay')}</div>
+              <div className="settings-row-hint">{t('settings.iPlayHint')}</div>
+            </div>
+            <select className="settings-select" aria-label={t('settings.iPlay')} value={props.player ?? ''} onChange={(e) => props.onPlayer(e.target.value as PlayerInstrument)}>
+              <option value="" disabled>
+                {t('settings.iPlayChoose')}
+              </option>
+              {PLAYERS.map((p) => (
+                <option key={p} value={p}>
+                  {t(`player.${p}`)}
+                </option>
+              ))}
+            </select>
+          </label>
+
           <label className="settings-row">
             <div className="settings-row-text">
               <div className="settings-row-label">{t('transport.readsIn')}</div>
@@ -261,6 +282,20 @@ export function SettingsDialog(props: SettingsDialogProps) {
             )}
           </div>
         </div>
+      </section>
+
+      <section className="settings-section settings-shortcuts">
+        <h2 className="settings-group-title">{t('settings.shortcuts')}</h2>
+        <dl className="settings-card">
+          {[...PRACTICE_SHORTCUTS, ...EDITOR_SHORTCUTS].map((s) => (
+            <div key={s.label} className="settings-row">
+              <dt className="settings-row-label">{t(s.label)}</dt>
+              <dd>
+                <kbd>{s.keys}</kbd>
+              </dd>
+            </div>
+          ))}
+        </dl>
       </section>
     </dialog>
   )

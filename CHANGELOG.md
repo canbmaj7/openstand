@@ -7,6 +7,10 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 
 #### Added
 - **Melodies**: a MusicXML score (MuseScore, Finale, Sibelius, Dorico) now brings its melody. It is shown on a staff under the chords, moves with the key and your instrument, plays with the band (Mixer > Melody; every chorus, or the first and last with solos in between) and goes back out to MusicXML. Settings > Melody hides it.
+- Two lists to start from, in the library's playlist menu: **Jam session tunes** and **First tunes to learn**.
+- Settings > **I play**: choose your instrument; the chart is written in its key, and the band leaves your part to you.
+- **Copy setlist link**: the whole setlist, with its charts, opens in someone else's browser.
+- The keyboard shortcuts are listed in Settings.
 - Share > **Copy practice link**: the tune with your tempo, key, style, loop, speed-up, keys and the other practice settings, for a student or a rehearsal.
 - When the library has no match, a link searches the iReal Pro forum for the tune.
 - **Favorites**: tap the star above the chart, then pick Favorites in the library's playlist menu.

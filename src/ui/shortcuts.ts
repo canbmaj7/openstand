@@ -1,3 +1,5 @@
+import type { TranslationKey } from '../i18n'
+
 export interface PracticeShortcuts {
   toggle: () => void
   tempo: (delta: number) => void
@@ -21,29 +23,28 @@ export interface EditorShortcuts {
 
 export interface ShortcutInfo {
   keys: string
-  description: string
-  scope: 'practice' | 'editor'
+  label: TranslationKey
 }
 
 export const PRACTICE_SHORTCUTS: ShortcutInfo[] = [
-  { keys: 'Space', description: 'Play / stop', scope: 'practice' },
-  { keys: 'Up / Down', description: 'Tempo ±5 BPM', scope: 'practice' },
-  { keys: 'T', description: 'Tap tempo', scope: 'practice' },
-  { keys: 'Right / Left', description: 'Transpose ±1 semitone', scope: 'practice' },
-  { keys: 'L', description: 'Clear loop', scope: 'practice' },
-  { keys: '- / +', description: 'Chart size', scope: 'practice' },
-  { keys: 'F', description: 'Full screen', scope: 'practice' },
-  { keys: 'Page Down / Page Up', description: 'Turn the page (pedal); next/previous tune in a setlist', scope: 'practice' },
+  { keys: 'Space', label: 'shortcut.playStop' },
+  { keys: 'Up / Down', label: 'shortcut.tempoBpm' },
+  { keys: 'T', label: 'shortcut.tapTempo' },
+  { keys: 'Right / Left', label: 'shortcut.transposeSemitone' },
+  { keys: 'L', label: 'shortcut.clearLoop' },
+  { keys: '- / +', label: 'shortcut.chartSize' },
+  { keys: 'F', label: 'shortcut.fullScreen' },
+  { keys: 'Page Down / Page Up', label: 'shortcut.turnThePagePedalNextprevious' },
 ]
 
 export const EDITOR_SHORTCUTS: ShortcutInfo[] = [
-  { keys: 'Ctrl/Cmd+Z', description: 'Undo', scope: 'editor' },
-  { keys: 'Ctrl/Cmd+Shift+Z / Ctrl+Y', description: 'Redo', scope: 'editor' },
-  { keys: 'Ctrl/Cmd+C', description: 'Copy selected bars', scope: 'editor' },
-  { keys: 'Ctrl/Cmd+X', description: 'Cut selected bars', scope: 'editor' },
-  { keys: 'Ctrl/Cmd+V', description: 'Paste bars', scope: 'editor' },
-  { keys: 'Delete / Backspace', description: 'Clear selected bars', scope: 'editor' },
-  { keys: 'Shift+Click / Shift+Arrow', description: 'Select bar range', scope: 'editor' },
+  { keys: 'Ctrl/Cmd+Z', label: 'shortcut.undo' },
+  { keys: 'Ctrl/Cmd+Shift+Z / Ctrl+Y', label: 'shortcut.redo' },
+  { keys: 'Ctrl/Cmd+C', label: 'shortcut.copySelectedBars' },
+  { keys: 'Ctrl/Cmd+X', label: 'shortcut.cutSelectedBars' },
+  { keys: 'Ctrl/Cmd+V', label: 'shortcut.pasteBars' },
+  { keys: 'Delete / Backspace', label: 'shortcut.clearSelectedBars' },
+  { keys: 'Shift+Click / Shift+Arrow', label: 'shortcut.selectBarRange' },
 ]
 
 const NON_TEXT_INPUT_TYPES = new Set(['checkbox', 'radio', 'button', 'submit', 'reset', 'file', 'range', 'color'])

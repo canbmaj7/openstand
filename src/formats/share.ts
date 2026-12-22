@@ -9,6 +9,8 @@ import { validateChart } from './chartFile'
 const PARAM = 'tune'
 const STYLE_PARAM = 'style'
 const SESSION_PARAM = 'session'
+const SETLIST_PARAM = 'setlist'
+const MAX_SETLIST = 200
 
 function toBase64Url(bytes: Uint8Array): string {
   let s = ''
@@ -75,6 +77,32 @@ export async function sessionFromHash(hash: string, chart: Chart): Promise<Sessi
 export async function chartFromHash(hash: string): Promise<Chart | null> {
   const value = fromHash(hash, PARAM)
   return value ? decodeChart(value) : null
+}
+
+export interface SharedSetlist {
+  name: string
+  charts: Chart[]
+}
+
+export async function setlistShareUrl(name: string, charts: Chart[]): Promise<string> {
+  return linkWith({ [SETLIST_PARAM]: await encodeJson({ name, charts }) })
+}
+
+/** The setlist in a link; charts that can't be read are left out. */
+export async function setlistFromHash(hash: string): Promise<SharedSetlist | null> {
+  const value = fromHash(hash, SETLIST_PARAM)
+  const data = value ? await decodeJson(value) : null
+  if (typeof data !== 'object' || data === null) return null
+  const { name, charts } = data as Record<string, unknown>
+  if (!Array.isArray(charts)) return null
+  const read = charts.slice(0, MAX_SETLIST).flatMap((chart) => {
+    try {
+      return [validateChart(chart)]
+    } catch {
+      return []
+    }
+  })
+  return read.length ? { name: typeof name === 'string' ? name.slice(0, 100) : '', charts: read } : null
 }
 
 // A style made in the style lab travels the same way, with a tune to hear it on
