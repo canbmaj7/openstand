@@ -610,7 +610,7 @@ export default function App() {
     setPausedAt(at)
   }
 
-  const audition = async (chord: Chord, scale?: number[]) => {
+  const audition = async (chord: Chord, scale?: number[], notes?: number[]) => {
     const player = playerRef.current
     if (!player || playing || readiness.kind !== 'ready') return
     const seqId = ++auditionSeqRef.current
@@ -621,6 +621,7 @@ export default function App() {
     const midi = auditionMidi(concertChord, {
       program: resolveStyle(styleId).comp.program,
       scale,
+      notes: notes?.map((note) => note - viewOffset(instrument)),
     })
     player.setRate(1)
     try {
@@ -1434,7 +1435,7 @@ export default function App() {
     },
     clef: iPlay === 'bass' || iPlay === 'trombone' ? ('bass' as const) : ('treble' as const),
     canAudition: readiness.kind === 'ready' && !playing,
-    onAudition: (c: Chord, scale?: number[]) => void audition(c, scale),
+    onAudition: (c: Chord, scale?: number[], notes?: number[]) => void audition(c, scale, notes),
   }
 
   const renderShareMenu = (close: () => void) => (

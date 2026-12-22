@@ -6,6 +6,7 @@ import { writeMidi } from './midiWriter'
 export interface AuditionOptions {
   program: number
   scale?: number[]
+  notes?: number[] // these exact notes in place of a close voicing
   bpm?: number
 }
 
@@ -29,23 +30,13 @@ export function auditionMidi(chord: Chord, options: AuditionOptions): Uint8Array
 
   const events: NoteEvent[] = []
 
-  const bassOffset = (((chord.bass - chord.root) % 12) + 12) % 12
-  events.push({
-    tick: 0,
-    channel: CHANNELS.comp,
-    note: rootMidi - 12 + bassOffset,
-    velocity: BASS_VELOCITY,
-    duration: chordDuration,
-  })
+  const add = (note: number, velocity: number) => events.push({ tick: 0, channel: CHANNELS.comp, note, velocity, duration: chordDuration })
 
-  for (const interval of [...closeVoicingTones(chord), ...colourTones(chord)]) {
-    events.push({
-      tick: 0,
-      channel: CHANNELS.comp,
-      note: rootMidi + interval,
-      velocity: CHORD_VELOCITY,
-      duration: chordDuration,
-    })
+  const bassOffset = (((chord.bass - chord.root) % 12) + 12) % 12
+  if (options.notes) for (const note of options.notes) add(note, CHORD_VELOCITY)
+  else {
+    add(rootMidi - 12 + bassOffset, BASS_VELOCITY)
+    for (const interval of [...closeVoicingTones(chord), ...colourTones(chord)]) add(rootMidi + interval, CHORD_VELOCITY)
   }
 
   if (scale) {

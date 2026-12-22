@@ -7,6 +7,8 @@ import type { TwoFive } from '../music/findChords'
 import { scaleNoteNames, scalesForChord } from '../music/scales'
 import type { Clef } from '../music/scaleStaff'
 import { FretDiagram, PianoKeyboard } from './ChordHelperDiagrams'
+import { PIANO_VOICINGS, pianoVoicings, type PianoVoicing } from '../music/pianoVoicings'
+import { PianoVoicings } from './PianoVoicings'
 import { ChordHelperScales } from './ChordHelperScales'
 import { loadLeftHanded, saveLeftHanded } from './leftHanded'
 import { NeckDiagram } from './NeckDiagram'
@@ -28,8 +30,10 @@ export type HelperScope = 'chord' | 'tune' | 'steps'
 const HELPER_VIEW_KEY = 'openstand:helper-view'
 const HELPER_SCOPE_KEY = 'openstand:helper-scope'
 const HELPER_VOICING_KEY = 'openstand:helper-voicing'
+const HELPER_PIANO_KEY = 'openstand:helper-piano'
 
 const isGuitarVoicing = (value: unknown): value is GuitarVoicing => GUITAR_VOICINGS.includes(value as GuitarVoicing)
+const isPianoVoicing = (value: unknown): value is PianoVoicing => PIANO_VOICINGS.includes(value as PianoVoicing)
 
 function isHelperView(value: unknown): value is HelperView {
   return value === 'both' || value === 'keyboard' || value === 'guitar' || value === 'ukulele'
@@ -73,7 +77,7 @@ interface ChordHelperProps {
   onOpenChange: (open: boolean) => void
   clef: Clef // the one the player reads
   canAudition: boolean
-  onAudition: (chord: Chord, scale?: number[]) => void
+  onAudition: (chord: Chord, scale?: number[], notes?: number[]) => void
   className?: string
   buttonLabel?: string
 }
@@ -110,6 +114,7 @@ export function ChordHelperPanel({
   const [scope, setScope] = useState<HelperScope>(() => loadSetting(HELPER_SCOPE_KEY, 'chord', isHelperScope))
 
   const [voicing, setVoicing] = useState<GuitarVoicing>(() => loadSetting(HELPER_VOICING_KEY, 'open', isGuitarVoicing))
+  const [pianoKind, setPianoKind] = useState<PianoVoicing>(() => loadSetting(HELPER_PIANO_KEY, 'close', isPianoVoicing))
   const [leftHanded, setLeftHanded] = useState(loadLeftHanded)
 
   const handleViewChange = (next: HelperView) => {
@@ -139,6 +144,8 @@ export function ChordHelperPanel({
   // A chord without the chosen kind of voicing (C5, Csus2) falls back to the open shapes
   const jazz = instrument === 'guitar' && voicing !== 'open' ? jazzGuitarShapes(chord, voicing) : []
   const shapes = jazz.length ? jazz : instrument === 'ukulele' ? ukuleleShapes(chord) : guitarShapes(chord)
+
+  const keyboards = pianoVoicings(chord, pianoKind)
 
   const viewBar = (
     <div className="chords-view" role="group" aria-label={t('chords.showAria')}>
@@ -272,7 +279,38 @@ export function ChordHelperPanel({
           {viewBar}
 
           {(view === 'both' || view === 'keyboard') && (
-            <PianoKeyboard label={label} toneNames={toneNames} chordKeys={chordKeys} scaleKeys={scaleKeys} />
+            <>
+              <div className="chords-guitar-options">
+              <div className="chords-view" role="group" aria-label={t('chords.pianoVoicingAria')}>
+                {PIANO_VOICINGS.map((kind) => (
+                  <button
+                    key={kind}
+                    type="button"
+                    className="chords-view-btn"
+                    aria-pressed={pianoKind === kind}
+                    onClick={() => {
+                      setPianoKind(kind)
+                      saveSetting(HELPER_PIANO_KEY, kind)
+                    }}
+                  >
+                    {t(`chords.pianoVoicing.${kind}`)}
+                  </button>
+                ))}
+              </div>
+              </div>
+              {keyboards.length > 0 ? (
+                <PianoVoicings
+                  chord={chord}
+                  label={label}
+                  rootName={rootName}
+                  voicings={keyboards}
+                  canAudition={canAudition}
+                  onHear={(notes) => onAudition(chord, undefined, notes)}
+                />
+              ) : (
+                <PianoKeyboard label={label} toneNames={toneNames} chordKeys={chordKeys} scaleKeys={scaleKeys} />
+              )}
+            </>
           )}
 
           {(view === 'both' || view === 'guitar' || view === 'ukulele') && (

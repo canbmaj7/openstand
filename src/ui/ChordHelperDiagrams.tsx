@@ -15,16 +15,20 @@ export function PianoKeyboard({
   toneNames,
   chordKeys,
   scaleKeys,
+  otherHand,
+  octaves = 2,
 }: {
   label: string
   toneNames: string[]
   chordKeys: Set<number>
   scaleKeys: Set<number>
+  otherHand?: Set<number> // those of chordKeys the left hand plays, where the right has the rest
+  octaves?: number
 }) {
   const t = useT()
   const whites: { semi: number; x: number }[] = []
   const blacks: { semi: number; x: number }[] = []
-  for (let oct = 0; oct < 2; oct++) {
+  for (let oct = 0; oct < octaves; oct++) {
     WHITE_PCS.forEach((pc, i) => whites.push({ semi: oct * 12 + pc, x: (oct * 7 + i) * 20 }))
     BLACK_PCS.forEach(({ pc, after }) => blacks.push({ semi: oct * 12 + pc, x: (oct * 7 + after + 1) * 20 - 6 }))
   }
@@ -32,7 +36,7 @@ export function PianoKeyboard({
   return (
     <svg
       className="chords-piano"
-      viewBox="0 0 280 74"
+      viewBox={`0 0 ${octaves * 140} 74`}
       role="img"
       aria-label={t('chords.pianoAria', { chord: label, tones: toneNames.join(' ') })}
     >
@@ -42,7 +46,7 @@ export function PianoKeyboard({
         return (
           <g key={semi}>
             <rect x={x} y={0} width={20} height={74} className={isChord ? 'piano-white piano-chord' : 'piano-white'} />
-            {isChord && <circle cx={x + 10} cy={58} r={5} className="piano-tone-mark" />}
+            {isChord && <circle cx={x + 10} cy={58} r={5} className={otherHand?.has(semi) ? 'piano-tone-mark piano-left' : 'piano-tone-mark'} />}
             {isScale && <circle cx={x + 10} cy={58} r={2.2} className="piano-scale-dot" />}
           </g>
         )
@@ -53,7 +57,7 @@ export function PianoKeyboard({
         return (
           <g key={semi}>
             <rect x={x} y={0} width={12} height={45} rx={1.5} className="piano-black" />
-            {isChord && <circle cx={x + 6} cy={33} r={4.4} className="piano-tone-mark-black" />}
+            {isChord && <circle cx={x + 6} cy={33} r={4.4} className={otherHand?.has(semi) ? 'piano-tone-mark-black piano-left' : 'piano-tone-mark-black'} />}
             {isScale && (
               <circle
                 cx={x + 6}
