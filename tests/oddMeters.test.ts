@@ -13,6 +13,7 @@ import { groupsFor } from '../src/music/meter'
 import { EXAMPLES } from '../src/music/songs'
 import { getStyle, STYLES } from '../src/styles'
 import { DRUM_NOTES } from '../src/styles/drums'
+import { strokeStarts } from './strokes'
 
 const chart98 = (groups?: number[], style = 'aksak') =>
   chartFromMeasures({ title: 'Test 9/8', style, key: 9, minor: true, bpm: 200, time: [9, 8], groups }, [
@@ -147,7 +148,7 @@ describe('aksak arrangement and patterns', () => {
       for (const e of bass.filter(inRange)) {
         expect(nearAny(e.tick / PPQ - bar.start, starts)).toBe(true)
       }
-      for (const e of comp.filter(inRange)) {
+      for (const e of strokeStarts(comp).filter(inRange)) {
         expect(nearAny(e.tick / PPQ - bar.start, starts)).toBe(true)
       }
     }
@@ -180,7 +181,7 @@ describe('aksak arrangement and patterns', () => {
         }
         checkGrid(generateDrums(timeline.bars, style.drums, style.swing, timeline.clicks, style.drums, style.family))
         checkGrid(generateBass(timeline.slots, style.bass, style.swing, style.bass, style.family))
-        checkGrid(generateComp(timeline.slots, style.comp, style.swing, timeline.countIn, style.comp, style.family))
+        checkGrid(strokeStarts(generateComp(timeline.slots, style.comp, style.swing, timeline.countIn, style.comp, style.family)))
       }
     }
   })

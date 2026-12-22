@@ -151,7 +151,7 @@ export function PlayPanelPractice({
           ) : (
             <span className="prow-val">{t('practice.wholeTune')}</span>
           )}
-          <button type="button" className="panel-text-btn" onClick={onPickLoop}>
+          <button type="button" className="panel-text-btn" title={t('practice.chooseBarsHint')} onClick={onPickLoop}>
             {t('practice.chooseBars')}
           </button>
         </div>
