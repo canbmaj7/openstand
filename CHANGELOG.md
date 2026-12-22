@@ -8,6 +8,7 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 #### Added
 - **Melodies**: a MusicXML score (MuseScore, Finale, Sibelius, Dorico) now brings its melody. It is shown on a staff under the chords, moves with the key and your instrument, plays with the band (Mixer > Melody; every chorus, or the first and last with solos in between) and goes back out to MusicXML. Settings > Melody hides it.
 - Guitar chords are strummed: the pick crosses the strings one after another, down on the beat and back up between beats. Before, all the strings sounded at the same instant.
+- Chords & scales: the whole guitar or ukulele neck with the chord's arpeggio and the chosen scale; it follows the band.
 - While the band plays, press R (or a MIDI pedal) to start a loop at the current bar, again to end it, and once more to let go.
 - Drag across the bars of a chart to loop them; on a touchscreen, hold the first bar, then drag.
 - **Sheet music**: add a PDF or photos of the pages to a tune and read from them while the band plays. The files stay on your device.

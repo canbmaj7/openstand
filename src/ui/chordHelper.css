@@ -299,3 +299,64 @@
   grid-template-columns: repeat(4, 1fr);
   gap: 6px;
 }
+
+.chords-neck {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--control);
+}
+
+.neck-root {
+  fill: var(--mark);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.neck-chord {
+  fill: var(--ink);
+}
+
+.neck-scale {
+  fill: var(--control);
+  stroke: var(--ink-2);
+  stroke-width: 1.2;
+}
+
+.neck-fret-num {
+  font: 500 8px/1 var(--mono);
+  fill: var(--muted);
+}
+
+.chords-neck-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--ink-2);
+}
+
+.neck-swatch {
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--ink-2);
+  border-radius: 50%;
+}
+
+.neck-swatch:not(:first-child) {
+  margin-left: 6px;
+}
+
+.neck-swatch-root {
+  border-color: var(--ink);
+  background: var(--mark);
+}
+
+.neck-swatch-chord {
+  border-color: var(--ink);
+  background: var(--ink);
+}
