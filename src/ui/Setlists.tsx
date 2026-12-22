@@ -27,6 +27,7 @@ export interface SetlistsProps {
   onToggleShuffle: () => void
   onToggleRepeat: () => void
   onAddTune: (setlistId: string, tuneId: string) => void
+  inMenu?: boolean // the setlists are listed in the library menu, so there is no list to go back to
 }
 
 export function Setlists(props: SetlistsProps) {
@@ -54,7 +55,7 @@ export function Setlists(props: SetlistsProps) {
         repeat={props.repeat}
         styleOverrides={props.styleOverrides}
         styleNames={props.styleNames}
-        onBack={() => props.onOpenSetlist(null)}
+        onBack={props.inMenu ? undefined : () => props.onOpenSetlist(null)}
         onRename={props.onRename}
         onDelete={props.onDelete}
         onSelectTune={props.onSelectTune}

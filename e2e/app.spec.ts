@@ -138,7 +138,7 @@ test('the style lab: edit while playing, save, and keep it after a reload', asyn
   await expect(style.locator('option', { hasText: 'My Bossa Nova' }).first()).toBeAttached()
   await expect(style).toHaveValue('my:my-bossa-nova')
   await expect(page.locator('.sheet-meta').first()).toHaveText('(My Bossa Nova)')
-  await expect(page.getByRole('button', { name: /Jazz Blues My Bossa Nova · F/ })).toBeVisible()
+  await expect(page.getByTitle('Jazz Blues · My Bossa Nova')).toBeVisible()
   await page.getByText('Bossa Workout', { exact: true }).click()
   await page.getByText('Jazz Blues', { exact: true }).click()
   await expect(style).toHaveValue('my:my-bossa-nova')
@@ -151,7 +151,7 @@ test('the style lab: edit while playing, save, and keep it after a reload', asyn
   await page.reload()
   await expect(control(page, 'Style').locator('option', { hasText: 'My Bossa Nova' }).first()).toBeAttached()
   await expect(control(page, 'Style')).toHaveValue('my:my-bossa-nova')
-  await expect(page.getByRole('button', { name: /Jazz Blues My Bossa Nova · F/ })).toBeVisible()
+  await expect(page.getByTitle('Jazz Blues · My Bossa Nova')).toBeVisible()
 })
 
 test('the style lab asks whether to save unsaved changes when it closes', async ({ page }) => {
@@ -214,7 +214,7 @@ test('deleting a custom style restores the tune original style', async ({ page }
   await lab.getByRole('button', { name: 'Delete style?' }).click()
   await lab.getByRole('button', { name: 'Close the style lab' }).click()
   await expect(style).toHaveValue('medium-swing')
-  await expect(page.getByRole('button', { name: /Jazz Blues Medium Swing · F/ })).toBeVisible()
+  await expect(page.getByTitle('Jazz Blues · Medium Swing')).toBeVisible()
 })
 
 test('a style link opens in the style lab of another browser', async ({ page, browser, baseURL }) => {

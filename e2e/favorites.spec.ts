@@ -4,9 +4,8 @@ test('a favorite is found again after a reload', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('[aria-label$="chord chart"]').first()).toBeVisible()
   const star = page.getByRole('button', { name: 'Favorite', exact: true })
-  const playlist = page.getByRole('combobox', { name: 'Playlist' })
 
-  await playlist.selectOption({ label: 'Favorites' })
+  await page.locator('.menu-item', { hasText: 'Favorites' }).click()
   await expect(page.getByText('No favorites yet.')).toBeVisible()
   await star.click()
   await expect(star).toHaveAttribute('aria-pressed', 'true')

@@ -6,19 +6,22 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 ## Unreleased
 
 #### Added
+- **Library menu** down the left side on wide screens: every list is one click away, next to a denser tune list. Click Title, Composer, Style or Key to sort, again to turn the order round. The menu can be hidden, and on smaller screens it opens over the list. Drag a tune onto a setlist to add it.
+- **Recently opened**, **Recently imported**, **Recently edited** and **My tunes** lists, also on phones.
+- **Trash**: deleted tunes and playlists stay for 30 days and can be put back.
 - **Melodies**: a MusicXML score (MuseScore, Finale, Sibelius, Dorico) now brings its melody. It is shown on a staff under the chords, moves with the key and your instrument, plays with the band (Mixer > Melody; every chorus, or the first and last with solos in between) and goes back out to MusicXML. Settings > Melody hides it.
 - Guitar chords are strummed: the pick crosses the strings one after another, down on the beat and back up between beats. Before, all the strings sounded at the same instant.
 - Chords & scales: the whole guitar or ukulele neck with the chord's arpeggio and the chosen scale; it follows the band.
 - While the band plays, press R (or a MIDI pedal) to start a loop at the current bar, again to end it, and once more to let go.
 - Drag across the bars of a chart to loop them; on a touchscreen, hold the first bar, then drag.
 - **Sheet music**: add a PDF or photos of the pages to a tune and read from them while the band plays. The files stay on your device.
-- Two lists to start from, in the library's playlist menu: **Jam session tunes** and **First tunes to learn**.
+- Two lists to start from, in the library: **Jam session tunes** and **First tunes to learn**.
 - Settings > **I play**: choose your instrument; the chart is written in its key, and the band leaves your part to you.
 - **Copy setlist link**: the whole setlist, with its charts, opens in someone else's browser.
 - The keyboard shortcuts are listed in Settings.
 - Share > **Copy practice link**: the tune with your tempo, key, style, loop, speed-up, keys and the other practice settings, for a student or a rehearsal.
 - When the library has no match, a link searches the iReal Pro forum for the tune.
-- **Favorites**: tap the star above the chart, then pick Favorites in the library's playlist menu.
+- **Favorites**: tap the star above the chart, then pick Favorites in the library.
 - Settings > Click > **2 and 4**: the click sounds where a drummer closes the hi-hat, instead of on every beat.
 - Chords & scales > Guitar: **Shell**, **Drop 3** and **Drop 2** voicings up the neck next to the open shapes, and left-handed diagrams.
 - Chords & scales > This tune lists the tune's **ii–V–Is**, in major, minor and with tritone substitutes; tap one to loop its bars.

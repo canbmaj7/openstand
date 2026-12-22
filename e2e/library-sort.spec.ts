@@ -5,37 +5,30 @@ test.beforeEach(async ({ page }) => {
   await expect(page.getByRole('img', { name: /chord chart$/ }).or(page.locator('[aria-label$="chord chart"]')).first()).toBeVisible()
 })
 
-test('tune list can be sorted by key or style and persists across reload', async ({ page }) => {
-  const sortSelect = page.getByLabel('Sort tunes')
-  await expect(sortSelect).toHaveValue('title')
-
+test('the column headings sort the list, a second click turns it round, and the order is kept', async ({ page }) => {
+  const by = (name: string) => page.getByRole('button', { name: `Sort by ${name}` })
   const titles = page.locator('.library-list .tune-title')
-  const metas = page.locator('.library-list .tune-meta')
+  const keys = page.locator('.library-list .tune-key')
+  await expect(by('Title')).toHaveAttribute('aria-pressed', 'true')
 
-  // Switching to Style puts Aksak tunes first (different from Title order)
-  await sortSelect.selectOption('style')
+  // Style puts Aksak tunes first (different from Title order)
+  await by('Style').click()
   await expect(titles.first()).toHaveText('Aksak 9/8 Vamp')
 
-  // Switching to Key orders C major tunes first, then C minor, then D major before D minor
-  await sortSelect.selectOption('key')
-  await expect(sortSelect).toHaveValue('key')
+  // C major tunes first, then C minor, then D major before D minor
+  await by('Key').click()
   await expect(titles.nth(0)).toHaveText('6/8 Ballad')
-  await expect(metas.nth(0)).toHaveText(/· C$/)
-  await expect(titles.nth(1)).toHaveText('Blues in All Keys')
-  await expect(metas.nth(1)).toHaveText(/· C$/)
+  await expect(keys.nth(0)).toHaveText('C')
   await expect(titles.nth(9)).toHaveText('ii–V–i Minor (Cycle of Fourths)')
-  await expect(metas.nth(9)).toHaveText(/· C−$/)
+  await expect(keys.nth(9)).toHaveText('C−')
   await expect(titles.nth(10)).toHaveText('Pop Waltz (3/4)')
-  await expect(metas.nth(10)).toHaveText(/· D$/)
+  await expect(keys.nth(10)).toHaveText('D')
   await expect(titles.nth(11)).toHaveText('Afro 6/8 Minor')
-  await expect(metas.nth(11)).toHaveText(/· D−$/)
+  await expect(keys.nth(11)).toHaveText('D−')
 
-  // Preference persists across reload
   await page.reload()
-  await expect(page.getByRole('img', { name: /chord chart$/ }).or(page.locator('[aria-label$="chord chart"]')).first()).toBeVisible()
-  await expect(page.getByLabel('Sort tunes')).toHaveValue('key')
+  await expect(by('Key')).toHaveAttribute('aria-pressed', 'true')
   await expect(titles.nth(0)).toHaveText('6/8 Ballad')
-  await expect(metas.nth(0)).toHaveText(/· C$/)
-  await expect(titles.nth(1)).toHaveText('Blues in All Keys')
-  await expect(titles.nth(10)).toHaveText('Pop Waltz (3/4)')
+  await by('Key').click()
+  await expect(titles.last()).toHaveText('6/8 Ballad')
 })

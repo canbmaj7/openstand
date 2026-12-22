@@ -1,15 +1,18 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { useT } from '../i18n'
-import { FIRST_TUNES, JAM_SESSION, listedIds } from '../library/startingLists'
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useT, type TranslationKey } from '../i18n'
+import type { TrashedTune } from '../library/db'
 import type { PracticeLog } from '../library/practiceLog'
 import { keyPrefersFlats, noteName } from '../music/chords'
 import { findProgression, parseProgression } from '../music/findChords'
 import type { Tune } from '../music/songs'
 import { parseTuneSort, sortTunes, tuneMatchesQuery, type TuneSort } from '../music/sortTunes'
 import { getStyle } from '../styles'
-import { playlistLabel } from './playlistLabel'
+import { LibraryMenu, TUNE_DRAG } from './LibraryMenu'
+import { ALL, emptyMessage, groupViews, isDated, SMART_VIEWS, TRASH, tunesIn, viewLabel } from './libraryViews'
 import { PracticeList } from './PracticeList'
 import { Setlists, type SetlistsProps } from './Setlists'
+import { TrashList } from './TrashList'
+import { useMedia } from './useWideLayout'
 
 export type LibraryTab = 'tunes' | 'setlists' | 'practice'
 const TABS: LibraryTab[] = ['tunes', 'setlists', 'practice']
@@ -34,14 +37,22 @@ interface LibraryProps {
   nowPlaying?: ReactNode
   practiceLog: PracticeLog
   favorites: string[]
+  recents: string[]
+  trash: TrashedTune[]
+  onRestore: (ids: string[]) => void
+  onEmptyTrash: () => void
 }
 
-const ALL = ''
-const FAVORITES = '\0favorites' // no playlist can have this name
-const JAM = '\0jam'
-const FIRST = '\0first'
 const PAGE = 250 // tunes listed at first; more on request
 const SORT_KEY = 'openstand:tune-sort'
+const MENU_KEY = 'openstand:library-menu'
+const ROOM_FOR_MENU = '(min-width: 1200px)'
+const SORTS: { sort: TuneSort; label: TranslationKey }[] = [
+  { sort: 'title', label: 'library.sort.title' },
+  { sort: 'composer', label: 'library.sort.composer' },
+  { sort: 'style', label: 'library.sort.style' },
+  { sort: 'key', label: 'library.sort.key' },
+]
 
 function loadTuneSort(): TuneSort {
   try {
@@ -49,6 +60,22 @@ function loadTuneSort(): TuneSort {
     return parseTuneSort(localStorage.getItem(SORT_KEY))
   } catch {
     return 'title'
+  }
+}
+
+function loadMenuOpen(): boolean {
+  try {
+    return localStorage.getItem(MENU_KEY) !== 'closed'
+  } catch {
+    return true
+  }
+}
+
+function saveMenuOpen(open: boolean): void {
+  try {
+    localStorage.setItem(MENU_KEY, open ? 'open' : 'closed')
+  } catch {
+    // Storage may be disabled in private browsing
   }
 }
 
@@ -66,14 +93,26 @@ interface TuneListProps {
   progression: ReturnType<typeof parseProgression>
   styleNameOf: (tune: Tune) => string
   wide: boolean
+  sort: TuneSort
   onSelect: (id: string) => void
 }
 
+// The arrow keys walk the list; Enter opens the tune under the focus
+function moveFocus(e: KeyboardEvent<HTMLElement>) {
+  if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
+  const row = (e.target as HTMLElement).closest('li')
+  const next = e.key === 'ArrowDown' ? row?.nextElementSibling : row?.previousElementSibling
+  const button = next?.querySelector<HTMLElement>('button')
+  if (!button) return
+  e.preventDefault()
+  button.focus()
+}
+
 // While the band plays the app draws every frame; hundreds of rows must not be drawn with it
-const TuneList = memo(function TuneList({ tunes, selectedId, progression, styleNameOf, wide, onSelect }: TuneListProps) {
+const TuneList = memo(function TuneList({ tunes, selectedId, progression, styleNameOf, wide, sort, onSelect }: TuneListProps) {
   const t = useT()
   return (
-    <ul className="library-list">
+    <ul className="library-list" onKeyDown={wide ? moveFocus : undefined}>
       {tunes.map((tune) => {
         const styleName = styleNameOf(tune)
         const foundAt = progression ? findProgression(tune.chart, progression) : -1
@@ -84,17 +123,16 @@ const TuneList = memo(function TuneList({ tunes, selectedId, progression, styleN
             <button
               className="tune"
               aria-current={tune.id === selectedId ? 'true' : undefined}
+              draggable={wide}
+              onDragStart={(e) => e.dataTransfer.setData(TUNE_DRAG, tune.id)}
               onClick={() => onSelect(tune.id)}
             >
               {wide ? (
-                <>
+                <span className="tune-line" title={[tune.chart.title, tune.chart.composer, styleName].filter(Boolean).join(' · ')}>
                   <span className="tune-title">{tune.chart.title}</span>
-                  <span className="tune-meta">
-                    {tune.chart.composer ? `${tune.chart.composer} · ` : ''}
-                    {styleName} · {keyText}
-                    {found}
-                  </span>
-                </>
+                  <span className="tune-meta">{foundAt >= 0 ? t('library.foundAtBar', { n: foundAt + 1 }) : sort === 'style' ? styleName : (tune.chart.composer ?? styleName)}</span>
+                  <span className="tune-key">{keyText}</span>
+                </span>
               ) : (
                 <span className="phone-tune-row">
                   <span className="phone-tune-main">
@@ -139,6 +177,10 @@ export function Library({
   nowPlaying,
   practiceLog,
   favorites,
+  recents,
+  trash,
+  onRestore,
+  onEmptyTrash,
 }: LibraryProps) {
   const t = useT()
   const [uncontrolledTab, setUncontrolledTab] = useState<LibraryTab>('tunes')
@@ -151,19 +193,40 @@ export function Library({
     if (name !== 'tunes') setQuery('') // a search always shows tunes
     setTab(name)
   }
-  const [playlist, setPlaylist] = useState(ALL)
+  const [picked, setPicked] = useState(ALL)
   const [sort, setSort] = useState<TuneSort>(loadTuneSort)
+  const [reversed, setReversed] = useState(false)
   const [confirming, setConfirming] = useState(false)
+  const roomy = useMedia(ROOM_FOR_MENU)
+  const [menuKept, setMenuKept] = useState(loadMenuOpen)
+  const [menuOver, setMenuOver] = useState(false) // over the list, where there is no room beside it
+  const menuOpen = wide && (roomy ? menuKept : menuOver)
 
-  const playlists = useMemo(() => [...new Set(tunes.map((tune) => tune.playlist ?? 'Tunes'))], [tunes])
-  const activePlaylist = [FAVORITES, JAM, FIRST].includes(playlist) || playlists.includes(playlist) ? playlist : ALL
-  // The tunes of a list that isn't a playlist of its own
-  const listIds = useMemo(() => {
-    if (activePlaylist === FAVORITES) return new Set(favorites)
-    if (activePlaylist === JAM) return listedIds(tunes, JAM_SESSION)
-    if (activePlaylist === FIRST) return listedIds(tunes, FIRST_TUNES)
-    return null
-  }, [activePlaylist, favorites, tunes])
+  const groups = useMemo(() => groupViews(tunes), [tunes])
+  const listed = [...groups.start, ...groups.playlists, ...groups.collections]
+  const searching = Boolean(query.trim())
+  const current = picked === ALL || picked === TRASH || (SMART_VIEWS as readonly string[]).includes(picked) || listed.includes(picked) ? picked : ALL
+  const openedSetlist = tab === 'setlists' && !searching ? setlists.setlists.find((s) => s.id === setlists.openSetlistId) : undefined
+  // On a wide screen the setlists are in the menu: without one open there is nothing to show but tunes
+  const pane = searching ? 'tunes' : wide && tab === 'setlists' && !openedSetlist ? 'tunes' : tab
+  const inTrash = current === TRASH && pane === 'tunes' && !searching
+
+  const openView = (next: string) => {
+    setPicked(next)
+    setConfirming(false)
+    setMenuOver(false)
+    openTab('tunes')
+  }
+  const toggleMenu = () => {
+    if (!roomy) return setMenuOver(!menuOver)
+    setMenuKept(!menuKept)
+    saveMenuOpen(!menuKept)
+  }
+  const sortBy = (next: TuneSort) => {
+    setReversed(next === sort && !reversed)
+    setSort(next)
+    saveTuneSort(next)
+  }
 
   const styleNameOf = useCallback(
     (tune: Tune) => styleNames[styleOverrides[tune.id]] ?? tune.chart.sourceStyle ?? getStyle(tune.chart.style).name,
@@ -172,14 +235,16 @@ export function Library({
 
   const progression = useMemo(() => parseProgression(query), [query])
   const matches = useMemo(() => {
-    const filtered = tunes
-      .filter((tune) => activePlaylist === ALL || (listIds ? listIds.has(tune.id) : tune.playlist === activePlaylist))
-      .filter((tune) => tuneMatchesQuery(tune, query, styleNameOf) || (progression && findProgression(tune.chart, progression) >= 0))
-    return sortTunes(filtered, sort, styleNameOf)
-  }, [tunes, query, progression, activePlaylist, listIds, sort, styleNameOf])
+    const filtered = tunesIn(current === TRASH ? ALL : current, tunes, favorites, recents).filter(
+      (tune) => tuneMatchesQuery(tune, query, styleNameOf) || (progression && findProgression(tune.chart, progression) >= 0),
+    )
+    if (isDated(current)) return filtered
+    const sorted = sortTunes(filtered, sort, styleNameOf)
+    return reversed ? sorted.reverse() : sorted
+  }, [tunes, query, progression, current, favorites, recents, sort, reversed, styleNameOf])
 
   // Another search, playlist or order starts from the top of the list again
-  const view = `${activePlaylist}|${sort}|${query}`
+  const view = `${current}|${sort}|${reversed}|${query}`
   const [more, setMore] = useState({ view, pages: 1 })
   const pages = more.view === view ? more.pages : 1
   const limit = pages * PAGE
@@ -192,10 +257,40 @@ export function Library({
   }, [onSelect])
   const selectTune = useCallback((id: string) => onSelectRef.current(id), [])
 
-  const canRemove = activePlaylist !== ALL && tunes.some((tune) => tune.playlist === activePlaylist && tune.source !== 'example')
+  const canRemove = groups.playlists.includes(current)
+
+  const removeButton = canRemove && (
+    <button
+      type="button"
+      className={confirming ? 'library-remove library-remove-confirm' : 'library-remove'}
+      onClick={() => {
+        if (!confirming) return setConfirming(true)
+        onRemovePlaylist(current)
+        openView(ALL)
+      }}
+      onBlur={() => setConfirming(false)}
+    >
+      {confirming ? t('library.removeConfirm') : t('library.remove')}
+    </button>
+  )
+  const option = (v: string) => (
+    <option key={v} value={v}>
+      {viewLabel(v, t)}
+    </option>
+  )
+  const viewSelect = (
+    <div className="library-filter">
+      <select className="select" aria-label={t('library.playlistAria')} value={current} onChange={(e) => openView(e.target.value)}>
+        {[ALL, ...SMART_VIEWS].map(option)}
+        {trash.length > 0 && option(TRASH)}
+        {listed.map(option)}
+      </select>
+      {removeButton}
+    </div>
+  )
 
   return (
-    <nav className={wide ? 'library' : 'library library-phone'} aria-label={t('library.navAria')} inert={disabled}>
+    <nav className={!wide ? 'library library-phone' : menuOpen ? (roomy ? 'library library-with-menu' : 'library library-menu-over') : 'library'} aria-label={t('library.navAria')} inert={disabled}>
       {!wide && (
         <div className="phone-lib-header">
           <div className="phone-lib-brand">
@@ -240,21 +335,66 @@ export function Library({
         </div>
       )}
 
+      {menuOpen && (
+        <LibraryMenu
+          groups={groups}
+          favoriteCount={favorites.length}
+          trashCount={trash.length}
+          view={pane === 'tunes' ? current : null}
+          practiceOpen={pane === 'practice'}
+          openSetlistId={pane === 'setlists' ? setlists.openSetlistId : null}
+          setlists={setlists.setlists}
+          onView={openView}
+          onPractice={() => {
+            setMenuOver(false)
+            openTab('practice')
+          }}
+          onSetlist={(id) => {
+            setMenuOver(false)
+            setlists.onOpenSetlist(id)
+            openTab('setlists')
+          }}
+          onNewSetlist={(name) => {
+            const created = setlists.onCreate(name)
+            setlists.onOpenSetlist(created.id)
+            openTab('setlists')
+          }}
+          onAddToSetlist={setlists.onAddTune}
+          onImport={onImport}
+        />
+      )}
+
+      <div className={wide ? 'library-pane' : 'library-pane library-pane-phone'}>
       {wide && (
-        <div className="library-tabs" role="tablist" aria-label={t('library.tabsAria')}>
-          {TABS.map((name) => (
-            <button key={name} type="button" role="tab" className="library-tab" aria-selected={tab === name} onClick={() => openTab(name)}>
-              {t(`library.tab.${name}`)}
+        <div className="library-head">
+          <button type="button" className="library-menu-toggle" aria-label={t('library.menuToggle')} title={t('library.menuToggle')} aria-expanded={menuOpen} onClick={toggleMenu}>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
+              <path d="M9.5 4.5v15" />
+            </svg>
+          </button>
+          <h2 className="library-title">
+            {pane === 'practice' ? t('library.practiceLog') : pane === 'setlists' ? t('setlist.heading') : viewLabel(current, t)}
+          </h2>
+          {pane === 'tunes' && !inTrash && <span className="library-count">{matches.length.toLocaleString()}</span>}
+          <span className="library-actions">
+            {!menuOpen && (
+              <button type="button" className="library-import" onClick={onImport}>
+                {t('library.import')}
+              </button>
+            )}
+            <button type="button" className="library-new" aria-label={t('library.new')} title={t('phone.newTuneAria')} onClick={onNew}>
+              +
             </button>
-          ))}
+          </span>
         </div>
       )}
 
-      {tab === 'practice' && !query.trim() ? (
+      {pane === 'practice' ? (
         <div className="library-scroll">
           <PracticeList log={practiceLog} tunes={tunes} selectedId={selectedId} onSelect={onSelect} />
         </div>
-      ) : tab === 'setlists' && !query.trim() ? (
+      ) : pane === 'setlists' ? (
         <div className="library-scroll">
           <Setlists
             {...setlists}
@@ -262,26 +402,16 @@ export function Library({
             selectedId={selectedId}
             styleOverrides={styleOverrides}
             styleNames={styleNames}
+            inMenu={wide}
           />
+        </div>
+      ) : inTrash ? (
+        <div className="library-scroll">
+          {!wide && viewSelect}
+          <TrashList trash={trash} onRestore={onRestore} onEmpty={onEmptyTrash} />
         </div>
       ) : (
         <div className="library-scroll">
-          {wide && (
-            <div className="library-head">
-              <h2 className="label">
-                {t('library.heading')} <span className="library-count">{matches.length}</span>
-              </h2>
-              <span className="library-actions">
-                <button className="library-import" onClick={onNew}>
-                  {t('library.new')}
-                </button>
-                <button className="library-import" onClick={onImport}>
-                  {t('library.import')}
-                </button>
-              </span>
-            </div>
-          )}
-
           {wide && !hideSearch && (
             <input
               className="library-search"
@@ -293,68 +423,46 @@ export function Library({
             />
           )}
 
-          <div className={wide ? undefined : 'phone-lib-filters'}>
-            <label className="library-filter">
-              <span className="label">{t('library.sort')}</span>
-              <select
-                className="select"
-                aria-label={t('library.sortAria')}
-                value={sort}
-                onChange={(e) => {
-                  const next = parseTuneSort(e.target.value)
-                  setSort(next)
-                  saveTuneSort(next)
-                }}
-              >
-                <option value="title">{t('library.sort.title')}</option>
-                <option value="composer">{t('library.sort.composer')}</option>
-                <option value="style">{t('library.sort.style')}</option>
-                <option value="key">{t('library.sort.key')}</option>
-              </select>
-            </label>
-
-            {playlists.length > 1 && (
-              <div className="library-filter">
-                <select
-                  className="select"
-                  aria-label={t('library.playlistAria')}
-                  value={activePlaylist}
-                  onChange={(e) => {
-                    setPlaylist(e.target.value)
-                    setConfirming(false)
-                  }}
-                >
-                  <option value={ALL}>{t('library.allPlaylists')}</option>
-                  <option value={FAVORITES}>{t('library.favorites')}</option>
-                  {playlists.includes('Jazz standards') && (
-                    <>
-                      <option value={JAM}>{t('library.jamSession')}</option>
-                      <option value={FIRST}>{t('library.firstTunes')}</option>
-                    </>
-                  )}
-                  {playlists.map((p) => (
-                    <option key={p} value={p}>
-                      {playlistLabel(p, t)}
-                    </option>
+          {wide ? (
+            <>
+              {canRemove && <div className="library-list-actions">{removeButton}</div>}
+              {!isDated(current) && (
+                <div className="library-columns" role="group" aria-label={t('library.sortAria')}>
+                  {SORTS.map(({ sort: by, label }) => (
+                    <button key={by} type="button" aria-pressed={sort === by} aria-label={t('library.sortBy', { name: t(label) })} onClick={() => sortBy(by)}>
+                      {t(label)}
+                      {sort === by && <span aria-hidden="true">{reversed ? ' ▾' : ' ▴'}</span>}
+                    </button>
                   ))}
-                </select>
-                {canRemove && (
-                  <button
-                    className={confirming ? 'library-remove library-remove-confirm' : 'library-remove'}
-                    onClick={() => {
-                      if (!confirming) return setConfirming(true)
-                      onRemovePlaylist(activePlaylist)
-                      setPlaylist(ALL)
-                      setConfirming(false)
+                </div>
+              )}
+            </>
+          ) : (
+            <div className="phone-lib-filters">
+              {!isDated(current) && (
+                <label className="library-filter">
+                  <span className="label">{t('library.sort')}</span>
+                  <select
+                    className="select"
+                    aria-label={t('library.sortAria')}
+                    value={sort}
+                    onChange={(e) => {
+                      const next = parseTuneSort(e.target.value)
+                      setSort(next)
+                      saveTuneSort(next)
                     }}
-                    onBlur={() => setConfirming(false)}
                   >
-                    {confirming ? t('library.removeConfirm') : t('library.remove')}
-                  </button>
-                )}
-              </div>
-            )}
-          </div>
+                    {SORTS.map(({ sort: by, label }) => (
+                      <option key={by} value={by}>
+                        {t(label)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              {viewSelect}
+            </div>
+          )}
 
           <TuneList
             tunes={shown}
@@ -362,6 +470,7 @@ export function Library({
             progression={progression}
             styleNameOf={styleNameOf}
             wide={wide}
+            sort={sort}
             onSelect={selectTune}
           />
           {matches.length > limit && (
@@ -371,8 +480,17 @@ export function Library({
           )}
           {matches.length === 0 && (
             <p className="library-more">
-              {t(activePlaylist === FAVORITES && !query.trim() ? 'library.noFavorites' : 'library.empty')}
-              {query.trim() && !progression && (
+              {t(searching ? 'library.empty' : emptyMessage(current))}
+              {searching && current !== ALL && (
+                <>
+                  {' '}
+                  <button type="button" className="library-link" onClick={() => setPicked(ALL)}>
+                    {t('library.searchAll')}
+                  </button>
+                  .
+                </>
+              )}
+              {searching && !progression && (
                 <>
                   {' '}
                   <a href={`https://forums.irealpro.com/search/1/?q=${encodeURIComponent(query.trim())}&o=relevance`} target="_blank" rel="noreferrer">
@@ -385,6 +503,8 @@ export function Library({
           )}
         </div>
       )}
+
+      </div>
 
       {!wide && nowPlaying}
     </nav>

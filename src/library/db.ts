@@ -12,17 +12,27 @@ import type { SheetMusic } from './sheetMusic'
 import type { Take } from './takes'
 import { mergeMyStyles } from './myStyles'
 
+export interface TrashedTune {
+  id: string
+  tune: Tune
+  deletedAt: number
+}
+
+const TRASH_DAYS = 30
+
 export const db = new Dexie('openstand') as Dexie & {
   tunes: EntityTable<Tune, 'id'>
   setlists: EntityTable<Setlist, 'id'>
   takes: EntityTable<Take, 'id'>
   sheets: EntityTable<SheetMusic, 'tuneId'>
+  trash: EntityTable<TrashedTune, 'id'>
 }
 
 db.version(1).stores({ tunes: 'id, playlist, addedAt' })
 db.version(2).stores({ tunes: 'id, playlist, addedAt', setlists: 'id, updatedAt' })
 db.version(3).stores({ tunes: 'id, playlist, addedAt', setlists: 'id, updatedAt', takes: 'id, tuneId' })
 db.version(4).stores({ tunes: 'id, playlist, addedAt', setlists: 'id, updatedAt', takes: 'id, tuneId', sheets: 'tuneId' })
+db.version(5).stores({ tunes: 'id, playlist, addedAt', setlists: 'id, updatedAt', takes: 'id, tuneId', sheets: 'tuneId', trash: 'id, deletedAt' })
 
 export type { Setlist }
 
@@ -65,17 +75,50 @@ export async function addTunes(
   return tunes
 }
 
-export async function removePlaylist(playlist: string): Promise<void> {
+async function moveToTrash(find: () => Promise<Tune[]>): Promise<void> {
   try {
-    await db.tunes.where('playlist').equals(playlist).delete()
+    await db.transaction('rw', db.tunes, db.trash, async () => {
+      const tunes = await find()
+      const deletedAt = Date.now()
+      await db.trash.bulkPut(tunes.map((tune) => ({ id: tune.id, tune, deletedAt })))
+      await db.tunes.bulkDelete(tunes.map((tune) => tune.id))
+    })
   } catch {
     // Storage may be closed or unavailable
   }
 }
 
-export async function removeTune(id: string): Promise<void> {
+export const removePlaylist = (playlist: string): Promise<void> => moveToTrash(() => db.tunes.where('playlist').equals(playlist).toArray())
+
+export const removeTune = (id: string): Promise<void> => moveToTrash(() => db.tunes.where('id').equals(id).toArray())
+
+/** Deleted tunes, the latest first. After a month they are gone for good. */
+export async function loadTrash(): Promise<TrashedTune[]> {
   try {
-    await db.tunes.delete(id)
+    await db.trash.where('deletedAt').below(Date.now() - TRASH_DAYS * 86_400_000).delete()
+    return await db.trash.orderBy('deletedAt').reverse().toArray()
+  } catch {
+    return []
+  }
+}
+
+/** Puts tunes back; one that has been added again meanwhile keeps its newer version. */
+export async function restoreTrash(ids: string[]): Promise<void> {
+  try {
+    await db.transaction('rw', db.tunes, db.trash, async () => {
+      const items = (await db.trash.bulkGet(ids)).filter((item) => item !== undefined)
+      const present = await db.tunes.bulkGet(items.map((item) => item.id))
+      await db.tunes.bulkPut(items.filter((_, i) => !present[i]).map((item) => item.tune))
+      await db.trash.bulkDelete(ids)
+    })
+  } catch {
+    // Storage may be closed or unavailable
+  }
+}
+
+export async function emptyTrash(): Promise<void> {
+  try {
+    await db.trash.clear()
   } catch {
     // Storage may be closed or unavailable
   }

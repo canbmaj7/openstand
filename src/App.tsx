@@ -18,7 +18,8 @@ import { loadLang, saveLang, setLang, useT, type Lang, type TranslationKey } fro
 import { reportError } from './errorReports'
 import { chartFromHash, labFromHash, sessionFromHash, setlistFromHash, shareUrl, styleShareUrl } from './formats/share'
 import { makeSession, type Session } from './formats/session'
-import { addTunes, loadTunes, removePlaylist, removeTune, restoreBackup, saveTune } from './library/db'
+import { addTunes, emptyTrash, loadTrash, loadTunes, removePlaylist, removeTune, restoreBackup, restoreTrash, saveTune, type TrashedTune } from './library/db'
+import { addRecent, loadRecents } from './library/recents'
 import { loadMyStyles, myStyleId, removeMyStyle, saveMyStyle } from './library/myStyles'
 import { BPM_RANGE, clampBpm, DEFAULT_CHORUSES, MAX_CHORUSES, type TuneSettings } from './library/tuneSettings'
 import { keyPrefersFlats, noteName, transposeChord, type Chord } from './music/chords'
@@ -226,6 +227,10 @@ export default function App() {
   const [clickBeats, setClickBeats] = useState<ClickBeats>(loadClickBeats)
   const clickBeatsRef = useRef(clickBeats)
   const [favorites, setFavorites] = useState<string[]>(loadFavorites)
+  const [recents, setRecents] = useState<string[]>(loadRecents)
+  const [trash, setTrash] = useState<TrashedTune[]>([])
+  const reloadTrash = useCallback(() => void loadTrash().then(setTrash), [])
+  useEffect(reloadTrash, [reloadTrash])
   const [volumes, setVolumes] = useState<Record<Part, number>>(loadVolumes)
   const [libraryOpen, setLibraryOpen] = useState(false)
   const [muted, setMuted] = useState<Record<Part, boolean>>(loadMuted)
@@ -788,6 +793,7 @@ export default function App() {
       // Storage may be disabled in private browsing
     }
     rememberLibraryTune(next)
+    setRecents((ids) => addRecent(ids, next.id))
   }, [flushSavedTunes, tuneSettingsRef])
 
   // A practice link: the tune with the tempo, key, loop and the rest its sender set
@@ -1158,10 +1164,12 @@ export default function App() {
     const chart = { ...draftChart, title: draftChart.title.trim() || t('editor.untitled') }
     let saved: Tune
     if (draft.from && draft.from.source !== 'example') {
-      saved = { ...draft.from, chart }
+      saved = { ...draft.from, chart, editedAt: Date.now() }
       await saveTune(saved, setNotice)
     } else {
-      ;[saved] = await addTunes([chart], 'own', 'My tunes', setNotice)
+      const [added] = await addTunes([chart], 'own', 'My tunes', setNotice)
+      saved = { ...added, editedAt: Date.now() }
+      await saveTune(saved, setNotice)
     }
     setTunes((all) => [...all.filter((t) => t.id !== saved.id), saved])
     editor.close()
@@ -1172,6 +1180,7 @@ export default function App() {
   const deleteDraftTune = async () => {
     if (!draft?.from) return
     await removeTune(draft.from.id)
+    reloadTrash()
     setTunes((all) => all.filter((t) => t.id !== draft.from?.id))
     editor.close()
     clearSetlist()
@@ -1463,6 +1472,15 @@ export default function App() {
           onTabChange={setLibraryTab}
           practiceLog={practiceLog}
           favorites={favorites}
+          recents={recents}
+          trash={trash}
+          onRestore={(ids) => {
+            void restoreTrash(ids).then(async () => {
+              setTunes([...BUILTIN_TUNES, ...(await loadTunes())])
+              reloadTrash()
+            })
+          }}
+          onEmptyTrash={() => void emptyTrash().then(reloadTrash)}
           nowPlaying={
             <PhoneNowPlaying
               title={chart.title}
@@ -1479,7 +1497,7 @@ export default function App() {
             />
           }
           onRemovePlaylist={(name) => {
-            void removePlaylist(name)
+            void removePlaylist(name).then(reloadTrash)
             setTunes((all) => all.filter((t) => t.source === 'example' || t.playlist !== name))
           }}
           setlists={{

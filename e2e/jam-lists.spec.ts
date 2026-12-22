@@ -14,11 +14,10 @@ test('choosing an instrument sets the key to read in and takes the part out of t
 
 test('a setlist link opens the whole setlist in another browser', async ({ page, browser }) => {
   await page.goto('/')
-  await page.getByRole('tab', { name: 'Setlists' }).click()
   await page.getByRole('button', { name: 'New setlist' }).click()
   await page.getByLabel('Setlist name').fill('Friday')
   await page.getByRole('button', { name: 'Create' }).click()
-  await page.getByRole('button', { name: /Friday/ }).click()
+  await page.locator('.library-menu').getByRole('button', { name: /Friday/ }).click()
   await page.getByRole('button', { name: 'Add this tune' }).click()
   await page.getByRole('button', { name: 'Copy setlist link' }).click()
   await expect(page.getByText('Link copied')).toBeVisible()
@@ -33,7 +32,6 @@ test('a setlist link opens the whole setlist in another browser', async ({ page,
     await expect(friend.locator('.setlist-title')).toHaveText('Friday')
     await expect(friend.locator('.setlist-row .tune-title')).toHaveText([title!])
   }
-  await friend.getByRole('button', { name: 'Back to setlists' }).click()
-  await expect(friend.locator('.library-count').first()).toHaveText('1')
+  await expect(friend.locator('.menu-item', { hasText: 'Friday' })).toHaveCount(1)
   await other.close()
 })
