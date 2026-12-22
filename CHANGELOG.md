@@ -74,6 +74,7 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 
 #### Fixed
 - Keyboard shortcuts such as T, F and R work right after a button has been clicked.
+- The bar number is no longer printed over the number of an ending at the start of a row.
 - Screen readers read the chords of a bar in the editor, not only its number.
 - Long descriptions in the Share menu no longer run out of it.
 - Chords are shown the way they were written: F#o7 in C is no longer shown as Gbo7, and it keeps its function in every key.

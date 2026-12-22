@@ -734,6 +734,11 @@ button:disabled {
   display: none;
 }
 
+/* An ending's bracket starts where the number stands: the number moves past the end of it */
+.bar:has(> .mark-ending) > .bar-number {
+  left: calc(70% + 5px);
+}
+
 .mark-ending {
   position: absolute;
   top: calc(var(--mark-ending-top) * var(--sheet-scale));
