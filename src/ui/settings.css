@@ -300,3 +300,25 @@
     width: 90px;
   }
 }
+
+.settings-shortcuts dl {
+  margin: 0;
+}
+
+.settings-shortcuts dd {
+  margin: 0;
+  text-align: right;
+}
+
+.settings-shortcuts kbd {
+  font: inherit;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* No keyboard to use them with */
+@media (hover: none) and (pointer: coarse) {
+  .settings-shortcuts {
+    display: none;
+  }
+}

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { irealLink } from '../formats/irealWrite'
+import { setlistShareUrl } from '../formats/share'
 import { useT } from '../i18n'
 import { keyPrefersFlats, noteName } from '../music/chords'
 import type { Setlist } from '../music/setlist'
@@ -34,27 +35,23 @@ export function SetlistDetail(props: SetlistDetailProps) {
   const [renaming, setRenaming] = useState(false)
   const [renameText, setRenameText] = useState('')
   const [confirmDelete, setConfirmDelete] = useState(false)
-  const [linkState, setLinkState] = useState<'idle' | 'copied' | 'failed'>('idle')
+  const [link, setLink] = useState<{ kind: 'openstand' | 'ireal'; state: 'copied' | 'failed' } | null>(null)
   const copyTimerRef = useRef(0)
 
   useEffect(() => () => window.clearTimeout(copyTimerRef.current), [])
 
   const activePos = activeSetlistId === setlist.id ? items.findIndex((item) => item.tune.id === selectedId) : -1
 
-  const copyIreal = async () => {
+  const copyLink = async (kind: 'openstand' | 'ireal') => {
+    const charts = items.map((item) => item.tune.chart)
     try {
-      await navigator.clipboard.writeText(
-        irealLink(
-          items.map((item) => item.tune.chart),
-          setlist.name,
-        ),
-      )
-      setLinkState('copied')
+      await navigator.clipboard.writeText(kind === 'ireal' ? irealLink(charts, setlist.name) : await setlistShareUrl(setlist.name, charts))
+      setLink({ kind, state: 'copied' })
     } catch {
-      setLinkState('failed')
+      setLink({ kind, state: 'failed' })
     }
     window.clearTimeout(copyTimerRef.current)
-    copyTimerRef.current = window.setTimeout(() => setLinkState('idle'), 2200)
+    copyTimerRef.current = window.setTimeout(() => setLink(null), 2200)
   }
 
   return (
@@ -176,9 +173,13 @@ export function SetlistDetail(props: SetlistDetailProps) {
         >
           {t('setlist.addThisTune')}
         </button>
-        <button type="button" className="chip" disabled={items.length === 0} onClick={() => void copyIreal()}>
-          {linkState === 'copied' ? t('share.linkCopied') : linkState === 'failed' ? t('share.copyFailed') : t('share.copyIreal')}
-        </button>
+        {(['openstand', 'ireal'] as const).map((kind) => (
+          <button key={kind} type="button" className="chip" disabled={items.length === 0} onClick={() => void copyLink(kind)}>
+            {link?.kind !== kind
+              ? t(kind === 'ireal' ? 'share.copyIreal' : 'setlist.copyLink')
+              : t(link.state === 'copied' ? 'share.linkCopied' : 'share.copyFailed')}
+          </button>
+        ))}
       </div>
 
       <ul className="library-list">

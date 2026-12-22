@@ -26,3 +26,10 @@ test('a long playlist shows more on request, and built-in playlists cannot be re
   await expect(tunes).toHaveCount(500)
   await expect(page.getByRole('button', { name: 'Remove', exact: true })).toHaveCount(0)
 })
+
+test('the library has a list for jam sessions', async ({ page }) => {
+  await page.goto('/')
+  await page.getByLabel('Playlist', { exact: true }).selectOption('Jam session tunes')
+  await expect(page.locator('.library-count').first()).toHaveText(/^1[34]\d$/, { timeout: 15_000 })
+  await expect(page.locator('.tune-title', { hasText: 'Stella By Starlight' })).toBeVisible()
+})

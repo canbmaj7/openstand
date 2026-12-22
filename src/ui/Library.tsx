@@ -1,5 +1,6 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useT } from '../i18n'
+import { FIRST_TUNES, JAM_SESSION, listedIds } from '../library/startingLists'
 import type { PracticeLog } from '../library/practiceLog'
 import { keyPrefersFlats, noteName } from '../music/chords'
 import { findProgression, parseProgression } from '../music/findChords'
@@ -37,6 +38,8 @@ interface LibraryProps {
 
 const ALL = ''
 const FAVORITES = '\0favorites' // no playlist can have this name
+const JAM = '\0jam'
+const FIRST = '\0first'
 const PAGE = 250 // tunes listed at first; more on request
 const SORT_KEY = 'openstand:tune-sort'
 
@@ -153,8 +156,14 @@ export function Library({
   const [confirming, setConfirming] = useState(false)
 
   const playlists = useMemo(() => [...new Set(tunes.map((tune) => tune.playlist ?? 'Tunes'))], [tunes])
-  const activePlaylist = playlist === FAVORITES || playlists.includes(playlist) ? playlist : ALL
-  const favoriteIds = useMemo(() => new Set(favorites), [favorites])
+  const activePlaylist = [FAVORITES, JAM, FIRST].includes(playlist) || playlists.includes(playlist) ? playlist : ALL
+  // The tunes of a list that isn't a playlist of its own
+  const listIds = useMemo(() => {
+    if (activePlaylist === FAVORITES) return new Set(favorites)
+    if (activePlaylist === JAM) return listedIds(tunes, JAM_SESSION)
+    if (activePlaylist === FIRST) return listedIds(tunes, FIRST_TUNES)
+    return null
+  }, [activePlaylist, favorites, tunes])
 
   const styleNameOf = useCallback(
     (tune: Tune) => styleNames[styleOverrides[tune.id]] ?? tune.chart.sourceStyle ?? getStyle(tune.chart.style).name,
@@ -164,10 +173,10 @@ export function Library({
   const progression = useMemo(() => parseProgression(query), [query])
   const matches = useMemo(() => {
     const filtered = tunes
-      .filter((tune) => activePlaylist === ALL || (activePlaylist === FAVORITES ? favoriteIds.has(tune.id) : tune.playlist === activePlaylist))
+      .filter((tune) => activePlaylist === ALL || (listIds ? listIds.has(tune.id) : tune.playlist === activePlaylist))
       .filter((tune) => tuneMatchesQuery(tune, query, styleNameOf) || (progression && findProgression(tune.chart, progression) >= 0))
     return sortTunes(filtered, sort, styleNameOf)
-  }, [tunes, query, progression, activePlaylist, favoriteIds, sort, styleNameOf])
+  }, [tunes, query, progression, activePlaylist, listIds, sort, styleNameOf])
 
   // Another search, playlist or order starts from the top of the list again
   const view = `${activePlaylist}|${sort}|${query}`
@@ -317,6 +326,12 @@ export function Library({
                 >
                   <option value={ALL}>{t('library.allPlaylists')}</option>
                   <option value={FAVORITES}>{t('library.favorites')}</option>
+                  {playlists.includes('Jazz standards') && (
+                    <>
+                      <option value={JAM}>{t('library.jamSession')}</option>
+                      <option value={FIRST}>{t('library.firstTunes')}</option>
+                    </>
+                  )}
                   {playlists.map((p) => (
                     <option key={p} value={p}>
                       {playlistLabel(p, t)}
