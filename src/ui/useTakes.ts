@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import type { TakeMix } from '../audio/takeMix'
 import { closeMicrophone, openMicrophone, type RunningTake } from '../audio/takeRecorder'
 import type { Player } from '../audio/player'
 import { loadTakes, removeTake, saveTake, type Take } from '../library/takes'
@@ -23,6 +24,7 @@ export interface Takes {
   arm: (on: boolean) => void
   setHeadphones: (on: boolean) => void
   remove: (id: string) => void
+  mix: (take: Take, mix: TakeMix) => void
 }
 
 function loadHeadphones(): boolean {
@@ -77,10 +79,10 @@ export function useTakes(now: TakesNow): Takes {
     setRecording(true)
     return () => {
       setRecording(false)
-      void running.stop().then(async ({ blob, seconds }) => {
+      void running.stop().then(async ({ blob, seconds, parts }) => {
         if (seconds < SHORTEST || !blob.size) return
         try {
-          await saveTake({ id: crypto.randomUUID(), tuneId, title, createdAt, seconds, bpm, blob })
+          await saveTake({ id: crypto.randomUUID(), tuneId, title, createdAt, seconds, bpm, blob, ...(parts ? { parts } : {}) })
         } catch {
           setProblem('storage')
         }
@@ -122,5 +124,6 @@ export function useTakes(now: TakesNow): Takes {
     arm,
     setHeadphones,
     remove,
+    mix: (take, mix) => void saveTake({ ...take, mix }).catch(() => setProblem('storage')),
   }
 }

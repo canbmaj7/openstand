@@ -3,6 +3,7 @@
 export interface TakeAudio {
   blob: Blob
   seconds: number
+  parts?: { player: Blob; band: Blob } // apart, when the band was mixed in
 }
 
 const TYPES = ['audio/mp4;codecs=mp4a.40.2', 'audio/webm;codecs=opus', 'audio/ogg;codecs=opus'] as const
@@ -46,6 +47,25 @@ export interface RunningTake {
   stop: () => Promise<TakeAudio>
 }
 
+/** Records one stream; null where the browser can't run another recorder. */
+function recorderOf(stream: MediaStream, audioBitsPerSecond: number) {
+  const type = TYPES.find((t) => MediaRecorder.isTypeSupported(t))
+  const recorder = new MediaRecorder(stream, { ...(type ? { mimeType: type } : {}), audioBitsPerSecond })
+  const chunks: Blob[] = []
+  recorder.ondataavailable = (e) => {
+    if (e.data.size) chunks.push(e.data)
+  }
+  recorder.start(1000)
+  return () =>
+    new Promise<Blob>((resolve) => {
+      const done = () => resolve(new Blob(chunks, { type: recorder.mimeType || type || 'audio/webm' }))
+      // The microphone may have been unplugged, which ends the recorder by itself
+      if (recorder.state === 'inactive') return done()
+      recorder.onstop = done
+      recorder.stop()
+    })
+}
+
 /** Starts a take. With `band` (headphones on), the band is mixed in, delayed so that both line up. */
 export function startTake(ctx: AudioContext, mic: MediaStream, band: { output: AudioNode; latency: number } | null): RunningTake {
   const mix = new MediaStreamAudioDestinationNode(ctx)
@@ -57,31 +77,32 @@ export function startTake(ctx: AudioContext, mic: MediaStream, band: { output: A
     delay = new DelayNode(ctx, { maxDelayTime: 1, delayTime: roundTrip(band.latency, settings?.latency) })
     band.output.connect(delay).connect(mix)
   }
-  const type = TYPES.find((t) => MediaRecorder.isTypeSupported(t))
-  const recorder = new MediaRecorder(mix.stream, { ...(type ? { mimeType: type } : {}), audioBitsPerSecond: 160_000 })
-  const chunks: Blob[] = []
-  recorder.ondataavailable = (e) => {
-    if (e.data.size) chunks.push(e.data)
+  const stopMix = recorderOf(mix.stream, 160_000)
+  // The two apart as well, for setting their balance and timing later; the take itself doesn't depend on it
+  let stopParts: (() => Promise<Blob>)[] = []
+  if (delay) {
+    try {
+      const player = new MediaStreamAudioDestinationNode(ctx, { channelCount: 1 })
+      const others = new MediaStreamAudioDestinationNode(ctx)
+      source.connect(player)
+      delay.connect(others)
+      stopParts = [recorderOf(player.stream, 96_000), recorderOf(others.stream, 128_000)]
+    } catch {
+      stopParts = []
+    }
   }
   const began = performance.now()
-  recorder.start(1000)
 
   return {
-    stop: () =>
-      new Promise((resolve) => {
-        const seconds = (performance.now() - began) / 1000
-        const done = () => {
-          source.disconnect()
-          if (band && delay) {
-            band.output.disconnect(delay)
-            delay.disconnect()
-          }
-          resolve({ blob: new Blob(chunks, { type: recorder.mimeType || type || 'audio/webm' }), seconds })
-        }
-        // The microphone may have been unplugged, which ends the recorder by itself
-        if (recorder.state === 'inactive') return done()
-        recorder.onstop = done
-        recorder.stop()
-      }),
+    stop: async () => {
+      const seconds = (performance.now() - began) / 1000
+      const [blob, player, others] = await Promise.all([stopMix(), ...stopParts.map((stop) => stop().catch(() => null))])
+      source.disconnect()
+      if (band && delay) {
+        band.output.disconnect(delay)
+        delay.disconnect()
+      }
+      return { blob: blob!, seconds, ...(player?.size && others?.size ? { parts: { player, band: others } } : {}) }
+    },
   }
 }

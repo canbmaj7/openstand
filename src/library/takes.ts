@@ -1,3 +1,4 @@
+import type { TakeMix } from '../audio/takeMix'
 import { db } from './db'
 
 /** A recording of the player with the band. Kept in this browser only. */
@@ -9,6 +10,8 @@ export interface Take {
   seconds: number
   bpm: number
   blob: Blob
+  parts?: { player: Blob; band: Blob } // apart, when the band was mixed in
+  mix?: TakeMix
 }
 
 export async function loadTakes(tuneId: string): Promise<Take[]> {
