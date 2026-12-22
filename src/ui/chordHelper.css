@@ -480,3 +480,32 @@
   background: var(--control);
   color: var(--ink);
 }
+
+/* The corner the window grows from; on a phone the helper is a sheet and has none */
+.chords-window .chords-panel {
+  width: min(var(--chords-w), calc(100vw - 40px));
+  max-height: min(var(--chords-h), calc(100dvh - 140px));
+}
+
+.chords-window-corner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-top-left-radius: 8px;
+  background: linear-gradient(135deg, var(--line) 0 30%, transparent 30% 42%, var(--line) 42% 52%, transparent 52%);
+  cursor: nwse-resize;
+  touch-action: none;
+}
+
+.chords-window-corner:hover,
+.chords-window-corner:focus-visible {
+  background: linear-gradient(135deg, var(--ink-2) 0 30%, transparent 30% 42%, var(--ink-2) 42% 52%, transparent 52%);
+}
+
+.chords-panel > .chords-view {
+  justify-self: start;
+}

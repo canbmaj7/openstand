@@ -38,7 +38,7 @@ export const PRACTICE_SHORTCUTS: ShortcutInfo[] = [
   { keys: 'Space', label: 'shortcut.playStop' },
   { keys: 'E', label: 'shortcut.edit' },
   { keys: 'P', label: 'shortcut.pause' },
-  { keys: '/', label: 'shortcut.search' },
+  { keys: '/ or Ctrl/Cmd+K', label: 'shortcut.search' },
   { keys: 'M', label: 'shortcut.memorize' },
   { keys: '[ / ]', label: 'shortcut.choruses' },
   { keys: 'Up / Down', label: 'shortcut.tempoBpm' },
@@ -53,6 +53,7 @@ export const PRACTICE_SHORTCUTS: ShortcutInfo[] = [
 ]
 
 export const EDITOR_SHORTCUTS: ShortcutInfo[] = [
+  { keys: 'Ctrl/Cmd+S', label: 'shortcut.save' },
   { keys: 'Ctrl/Cmd+Z', label: 'shortcut.undo' },
   { keys: 'Ctrl/Cmd+Shift+Z / Ctrl+Y', label: 'shortcut.redo' },
   { keys: 'Ctrl/Cmd+C', label: 'shortcut.copySelectedBars' },
@@ -98,6 +99,14 @@ export function handlePracticeShortcut(
   actions: PracticeShortcuts,
   pointerFocusedButton: HTMLElement | null = null,
 ) {
+  // Ctrl+K searches from anywhere, a text field too
+  if ((event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey && event.key?.toLowerCase() === 'k') {
+    if (editing || event.defaultPrevented || event.isComposing) return
+    event.preventDefault()
+    actions.search()
+    return
+  }
+
   const target = event.target as HTMLElement | null
   const control = target?.closest?.('input, select, textarea, button, [role="button"], [contenteditable]:not([contenteditable="false"])')
   // A pointer-clicked button keeps browser focus, but Space, page-turner
