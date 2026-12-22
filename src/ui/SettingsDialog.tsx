@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ClickBeats } from '../engine/click'
+import { SettingsPedalSection } from './SettingsPedalSection'
+import type { MidiPedal } from './useMidiPedal'
 import type { CountInMode } from '../engine/timeline'
 import { LANGUAGES, useT, type Lang } from '../i18n'
 import { keyPrefersFlats, noteName } from '../music/chords'
@@ -39,6 +41,7 @@ export interface SettingsDialogProps {
   onSwing: (ratio: number | undefined) => void
   countIn: CountInMode
   onCountIn: (c: CountInMode) => void
+  pedal: MidiPedal
   clickBeats: ClickBeats
   onClickBeats: (beats: ClickBeats) => void
   clickMuted: boolean
@@ -203,6 +206,8 @@ export function SettingsDialog(props: SettingsDialogProps) {
         sync={props.sync}
         onSync={props.onSync}
       />
+
+      <SettingsPedalSection pedal={props.pedal} />
 
       <section className="settings-section">
         <h2 className="settings-group-title">{t('settings.group.library')}</h2>

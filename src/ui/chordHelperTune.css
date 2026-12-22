@@ -69,3 +69,57 @@
     max-height: min(72dvh, 520px);
   }
 }
+
+.chords-two-fives-title {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.chords-two-fives-title span {
+  margin-left: 4px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.chords-two-fives-list {
+  display: grid;
+  gap: 4px;
+}
+
+.chords-two-five {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 36px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--control);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.chords-two-five:hover {
+  border-color: var(--ink-2);
+}
+
+.chords-two-five[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.chords-two-five-chords {
+  font: 600 13px/1.3 var(--mono);
+  white-space: pre-wrap;
+}
+
+.chords-two-five-bars {
+  flex: none;
+  font-size: 12px;
+  opacity: 0.75;
+}

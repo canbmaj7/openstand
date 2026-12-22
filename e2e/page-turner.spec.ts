@@ -94,6 +94,7 @@ test('page-turner pedals scroll through a chart and step between setlist tunes',
     await page.getByRole('button', { name: 'Edit, share, view' }).click()
     await page.getByRole('button', { name: 'Full screen' }).click()
     await expect(page.locator('.app')).toHaveAttribute('data-fullscreen', 'true')
+    await waitForScrollSettle(page)
     await page.keyboard.press('PageDown')
     await expect.poll(async () => (await stageMetrics(page)).top).toBeGreaterThan(0)
     await page.getByRole('button', { name: 'Exit full screen' }).click()

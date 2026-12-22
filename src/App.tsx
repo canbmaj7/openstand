@@ -22,6 +22,7 @@ import { loadMyStyles, myStyleId, removeMyStyle, saveMyStyle } from './library/m
 import { BPM_RANGE, clampBpm, DEFAULT_CHORUSES, MAX_CHORUSES, type TuneSettings } from './library/tuneSettings'
 import { keyPrefersFlats, noteName, transposeChord, type Chord } from './music/chords'
 import { hiddenFraction, isBarHidden, loadHideChords, saveHideChords, type HideChords } from './music/hideChords'
+import { findTwoFives } from './music/findChords'
 import { distinctChords } from './music/tuneChords'
 import { withSwing } from './music/swingFeel'
 import { emptyChart } from './music/edit'
@@ -83,6 +84,7 @@ import { useTuneSettings } from './ui/useTuneSettings'
 import { DEFAULT_CHART_SCALE, loadChartScale, saveChartScale, stepScale, type ChartScale } from './ui/chartScale'
 import { applyTheme, DEFAULT_ACCENT, DEFAULT_THEME, loadAccent, loadTheme, saveAccent, saveTheme, type AccentColor, type ThemeMode } from './ui/themeSetting'
 import { handlePracticeShortcut, isChordInputElement, isTextInputElement, type PracticeShortcuts } from './ui/shortcuts'
+import { useMidiPedal } from './ui/useMidiPedal'
 import { useFitScale } from './ui/useFitScale'
 import { useFullscreen } from './ui/useFullscreen'
 import { useWideLayout } from './ui/useWideLayout'
@@ -325,6 +327,10 @@ export default function App() {
       (playing ? playingChord(chart, helperPosition, viewTranspose) : null) ??
       firstChord(chart, viewTranspose)
   const tuneChords = useMemo(() => distinctChords(chart, viewTranspose), [chart, viewTranspose])
+  const twoFives = useMemo(
+    () => findTwoFives(chart).map((p) => ({ ...p, chords: p.chords.map((c) => transposeChord(c, viewTranspose)) })),
+    [chart, viewTranspose],
+  )
 
   useEffect(() => {
     // The effect may run twice (StrictMode); a discarded player must not update the UI
@@ -666,6 +672,12 @@ export default function App() {
   // The registered listener uses the latest arrangement without accumulating handlers.
   const editing = draft !== null
   const modalOpen = settingsOpen || importOpen
+  const pedal = useMidiPedal((action) => {
+    if (editing || modalOpen) return
+    if (action === 'toggle') shortcuts.toggle()
+    else if (action === 'tap') shortcuts.tapTempo()
+    else shortcuts.pageTurn(action === 'next' ? 1 : -1)
+  })
   // A new version never reloads the page in the middle of playing, an edit or the style lab
   useEffect(() => setUpdateBusyCheck(() => playing || editing || lab !== null), [playing, editing, lab])
   useEffect(() => {
@@ -1199,6 +1211,9 @@ export default function App() {
   const chordPanelProps = {
     chord: shownChord,
     tuneChords,
+    twoFives,
+    loop: practice.loop,
+    onLoop: (loop: [number, number] | null) => changePractice({ ...practice, loop }),
     keyPc: shownKeyPc,
     following: selectedChord === null,
     onFollowChange: (follow: boolean) => {
@@ -1629,6 +1644,7 @@ export default function App() {
           onSwing={(nextSwing) => changeArrangement({ swing: nextSwing })}
           countIn={practice.countIn}
           onCountIn={(countIn) => changePractice({ ...practice, countIn })}
+          pedal={pedal}
           clickBeats={clickBeats}
           onClickBeats={(beats) => {
             clickBeatsRef.current = beats

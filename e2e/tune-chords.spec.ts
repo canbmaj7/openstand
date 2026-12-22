@@ -70,3 +70,14 @@ test('This tune view fits within 390px phone viewport without horizontal overflo
   expect(keyboardOverflow.containerOverflow).toBeLessThanOrEqual(0)
   expect(keyboardOverflow.panelOverflow).toBeLessThanOrEqual(0)
 })
+
+test('This tune lists the ii-V-Is, and a tap loops one', async ({ page }) => {
+  await page.getByRole('button', { name: /Chords/ }).click()
+  const helper = page.getByLabel('Chord helper')
+  await helper.getByRole('button', { name: 'This tune' }).click()
+  const first = helper.locator('.chords-two-five').first()
+  await first.click()
+  await expect(first).toHaveAttribute('aria-pressed', 'true')
+  await first.click()
+  await expect(first).toHaveAttribute('aria-pressed', 'false')
+})
