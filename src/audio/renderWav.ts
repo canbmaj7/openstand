@@ -14,7 +14,7 @@ function isAbortError(err: unknown): boolean {
 
 function renderInWorker(
   midi: Uint8Array,
-  soundBank: ArrayBuffer,
+  soundBank: ArrayBuffer | ArrayBuffer[],
   options: RenderAudioOptions,
 ): Promise<Uint8Array> {
   const { format = 'wav', volumes, masterGain, reverb, tuningCents, onProgress, signal } = options
@@ -87,7 +87,7 @@ function renderInWorker(
  */
 export async function renderAudio(
   midi: Uint8Array,
-  soundBank: ArrayBuffer,
+  soundBank: ArrayBuffer | ArrayBuffer[],
   options: RenderAudioOptions,
 ): Promise<Uint8Array> {
   if (typeof Worker !== 'undefined') {
@@ -107,7 +107,7 @@ export async function renderAudio(
  */
 export async function renderWav(
   midi: Uint8Array,
-  soundBank: ArrayBuffer,
+  soundBank: ArrayBuffer | ArrayBuffer[],
   options: RenderWavOptions,
 ): Promise<Uint8Array> {
   return renderAudio(midi, soundBank, { ...options, format: 'wav' })
@@ -118,7 +118,7 @@ export async function renderWav(
  */
 export async function renderMp3(
   midi: Uint8Array,
-  soundBank: ArrayBuffer,
+  soundBank: ArrayBuffer | ArrayBuffer[],
   options: RenderWavOptions,
 ): Promise<Uint8Array> {
   return renderAudio(midi, soundBank, { ...options, format: 'mp3' })

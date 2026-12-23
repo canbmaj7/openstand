@@ -1,0 +1,19 @@
+// The sound bank comes in a few files, so a tune waits only for the instruments it plays.
+// scripts/split-soundbank.mjs cuts the bank along these lines; every preset is in exactly one file.
+
+export interface SoundFile {
+  name: string
+  programs: number[] // General MIDI programs
+  kits: number[] // GS drum kits
+}
+
+export const SOUND_FILES: SoundFile[] = [
+  { name: 'piano', programs: [0, 1], kits: [] },
+  { name: 'double-bass', programs: [32], kits: [] },
+  { name: 'drums', programs: [], kits: [0, 32] },
+  { name: 'keys', programs: [2, 3, 4, 5, 6, 7, 11, 16, 17, 18, 19, 21], kits: [] },
+  { name: 'guitars', programs: [24, 25, 26, 27, 28, 29, 30, 31], kits: [] },
+  { name: 'basses', programs: [33, 34, 35, 36, 37, 38, 39], kits: [] },
+  { name: 'ensemble', programs: [48, 49, 52, 56, 61, 65, 66, 89], kits: [] },
+  { name: 'more-drums', programs: [], kits: [8, 16, 24, 25, 40, 48] },
+]

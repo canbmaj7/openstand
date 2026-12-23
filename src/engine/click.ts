@@ -5,7 +5,7 @@ import { barBeatOffsets, type Timeline } from './timeline'
 // Separate channel from DRUM_CHANNEL (9) so the mixer can mute/level the metronome independently
 export const CLICK_CHANNEL = 3
 
-// GM percussion notes present in openstand.sf3: 34 Metronome Bell (accented downbeat), 33 Metronome Click (beat)
+// GM percussion notes present in the sound bank: 34 Metronome Bell (accented downbeat), 33 Metronome Click (beat)
 export const CLICK_NOTES = {
   accent: 34,
   beat: 33,

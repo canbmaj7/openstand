@@ -2,36 +2,15 @@ import { applyOutput, loadOutput } from './audioOutput'
 import { MIDIControllers } from 'spessasynth_core'
 import { Sequencer, WorkletSynthesizer } from 'spessasynth_lib'
 import processorUrl from 'spessasynth_lib/dist/spessasynth_processor.min.js?url'
-import { masterGainFor, SOUNDFONT_URL } from './constants'
+import { masterGainFor } from './constants'
 import { applyReverb, DEFAULT_REVERB } from './reverb'
+import { fetchSounds, soundFilesFor, type LoadedSounds } from './soundBank'
+import { SOUND_FILES } from './soundFiles'
 import { startTake, type RunningTake } from './takeRecorder'
 import { applyTuning, centsForA4, clampA4, DEFAULT_A4 } from './tuning'
 
-export { masterGainFor, SOUNDFONT_URL }
+export { masterGainFor }
 const UNLOCK_EVENTS = ['pointerdown', 'touchend', 'keydown'] as const
-
-async function fetchWithProgress(url: string, onProgress: (ratio: number) => void): Promise<ArrayBuffer> {
-  const res = await fetch(url)
-  if (!res.ok || !res.body) throw new Error(`Could not download the sound bank (${res.status})`)
-  const total = Number(res.headers.get('content-length')) || 0
-  const reader = res.body.getReader()
-  const chunks: Uint8Array[] = []
-  let loaded = 0
-  for (;;) {
-    const { done, value } = await reader.read()
-    if (done) break
-    chunks.push(value)
-    loaded += value.length
-    if (total) onProgress(loaded / total)
-  }
-  const out = new Uint8Array(loaded)
-  let offset = 0
-  for (const c of chunks) {
-    out.set(c, offset)
-    offset += c.length
-  }
-  return out.buffer
-}
 
 // Thin layer over SpessaSynth: sound bank loading, MIDI playback, mixer
 export class Player {
@@ -46,7 +25,8 @@ export class Player {
   private playRequested = false
   private latencyOffset = 0
   private removeUnlock: () => void = () => {}
-  private soundBankBuffer: ArrayBuffer | null = null
+  private added = new Set<string>() // sound files the synthesizer has
+  private coming = new Map<string, Promise<LoadedSounds[]>>() // on their way, or waiting for the band to stop
   onEnded: () => void = () => {}
 
   constructor() {
@@ -83,10 +63,6 @@ export class Player {
 
   get supported(): boolean {
     return this.ctx !== null
-  }
-
-  get soundBank(): ArrayBuffer | null {
-    return this.soundBankBuffer ? this.soundBankBuffer.slice(0) : null
   }
 
   // The output stage: the General MIDI sound bank plays well below full scale, so the band is
@@ -140,26 +116,53 @@ export class Player {
     return { peak: db(peak), rms: db(Math.sqrt(sum / buffer.length)) }
   }
 
-  async init(onProgress: (ratio: number) => void): Promise<void> {
+  /** Ready to play once the first tune's sounds are in; loadRest brings the others. */
+  async init(sounds: Promise<LoadedSounds[]>): Promise<void> {
     const ctx = this.ctx
     if (!ctx || !ctx.audioWorklet) throw new Error("This browser can't play audio.")
-    const [soundfont] = await Promise.all([
-      fetchWithProgress(SOUNDFONT_URL, onProgress),
-      ctx.audioWorklet.addModule(processorUrl),
-    ])
-    this.soundBankBuffer = soundfont.slice(0)
+    const [first] = await Promise.all([sounds, ctx.audioWorklet.addModule(processorUrl)])
     const synth = new WorkletSynthesizer(ctx)
     synth.connect(this.master(ctx))
-    await synth.soundBankManager.addSoundBank(soundfont, 'main')
+    this.synth = synth
+    for (const file of first) await this.add(file)
     await synth.isReady
 
     const seq = new Sequencer(synth, { skipToFirstNoteOn: false })
     seq.loopCount = 0
     seq.eventHandler.addEvent('songEnded', 'player', () => this.onEnded())
 
-    this.synth = synth
     this.seq = seq
     this.applyTuning()
+  }
+
+  // Adding a file resets the synthesizer, so it happens between songs
+  private async add({ name, data }: LoadedSounds): Promise<void> {
+    if (!this.synth || this.added.has(name)) return
+    this.added.add(name)
+    this.coming.delete(name)
+    await this.synth.soundBankManager.addSoundBank(data, name)
+  }
+
+  private fetch(name: string): Promise<LoadedSounds[]> {
+    let job = this.coming.get(name)
+    if (!job) {
+      job = fetchSounds([name])
+      this.coming.set(name, job)
+      job.catch(() => this.coming.delete(name)) // asked for again when a tune needs it
+    }
+    return job
+  }
+
+  /** Brings the instruments the first tune didn't need, one file at a time, for the next styles and for playing offline. */
+  async loadRest(): Promise<void> {
+    for (const { name } of SOUND_FILES) {
+      if (this.added.has(name)) continue
+      const files = await this.fetch(name)
+      this.loading = this.loading.then(async () => {
+        if (!this.isPlaying) for (const file of files) await this.add(file)
+      })
+      await this.loading
+    }
   }
 
   // Loads the MIDI and starts playing from the given time (seconds of MIDI time)
@@ -200,17 +203,20 @@ export class Player {
 
   private load(midi: Uint8Array, fileName: string): Promise<void> {
     const seq = this.requireSeq()
-    const next = this.loading.then(
-      () =>
-        new Promise<void>((resolve) => {
-          seq.eventHandler.addEvent('songChange', 'player-load', () => {
-            seq.eventHandler.removeEvent('songChange', 'player-load')
-            resolve()
-          })
-          seq.loadNewSongList([{ binary: midi.slice().buffer, fileName }])
-        }),
-    )
-    this.loading = next
+    const missing = soundFilesFor(midi).filter((name) => !this.added.has(name))
+    const files = Promise.all(missing.map((name) => this.fetch(name)))
+    files.catch(() => {})
+    const next = this.loading.then(async () => {
+      for (const file of (await files).flat()) await this.add(file)
+      await new Promise<void>((resolve) => {
+        seq.eventHandler.addEvent('songChange', 'player-load', () => {
+          seq.eventHandler.removeEvent('songChange', 'player-load')
+          resolve()
+        })
+        seq.loadNewSongList([{ binary: midi.slice().buffer, fileName }])
+      })
+    })
+    this.loading = next.catch(() => {}) // a failed download must not block the next song
     return next
   }
 
@@ -224,7 +230,6 @@ export class Player {
   async dispose(): Promise<void> {
     this.removeUnlock()
     this.stop()
-    this.soundBankBuffer = null
     if (this.ctx && this.ctx.state !== 'closed') {
       await this.ctx.close().catch(() => {})
     }

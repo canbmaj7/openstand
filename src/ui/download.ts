@@ -3,7 +3,8 @@
 import { loadFavorites } from '../library/favorites'
 import { loadPracticeLog } from '../library/practiceLog'
 import { loadTuneNotes } from '../library/tuneNotes'
-import { masterGainFor, SOUNDFONT_URL } from '../audio/constants'
+import { masterGainFor } from '../audio/constants'
+import { fetchSounds, soundFilesFor } from '../audio/soundBank'
 import { renderAudio, type AudioFormat } from '../audio/renderWav'
 import { centsForA4, DEFAULT_A4 } from '../audio/tuning'
 import { arrange, CHANNELS, type Part, type RampOptions } from '../engine/arrange'
@@ -12,7 +13,6 @@ import { makeBackup } from '../formats/backup'
 import { chartToFile } from '../formats/chartFile'
 import { chartToChordPro } from '../formats/chordpro'
 import { chartToMusicXml } from '../formats/musicxml'
-import { t } from '../i18n'
 import type { Chart } from '../music/chart'
 import { keyPrefersFlats, noteName } from '../music/chords'
 import type { Setlist } from '../music/setlist'
@@ -31,7 +31,6 @@ export interface WavMixerState {
 
 export interface DownloadWavOptions {
   mixer: WavMixerState
-  soundBank?: ArrayBuffer | null
   ramp?: RampOptions
   onProgress?: (ratio: number) => void
   signal?: AbortSignal
@@ -62,12 +61,6 @@ function backingTrackFilename(chart: Chart, transpose: number, bpm: number, ext:
   const keyPc = (((chart.key + transpose) % 12) + 12) % 12
   const key = noteName(keyPc, keyPrefersFlats(keyPc)) + (chart.minor ? 'm' : '')
   return `${sanitizeFilename(chart.title)} - ${key} - ${bpm}.${ext}`
-}
-
-async function fetchSoundBank(signal?: AbortSignal): Promise<ArrayBuffer> {
-  const res = await fetch(SOUNDFONT_URL, { signal })
-  if (!res.ok) throw new Error(t('audio.soundBankDownloadError', { status: res.status }))
-  return res.arrayBuffer()
 }
 
 export interface DownloadMidiOptions {
@@ -107,13 +100,13 @@ export async function downloadAudio(
     channelVolumes[CHANNELS[part]] = mixer.muted[part] ? 0 : mixer.volumes[part]
   }
   const masterGain = masterGainFor(mixer.masterMuted ? 0 : mixer.master)
-  const soundBank = options.soundBank ?? (await fetchSoundBank(signal))
   const { midi } = arrange(chart, style, transpose, choruses, practice, bpm, {
     click: !mixer.muted.click,
     countInApart: true,
     ramp: options.ramp,
   })
-  const audio = await renderAudio(midi, soundBank, {
+  const sounds = await fetchSounds(soundFilesFor(midi), { signal })
+  const audio = await renderAudio(midi, sounds.map((s) => s.data), {
     format,
     volumes: channelVolumes,
     masterGain,

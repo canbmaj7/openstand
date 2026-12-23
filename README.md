@@ -84,7 +84,7 @@ Open <http://localhost:5173> and press play. The first load downloads a 6.5 MB s
 | `npm run preview` | Serve the production build locally |
 | `npm run lint` | Lint with oxlint |
 | `npm test` | Run the unit tests (Vitest) |
-| `npm run soundbank` | Rebuild `public/soundfonts/openstand.sf3` from the source bank (needs ffmpeg) |
+| `npm run soundbank` | Rebuild the sound files in `public/soundfonts` from the source bank (needs ffmpeg) |
 
 ## How it works
 

@@ -9,7 +9,7 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run tests",
-    "soundbank": "node scripts/build-soundbank.mjs",
+    "soundbank": "node scripts/build-soundbank.mjs && node scripts/split-soundbank.mjs",
     "test:e2e": "playwright test",
     "test:e2e:firefox": "PW_FIREFOX=1 playwright test --project=firefox",
     "build:engine": "vite build --config packages/engine/vite.config.ts && tsc -p packages/engine/tsconfig.json && node packages/engine/scripts/finish-types.mjs",

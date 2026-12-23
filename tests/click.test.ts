@@ -164,7 +164,7 @@ describe('arrange click channel', () => {
   test('renders audible metronome audio in renderWav even when drums and band are muted', { timeout: 60_000 }, async () => {
     const chart = twoBarChart([4, 4])
     const { midi } = arrange(chart, getStyle('medium-swing'), 0, 1, { countIn: 'off' }, 120, { click: true })
-    const bytes = readFileSync(resolve(process.cwd(), 'public/soundfonts/openstand.sf3'))
+    const bytes = readFileSync(resolve(process.cwd(), 'soundbank-src/openstand.sf3'))
     const soundBank = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)
 
     const wav = await renderWav(midi, soundBank, {
