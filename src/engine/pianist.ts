@@ -62,7 +62,12 @@ export function handPositions(chord: Chord): number[][] {
 function motion(from: number[], to: number[], change: boolean, soon: boolean): number {
   const step = Math.abs(top(to) - top(from))
   let cost = 0.25 * step + 0.12 * Math.abs(to[0] - from[0]) + Math.max(0, step - 5) ** 2
-  for (const note of to) cost += 0.22 * Math.min(...from.map((n) => Math.abs(n - note)))
+  // Plain loops: this runs for every pair of positions at every stroke of the tune
+  for (const note of to) {
+    let nearest = 99
+    for (const n of from) nearest = Math.min(nearest, Math.abs(n - note))
+    cost += 0.22 * nearest
+  }
   // A quick answer on the same chord may stay where it is; otherwise the melody wants to move
   if (soon && !change) return cost - (step === 0 ? 0.6 : 0)
   return cost + (step === 0 ? 2 : 0)
@@ -98,14 +103,17 @@ export function voiceLine(strokes: Stroke[], from: number[] = []): number[][] {
       options.push({ notes: plain[0] < LOWEST ? plain.map((n) => n + 12) : plain, cost: 0 })
     }
     paths = options.map(({ notes, cost }) => {
-      let best: Path = { notes, cost, still: 0 }
+      const best: Path = { notes, cost, still: 0 }
       let bestCost = Infinity
       for (const p of paths) {
+        if (p.cost - 0.6 >= bestCost) continue // the move itself can save no more than that
         const still = top(p.notes) === top(notes) ? p.still + 1 : 0
         const c = p.cost + motion(p.notes, notes, change, soon) + (still > 1 ? 3 * (still - 1) : 0)
         if (c < bestCost) {
           bestCost = c
-          best = { notes, cost: cost + c, still, prev: p }
+          best.cost = cost + c
+          best.still = still
+          best.prev = p
         }
       }
       return best

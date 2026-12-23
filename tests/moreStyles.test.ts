@@ -61,7 +61,7 @@ describe('the newer styles', () => {
       const bell = inBar(9).filter((n) => n.note === DRUM_NOTES.rideBell).length
       expect(bell > 0, `bar ${bar.measure}`).toBe(!swings)
       // Four to the bar, and now and then a quiet kick into the next one
-      if (swings) expect([4, 5], `bar ${bar.measure}`).toContain(inBar(0).length)
+      if (swings) expect(inBar(0).filter((n) => Math.abs(n.beat - Math.round(n.beat)) < 0.06), `bar ${bar.measure}`).toHaveLength(4)
       expect(inBar(0).length).toBeGreaterThan(0)
     }
   })
