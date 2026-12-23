@@ -1,7 +1,6 @@
 import type { TranslateFn, TranslationKey } from '../i18n'
 
 const PLAYLIST_KEYS: Record<string, TranslationKey> = {
-  Examples: 'playlist.examples',
   Exercises: 'playlist.exercises',
   'My tunes': 'playlist.myTunes',
   'Imported tunes': 'playlist.importedTunes',

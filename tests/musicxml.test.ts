@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest'
 import { chartToMusicXml } from '../src/formats/musicxml'
 import { beatsPerBar, chartFromMeasures, type Chart } from '../src/music/chart'
 import { setBarTime, updateBar } from '../src/music/edit'
-import { EXAMPLES } from '../src/music/songs'
+import { EXAMPLES } from './examples'
 
 // Simple strict XML well-formedness validator (tag stack, self-closing tags, attribute quoting, raw '&' check).
 function assertWellFormedXml(xml: string): void {

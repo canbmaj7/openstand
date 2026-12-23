@@ -609,7 +609,6 @@ export const tr: Record<keyof typeof en, string> = {
   'chords.twoFivesHint': 'Döngüye almak için dokun',
   'chords.leftHanded': 'Solak',
 
-  'playlist.examples': 'Örnekler',
   'playlist.exercises': 'Alıştırmalar',
   'playlist.jazzStandards': 'Caz standartları',
   'playlist.brazilian': 'Brezilya',

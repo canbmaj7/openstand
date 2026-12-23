@@ -23,6 +23,12 @@ function tuneKey(title: string, composer: string | undefined): string {
   return ((a >>> 0).toString(36) + (b >>> 0).toString(36)).padStart(12, '0')
 }
 
+/** One tune of the library file; null when it can't be read. */
+export function readSong(song: string, playlist: string): Tune | null {
+  const chart = parseSong(song)
+  return chart && { id: `lib-${tuneKey(chart.title, chart.composer)}`, chart, source: 'example', playlist, addedAt: 0 }
+}
+
 /** Reads the library file: one playlist per line, tunes separated by "===", the playlist's name last. */
 export async function readLibrary(
   text: string,
@@ -37,12 +43,11 @@ export async function readLibrary(
     const songs = line.split('===')
     const playlist = songs.pop()!
     for (const song of songs) {
-      const chart = parseSong(song)
-      if (!chart) continue
-      const key = tuneKey(chart.title, chart.composer)
-      const n = (seen.get(key) ?? 0) + 1
-      seen.set(key, n)
-      tunes.push({ id: `lib-${key}${n > 1 ? `-${n}` : ''}`, chart, source: 'example', playlist, addedAt: 0 })
+      const tune = readSong(song, playlist)
+      if (!tune) continue
+      const n = (seen.get(tune.id) ?? 0) + 1
+      seen.set(tune.id, n)
+      tunes.push(n > 1 ? { ...tune, id: `${tune.id}-${n}` } : tune)
       if (performance.now() - since > SLICE_MS) {
         await pause()
         since = performance.now()

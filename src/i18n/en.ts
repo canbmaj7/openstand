@@ -607,7 +607,6 @@ export const en = {
   'chords.twoFivesHint': 'Tap one to loop it',
   'chords.leftHanded': 'Left-handed',
 
-  'playlist.examples': 'Examples',
   'playlist.exercises': 'Exercises',
   'playlist.jazzStandards': 'Jazz standards',
   'playlist.brazilian': 'Brazilian',

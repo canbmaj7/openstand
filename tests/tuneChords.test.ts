@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { chartFromMeasures, type Chart } from '../src/music/chart'
 import { chordSpellLabel } from '../src/music/chords'
-import { EXAMPLES } from '../src/music/songs'
+import { EXAMPLES } from './examples'
 import { distinctChords } from '../src/music/tuneChords'
 
 describe('distinctChords', () => {

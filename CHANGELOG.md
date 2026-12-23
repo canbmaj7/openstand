@@ -5,6 +5,9 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 
 ## Unreleased
 
+#### Changed
+- The example tunes are gone, and the Turkish playlist is switched off for now. A first visit opens on Autumn Leaves.
+
 #### Added
 - Silent bars: the whole band stops for some bars, so you can test your time.
 - Trade twos or whole choruses with the band, not only fours and eights.
@@ -85,7 +88,7 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 - Practice > **Record yourself**: your microphone is recorded while the band plays, and each take stays with its tune to listen to, save as a file or delete. On headphones the band is mixed in, in time with you. Recordings never leave your device.
 - Library backups include favorites and the practice log.
 - Library > **Practice**: what you played with the band, kept in your browser. The last seven days in time, choruses and tunes, a **Continue** button for the last tune, and for each tune when you played it, for how long, at what tempo and in which keys.
-- **5,800+ tunes ready to play**: jazz standards, modern, gypsy and trad jazz, Brazilian, choro, tango, Latin, blues, bluegrass, fiddle tunes, country, pop, The Beatles, Stevie Wonder, Steely Dan, Turkish songs, French chansons, film music and Christmas chord charts come with the app, with no import needed. They load after the app opens and work offline. Tunes you imported yourself are not listed twice.
+- **5,100+ tunes ready to play**: jazz standards, modern, gypsy and trad jazz, Brazilian, choro, tango, Latin, blues, bluegrass, fiddle tunes, country, pop, The Beatles, Stevie Wonder, Steely Dan, French chansons, film music and Christmas chord charts come with the app, with no import needed. They load after the app opens and work offline. Tunes you imported yourself are not listed twice.
 - Practice > **Trade with the band**: trade fours or eights. The band plays, then bass and chords drop out for your turn while the drums keep time, and the stand says "Your turn".
 - Practice > **Comping > Long chords**: each chord once, held until the next one, with no rhythm to follow.
 - Practice > Speed up > **Then back down**: the tempo climbs to the middle chorus and returns to where it started.
