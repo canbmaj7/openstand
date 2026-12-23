@@ -57,8 +57,8 @@ export const mediumSwing: StyleDefinition = {
     ],
     grooves: {
       middle: [
-        { bars: 1, hits: [...time, [1.5, 'snare', 45, 0.15], [3.5, 'snare', 40, 0.15]] },
-        { bars: 1, hits: [...time, [2.5, 'snare', 50, 0.3]] },
+        { bars: 1, hits: [...time, [1.5, 'snare', 38, 0.25], [3.5, 'snare', 36, 0.25]] },
+        { bars: 1, hits: [...time, [2.5, 'snare', 42, 0.35], [0.5, 'snare', 34, 0.15]] },
       ],
       first: [{ bars: 1, hits: [...time, [0, 'crash', 90, 0.6, 2], [0, 'kick', 80, 0.6]] }],
       last: [

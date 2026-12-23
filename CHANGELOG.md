@@ -7,6 +7,12 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 
 #### Changed
 - The example tunes are gone, and the Turkish playlist and the Aksak style are switched off for now. A first visit opens on Autumn Leaves.
+- A recorded concert grand and a recorded nylon-string guitar take the place of the old ones.
+- The jazz pianist plans a phrase ahead: the top notes make a line, chords ring where there is room, stay clear of the bass and sit a little behind the beat.
+- The walking bass breathes: its touch varies, it repeats a note now and then and kicks quietly into a chord. Up-tempo swing walks too, and the waltz and ballad bass play lower.
+- Swing drummers play the first chorus on the hi-hat and move to the ride for the solos.
+- The band is ready sooner: a tune waits only for its own instruments, and the rest arrive while you play.
+- Playing takes about half the processor time it did.
 
 #### Added
 - Silent bars: the whole band stops for some bars, so you can test your time.

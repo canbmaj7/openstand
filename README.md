@@ -191,6 +191,8 @@ Copies of OpenStand that others run from this code send us nothing; on your own 
 - [IBM Plex Sans and Plex Mono](https://github.com/IBM/plex) — interface typefaces (SIL Open Font License 1.1)
 - [GeneralUser GS](https://www.schristiancollins.com/generaluser.php) by S. Christian Collins — sound bank, trimmed and compressed for OpenStand (see `public/soundfonts/GeneralUser-GS-LICENSE.txt`)
 - [Meatbass](https://github.com/sfzinstruments/karoryfer.meatbass) by Karoryfer Samples and [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums) by Versilian Studios and Karoryfer Samples — the recorded double bass and drum kit (CC0)
+- [Salamander Grand Piano](https://github.com/sfzinstruments/SalamanderGrandPiano) by Alexander Holm — the recorded piano, shortened and compressed for OpenStand ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/))
+- [Meta Nylon Guitar](https://github.com/facebookincubator/Meta-open-sound) — the recorded nylon-string guitar (CC0)
 - The iReal Pro format notes in [ireal-musicxml](https://github.com/infojunkie/ireal-musicxml) and [ireal-reader](https://github.com/pianosnake/ireal-reader) helped with the link reader, which is written from scratch
 
 iReal Pro is a trademark of its owner. OpenStand is not affiliated with it; it reads the share links users already have so they can practice with their own charts.

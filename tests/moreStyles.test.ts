@@ -60,7 +60,8 @@ describe('the newer styles', () => {
       const swings = bar.measure >= 4 && bar.measure < 8
       const bell = inBar(9).filter((n) => n.note === DRUM_NOTES.rideBell).length
       expect(bell > 0, `bar ${bar.measure}`).toBe(!swings)
-      if (swings) expect(inBar(0), `bar ${bar.measure}`).toHaveLength(4)
+      // Four to the bar, and now and then a quiet kick into the next one
+      if (swings) expect([4, 5], `bar ${bar.measure}`).toContain(inBar(0).length)
       expect(inBar(0).length).toBeGreaterThan(0)
     }
   })

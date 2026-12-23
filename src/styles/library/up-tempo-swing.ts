@@ -7,10 +7,14 @@ const time: DrumHit[] = [
   [1, 'ride', 82],
   [2, 'ride', 80],
   [3, 'ride', 82],
+  [1.5, 'ride', 62, 0.8],
+  [3.5, 'ride', 62, 0.8],
   [1, 'hhPedal', 75],
   [3, 'hhPedal', 75],
   [0, 'kick', 30],
+  [1, 'kick', 26],
   [2, 'kick', 28],
+  [3, 'kick', 26],
 ]
 
 export const upTempoSwing: StyleDefinition = {
@@ -20,52 +24,7 @@ export const upTempoSwing: StyleDefinition = {
   swing: 0.58,
   tempo: { default: 260, min: 200, max: 340 },
 
-  // Quarter-note lines, simpler than medium swing: roots and fifths on the beat, one approach at most
-  bass: {
-    mode: 'pattern',
-    program: 32,
-    range: [28, 55],
-    patterns: {
-      '4': [
-        [
-          { at: 0, dur: 1, tone: 'R' },
-          { at: 1, dur: 1, tone: '5' },
-          { at: 2, dur: 1, tone: '3' },
-          { at: 3, dur: 1, tone: 'app' },
-        ],
-        [
-          { at: 0, dur: 1, tone: 'R' },
-          { at: 1, dur: 1, tone: '3' },
-          { at: 2, dur: 1, tone: '5' },
-          { at: 3, dur: 1, tone: '3' },
-        ],
-        [
-          { at: 0, dur: 1, tone: 'R' },
-          { at: 1, dur: 1, tone: '5' },
-          { at: 2, dur: 1, tone: 'R' },
-          { at: 3, dur: 1, tone: '5' },
-        ],
-      ],
-      '2': [
-        [
-          { at: 0, dur: 1, tone: 'R' },
-          { at: 1, dur: 1, tone: '5' },
-        ],
-        [
-          { at: 0, dur: 1, tone: 'R' },
-          { at: 1, dur: 1, tone: 'app' },
-        ],
-      ],
-      '3': [
-        [
-          { at: 0, dur: 1, tone: 'R' },
-          { at: 1, dur: 1, tone: '5' },
-          { at: 2, dur: 1, tone: '3' },
-        ],
-      ],
-      '1': [[{ at: 0, dur: 1, tone: 'R' }]],
-    },
-  },
+  bass: { mode: 'walking', program: 32, range: [28, 52] },
 
   // Short stabs that anticipate beat one or hit the "and" of two and four
   comp: {
