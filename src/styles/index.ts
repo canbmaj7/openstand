@@ -1,5 +1,4 @@
 import { afroCuban } from './library/afro-cuban'
-import { aksak } from './library/aksak'
 import { bachata } from './library/bachata'
 import { baiao } from './library/baiao'
 import { ballad } from './library/ballad'
@@ -93,7 +92,6 @@ const LIBRARY: StyleDefinition[] = [
   ska,
   country,
   bluegrass,
-  aksak,
 ]
 
 export const STYLES: StyleDefinition[] = LIBRARY.map((style) => (SECOND[style.id] ? { ...style, second: SECOND[style.id] } : style))

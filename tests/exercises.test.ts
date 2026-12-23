@@ -5,7 +5,7 @@ import { irealLink } from '../src/formats/irealWrite'
 import { parseChord } from '../src/music/chords'
 import { cycleOfFourths, EXERCISES, halfStepsDown } from '../src/music/exercises'
 import { NO_PRACTICE } from '../src/music/practice'
-import { EXAMPLES } from '../src/music/songs'
+import { EXAMPLES } from './examples'
 import { getStyle } from '../src/styles'
 
 const byId = (id: string) => {

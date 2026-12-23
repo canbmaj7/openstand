@@ -9,7 +9,7 @@ import { buildTimeline, type Timeline } from '../src/engine/timeline'
 import { chartFromMeasures, evenSplit, isCompound, type TimeSignature } from '../src/music/chart'
 import { getStyle, STYLES } from '../src/styles'
 import { compoundStyle } from '../src/styles/compound'
-import { EXAMPLES } from '../src/music/songs'
+import { EXAMPLES } from './examples'
 import { DRUM_NOTES } from '../src/styles/drums'
 import { strokeStarts } from './strokes'
 

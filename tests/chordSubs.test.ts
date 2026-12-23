@@ -6,7 +6,7 @@ import { MUSIC_PREFIX, parseIrealLinks, parseMusic, swapBlocks } from '../src/fo
 import { irealLink } from '../src/formats/irealWrite'
 import { chartFromMeasures, type Chart } from '../src/music/chart'
 import { barToInput, parseBarInput } from '../src/music/notation'
-import { EXAMPLES } from '../src/music/songs'
+import { EXAMPLES } from './examples'
 
 function makeChart(bars: Chart['bars']): Chart {
   return {

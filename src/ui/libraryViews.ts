@@ -17,7 +17,7 @@ export const JAM = '\0jam'
 export const FIRST = '\0first'
 
 export const SMART_VIEWS = [FAVORITES, VIEWED, IMPORTED, EDITED, OWN] as const
-const BUILT_IN_LISTS = ['Exercises', 'Examples']
+const BUILT_IN_LISTS = ['Exercises']
 
 const LABELS: Record<string, TranslationKey> = {
   [ALL]: 'library.allPlaylists',

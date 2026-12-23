@@ -1,5 +1,15 @@
 import { expect, test } from '@playwright/test'
 
+// As on a first visit, without the tests' own tunes
+test.use({ storageState: { cookies: [], origins: [] } })
+
+test('a first visit opens on Autumn Leaves, with no example tunes and no Turkish playlist', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('.sheet-title')).toHaveText('Autumn Leaves')
+  await expect(page.locator('.menu-item', { hasText: 'Modern jazz' })).toBeVisible()
+  await expect(page.locator('.menu-item', { hasText: /Examples|Türkçe/ })).toHaveCount(0)
+})
+
 test('the library comes with the app: find a standard, play it, and it is still open after a reload', async ({ page }) => {
   await page.goto('/')
   const search = page.getByRole('searchbox', { name: 'Search tunes' })

@@ -5,7 +5,7 @@ import { parseXml, childText } from '../src/formats/xml'
 import { chartFromMeasures, type Chart } from '../src/music/chart'
 import { parseChord } from '../src/music/chords'
 import { setBarTime, updateBar } from '../src/music/edit'
-import { EXAMPLES } from '../src/music/songs'
+import { EXAMPLES } from './examples'
 
 const sound = (symbol: string | null) => {
   const c = symbol ? parseChord(symbol) : null

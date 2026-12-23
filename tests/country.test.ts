@@ -6,7 +6,7 @@ import { PPQ } from '../src/engine/events'
 import { buildTimeline } from '../src/engine/timeline'
 import { mapStyle } from '../src/formats/ireal'
 import { chartFromMeasures } from '../src/music/chart'
-import { EXAMPLES } from '../src/music/songs'
+import { EXAMPLES } from './examples'
 import { getStyle } from '../src/styles'
 import { DRUM_NOTES } from '../src/styles/drums'
 

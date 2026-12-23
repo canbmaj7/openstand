@@ -168,7 +168,7 @@ describe('timeline barLength', () => {
       ['G7'],
       ['C^7'],
     ])
-    const sevenEight = chartFromMeasures({ title: 'Seven Eight', style: 'aksak', key: 2, bpm: 180, time: [7, 8] }, [
+    const sevenEight = chartFromMeasures({ title: 'Seven Eight', style: 'reggae', key: 2, bpm: 180, time: [7, 8] }, [
       ['D-'],
       ['A7'],
       ['D-'],
@@ -177,7 +177,7 @@ describe('timeline barLength', () => {
     for (const [chart, styleId] of [
       [threeFour, 'jazz-waltz'],
       [sixEight, 'pop-rock'],
-      [sevenEight, 'aksak'],
+      [sevenEight, 'reggae'],
     ] as const) {
       const style = getStyle(styleId)
       const normalBeats = playedBeats(buildTimeline(chart, 0, 1))

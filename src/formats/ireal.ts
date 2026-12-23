@@ -36,8 +36,6 @@ export function mapStyle(name: string, time: TimeSignature = [4, 4]): string {
   // Bolero and tango keep their straight-eighth Latin/chamber styles even in 3/4 (like bossa and country) rather than switching to swung jazz-waltz.
   if (/bolero/.test(s)) return 'bolero'
   if (/tango|milonga/.test(s)) return 'tango'
-  // Turkish charts name the makam instead of a groove
-  if (/kürdi|nihaven|hicaz|uşşak|\brast\b|suzidil|hüzzam|segah|mahur|\bsaba\b|hüseyni|\bacem|buselik|arabesk/.test(s)) return 'aksak'
   if (/bossa.*swing|swing.*bossa/.test(s)) return 'bossa-swing'
   if (/electric.*bossa|bossa.*electric/.test(s)) return 'electric-bossa'
   if (/latin.*swing|swing.*latin/.test(s)) return 'latin-swing'

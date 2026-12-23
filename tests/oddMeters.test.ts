@@ -10,12 +10,12 @@ import { parseIrealLinks } from '../src/formats/ireal'
 import { chartFromMeasures, isCompound, type TimeSignature } from '../src/music/chart'
 import { groupsAt, setBarGroups, setBarTime, setGroups, setTime } from '../src/music/edit'
 import { groupsFor } from '../src/music/meter'
-import { EXAMPLES } from '../src/music/songs'
+import { EXAMPLES } from './examples'
 import { getStyle, STYLES } from '../src/styles'
 import { DRUM_NOTES } from '../src/styles/drums'
 import { strokeStarts } from './strokes'
 
-const chart98 = (groups?: number[], style = 'aksak') =>
+const chart98 = (groups?: number[], style = 'reggae') =>
   chartFromMeasures({ title: 'Test 9/8', style, key: 9, minor: true, bpm: 200, time: [9, 8], groups }, [
     ['A-'],
     ['D-'],
@@ -56,7 +56,7 @@ describe('groupsFor', () => {
 
 describe('buildTimeline with grouped meters', () => {
   test('7/8 has 3.5 beats, [3,2,2] groups, and compound=undefined', () => {
-    const c = chartFromMeasures({ title: '7/8', style: 'aksak', key: 2, bpm: 200, time: [7, 8] }, [['D-'], ['A7']])
+    const c = chartFromMeasures({ title: '7/8', style: 'reggae', key: 2, bpm: 200, time: [7, 8] }, [['D-'], ['A7']])
     const tl = buildTimeline(c, 0, 1)
     for (const bar of tl.bars) {
       expect(bar.groups).toEqual([3, 2, 2])
@@ -84,8 +84,8 @@ describe('buildTimeline with grouped meters', () => {
 })
 
 describe('aksak arrangement and patterns', () => {
-  test('Aksak 9/8 Vamp puts strong drum hits and bass notes on group starts [0, 1, 2, 3] within bar bounds', () => {
-    const vamp = EXAMPLES.find((t) => t.id === 'aksak-98-a')!
+  test('Odd 9/8 Vamp puts strong drum hits and bass notes on group starts [0, 1, 2, 3] within bar bounds', () => {
+    const vamp = EXAMPLES.find((t) => t.id === 'odd-98-a')!
     const style = getStyle(vamp.chart.style)
     const { timeline } = arrange(vamp.chart, style, 0, 2)
     const drums = generateDrums(timeline.bars, style.drums, style.swing, timeline.clicks, style.drums, style.family)
@@ -124,8 +124,8 @@ describe('aksak arrangement and patterns', () => {
     }
   })
 
-  test('Balkan 7/8 puts strong hits and bass notes on [0, 1.5, 2.5], including multi-chord bars', () => {
-    const balkan = EXAMPLES.find((t) => t.id === 'balkan-78-d')!
+  test('Odd 7/8 puts strong hits and bass notes on [0, 1.5, 2.5], including multi-chord bars', () => {
+    const balkan = EXAMPLES.find((t) => t.id === 'odd-78-d')!
     const style = getStyle(balkan.chart.style)
     const timeline = buildTimeline(balkan.chart, 0, 1)
     const drums = generateDrums(timeline.bars, style.drums, style.swing, timeline.clicks, style.drums, style.family)

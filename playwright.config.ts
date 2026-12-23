@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test'
+import { WITH_EXAMPLES } from './e2e/storage'
 
 // Browser tests: the built app, served the way it is deployed, in a clean Chromium.
 // Run with `npm run test:e2e` (builds first). Unit tests stay in tests/ and run with `npm test`.
@@ -18,10 +19,15 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 860 } } },
+    { name: 'examples', testMatch: /examples\.setup\.ts/ },
+    {
+      name: 'chromium',
+      dependencies: ['examples'],
+      use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 860 }, storageState: WITH_EXAMPLES },
+    },
     // Optional: `npm run test:e2e:firefox` (needs `npx playwright install firefox`); not run in CI
     ...(process.env.PW_FIREFOX
-      ? [{ name: 'firefox', use: { ...devices['Desktop Firefox'], viewport: { width: 1280, height: 860 }, permissions: [] } }]
+      ? [{ name: 'firefox', dependencies: ['examples'], use: { storageState: WITH_EXAMPLES, ...devices['Desktop Firefox'], viewport: { width: 1280, height: 860 }, permissions: [] } }]
       : []),
   ],
   webServer: {

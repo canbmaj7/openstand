@@ -1,6 +1,7 @@
 // Builds the tune library the app downloads after it opens: chord charts only (no melodies, no lyrics),
 // one irealb:// playlist per line. Run with
 // `node scripts/build-library.mjs <saved page or text with links> [more playlists, already in this file's format]`.
+// Playlists that are switched off are kept in library-off/.
 // Everything in it lives in this one file, so a tune can be taken out by adding its title to REMOVED.
 
 import { readFileSync, writeFileSync } from 'node:fs'

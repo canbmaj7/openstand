@@ -4,7 +4,7 @@ import { describe, expect, test } from 'vitest'
 import { masterGainFor } from '../src/audio/player'
 import { renderWav } from '../src/audio/renderWav'
 import { arrange, CHANNELS } from '../src/engine/arrange'
-import { EXAMPLES } from '../src/music/songs'
+import { EXAMPLES } from './examples'
 import { getStyle } from '../src/styles'
 
 function loadSoundBank(): ArrayBuffer {

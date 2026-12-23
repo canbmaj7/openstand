@@ -34,11 +34,12 @@ import { loadPlayer, playerSetup, savePlayer } from './music/player'
 import { isInstrumentId, viewOffset, type InstrumentId } from './music/instrument'
 import { stepAt, tuneSteps } from './music/guitarPath'
 import { EXERCISES } from './music/exercises'
-import { EXAMPLES, type Tune } from './music/songs'
+import type { Tune } from './music/songs'
+import { OPENING_TUNE } from './library/openingTune'
 import { loadFavorites, saveFavorites, toggleFavorite } from './library/favorites'
 import { loadTuneLibrary, recallLibraryTune, rememberLibraryTune, withoutImported } from './library/tuneLibrary'
 
-const BUILTIN_TUNES: Tune[] = [...EXAMPLES, ...EXERCISES]
+const BUILTIN_TUNES: Tune[] = EXERCISES
 import { inTwo } from './styles/inTwo'
 import { getStyle, STYLES, type StyleDefinition } from './styles'
 import { labFromStyle, styleFromLab, styleSource, labId, STEPS_PER_BEAT, type LabStyle } from './styles/lab'
@@ -163,8 +164,11 @@ export default function App() {
   const startNextRef = useRef<() => void>(() => {})
 
   const [readiness, setReadiness] = useState<Readiness>({ kind: 'loading', progress: 0 })
-  const [ownTunes, setTunes] = useState<Tune[]>(BUILTIN_TUNES) // examples and everything saved in this browser
-  const [tuneLibrary, setTuneLibrary] = useState<Tune[]>(recallLibraryTune)
+  const [ownTunes, setTunes] = useState<Tune[]>(BUILTIN_TUNES) // exercises and everything saved in this browser
+  const [tuneLibrary, setTuneLibrary] = useState<Tune[]>(() => {
+    const last = recallLibraryTune()
+    return last.length ? last : [OPENING_TUNE]
+  })
   const tunes = useMemo(() => [...ownTunes, ...tuneLibrary], [ownTunes, tuneLibrary])
   // Only the list leaves doubles out: a setlist may still hold the library's copy
   const listedTunes = useMemo(() => [...ownTunes, ...withoutImported(tuneLibrary, ownTunes)], [ownTunes, tuneLibrary])
@@ -179,7 +183,7 @@ export default function App() {
     clearStyle: clearSavedStyle,
     flush: flushSavedTunes,
   } = useTuneSettings()
-  const initialTune = EXAMPLES[0]
+  const initialTune = OPENING_TUNE
   const initialSaved = tuneSettings[initialTune.id]
   const [songId, setSongId] = useState(initialTune.id)
   const [styleId, setStyleId] = useState(() =>
@@ -192,7 +196,7 @@ export default function App() {
   const labReturnStyleRef = useRef<string | null>(null)
   const labCloseActionRef = useRef<(() => void) | null>(null)
   const [labClosePrompt, setLabClosePrompt] = useState(false)
-  const [labStartStyleId, setLabStartStyleId] = useState(EXAMPLES[0].chart.style)
+  const [labStartStyleId, setLabStartStyleId] = useState(OPENING_TUNE.chart.style)
   const [labUndo, setLabUndo] = useState<{ lab: LabStyle; startStyleId: string } | null>(null)
   const [labCopy, setLabCopy] = useState<'idle' | 'copied' | 'failed'>('idle')
   const [labShare, setLabShare] = useState<'idle' | 'copied' | 'failed'>('idle')
@@ -323,7 +327,7 @@ export default function App() {
   )
   useKeepAwake(playing)
 
-  const tune = tunes.find((t) => t.id === songId) ?? tunes[0] ?? EXAMPLES[0]
+  const tune = useMemo(() => tunes.find((t) => t.id === songId) ?? OPENING_TUNE, [songId, tunes])
   const baseChart = draftChart ?? tune.chart
   const chart = useMemo(
     () => (!draft && mode !== 'original' ? switchMode(baseChart, mode) : baseChart),
@@ -1314,7 +1318,7 @@ export default function App() {
     setTunes((all) => all.filter((t) => t.id !== draft.from?.id))
     editor.close()
     clearSetlist()
-    showTune(EXAMPLES[0])
+    showTune(OPENING_TUNE)
   }
 
   // ---- Loop picking: tap the first bar, then the last ----

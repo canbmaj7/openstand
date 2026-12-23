@@ -4,7 +4,7 @@ import { looksLikeChordPro, parseChordPro } from '../src/formats/chordproRead'
 import { chartFromMeasures, type Chart } from '../src/music/chart'
 import { parseChord } from '../src/music/chords'
 import { updateBar } from '../src/music/edit'
-import { EXAMPLES } from '../src/music/songs'
+import { EXAMPLES } from './examples'
 
 // Same chord whatever the spelling (Cb^7 = B^7)
 const sound = (symbol: string | null) => {

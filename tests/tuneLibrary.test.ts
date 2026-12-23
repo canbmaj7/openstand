@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
 import { arrange } from '../src/engine/arrange'
 import { unknownChords } from '../src/formats/ireal'
+import { OPENING_TUNE } from '../src/library/openingTune'
 import { readLibrary, withoutImported } from '../src/library/tuneLibrary'
 import { getStyle } from '../src/styles'
 
@@ -10,15 +11,19 @@ const library = await readLibrary(text)
 
 describe('the tune library', () => {
   test('every tune is read, with its own lasting id', async () => {
-    expect(library.length).toBeGreaterThan(5800)
+    expect(library.length).toBeGreaterThan(5100)
     expect(new Set(library.map((t) => t.id)).size).toBe(library.length)
     expect((await readLibrary(text)).map((t) => t.id)).toEqual(library.map((t) => t.id))
     expect([...new Set(library.map((t) => t.playlist))]).toEqual([
-      'Jazz standards', 'Brazilian', 'Latin', 'Blues', 'Pop', 'Country', 'Gypsy jazz', 'Dixieland & trad', 'Türkçe', 'Christmas',
+      'Jazz standards', 'Brazilian', 'Latin', 'Blues', 'Pop', 'Country', 'Gypsy jazz', 'Dixieland & trad', 'Christmas',
       'Bluegrass', 'Fiddle tunes', 'Choro', 'Tango', 'Chansons', 'Film music', 'The Beatles', 'Stevie Wonder', 'Steely Dan', 'Modern jazz',
     ])
     // Settings and setlists hang on ids: this one must never change
     expect(library.find((t) => t.chart.title === 'Autumn Leaves')?.id).toMatchInlineSnapshot(`"lib-1sso6bt9i530z"`)
+  })
+
+  test('the tune a first visit opens on is the one in the library', () => {
+    expect(library.find((t) => t.id === OPENING_TUNE.id)).toEqual(OPENING_TUNE)
   })
 
   test('every chord is understood and the band can play every tune', () => {

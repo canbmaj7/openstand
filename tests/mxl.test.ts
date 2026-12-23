@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest'
 import { chartToMusicXml } from '../src/formats/musicxml'
 import { parseMusicXml } from '../src/formats/musicxmlRead'
 import { mxlToXml, zipEntries } from '../src/formats/zip'
-import { EXAMPLES } from '../src/music/songs'
+import { EXAMPLES } from './examples'
 
 async function deflate(data: Uint8Array): Promise<Uint8Array> {
   const stream = new Blob([data as BlobPart]).stream().pipeThrough(new CompressionStream('deflate-raw'))
