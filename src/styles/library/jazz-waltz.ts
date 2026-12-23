@@ -24,7 +24,7 @@ export const jazzWaltz: StyleDefinition = {
   bass: {
     mode: 'pattern',
     program: 32,
-    range: [28, 55],
+    range: [28, 50],
     patterns: {
       '3': [
         // Dotted half, the classic "one" feel

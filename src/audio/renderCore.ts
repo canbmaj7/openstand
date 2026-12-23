@@ -64,7 +64,7 @@ function copyLameChunk(chunk: ArrayLike<number> & ArrayBufferView): Uint8Array {
  */
 async function renderPcmCore(
   midi: Uint8Array,
-  soundBank: ArrayBuffer,
+  soundBank: ArrayBuffer | ArrayBuffer[],
   options: RenderWavOptions,
 ): Promise<{ left: Float32Array; right: Float32Array }> {
   const { volumes, masterGain, reverb = DEFAULT_REVERB, tuningCents = 0, onProgress, signal } = options
@@ -77,8 +77,9 @@ async function renderPcmCore(
     await synth.ready
     throwIfAborted(signal)
 
-    const bank = SoundBankLoader.fromArrayBuffer(soundBank)
-    synth.soundBankManager.addSoundBank(bank, 'main')
+    for (const [i, data] of [soundBank].flat().entries()) {
+      synth.soundBankManager.addSoundBank(SoundBankLoader.fromArrayBuffer(data), String(i))
+    }
 
     const parsedMidi = BasicMIDI.fromArrayBuffer(midi.slice().buffer)
     const songSamples = Math.ceil(parsedMidi.duration * RENDER_SAMPLE_RATE)
@@ -187,7 +188,7 @@ async function encodeMp3(
  */
 export async function renderAudioCore(
   midi: Uint8Array,
-  soundBank: ArrayBuffer,
+  soundBank: ArrayBuffer | ArrayBuffer[],
   options: RenderAudioOptions,
 ): Promise<Uint8Array> {
   const format = options.format ?? 'wav'
@@ -210,7 +211,7 @@ export async function renderAudioCore(
  */
 export async function renderWavCore(
   midi: Uint8Array,
-  soundBank: ArrayBuffer,
+  soundBank: ArrayBuffer | ArrayBuffer[],
   options: RenderWavOptions,
 ): Promise<Uint8Array> {
   return renderAudioCore(midi, soundBank, { ...options, format: 'wav' })

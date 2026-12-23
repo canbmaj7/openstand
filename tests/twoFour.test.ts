@@ -81,6 +81,9 @@ const chart = chartFromMeasures({ title: 'Autumn Test', style: 'swing-two-four',
   ['E-7', 'A7'],
 ])
 
+// The walk itself; now and then a quiet kick on the "and" leads into the next chord
+const onBeat = ({ tick }: { tick: number }) => Math.min(tick % PPQ, PPQ - (tick % PPQ)) < 30
+
 describe('Swing Two/Four', () => {
   test('reuses Medium Swing defaults without modifying Medium Swing itself', () => {
     const twoFour = getStyle('swing-two-four')
@@ -127,7 +130,7 @@ describe('Swing Two/Four', () => {
 
     for (const bar of [...chorus1Bars, ...chorus2Bars]) {
       const barBass = bassNotes.filter((n) => inBar(bar, n.tick))
-      expect(barBass, `chorus ${bar.chorus} bar ${bar.measure} walks in 4`).toHaveLength(4)
+      expect(barBass.filter(onBeat), `chorus ${bar.chorus} bar ${bar.measure} walks in 4`).toHaveLength(4)
     }
 
     // Count-in remains unaffected before bar 0
@@ -160,7 +163,7 @@ describe('Swing Two/Four', () => {
       expect(bassNotes.filter((n) => inBar(bar, n.tick)).length).toBeLessThanOrEqual(2)
     }
     for (const bar of timeline.bars.filter((b) => b.chorus === 1 && b.measure >= 0)) {
-      expect(bassNotes.filter((n) => inBar(bar, n.tick))).toHaveLength(4)
+      expect(bassNotes.filter((n) => inBar(bar, n.tick) && onBeat(n))).toHaveLength(4)
     }
   })
 

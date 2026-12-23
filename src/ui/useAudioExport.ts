@@ -20,7 +20,6 @@ export interface AudioExportRequest {
   practice: PracticeOptions
   bpm: number
   mixer: WavMixerState
-  soundBank?: ArrayBuffer | null
   ramp?: RampOptions
 }
 
@@ -61,7 +60,6 @@ export function useAudioExport() {
       await downloadAudio(request.chart, request.style, request.transpose, request.choruses, request.practice, request.bpm, {
         format,
         mixer: request.mixer,
-        soundBank: request.soundBank,
         ramp: request.ramp,
         onProgress: (ratio) => setAudioState({ kind: 'rendering', format, progress: ratio }),
       })

@@ -4,19 +4,22 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import pkg from './package.json' with { type: 'json' }
+import { SOUND_FILES } from './src/audio/soundFiles.ts'
 
-// The sound bank keeps one address but is cached for good once downloaded (CacheFirst below):
-// a fingerprint of the file goes in its address, so a rebuilt bank reaches everyone
-const soundbankVersion = createHash('sha256')
-  .update(readFileSync(new URL('./public/soundfonts/openstand.sf3', import.meta.url)))
-  .digest('hex')
-  .slice(0, 12)
+// The sound files keep their addresses but are cached for good once downloaded (CacheFirst below):
+// a fingerprint of each goes in its address, so a rebuilt file reaches everyone, and only that one
+const soundbankVersions = Object.fromEntries(
+  SOUND_FILES.map(({ name }) => [
+    name,
+    createHash('sha256').update(readFileSync(new URL(`./public/soundfonts/${name}.sf3`, import.meta.url))).digest('hex').slice(0, 12),
+  ]),
+)
 
 // https://vite.dev/config/
 export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
-    __SOUNDBANK_VERSION__: JSON.stringify(soundbankVersion),
+    __SOUNDBANK_VERSIONS__: JSON.stringify(soundbankVersions),
   },
   plugins: [
     react(),
@@ -47,7 +50,7 @@ export default defineConfig({
         // reloads into the new version itself (src/appUpdates.ts).
         skipWaiting: true,
         clientsClaim: true,
-        // The sound bank is cached the first time the app downloads it, so it is not fetched twice
+        // The sound files are cached the first time the app downloads them, so they are not fetched twice
         runtimeCaching: [
           // The tune library: from the cache at once, refreshed in the background
           {
@@ -63,7 +66,7 @@ export default defineConfig({
           {
             urlPattern: ({ url }) => url.pathname.startsWith('/soundfonts/'),
             handler: 'CacheFirst',
-            options: { cacheName: 'soundbank', expiration: { maxEntries: 2 } },
+            options: { cacheName: 'soundbank', expiration: { maxEntries: 2 * SOUND_FILES.length } },
           },
         ],
       },

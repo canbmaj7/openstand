@@ -78,7 +78,8 @@ function endingNote(reg: Register, slot: Slot): NoteEvent {
 }
 
 // Rule-based walking bass for one chord slot, continuing from `prev`
-function walkSlot(slot: Slot, next: Chord, prev: number, reg: Register, events: NoteEvent[]): number {
+function walkSlot(slot: Slot, next: Chord, prev: number, reg: Register, events: NoteEvent[], swing: number, touch: { swell: number }): number {
+  let repeated = false
   for (let b = 0; b < slot.beats; b++) {
     let note: number
     if (b === 0) {
@@ -88,18 +89,22 @@ function walkSlot(slot: Slot, next: Chord, prev: number, reg: Register, events: 
       if (b === slot.beats - 1) {
         note = approachNote(reg, target, prev, reg.nearest((next.root + 7) % 12, prev))
       } else {
-        note = passingNote(reg, slot, prev, target)
+        // Now and then the line leans on a note and plays it twice
+        repeated = b > 1 && !repeated && chance(0.12)
+        note = repeated ? prev : passingNote(reg, slot, prev, target)
       }
     }
 
-    const accent = b === 0 ? 8 : b === 2 ? 3 : 0
-    events.push(
-      humanize(
-        { tick: toTicks(slot.start + b), channel: CHANNEL, note, velocity: 86 + accent, duration: toTicks(0.9) },
-        8,
-        6,
-      ),
-    )
+    // The line breathes: a slow swell over a few bars, no two notes the same, an off beat half swallowed
+    touch.swell = touch.swell * 0.93 + rand(-3, 3)
+    const accent = b === 0 ? 5 : b === 2 ? 1 : 0
+    const ghost = b % 2 === 1 && chance(0.05)
+    const velocity = ghost ? rand(60, 68) : Math.min(116, 87 + accent + touch.swell + rand(-13, 13))
+    // Sometimes the last beat kicks into the next chord with a quiet repeat on the "and"
+    const skip = b === slot.beats - 1 && slot.beats > 1 && chance(0.09)
+    const tick = toTicks(slot.start + b)
+    events.push(humanize({ tick, channel: CHANNEL, note, velocity, duration: toTicks(skip ? 0.5 : rand(0.86, 0.96)) }, b === 0 ? 3 : 9, 0))
+    if (skip) events.push(humanize({ tick: tick + toTicks(swing), channel: CHANNEL, note, velocity: velocity * 0.72, duration: toTicks(0.28) }, 4, 3))
     prev = note
   }
   return prev
@@ -140,6 +145,7 @@ function renderPattern(
   pattern: BassNote[],
   feel: number,
   events: NoteEvent[],
+  family: StyleFamily,
 ): number {
   const root = reg.nearest(slot.chord.bass, reg.anchor(prev))
   for (const note of pattern) {
@@ -150,7 +156,7 @@ function renderPattern(
           tick: toTicks(slot.start + place(note.at, feel)),
           channel: CHANNEL,
           note: n,
-          velocity: note.vel ?? (note.at === 0 ? 96 : 86),
+          velocity: (note.vel ?? (note.at === 0 ? 96 : 86)) + (family === 'jazz' ? rand(-9, 9) : 0),
           duration: toTicks(note.dur),
         },
         6,
@@ -175,6 +181,7 @@ export function generateBass(
   const reg = new Register(part.range ?? DEFAULT_RANGE)
   const events: NoteEvent[] = []
   let prev = reg.nearest(slots[0]?.chord.bass ?? 0, reg.center)
+  const touch = { swell: 0 }
 
   slots.forEach((slot, i) => {
     const next = slots[i + 1]?.chord ?? slot.chord
@@ -184,18 +191,18 @@ export function generateBass(
     }
     if (slot.groups) {
       const pattern = aksakBass(slot.groups, family, slot.barOffset ?? 0, slot.beats)
-      prev = renderPattern(slot, next, prev, reg, pattern, 0.5, events)
+      prev = renderPattern(slot, next, prev, reg, pattern, 0.5, events, family)
       return
     }
     const activePart = slot.compound ? compound : slot.chorus === 0 && firstChorus ? firstChorus : part
     const activeReg = activePart.range ? new Register(activePart.range) : reg
     if (activePart.mode === 'walking') {
-      prev = walkSlot(slot, next, prev, activeReg, events)
+      prev = walkSlot(slot, next, prev, activeReg, events, swing, touch)
       return
     }
     // Without an exact match (e.g. 3 beats in a 4/4 style) the longest pattern is rearranged
     const pattern = patternFor(activePart.patterns, slot.beats, !!slot.compound, { at: 0, dur: 0.9, tone: 'R' })
-    prev = renderPattern(slot, next, prev, activeReg, pattern, slot.compound ? 0.5 : swing, events)
+    prev = renderPattern(slot, next, prev, activeReg, pattern, slot.compound ? 0.5 : swing, events, family)
   })
 
   return events

@@ -1,50 +1,44 @@
 import { useEffect, useRef } from 'react'
 
 const FLOOR = -48 // dBFS at the bottom of the meter
-const toRatio = (db: number) => `${Math.max(0, Math.min(1, (db - FLOOR) / -FLOOR)) * 100}%`
+const STEP = 50 // ms between readings: smooth to the eye, a third of the work of every frame
+const offset = (db: number) => `translateY(${(1 - Math.max(0, Math.min(1, (db - FLOOR) / -FLOOR))) * 100}%)`
 
 /** Output level meter: average as a bar, recent peak as a line (red near 0 dBFS). */
-export function Meter({
-  level,
-  ariaLabel,
-  orientation = 'vertical',
-}: {
-  level: () => { peak: number; rms: number }
-  ariaLabel: string
-  orientation?: 'vertical' | 'horizontal'
-}) {
+export function Meter({ level, ariaLabel }: { level: () => { peak: number; rms: number }; ariaLabel: string }) {
   const bar = useRef<HTMLSpanElement>(null)
   const peak = useRef<HTMLSpanElement>(null)
 
   useEffect(() => {
-    let frame = 0
     let held = -100
     let heldAt = 0
-    const tick = (now: number) => {
+    let hot = false
+    const show = (el: HTMLElement | null, transform: string) => {
+      if (el && el.style.transform !== transform) el.style.transform = transform
+    }
+    const timer = setInterval(() => {
+      if (document.hidden) return
+      const now = performance.now()
       const { peak: p, rms } = level()
       if (p >= held) {
         held = p
         heldAt = now
       } else if (now - heldAt > 800) {
-        held = Math.max(p, held - 0.4)
+        held = Math.max(p, held - 1.2)
       }
-      if (bar.current) {
-        if (orientation === 'horizontal') bar.current.style.width = toRatio(rms)
-        else bar.current.style.height = toRatio(rms)
+      // Moved rather than resized, so the page's layout stays as it is
+      show(bar.current, offset(rms))
+      show(peak.current, offset(held))
+      if (peak.current && hot !== held > -1) {
+        hot = held > -1
+        peak.current.dataset.hot = String(hot)
       }
-      if (peak.current) {
-        if (orientation === 'horizontal') peak.current.style.left = toRatio(held)
-        else peak.current.style.bottom = toRatio(held)
-        peak.current.dataset.hot = String(held > -1)
-      }
-      frame = requestAnimationFrame(tick)
-    }
-    frame = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(frame)
-  }, [level, orientation])
+    }, STEP)
+    return () => clearInterval(timer)
+  }, [level])
 
   return (
-    <span className={orientation === 'horizontal' ? 'meter meter-horizontal' : 'meter'} role="img" aria-label={ariaLabel}>
+    <span className="meter" role="img" aria-label={ariaLabel}>
       <span className="meter-bar" ref={bar} />
       <span className="meter-peak" ref={peak} />
     </span>

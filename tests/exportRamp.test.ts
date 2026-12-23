@@ -60,7 +60,7 @@ function readTempoTrackEvents(midi: Uint8Array): { tick: number; mpqn: number }[
 }
 
 function loadSoundBank(): ArrayBuffer {
-  const bytes = readFileSync(resolve(process.cwd(), 'public/soundfonts/openstand.sf3'))
+  const bytes = readFileSync(resolve(process.cwd(), 'soundbank-src/openstand.sf3'))
   return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)
 }
 

@@ -44,15 +44,18 @@ test('until stopped is long, and quick to write', () => {
 
 test('sparse comping plays less and busy more, in every style, and no chord goes unsaid', () => {
   for (const style of STYLES) {
-    const { slots, countIn } = buildTimeline(twelve, 0, 8)
-    const count = (amount?: 'sparse' | 'busy') =>
-      new Set(generateComp(slots, style.comp, 0.5, countIn, style.comp, style.family, undefined, false, amount).map((e) => Math.round(e.tick / 60))).size
+    const { slots, countIn } = buildTimeline(twelve, 0, 12)
+    // Chords struck: the notes of one land within a few ticks of each other
+    const count = (amount?: 'sparse' | 'busy') => {
+      const ticks = generateComp(slots, style.comp, 0.5, countIn, style.comp, style.family, undefined, false, amount).map((e) => e.tick).sort((a, b) => a - b)
+      return ticks.filter((t, i) => i === 0 || t - ticks[i - 1] > 40).length
+    }
     const [sparse, normal, busy] = [count('sparse'), count(), count('busy')]
     expect(sparse, style.id).toBeLessThanOrEqual(normal * 1.25)
     expect(busy, style.id).toBeGreaterThanOrEqual(normal * 0.75)
   }
   const swing = getStyle('medium-swing')
-  const { slots } = buildTimeline(twelve, 0, 8)
+  const { slots } = buildTimeline(twelve, 0, 24)
   const notes = (amount?: 'sparse' | 'busy') => generateComp(slots, swing.comp, 0.66, 8, swing.comp, 'jazz', undefined, false, amount).length
   expect(notes('sparse')).toBeLessThan(notes() * 0.8)
   expect(notes('busy')).toBeGreaterThan(notes() * 1.2)

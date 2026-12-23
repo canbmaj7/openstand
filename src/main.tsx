@@ -6,12 +6,14 @@ import '@fontsource/ibm-plex-mono/500.css'
 import './index.css'
 import App from './App.tsx'
 import { startAppUpdates } from './appUpdates'
+import { preloadDrums } from './audio/soundBank'
 import { startErrorReports } from './errorReports'
 import { ErrorBoundary } from './ui/ErrorBoundary'
 import { startInstallPrompt } from './ui/installPrompt'
 import { applyTheme, loadAccent, loadTheme } from './ui/themeSetting'
 import { UpdateBanner } from './ui/UpdateBanner'
 
+preloadDrums()
 applyTheme(loadTheme(), loadAccent())
 startErrorReports()
 startAppUpdates()

@@ -1,9 +1,11 @@
 // Puts recorded instruments in place of the sound bank's own, for the parts heard most: a plucked double
-// bass (GM program 32) and the drum kit (GS kits 0 and 32: kick, snare, hi-hat, toms, ride, crash).
+// bass (GM program 32), the drum kit (GS kits 0 and 32: kick, snare, hi-hat, toms, ride, crash), a concert
+// grand (program 0) and a nylon-string guitar (program 24).
 // Everything else in those presets, and every other preset, stays as it was.
 //
-// The recordings are public domain (CC0): Meatbass by Karoryfer Samples, and Virtuosity Drums by Versilian
-// Studios and Karoryfer Samples. Their addresses are in soundbank-src/recordings.txt; missing files are downloaded.
+// The recordings are public domain (CC0): Meatbass by Karoryfer Samples, Virtuosity Drums by Versilian
+// Studios and Karoryfer Samples, and Meta Nylon Guitar; the piano is the Salamander Grand by Alexander Holm
+// (CC BY 3.0, credited in the README). Their addresses are in soundbank-src/recordings.txt; missing files are downloaded.
 
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, renameSync } from 'node:fs'
@@ -49,6 +51,33 @@ const BASS_NOTES = { a1: 33, c2: 36, eb2: 39, gb2: 42, a2: 45, c3: 48, eb3: 51, 
 const BASS_LAYERS = [1, 2, 3]
 const BASS_SECONDS = 3.6
 
+// ---- The piano: every third semitone where it is played most, three dynamics ----
+
+const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
+const octaveOf = (key) => Math.floor(key / 12) - 1
+const PIANO_KEYS = [36, 42, ...Array.from({ length: 13 }, (_, i) => 48 + 3 * i), 90, 96]
+const PIANO_LAYERS = [4, 7, 11]
+const pianoFile = (key, layer) => `${encodeURIComponent(NAMES[key % 12])}${octaveOf(key)}v${layer}.flac`
+
+// ---- The nylon guitar: fingers, then a light and a firm pick ----
+
+const GUITAR_KEYS = Array.from({ length: 13 }, (_, i) => 40 + 3 * i)
+const GUITAR_LAYERS = ['01Finger', '02Pick', '03Pick']
+const STRINGS = [[64, 'HighE'], [59, 'B'], [55, 'G'], [50, 'D'], [45, 'A'], [40, 'LowE']]
+const GUITAR_ZIP =
+  'https://github.com/facebookincubator/Meta-open-sound/releases/download/meta-nylon-guitar-v1.0.0/meta-open-sound-meta-nylon-guitar-wav.zip'
+const guitarFile = (key, layer) =>
+  `INSGuitarNylon_String${STRINGS.find(([open]) => open <= key)[1]}_Vel${layer}_${NAMES[key % 12].replace('#', 's')}${octaveOf(key)}_01.wav`
+
+// The guitar comes as one large archive; only the notes used are kept
+function downloadGuitar() {
+  const files = GUITAR_KEYS.flatMap((key) => GUITAR_LAYERS.map((layer) => guitarFile(key, layer)))
+  if (files.every((file) => existsSync(`${DIR}/${file}`))) return
+  const zip = `${DIR}/nylon-guitar.zip`
+  if (!existsSync(zip)) execFileSync('curl', ['-sfL', '--retry', '3', '-o', zip, GUITAR_ZIP])
+  execFileSync('unzip', ['-ojq', zip, ...files.map((file) => `*${file}`), '-d', DIR])
+}
+
 function download() {
   mkdirSync(DIR, { recursive: true })
   for (const url of readFileSync('soundbank-src/recordings.txt', 'utf8').split('\n').filter(Boolean)) {
@@ -57,6 +86,7 @@ function download() {
     execFileSync('curl', ['-sfL', '--retry', '3', '-o', `${file}.part`, url])
     renameSync(`${file}.part`, file) // never leave half a file behind
   }
+  downloadGuitar()
 }
 
 function decode(files, seconds) {
@@ -163,6 +193,43 @@ function buildBass(bank, gainFor) {
   return instrument
 }
 
+// A strung instrument: notes some semitones apart, each in layers brought to one level (velocity decides how loud)
+function buildStrings(bank, name, { keys, files, bounds, seconds, release, gain }) {
+  const instrument = new BasicInstrument()
+  instrument.name = name
+  bank.instruments.push(instrument)
+  keys.forEach((key, i) => {
+    const low = i === 0 ? 0 : Math.floor((keys[i - 1] + key) / 2) + 1
+    const high = i === keys.length - 1 ? 127 : Math.floor((key + keys[i + 1]) / 2)
+    const list = files(key).map((file, layer) => {
+      const data = decode([[file, 1]], seconds(key))
+      return [addSample(bank, `${name.slice(9)} ${key} ${layer}`, scale(data, (0.09 / rms(data)) * gain), key, centsOff(data, key))]
+    })
+    for (const z of velocityZones(list, bounds)) zone(instrument, z.sample, [low, high], z, [[RELEASE, timecents(release)]])
+  })
+  return instrument
+}
+
+const buildPiano = (bank, gain) =>
+  buildStrings(bank, 'Recorded Piano', {
+    keys: PIANO_KEYS,
+    files: (key) => PIANO_LAYERS.map((layer) => pianoFile(key, layer)),
+    bounds: [58, 82],
+    seconds: (key) => (key > 80 ? 2 : 3.4),
+    release: 0.35,
+    gain,
+  })
+
+const buildGuitar = (bank, gain) =>
+  buildStrings(bank, 'Recorded Guitar', {
+    keys: GUITAR_KEYS,
+    files: (key) => GUITAR_LAYERS.map((layer) => guitarFile(key, layer)),
+    bounds: [80, 104],
+    seconds: () => 3.2,
+    release: 0.2,
+    gain,
+  })
+
 function buildKit(bank, gainFor) {
   const instrument = new BasicInstrument()
   instrument.name = 'Recorded Kit'
@@ -215,7 +282,7 @@ function silenceKeys(preset, keys) {
 }
 
 const isKit = (p) => p.isGMGSDrum && (p.program === 0 || p.program === 32)
-const isBass = (p) => !p.isGMGSDrum && p.bankMSB === 0 && p.bankLSB === 0 && p.program === 32
+const isProgram = (program) => (p) => !p.isGMGSDrum && p.bankMSB === 0 && p.bankLSB === 0 && p.program === program
 
 function install(bank, gains) {
   const kit = buildKit(bank, (key) => gains?.kit[key] ?? 1)
@@ -224,11 +291,13 @@ function install(bank, gains) {
     silenceKeys(preset, keys)
     preset.createZone(kit)
   }
-  const bass = buildBass(bank, () => gains?.bass ?? 1)
-  for (const preset of bank.presets.filter(isBass)) {
-    while (preset.zones.length) preset.deleteZone(0)
-    preset.globalZone.generators.length = 0
-    preset.createZone(bass)
+  const melodic = { 32: buildBass(bank, () => gains?.[32] ?? 1), 0: buildPiano(bank, gains?.[0] ?? 1), 24: buildGuitar(bank, gains?.[24] ?? 1) }
+  for (const [program, instrument] of Object.entries(melodic)) {
+    for (const preset of bank.presets.filter(isProgram(Number(program)))) {
+      while (preset.zones.length) preset.deleteZone(0)
+      preset.globalZone.generators.length = 0
+      preset.createZone(instrument)
+    }
   }
 }
 
@@ -251,12 +320,15 @@ async function loudness(buffer) {
     return Math.hypot(rms(left, 0, 0.35), rms(right, 0, 0.35))
   }
   synth.programChange(9, 32)
-  synth.programChange(0, 32)
   const kit = {}
   for (const { keys } of KIT) kit[keys[0]] = play(9, keys[0], 90)
-  const bass = [31, 34, 38, 41, 45, 48].map((key) => play(0, key, 90))
+  const level = (program, keys, velocity) => {
+    synth.programChange(0, program)
+    return Math.exp(keys.reduce((sum, key) => sum + Math.log(play(0, key, velocity)), 0) / keys.length)
+  }
+  const levels = { 32: level(32, [31, 34, 38, 41, 45, 48], 90), 0: level(0, [52, 57, 62, 67, 72], 70), 24: level(24, [50, 55, 60, 65, 70], 80) }
   synth.destroy?.()
-  return { kit, bass: Math.exp(bass.reduce((sum, v) => sum + Math.log(v), 0) / bass.length) }
+  return { kit, ...levels }
 }
 
 /** Replaces the bass and drums of a bank; `source` is the untouched bank as a file. */
@@ -266,8 +338,9 @@ export async function addRecordedSounds(bank, source) {
   const trial = SoundBankLoader.fromArrayBuffer(source.slice(0))
   install(trial, null)
   const after = await loudness(trial.writeSF2())
-  const gains = { bass: before.bass / after.bass, kit: {} }
+  const gains = { kit: {} }
+  for (const program of [0, 24, 32]) gains[program] = before[program] / after[program]
   for (const key of Object.keys(before.kit)) gains.kit[key] = before.kit[key] / after.kit[key]
-  console.log('gains', gains.bass.toFixed(2), Object.entries(gains.kit).map(([k, g]) => `${k}:${g.toFixed(2)}`).join(' '))
+  console.log('gains', ...[32, 0, 24].map((p) => gains[p].toFixed(2)), Object.entries(gains.kit).map(([k, g]) => `${k}:${g.toFixed(2)}`).join(' '))
   install(bank, gains)
 }

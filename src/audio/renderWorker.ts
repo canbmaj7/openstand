@@ -5,7 +5,7 @@ export type WorkerRequest =
       type: 'render'
       format?: AudioFormat
       midi: ArrayBuffer
-      soundBank: ArrayBuffer
+      soundBank: ArrayBuffer | ArrayBuffer[]
       volumes: Record<number, number>
       masterGain: number
       reverb?: number

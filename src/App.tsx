@@ -7,6 +7,7 @@ import { DEFAULT_A4, loadTuning, saveTuning } from './audio/tuning'
 import { arrange, BASE_BPM, CHANNELS, type Part } from './engine/arrange'
 import { auditionMidi } from './engine/audition'
 import { warmUpMidi } from './engine/warmup'
+import { fetchSounds, soundFilesFor } from './audio/soundBank'
 import { chorusKeyOffset, shouldUseSubstitution, type BarLength, type Timeline } from './engine/timeline'
 import { parseBackup } from './formats/backup'
 import { parseChartFile } from './formats/chartFile'
@@ -404,6 +405,13 @@ export default function App() {
     let active = true
     let player: Player | null = null
 
+    // The sounds of the style on screen come first (with the saved sound choices, so a chosen bass,
+    // comping sound or kit is ready too), while the player itself is still on its way
+    const first = getStyle(styleRef.current)
+    const opening = warmUpMidi(withSounds(first, soundsRef.current))
+    const sounds = fetchSounds(soundFilesFor(opening), { onProgress: (progress) => active && setReadiness({ kind: 'loading', progress }) })
+    sounds.catch(() => {}) // reported below, where the player waits for them
+
     void (async () => {
       try {
         const { Player } = await import('./audio/player')
@@ -420,14 +428,16 @@ export default function App() {
           setHelperPosition(null)
           if (!userStoppedRef.current && !editingRef.current) onTrackEndedRef.current()
         }
-        await player.init((progress) => active && setReadiness({ kind: 'loading', progress }))
+        await player.init(sounds)
         if (!active) return
         setReadiness({ kind: 'ready' })
-        // Decode the sounds in the background, the style on screen first
-        // (with the saved sound choices, so a chosen bass, comping sound or kit is ready too)
-        const first = getStyle(styleRef.current)
-        const styles = [first, ...STYLES.filter((s) => s !== first)].map((s) => withSounds(s, soundsRef.current))
-        void player.warmUp(styles.map(warmUpMidi))
+        // In the background: decode those sounds, bring the other instruments, then decode them too
+        const ready = player
+        void ready
+          .warmUp([opening])
+          .then(() => ready.loadRest())
+          .then(() => ready.warmUp(STYLES.filter((s) => s !== first).map((s) => warmUpMidi(withSounds(s, soundsRef.current)))))
+          .catch(() => {}) // offline: a tune that needs a missing sound asks for it again
       } catch (err: unknown) {
         if (!active) return
         setReadiness({ kind: 'error', message: err instanceof Error ? err.message : String(err) })
@@ -1480,7 +1490,6 @@ export default function App() {
       masterMuted={masterMuted}
       reverb={reverb}
       tuning={tuning}
-      soundBank={() => playerRef.current?.soundBank}
       shareState={shareState}
       irealState={irealState}
       audioState={audioState}

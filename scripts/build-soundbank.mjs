@@ -1,4 +1,4 @@
-// Builds the sound bank the app downloads: only the presets OpenStand's styles
+// Builds the sound bank (split-soundbank.mjs then cuts it into the files the app downloads): only the presets OpenStand's styles
 // can use, with samples compressed to Ogg Vorbis (SF3). Run with `npm run soundbank`.
 // Requires ffmpeg with libvorbis on the PATH.
 
@@ -11,7 +11,7 @@ import { SoundBankLoader } from 'spessasynth_core'
 import { addRecordedSounds } from './recorded-sounds.mjs'
 
 const SOURCE = 'soundbank-src/GeneralUser-GS.sf2'
-const TARGET = process.env.SOUNDBANK_OUT ?? 'public/soundfonts/openstand.sf3'
+const TARGET = process.env.SOUNDBANK_OUT ?? 'soundbank-src/openstand.sf3'
 const QUALITY = process.env.VORBIS_QUALITY ?? '5'
 
 // General MIDI programs a style may use (bank 0), and GS drum kits (bank 128)

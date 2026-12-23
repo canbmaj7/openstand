@@ -2,10 +2,11 @@ import { chordTones, closeCompTones, closeVoicingTones, rootlessVoicings, type C
 import { guitarShapes } from '../music/fretboard'
 import { aksakComp } from '../styles/aksak'
 import type { CompHit, CompPart, StyleFamily } from '../styles/types'
-import { chance, humanize, pick, place, rand, toTicks, type NoteEvent } from './events'
+import { chance, clampVelocity, humanize, pick, place, rand, toTicks, type NoteEvent } from './events'
 import { guideTones } from './guideTones'
 import { patternFor } from './meter'
 import { planPhrases } from './phrases'
+import { ring, Touch, voiceLine, type Stroke } from './pianist'
 import type { CompingAmount, Slot } from './timeline'
 
 const CHANNEL = 1
@@ -161,6 +162,9 @@ export function generateComp(
   let activeTwoBar: CompHit[] | null = null
   const partOf = (slot: Slot) => (slot.compound ? compound : slot.chorus === 0 && firstChorus ? firstChorus : part)
   const phrased = longChords ? undefined : planPhrases(slots, partOf)
+  const played: { slot: Slot; hit: CompHit; velocity: number; feel: number; stroke: Stroke }[] = []
+  // Jazz piano is voiced once all its strokes are known, as one line (see pianist.ts)
+  const lined = (slot: Slot, p: CompPart) => family === 'jazz' && p.voicing === 'rootless' && !guide && !slot.groups && !slot.compound
 
   slots.forEach((slot) => {
     const activePart = partOf(slot)
@@ -168,7 +172,8 @@ export function generateComp(
     const { rhythms, twoBar, anticipation = 0 } = activePart
     const feel = slot.groups || slot.compound ? 0.5 : swing
     const strummed = activePart.voicing === 'guitar' && activePart.program !== NYLON
-    const voicing = guide ? guideTones(slot.chord, prev) : chooseVoicing(slot.chord, activePart.voicing, prev)
+    const line = slot.measure !== -1 && lined(slot, activePart)
+    const voicing = line ? prev : guide ? guideTones(slot.chord, prev) : chooseVoicing(slot.chord, activePart.voicing, prev)
     prev = voicing
 
     if (slot.measure === -1) {
@@ -215,8 +220,15 @@ export function generateComp(
       hits[0] = [-0.5, hits[0][1] + (1 - feel), hits[0][2]]
     }
 
-    for (const [at, duration, vel] of hits) {
+    for (const [i, [at, written, vel]] of hits.entries()) {
+      // The phrases say where the chords fall; a stab rings as long as there is room for it
+      const duration = planned && !strummed && !line ? ring(written, (hits[i + 1]?.[0] ?? slot.beats) - at) : written
       const velocity = vel ?? rand(activePart.velocity[0], activePart.velocity[1])
+      if (line) {
+        const start = slot.start + place(at, feel)
+        played.push({ slot, hit: [at, duration], velocity, feel, stroke: { at: start, chord: slot.chord, phrase: Math.floor((slot.start - countIn) / 16) } })
+        continue
+      }
       if (strummed) {
         const stroke = humanize({ tick: toTicks(slot.start + place(at, feel)), channel: CHANNEL, note: 0, velocity, duration: 0 }, 6, 4)
         // In 6/8 and grouped meters the pulses fall between beats too; every stroke goes down
@@ -250,7 +262,29 @@ export function generateComp(
     }
   })
 
-  return events
+  const line = voiceLine(played.map((p) => p.stroke))
+  const touch = new Touch()
+  played.forEach(({ slot, hit: [at, written], velocity, stroke }, i) => {
+    const before = played[i - 1]
+    if (!before || before.stroke.phrase !== stroke.phrase) touch.newPhrase()
+    const next = played[i + 1]?.stroke.at ?? Infinity
+    const length = longChords ? written : ring(written, Math.min(next, slot.start + slot.beats) - stroke.at)
+    const tick = toTicks(stroke.at) + touch.late(!Number.isInteger(at))
+    const lean = velocity + touch.lean(length, before?.slot === slot)
+    line[i].forEach((note, voice) => {
+      const melody = voice === line[i].length - 1
+      const roll = voice && Math.round(rand(0, 3)) // the fingers never land quite together
+      events.push({
+        tick: tick + roll,
+        channel: CHANNEL,
+        note,
+        velocity: clampVelocity(lean + (melody ? 5 : voice ? -3 : 0)),
+        duration: Math.max(1, toTicks(length) - roll),
+      })
+    })
+  })
+
+  return events.sort((a, b) => a.tick - b.tick)
 }
 
 // Piano pedal for legato styles: lifted as each new chord sounds and pressed again just after,

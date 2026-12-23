@@ -8,7 +8,7 @@ import { chartFromMeasures } from '../src/music/chart'
 import { getStyle } from '../src/styles'
 
 const chart = chartFromMeasures({ title: 'Count', style: 'medium-swing', key: 0, bpm: 120 }, [['C7'], ['F7']])
-const bytes = readFileSync('public/soundfonts/openstand.sf3')
+const bytes = readFileSync('soundbank-src/openstand.sf3')
 const soundBank = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)
 
 /** Average level of the count-in, in dB, with everything but the given channels turned off. */

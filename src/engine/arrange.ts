@@ -1,6 +1,7 @@
 import type { Chart } from '../music/chart'
 import type { DrumName } from '../styles/drums'
 import { compoundStyle } from '../styles/compound'
+import { headDrums } from '../styles/headDrums'
 import { inTwo } from '../styles/inTwo'
 import type { StyleDefinition } from '../styles/types'
 import { breakSpans, pedalWithBreaks, withBreaks } from './breaks'
@@ -130,7 +131,10 @@ export function arrange(
 ): Arrangement {
   const timeline = buildTimeline(chart, transpose, choruses, practice)
   const { swing } = style
-  const firstChorus = practice.headInTwo ? (style.firstChorus ?? inTwo(style)) : style.firstChorus
+  const written = practice.headInTwo ? (style.firstChorus ?? inTwo(style)) : style.firstChorus
+  // With solos to come, the drummer keeps the ride for them
+  const head = choruses > 1 && !written?.drums ? headDrums(style) : undefined
+  const firstChorus = head ? { ...written, drums: head } : written
   // The same band in 6/8, for bars in a compound meter
   const compound = timeline.bars.some((b) => b.compound) ? compoundStyle(style) : style
   // Bass and comping rest in the player's turns when trading. A band without a drummer (gypsy jazz)

@@ -27,7 +27,6 @@ interface ShareMenuProps {
   masterMuted: boolean
   reverb: number
   tuning: number
-  soundBank?: () => ArrayBuffer | null | undefined
   shareState: 'idle' | 'copied' | 'failed'
   irealState: 'idle' | 'copied' | 'failed'
   sessionState: 'idle' | 'copied' | 'failed'
@@ -57,7 +56,6 @@ export function ShareMenu({
   masterMuted,
   reverb,
   tuning,
-  soundBank,
   shareState,
   irealState,
   sessionState,
@@ -135,7 +133,6 @@ export function ShareMenu({
                 practice: practiceOptions(practice, undefined, barLength),
                 bpm,
                 mixer: { volumes, muted, master, masterMuted, reverb, tuning },
-                soundBank: soundBank?.(),
                 ramp: exportRamp,
               },
               onClose,

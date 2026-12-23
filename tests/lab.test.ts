@@ -30,9 +30,9 @@ describe('style lab', () => {
 
   test('hits that play only sometimes keep their chance', () => {
     const lab = labFromStyle(getStyle('medium-swing'))
-    expect(lab.drums.snare?.find(Boolean)).toMatchObject({ chance: 0.15 })
+    expect(lab.drums.snare?.find(Boolean)).toMatchObject({ chance: 0.25 })
     const snare = styleFromLab(lab).drums.grooves.middle[0].hits.find((h) => h[1] === 'snare')
-    expect(snare?.[3]).toBe(0.15)
+    expect(snare?.[3]).toBe(0.25)
   })
 
   test('every style can be opened in the lab and played', () => {

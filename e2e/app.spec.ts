@@ -256,7 +256,7 @@ test('the mixer has a master volume that is kept, and a level meter that moves',
   await expect(master).toHaveValue('100')
   // The meter's level bar rises while the band plays
   const bar = page.locator('.meter-bar')
-  await expect.poll(() => bar.evaluate((e) => parseFloat(e.style.height) || 0), { timeout: 15_000 }).toBeGreaterThan(20)
+  await expect.poll(() => bar.evaluate((e) => 100 - (parseFloat(e.style.transform.slice('translateY('.length)) || 100)), { timeout: 15_000 }).toBeGreaterThan(20)
   await master.fill('80')
   await stop(page)
   await page.reload()

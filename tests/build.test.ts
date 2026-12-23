@@ -28,8 +28,9 @@ test('it is heard in the notes of the band', () => {
     const { midi, timeline } = arrange(chart, getStyle('medium-swing'), 0, 4, { countIn: 'off', build })
     const parsed = BasicMIDI.fromArrayBuffer(midi.slice().buffer)
     const start = (c: number) => timeline.bars.find((b) => b.chorus === c)!.start * parsed.timeDivision
+    // Bass and piano: the drummer has another part under the tune (headDrums.ts)
     return [0, 2].map((c) => {
-      const v = parsed.tracks.flatMap((t) => t.events).filter((e) => (e.statusByte & 0xf0) === 0x90 && e.data[1] > 0 && e.ticks >= start(c) && e.ticks < start(c + 1)).map((e) => e.data[1])
+      const v = parsed.tracks.flatMap((t) => t.events).filter((e) => (e.statusByte & 0xf0) === 0x90 && (e.statusByte & 0xf) !== 9 && e.data[1] > 0 && e.ticks >= start(c) && e.ticks < start(c + 1)).map((e) => e.data[1])
       return v.reduce((a, b) => a + b, 0) / v.length
     })
   }
