@@ -15,7 +15,7 @@ test('playing a tune puts it in the practice log, and Continue opens it again', 
   await page.waitForTimeout(11_500) // shorter than ten seconds isn't practice
   await page.getByRole('button', { name: 'Stop', exact: true }).click()
 
-  await page.locator('.library-list .tune', { hasText: 'Aksak 9/8 Vamp' }).click()
+  await page.locator('.library-list .tune', { hasText: 'Odd 9/8 Vamp' }).click()
   await page.reload()
   await practice.click()
   await expect(page.locator('.practice-log .tune')).toHaveCount(1)

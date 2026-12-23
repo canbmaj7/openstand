@@ -11,9 +11,9 @@ test('the column headings sort the list, a second click turns it round, and the 
   const keys = page.locator('.library-list .tune-key')
   await expect(by('Title')).toHaveAttribute('aria-pressed', 'true')
 
-  // Style puts Aksak tunes first (different from Title order)
+  // Style puts ballads first (different from Title order)
   await by('Style').click()
-  await expect(titles.first()).toHaveText('Aksak 9/8 Vamp')
+  await expect(titles.first()).toHaveText('Ballad Workout')
 
   // C major tunes first, then C minor, then D major before D minor
   await by('Key').click()

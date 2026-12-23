@@ -6,7 +6,7 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 ## Unreleased
 
 #### Changed
-- The example tunes are gone, and the Turkish playlist is switched off for now. A first visit opens on Autumn Leaves.
+- The example tunes are gone, and the Turkish playlist and the Aksak style are switched off for now. A first visit opens on Autumn Leaves.
 
 #### Added
 - Silent bars: the whole band stops for some bars, so you can test your time.

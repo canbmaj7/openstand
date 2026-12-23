@@ -1,14 +1,14 @@
 import { expect, test } from './fixtures'
 
-test('opens Aksak 9/8 Vamp, displays grouping, plays cleanly, and shows Grouping field for 7/8 in editor', async ({ page }) => {
+test('opens Odd 9/8 Vamp, displays grouping, plays cleanly, and shows Grouping field for 7/8 in editor', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(String(e)))
 
   await page.goto('/')
   await expect(page.locator('[aria-label$="chord chart"]').first()).toBeVisible()
 
-  await page.getByText('Aksak 9/8 Vamp', { exact: true }).click()
-  await expect(page.locator('[aria-label$="chord chart"]').first()).toHaveAttribute('aria-label', /Aksak 9\/8 Vamp/)
+  await page.getByText('Odd 9/8 Vamp', { exact: true }).click()
+  await expect(page.locator('[aria-label$="chord chart"]').first()).toHaveAttribute('aria-label', /Odd 9\/8 Vamp/)
 
   const timeSig = page.locator('[data-measure="0"] .timesig')
   await expect(timeSig).toHaveAttribute('aria-label', '9/8 time, 2+2+2+3')

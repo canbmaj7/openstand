@@ -43,7 +43,7 @@ writeFileSync('tune.mid', midi)
 
 ## Style IDs
 
-`STYLES` lists every built-in style with its `id` and name (36 styles, from `medium-swing`, `bossa-nova` and `funk` to `aksak`, `second-line` and `bachata`). Pass the `id` as `style`.
+`STYLES` lists every built-in style with its `id` and name (52 styles, from `medium-swing`, `bossa-nova` and `funk` to `second-line` and `bachata`). Pass the `id` as `style`.
 
 ## License
 

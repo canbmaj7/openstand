@@ -22,6 +22,10 @@ const eighths = (offset: number): DrumHit[] => [
   [offset + 3.5, 'congaHigh', 60, 0.35],
 ]
 
+// Switched off for now: not in STYLES (src/styles/index.ts), so it is not offered, and a tune saved with it
+// plays as Medium Swing. To switch it back on, add it to that list. Turkish iReal Pro charts name the makam
+// instead of a groove; this line in mapStyle (src/formats/ireal.ts), before bossa, brought them here:
+//   if (/kürdi|nihaven|hicaz|uşşak|\brast\b|suzidil|hüzzam|segah|mahur|\bsaba\b|hüseyni|\bacem|buselik|arabesk/.test(s)) return 'aksak'
 export const aksak: StyleDefinition = {
   id: 'aksak',
   name: 'Aksak (Turkish/Balkan)',

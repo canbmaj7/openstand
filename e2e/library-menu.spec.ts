@@ -8,12 +8,12 @@ test.beforeEach(async ({ page }) => {
 const menu = (page: import('@playwright/test').Page, name: string) => page.locator('.menu-item', { hasText: name })
 
 test('recently opened tunes are listed, the latest first', async ({ page }) => {
-  await page.locator('.tune', { hasText: 'Aksak 9/8 Vamp' }).click()
+  await page.locator('.tune', { hasText: 'Odd 9/8 Vamp' }).click()
   await page.locator('.tune', { hasText: 'Pop Waltz' }).click()
   await page.reload()
   await menu(page, 'Recently opened').click()
   await expect(page.locator('.tune .tune-title').nth(0)).toHaveText('Pop Waltz (3/4)')
-  await expect(page.locator('.tune .tune-title').nth(1)).toHaveText('Aksak 9/8 Vamp')
+  await expect(page.locator('.tune .tune-title').nth(1)).toHaveText('Odd 9/8 Vamp')
 })
 
 test('a deleted tune waits in the trash and can be put back', async ({ page }) => {
