@@ -51,13 +51,13 @@ describe('the newer styles', () => {
     }
   })
 
-  test('Latin / Swing plays Latin on A and walks on the bridge', () => {
+  test('Latin / Swing plays Latin on A and walks on the bridge and behind the solos', () => {
     const style = getStyle('latin-swing')
     const { bars } = buildTimeline(form, 0, 3)
     const notes = trackNotes(arrange(form, style, 0, 3).midi)
     for (const bar of bars.filter((b) => b.measure >= 0)) {
       const inBar = (channel: number) => notes.filter((n) => n.channel === channel && n.beat >= bar.start - 0.06 && n.beat < bar.start + bar.beats - 0.06)
-      const swings = bar.measure >= 4 && bar.measure < 8
+      const swings = bar.chorus === 1 || (bar.measure >= 4 && bar.measure < 8)
       const bell = inBar(9).filter((n) => n.note === DRUM_NOTES.rideBell).length
       expect(bell > 0, `bar ${bar.measure}`).toBe(!swings)
       // Four to the bar, and now and then a quiet kick into the next one

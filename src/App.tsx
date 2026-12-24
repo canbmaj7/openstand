@@ -1410,11 +1410,30 @@ export default function App() {
     showTune(saved)
   }
 
+  const switchFavorite = (id: string) => {
+    const next = toggleFavorite(favorites, id)
+    setFavorites(next)
+    saveFavorites(next)
+  }
+
+  // Into the trash, where it can be brought back from
+  const trashTune = async (id: string) => {
+    await removeTune(id)
+    reloadTrash()
+    setTunes((all) => all.filter((t) => t.id !== id))
+  }
+
+  const deleteFromList = async ({ id, chart: { title } }: Tune) => {
+    await trashTune(id)
+    setNotice(t('tuneMenu.deleted', { title }))
+    if (id !== tune.id) return
+    clearSetlist()
+    showTune(OPENING_TUNE)
+  }
+
   const deleteDraftTune = async () => {
     if (!draft?.from) return
-    await removeTune(draft.from.id)
-    reloadTrash()
-    setTunes((all) => all.filter((t) => t.id !== draft.from?.id))
+    await trashTune(draft.from.id)
     editor.close()
     clearSetlist()
     showTune(OPENING_TUNE)
@@ -1712,11 +1731,7 @@ export default function App() {
         onToggleLab={() => (lab ? requestCloseLab() : openLab())}
         onEdit={() => startEditing(tune)}
         favorite={favorites.includes(tune.id)}
-        onToggleFavorite={() => {
-          const next = toggleFavorite(favorites, tune.id)
-          setFavorites(next)
-          saveFavorites(next)
-        }}
+        onToggleFavorite={() => switchFavorite(tune.id)}
         tuneId={tune.id}
         tunes={tunes}
         setlists={setlists.setlists}
@@ -1742,6 +1757,15 @@ export default function App() {
           styleOverrides={styleOverrides}
           styleNames={styleNames}
           onSelect={selectSong}
+          tuneActions={{
+            favorites,
+            setlists: setlists.setlists,
+            onToggleFavorite: switchFavorite,
+            onAddToSetlist: setlists.add,
+            onCreateAndAddToSetlist: (name, id) => void setlists.create(name, id),
+            onCopyLink: ({ chart: picked }) => void copy(() => shareUrl(picked), (state) => state !== 'idle' && setNotice(t(state === 'failed' ? 'share.copyFailed' : 'tuneMenu.linkCopied'))),
+            onDelete: (picked) => void deleteFromList(picked),
+          }}
           onImport={() => setImportOpen(true)}
           onForumCharts={takeForumCharts}
           onRetryLibrary={libraryFailed ? retryLibrary : undefined}

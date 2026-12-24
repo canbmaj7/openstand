@@ -83,10 +83,11 @@ export function TopBar({
             value={searchQuery}
             onChange={(e) => onSearchQuery(e.target.value)}
             onKeyDown={(e) => {
-              const first = e.key === 'ArrowDown' ? document.querySelector<HTMLElement>('.library-list .tune') : null
+              const first = e.key === 'ArrowDown' || (e.key === 'Enter' && searchQuery.trim() && !e.nativeEvent.isComposing) ? document.querySelector<HTMLElement>('.library-list .tune') : null
               if (!first) return
               e.preventDefault()
               first.focus()
+              if (e.key === 'Enter') first.click()
             }}
           />
         </label>

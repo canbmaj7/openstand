@@ -1,8 +1,9 @@
 // Jazz guitar voicings: shells (root, third, seventh), drop 3 (root in the bass, on six and five) and
 // drop 2 (four inversions up the neck on the top four strings). Where the symbol asks for a ninth
-// or an altered tone, it takes the place of the root (drop 2) or the fifth, as players do.
+// or an altered tone, it takes the place of the root (drop 2) or the fifth, as players do. A ninth over a
+// root in the bass sits on top of the shell.
 
-import { chordTones, type Chord } from './chords'
+import { chordTones, writtenTones, type Chord } from './chords'
 import { TUNING, type FretShape } from './fretboard'
 
 export type GuitarVoicing = 'open' | 'shell' | 'drop2' | 'drop3'
@@ -19,9 +20,10 @@ function fourTones(chord: Chord): [number, number, number, number] | null {
   if (new Set([root, third, fifth, seventh].map((t) => t % 12)).size < 4) return null
   const t = chord.tensions
   let colour = fifth
-  if (t.includes('b13')) colour = 8
+  if (t.includes('b13') || writtenTones(chord).has(8)) colour = 8
   else if (/13/.test(chord.suffix)) colour = 9
   else if (t.includes('#11') && fifth === 7) colour = 6
+  else if (/11/.test(chord.suffix) && third === 3 && !t.includes('#11')) colour = 5
   // C6(13) and the like: the colour is there already
   if (colour === seventh || colour === third) colour = fifth
   return [root, third, colour, seventh]
@@ -58,6 +60,15 @@ export function jazzGuitarShapes(chord: Chord, kind: Exclude<GuitarVoicing, 'ope
 
   if (kind === 'shell') {
     shapes.push(place(chord, [0, 2, 3], [0, seventh, third + 12], 0), place(chord, [1, 2, 3], [0, third, seventh], 0))
+  } else if (kind === 'drop3' && ninth(chord)) {
+    // The fifth goes on top when the symbol changes it, and is left out when it doesn't
+    const top = ninth(chord) + 12
+    const five = chordTones(chord)[2] % 12
+    const changed = colour !== five || five !== 7
+    if (changed) shapes.push(place(chord, [1, 2, 3, 4, 5], [0, third, seventh, top, colour + 12], 0))
+    else shapes.push(place(chord, [0, 1, 2, 3], [0, third, seventh, top], 0), place(chord, [1, 2, 3, 4], [0, third, seventh, top], 0))
+    // A plain ninth under a thirteenth may go
+    if (colour === 9) shapes.push(top === 14 ? place(chord, [0, 2, 3, 4], [0, seventh, third + 12, colour + 12], 0) : null)
   } else if (kind === 'drop3') {
     shapes.push(
       place(chord, [0, 2, 3, 4], [0, seventh, third + 12, colour + 12], 0),

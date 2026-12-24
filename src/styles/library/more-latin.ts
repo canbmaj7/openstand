@@ -87,7 +87,7 @@ export const latinSwing: StyleDefinition = {
   ...latinJazz,
   id: 'latin-swing',
   name: 'Latin / Swing',
-  contrast: { swing: mediumUpSwing.swing, bass: mediumUpSwing.bass, comp: mediumUpSwing.comp, drums: mediumUpSwing.drums },
+  contrast: { turns: 'sections', swing: mediumUpSwing.swing, bass: mediumUpSwing.bass, comp: mediumUpSwing.comp, drums: mediumUpSwing.drums },
 }
 
 const bossaSet = bossaNova.drums.grooves.middle.map(({ hits: beat }) => ({
@@ -103,7 +103,7 @@ export const bossaSwing: StyleDefinition = {
   tempo: { default: 150, min: 100, max: 200 },
   comp: { ...bossaNova.comp, program: 0, velocity: [50, 68] },
   drums: { ...bossaNova.drums, kit: 32, grooves: { ...bossaNova.drums.grooves, middle: bossaSet } },
-  contrast: { swing: mediumSwing.swing, bass: mediumSwing.bass, comp: mediumSwing.comp, drums: mediumSwing.drums },
+  contrast: { turns: 'sections', swing: mediumSwing.swing, bass: mediumSwing.bass, comp: mediumSwing.comp, drums: mediumSwing.drums },
 }
 
 export const electricBossa: StyleDefinition = {

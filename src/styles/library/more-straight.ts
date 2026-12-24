@@ -1,5 +1,6 @@
 // Straight ballads and sixteenths, and the pop styles: rock, slow rock, R&B, house.
 
+import { ballad } from './ballad'
 import { BALLAD_PHRASES } from '../phrases'
 import type { BassNote, DrumHit, StyleDefinition } from '../types'
 import { COUNT, crashOnOne, ENDING, hits, later, note, oneBar, SHORT_BASS, SHORT_COMP } from '../write'
@@ -70,52 +71,56 @@ const doubleTime: DrumHit[] = [
 ]
 const walkEighths = (...tones: BassNote['tone'][]): BassNote[] => tones.map((tone, i) => note(i / 2, 0.45, tone, i % 2 ? 82 : 90))
 
+/** A ballad under the tune; behind the solos the band plays two bars of its own in every written one. */
 export const balladDoubleTime: StyleDefinition = {
+  ...ballad,
   id: 'ballad-double-time',
   name: 'Ballad Double Time',
-  family: 'jazz',
-  swing: 0.5,
   tempo: { default: 66, min: 46, max: 96 },
-  bass: {
-    mode: 'pattern',
-    program: 32,
-    range: [28, 55],
-    patterns: {
-      '4': [
-        walkEighths('R', '3', '5', '3', '8', '5', '3', 'app'),
-        walkEighths('R', '5', '3', '5', 'R', '3', '5', 'app'),
-        [note(0, 0.95, 'R'), note(1, 0.95, '5'), note(2, 0.95, 'R'), note(3, 0.45, '5'), note(3.5, 0.45, 'app')],
-      ],
-      '3': [walkEighths('R', '3', '5', '8', '5', 'app')],
-      '2': [walkEighths('R', '3', '5', 'app'), walkEighths('R', '5', '3', 'app')],
-      '1': [walkEighths('R', 'app')],
+  contrast: {
+    turns: 'choruses',
+    swing: 0.5,
+    bass: {
+      mode: 'pattern',
+      program: 32,
+      range: [28, 55],
+      patterns: {
+        '4': [
+          walkEighths('R', '3', '5', '3', '8', '5', '3', 'app'),
+          walkEighths('R', '5', '3', '5', 'R', '3', '5', 'app'),
+          [note(0, 0.95, 'R'), note(1, 0.95, '5'), note(2, 0.95, 'R'), note(3, 0.45, '5'), note(3.5, 0.45, 'app')],
+        ],
+        '3': [walkEighths('R', '3', '5', '8', '5', 'app')],
+        '2': [walkEighths('R', '3', '5', 'app'), walkEighths('R', '5', '3', 'app')],
+        '1': [walkEighths('R', 'app')],
+      },
     },
-  },
-  comp: {
-    program: 0,
-    voicing: 'rootless',
-    velocity: [48, 64],
-    rhythms: {
-      '4': [
-        [[0, 0.45], [0.5 + SKIP, 0.2], [2, 1.6]],
-        [[0.5 + SKIP, 0.2], [1.5, 0.3], [2.5 + SKIP, 0.9]],
-        [[0, 1.8], [2.5 + SKIP, 0.2], [3.5, 0.3]],
-        [[0, 3.4]],
-        [[0.5, 0.2], [1.5 + SKIP, 0.2], [2.5, 0.2], [3.5 + SKIP, 0.15]],
-      ],
-      '3': [[[0, 1.4], [1.5 + SKIP, 0.8]]],
-      '2': [[[0, 0.45], [0.5 + SKIP, 0.6]], [[0, 1.6]]],
-      '1': [[[0, 0.7]]],
+    comp: {
+      program: 0,
+      voicing: 'rootless',
+      velocity: [48, 64],
+      rhythms: {
+        '4': [
+          [[0, 0.45], [0.5 + SKIP, 0.2], [2, 1.6]],
+          [[0.5 + SKIP, 0.2], [1.5, 0.3], [2.5 + SKIP, 0.9]],
+          [[0, 1.8], [2.5 + SKIP, 0.2], [3.5, 0.3]],
+          [[0, 3.4]],
+          [[0.5, 0.2], [1.5 + SKIP, 0.2], [2.5, 0.2], [3.5 + SKIP, 0.15]],
+        ],
+        '3': [[[0, 1.4], [1.5 + SKIP, 0.8]]],
+        '2': [[[0, 0.45], [0.5 + SKIP, 0.6]], [[0, 1.6]]],
+        '1': [[[0, 0.7]]],
+      },
     },
-  },
-  drums: {
-    kit: 32,
-    countIn: COUNT,
-    grooves: {
-      middle: oneBar(doubleTime, [], [[1 + SKIP * 2, 'snare', 44, 0.6], [3 + SKIP * 2, 'snare', 42, 0.4]]),
-      last: oneBar(doubleTime, [[3, 'snare', 62], [3 + SKIP, 'snare', 58], [3.5, 'snare', 70], [3.5 + SKIP, 'snare', 76]]),
+    drums: {
+      kit: ballad.drums.kit,
+      countIn: COUNT,
+      grooves: {
+        middle: oneBar(doubleTime, [], [[1 + SKIP * 2, 'snare', 44, 0.6], [3 + SKIP * 2, 'snare', 42, 0.4]]),
+        last: oneBar(doubleTime, [[3, 'snare', 62], [3 + SKIP, 'snare', 58], [3.5, 'snare', 70], [3.5 + SKIP, 'snare', 76]]),
+      },
+      ending: ENDING,
     },
-    ending: ENDING,
   },
 }
 

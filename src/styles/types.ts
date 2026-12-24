@@ -40,6 +40,7 @@ export type CompPhrase = CompHit[][]
 export interface CompPart {
   program: number
   voicing: 'rootless' | 'close' | 'guitar'
+  lowest?: number // no note under this one, for an instrument that starts higher
   velocity: [min: number, max: number]
   rhythms: ByChordLength<CompHit[]>
   twoBar?: CompHit[][] // optional 2-bar figures (positions 0..8) used on full 4/4 bars
@@ -86,7 +87,8 @@ export interface StyleDefinition {
   second?: CompPart // another harmony instrument behind the first
   drums: DrumPart
   balance?: StyleBalance
-  // What the band changes to outside the A sections (Latin on A and swing on the bridge)
-  contrast?: { swing: number; bass: BassPart; comp: CompPart; drums: DrumPart }
+  // The band's other feel. 'sections': on the first and last chorus it plays every section but A (Latin on A,
+  // swing on the bridge); 'choruses': there it rests. Either way the choruses in between are all its own.
+  contrast?: { turns: 'sections' | 'choruses'; swing: number; bass: BassPart; comp: CompPart; drums: DrumPart }
   firstChorus?: { bass?: BassPart; drums?: DrumPart; comp?: CompPart }
 }

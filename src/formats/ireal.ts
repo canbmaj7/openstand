@@ -445,16 +445,26 @@ function defaultTempo(style: string): number {
   return getStyle(style).tempo.default
 }
 
-// Accepts a bare link, text containing links, or an iReal HTML playlist export
-export function parseIrealLinks(input: string): IrealPlaylist[] {
-  const links = input.match(/irealb(?:ook)?:\/\/[^\s"'<>]+/g) ?? []
-  return links.map((link) => {
-    let body = link.replace(/^irealb(?:ook)?:\/\//, '')
+// Text that was escaped, once or partly, or cut off in the middle of an escape
+function unescapeLink(text: string): string {
+  const whole = text.replace(/%[0-9a-f]?$/i, '').replace(/%(?![0-9a-f]{2})/gi, '%25')
+  // A letter outside plain English takes two to four escapes; the last one may have lost some
+  for (const end of [whole, whole.replace(/(?:%[89a-f][0-9a-f])+$/i, '')]) {
     try {
-      body = decodeURIComponent(body)
+      return decodeURIComponent(end)
     } catch {
-      // Already decoded
+      // Try without the broken letter
     }
+  }
+  return text
+}
+
+// Accepts a bare link, text containing links, an iReal HTML playlist export, or an address with a link inside it
+export function parseIrealLinks(input: string): IrealPlaylist[] {
+  const text = input.replace(/&amp;/g, '&').replace(/irealb(?:ook)?%3A%2F%2F[^\s"'<>&#]+/gi, unescapeLink)
+  const links = text.match(/irealb(?:ook)?:\/\/[^\s"'<>]+/g) ?? []
+  return links.map((link) => {
+    const body = unescapeLink(link.replace(/^irealb(?:ook)?:\/\//, ''))
     const parts = body.split('===')
     const name = parts.length > 1 ? (parts.pop() ?? '').trim() : ''
     const charts = parts.map(parseSong).filter((c): c is Chart => c !== null)

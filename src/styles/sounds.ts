@@ -111,6 +111,7 @@ export function withSounds(style: StyleDefinition, sounds: SoundChoice): StyleDe
     ...(style.contrast
       ? {
           contrast: {
+            turns: style.contrast.turns,
             swing: style.contrast.swing,
             bass: sounds.bass === null ? style.contrast.bass : { ...style.contrast.bass, program: sounds.bass },
             comp: compWithSound(style.contrast.comp, 'jazz', sounds.comp),

@@ -103,16 +103,26 @@ export interface Arrangement {
   band: NoteEvent[] // what the bass and the chords play, for showing it
 }
 
-// The written bars where a style plays its other feel: every section but A, a verse, and the parts around the tune
-function contrastBars(chart: Chart, style: StyleDefinition): Set<number> {
+type Turn = { measure: number; chorus: number }
+
+const hasLetters = (chart: Chart) => chart.bars.some(({ section }) => section !== undefined && /^[a-hj-np-uw-z]/i.test(section))
+
+// Where a style plays its other feel. On the first and last chorus: every section but A, a verse, and the
+// parts around the tune. The choruses in between, behind the soloist, stay in it all the way. A chart
+// without section letters keeps to the first feel, and a loop follows its letters on every pass.
+function otherFeel(chart: Chart, style: StyleDefinition, choruses: number, looping: boolean): (at: Turn) => boolean {
+  const { contrast } = style
+  if (!contrast) return () => false
+  const between = ({ measure, chorus }: Turn) => measure >= 0 && !looping && chorus > 0 && chorus < choruses - 1
+  if (contrast.turns === 'choruses') return between
+  if (!hasLetters(chart)) return () => false
   const out = new Set<number>()
-  if (!style.contrast) return out
   let section = 'A'
   chart.bars.forEach((bar, i) => {
     section = bar.section ?? section
     if (!/^(a|i|v|o)/i.test(section)) out.add(i)
   })
-  return out
+  return (at) => out.has(at.measure) || between(at)
 }
 
 // The bar a note belongs to; notes come a hair early or late
@@ -140,7 +150,10 @@ export function arrange(
   options: ArrangeOptions = {},
 ): Arrangement {
   const tempo = options.tempo ?? chart.bpm
-  const style = atTempo(written, tempo)
+  const asWritten = atTempo(written, tempo)
+  // In two and in four by the letters when the chart has them; without them the first chorus is in two
+  const byLetters = asWritten.contrast?.turns === 'sections' && asWritten.firstChorus && hasLetters(chart)
+  const style = byLetters ? { ...asWritten, ...asWritten.firstChorus } : asWritten
   const hasDrummer = style.drums.grooves.middle.some((g) => g.hits.length > 0)
   // Without a drummer there is no one to answer: the band trades instead
   const timeline = buildTimeline(chart, transpose, choruses, hasDrummer ? practice : { ...practice, tradeWith: undefined })
@@ -159,25 +172,26 @@ export function arrange(
   const compSlots = longChords ? joinHeldChords(turns) : turns
   // A style may change its feel outside the A sections (Latin on A, swing on the bridge): each feel
   // plays the bars that are its own
-  const inContrast = contrastBars(chart, style)
+  const inContrast = otherFeel(chart, style, choruses, !!practice.loop)
+  const switches = timeline.bars.some(inContrast)
   const feels = [
-    { ...style, compound, own: (measure: number) => !inContrast.has(measure), firstChorus },
-    ...(style.contrast && inContrast.size
-      ? [{ ...style, ...style.contrast, compound: compoundStyle({ ...style, ...style.contrast }), own: (measure: number) => inContrast.has(measure), firstChorus: undefined }]
+    { ...style, compound, own: (at: Turn) => !inContrast(at), firstChorus },
+    ...(style.contrast && switches
+      ? [{ ...style, ...style.contrast, compound: compoundStyle({ ...style, ...style.contrast }), own: inContrast, firstChorus: undefined }]
       : []),
   ]
-  const tune = melodyNotes(chart, timeline, (measure) => (inContrast.has(measure) ? style.contrast!.swing : swing), transpose, choruses, practice)
+  const tune = melodyNotes(chart, timeline, (at) => (inContrast(at) ? style.contrast!.swing : swing), transpose, choruses, practice)
   const accents = melodyAccents(tune)
   const comp = feels
     .flatMap((f) =>
-      generateComp(compSlots.filter((s) => f.own(s.measure)), f.comp, f.swing, timeline.countIn, f.compound.comp, f.family, f.firstChorus?.comp, longChords, practice.comping, practice.guideTones, accents, tempo),
+      generateComp(compSlots.filter(f.own), f.comp, f.swing, timeline.countIn, f.compound.comp, f.family, f.firstChorus?.comp, longChords, practice.comping, practice.guideTones, accents, tempo),
     )
     .sort((a, b) => a.tick - b.tick)
   const barAt = barFinder(timeline)
   const bass = feels
     .flatMap((f) => {
       const line = generateBass(slots, f.bass, f.swing, f.compound.bass, f.family, f.firstChorus?.bass)
-      return feels.length === 1 ? line : line.filter((e) => f.own(barAt(e.tick)?.measure ?? -1))
+      return feels.length === 1 ? line : line.filter((e) => f.own(barAt(e.tick) ?? { measure: -1, chorus: 0 }))
     })
     .sort((a, b) => a.tick - b.tick)
   const levelOf = (bar: Bar | undefined) => (practice.build ? chorusLevel(bar?.chorus ?? 0, choruses, practice.build === 'endless') : 1)
@@ -198,7 +212,7 @@ export function arrange(
   const outHead = style.family === 'jazz' && swing > 0.55 && choruses > 2 && !practice.loop ? timeline.bars.find((b) => b.isFirst && b.measure >= 0 && b.chorus === choruses - 1) : undefined
   const drums = feels
     .flatMap((f, i) =>
-      generateDrums(timeline.bars.filter((b) => f.own(b.measure)), f.drums, f.swing, i || options.countInApart ? [] : timeline.clicks, f.compound.drums, f.family, f.firstChorus?.drums, options.countInSound, fills, solos, outHead),
+      generateDrums(timeline.bars.filter(f.own), f.drums, f.swing, i || options.countInApart ? [] : timeline.clicks, f.compound.drums, f.family, f.firstChorus?.drums, options.countInSound, fills, solos, outHead),
     )
     .sort((a, b) => a.tick - b.tick)
   // Nothing written sounds over the drummer's turns
@@ -206,7 +220,7 @@ export function arrange(
   // The second instrument leaves grouped meters to the first: two of the same pattern would only be louder
   const behind = style.second
     ? generateComp(
-        compSlots.filter((s) => !s.groups && !inContrast.has(s.measure)), style.second, swing, timeline.countIn,
+        compSlots.filter((s) => !s.groups && !inContrast(s)), style.second, swing, timeline.countIn,
         compoundStyle({ ...style, comp: style.second }).comp, style.family, undefined, longChords, undefined, practice.guideTones, [], tempo,
       ).map((e) => ({ ...e, channel: CHANNELS.second }))
     : []

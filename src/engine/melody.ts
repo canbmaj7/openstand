@@ -21,7 +21,7 @@ interface PlayedNote extends SungNote {
 }
 
 /** Every note of the melody the band plays, tied ones joined. */
-export function melodyNotes(chart: Chart, timeline: Timeline, swingAt: number | ((measure: number) => number), transpose: number, choruses: number, practice: PracticeOptions): PlayedNote[] {
+export function melodyNotes(chart: Chart, timeline: Timeline, swingAt: number | ((at: { measure: number; chorus: number }) => number), transpose: number, choruses: number, practice: PracticeOptions): PlayedNote[] {
   const headOnly = practice.melody === 'head' && !practice.loop && choruses > 2
   const swingOf = typeof swingAt === 'number' ? () => swingAt : swingAt
   const notes: PlayedNote[] = []
@@ -35,7 +35,7 @@ export function melodyNotes(chart: Chart, timeline: Timeline, swingAt: number | 
     const stretch = span.beats / written
     const shift = melodyShift(chorusKeyOffset(practice, span.chorus, transpose))
     while (b + 1 < timeline.bars.length && timeline.bars[b + 1].start <= span.start + 1e-6) b++
-    const feel = timeline.bars[b].compound || timeline.bars[b].groups || stretch !== 1 ? 0.5 : swingOf(span.measure)
+    const feel = timeline.bars[b].compound || timeline.bars[b].groups || stretch !== 1 ? 0.5 : swingOf(span)
     for (const note of melody) {
       if (note.at >= written) continue
       const start = span.start + place(note.at, feel) * stretch

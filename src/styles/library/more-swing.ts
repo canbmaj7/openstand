@@ -177,6 +177,7 @@ export const tradJazz: StyleDefinition = {
   comp: {
     program: 25, // steel-string guitar, damped short like a banjo
     voicing: 'guitar',
+    lowest: 50, // a banjo has no strings down where the bass plays
     velocity: [62, 78],
     rhythms: {
       '4': [[[0, 0.3], [1, 0.25, 80], [2, 0.3], [3, 0.25, 80]], [[0, 0.3], [1, 0.25, 80], [2, 0.3], [3, 0.25, 80], [3.5, 0.2, 60]]],
