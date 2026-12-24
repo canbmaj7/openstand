@@ -34,6 +34,11 @@ class Register {
     return prev * 0.6 + this.center * 0.4
   }
 
+  // Reference for the root of a pattern: down where a bass sits, whatever octave the last pattern ended in
+  floor(prevRoot: number): number {
+    return prevRoot * 0.4 + (this.low + 8) * 0.6
+  }
+
   contains(n: number): boolean {
     return n >= this.low && n <= this.high
   }
@@ -146,8 +151,10 @@ function renderPattern(
   feel: number,
   events: NoteEvent[],
   family: StyleFamily,
+  roots: { last: number },
 ): number {
-  const root = reg.nearest(slot.chord.bass, reg.anchor(prev))
+  const root = reg.nearest(slot.chord.bass, reg.floor(roots.last))
+  roots.last = root
   for (const note of pattern) {
     const n = resolveTone(reg, note, root, slot.chord, next)
     events.push(
@@ -182,6 +189,7 @@ export function generateBass(
   const events: NoteEvent[] = []
   let prev = reg.nearest(slots[0]?.chord.bass ?? 0, reg.center)
   const touch = { swell: 0 }
+  const roots = { last: reg.low + 8 }
 
   slots.forEach((slot, i) => {
     const next = slots[i + 1]?.chord ?? slot.chord
@@ -191,7 +199,7 @@ export function generateBass(
     }
     if (slot.groups) {
       const pattern = aksakBass(slot.groups, family, slot.barOffset ?? 0, slot.beats)
-      prev = renderPattern(slot, next, prev, reg, pattern, 0.5, events, family)
+      prev = renderPattern(slot, next, prev, reg, pattern, 0.5, events, family, roots)
       return
     }
     const activePart = slot.compound ? compound : slot.chorus === 0 && firstChorus ? firstChorus : part
@@ -202,7 +210,7 @@ export function generateBass(
     }
     // Without an exact match (e.g. 3 beats in a 4/4 style) the longest pattern is rearranged
     const pattern = patternFor(activePart.patterns, slot.beats, !!slot.compound, { at: 0, dur: 0.9, tone: 'R' })
-    prev = renderPattern(slot, next, prev, activeReg, pattern, slot.compound ? 0.5 : swing, events, family)
+    prev = renderPattern(slot, next, prev, activeReg, pattern, slot.compound ? 0.5 : swing, events, family, roots)
   })
 
   return events

@@ -1,3 +1,4 @@
+import { BALANCE } from './balance'
 import { afroCuban } from './library/afro-cuban'
 import { bachata } from './library/bachata'
 import { baiao } from './library/baiao'
@@ -94,7 +95,11 @@ const LIBRARY: StyleDefinition[] = [
   bluegrass,
 ]
 
-export const STYLES: StyleDefinition[] = LIBRARY.map((style) => (SECOND[style.id] ? { ...style, second: SECOND[style.id] } : style))
+export const STYLES: StyleDefinition[] = LIBRARY.map((style) => ({
+  ...style,
+  ...(SECOND[style.id] ? { second: SECOND[style.id] } : {}),
+  ...(BALANCE[style.id] ? { balance: BALANCE[style.id] } : {}),
+}))
 
 export function getStyle(id: string): StyleDefinition {
   return STYLES.find((s) => s.id === id) ?? STYLES[0]

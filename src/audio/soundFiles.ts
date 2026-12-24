@@ -27,3 +27,6 @@ export const OPENING_PROGRAMS = [0, 32]
 export const OPENING_KITS = [0, 32]
 // Kick, cross-stick, snare, hi-hat, toms, crash, ride, and the metronome's two pitches
 export const OPENING_DRUM_NOTES = [33, 34, 36, 37, 38, 42, 44, 45, 46, 47, 49, 50, 51]
+
+// Not used here: public/soundfonts/openstand.sf3, the single file of the versions before these. Browsers that
+// kept such a version still ask for it, so no published file is ever removed.
