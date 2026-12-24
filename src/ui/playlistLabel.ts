@@ -10,6 +10,7 @@ const PLAYLIST_KEYS: Record<string, TranslationKey> = {
   Brazilian: 'playlist.brazilian',
   Latin: 'playlist.latin',
   Pop: 'playlist.pop',
+  'More jazz tunes': 'playlist.moreJazz',
   'Modern jazz': 'playlist.modernJazz',
   'Gypsy jazz': 'playlist.gypsyJazz',
   'Dixieland & trad': 'playlist.dixieland',

@@ -57,24 +57,31 @@ export function mapStyle(name: string, time: TimeSignature = [4, 4]): string {
   if (/hip.?hop|\brap\b|\btrap\b|boom.?bap/.test(s)) return 'hip-hop'
   if (/gospel|hymn|spiritual/.test(s)) return 'gospel'
   if (/disco/.test(s)) return 'disco'
-  if (/soul/.test(s) && !/ballad/.test(s)) return 'soul'
+  if (/soul/.test(s) && !/ballad|jazz/.test(s)) return 'soul'
+  if (/glam.*funk/.test(s)) return 'glam-funk'
+  if (/virtual.*funk/.test(s)) return 'virtual-funk'
   if (/funk/.test(s)) return 'funk'
   if (/r'?n'?b|r&b/.test(s)) return 'rnb'
   if (/\bhouse\b/.test(s)) return 'house'
   if (/slow blues|blues.?slow|12\/8 blues/.test(s)) return 'slow-blues'
   if (beatsPerBar(time) === 4 && /12\/8|rock.?12/.test(s)) return 'rock-12-8'
+  if (/blue note|soul.?jazz|boogaloo/.test(s) && !inThree) return 'soul-jazz'
+  if (/guitar trio/.test(s) && !inThree) return 'guitar-trio'
+  if (/\bcats\b/.test(s) && !inThree) return 'cool-cats'
   if (/shuffle|blues|boogie|rock'?n'?roll/.test(s) && !/swing/.test(s)) return 'shuffle'
   if (/slow.?rock|(pop|rock|soul|country|folk).*ballad/.test(s)) return 'slow-rock'
   if (/ballad/.test(s) && !inThree && /even|straight/.test(s)) return 'ballad-even'
+  if (/ballad/.test(s) && !inThree && /melodic/.test(s)) return 'ballad-melodic'
   if (/ballad/.test(s) && !inThree && /double/.test(s)) return 'ballad-double-time'
   if (/ballad/.test(s) && !/pop|rock|rnb|soul|country|folk|bluegrass/.test(s)) return inThree ? 'jazz-waltz' : 'ballad'
-  if (/long.?notes/.test(s)) return inThree ? 'jazz-waltz' : 'ballad'
+  if (/long.?notes/.test(s)) return 'long-notes'
   if (/\bmo.?slo\b/.test(s)) return 'slow-blues'
   if (/up.?tempo|be.?bop|^fast$|fast (swing|jazz|bop)|double.?time.*swing/.test(s) && !inThree) return 'up-tempo-swing'
   if (/gypsy|manouche/.test(s)) return 'gypsy-jazz'
   if (/two.?four|2\/4\s*swing|swing\s*2\/4/.test(s)) return inThree ? 'jazz-waltz' : 'swing-two-four'
   if (/second.?line/.test(s)) return 'second-line'
   if (/even.?16/.test(s) && !/pop|rock/.test(s)) return 'even-16ths'
+  if (/even.*open/.test(s) && !/pop|rock/.test(s)) return 'even-8ths-open'
   if (/even.?8|even.?eighth/.test(s) && !/pop|rock/.test(s)) return 'even-eighths'
   if (/dixie|\btrad\b|\bmarch\b/.test(s)) return inThree ? 'jazz-waltz' : 'trad-jazz'
   if (/new orleans/.test(s) && !inThree) return 'new-orleans-swing'
@@ -464,7 +471,8 @@ function unescapeLink(text: string): string {
 // Accepts a bare link, text containing links, an iReal HTML playlist export, or an address with a link inside it
 export function parseIrealLinks(input: string): IrealPlaylist[] {
   const text = input.replace(/&amp;/g, '&').replace(/irealb(?:ook)?%3A%2F%2F[^\s"'<>&#]+/gi, unescapeLink)
-  const links = text.match(/irealb(?:ook)?:\/\/[^\s"'<>]+/g) ?? []
+  // Titles have apostrophes (You'll Never Know); one that closes a quoted link is followed by a space or a sign
+  const links = text.match(/(?<=')irealb(?:ook)?:\/\/[^\s"'<>]+|irealb(?:ook)?:\/\/(?:[^\s"'<>]|'(?=[\w%=,.!?()-]))+/g) ?? []
   return links.map((link) => {
     const body = unescapeLink(link.replace(/^irealb(?:ook)?:\/\//, ''))
     const parts = body.split('===')

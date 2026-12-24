@@ -16,7 +16,7 @@ describe('the tune library', () => {
     expect((await readLibrary(text)).map((t) => t.id)).toEqual(library.map((t) => t.id))
     expect([...new Set(library.map((t) => t.playlist))]).toEqual([
       'Jazz standards', 'Brazilian', 'Latin', 'Blues', 'Pop', 'Country', 'Gypsy jazz', 'Dixieland & trad', 'Christmas',
-      'Bluegrass', 'Fiddle tunes', 'Choro', 'Tango', 'Chansons', 'Film music', 'The Beatles', 'Stevie Wonder', 'Steely Dan', 'Modern jazz',
+      'Bluegrass', 'Fiddle tunes', 'Choro', 'Tango', 'Chansons', 'Film music', 'The Beatles', 'Stevie Wonder', 'Steely Dan', 'Modern jazz', 'More jazz tunes',
     ])
     // Settings and setlists hang on ids: this one must never change
     expect(library.find((t) => t.chart.title === 'Autumn Leaves')?.id).toMatchInlineSnapshot(`"lib-1sso6bt9i530z"`)

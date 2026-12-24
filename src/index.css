@@ -912,9 +912,22 @@ button:disabled {
   --chord-factor: 0.7;
 }
 
+/* A bar an eighth of the row wide, or with a time signature: a long symbol is written smaller rather than into the next bar */
+.bar-narrow .chord,
+.app .bar-narrow .chord {
+  font-size: min(
+    calc(var(--chord-size) * var(--chord-factor, 1) * var(--sheet-scale)),
+    calc((100cqi + var(--bar-pad-x) * var(--sheet-scale)) / var(--symbol-width, 1.6))
+  );
+}
+
 /* Several chords share the bar, so they always keep to the room there is */
 .bar-pair .chord {
-  font-size: min(calc(var(--chord-pair-size) * var(--chord-factor, 1) * var(--sheet-scale)), calc(32cqi * var(--chord-factor, 1)));
+  font-size: min(
+    calc(var(--chord-pair-size) * var(--chord-factor, 1) * var(--sheet-scale)),
+    calc(32cqi * var(--chord-factor, 1)),
+    calc((100cqi + var(--bar-pad-x) * var(--sheet-scale)) / var(--symbol-width, 3))
+  );
 }
 
 .bar-dense .chord {

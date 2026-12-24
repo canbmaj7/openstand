@@ -71,7 +71,13 @@ export function parseBarInput(text: string, time: TimeSignature): BarInput {
   for (const token of tokens) {
     const [written, beatsRaw] = token.split(':')
     const small = written.startsWith('~')
-    const name = small ? written.slice(1) : written
+    let name = small ? written.slice(1) : written
+    // Am /G /F#: the chord before it stays, over a new bass note
+    if (/^\/[A-G][b#♭♯]?$/.test(name)) {
+      const before = entries[entries.length - 1]?.symbol
+      if (!before) return { ok: false, error: `Write a chord before "${name}"` }
+      name = before.replace(/\/[A-G][b#]?$/, '') + name
+    }
     let symbol: string | null
     let alt: string | undefined
     if (/^(n\.?c\.?|nc)$/i.test(name)) symbol = null

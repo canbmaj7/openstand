@@ -13,6 +13,7 @@ import type { PracticeOptions } from '../engine/timeline'
 import { makeBackup } from '../formats/backup'
 import { chartToFile } from '../formats/chartFile'
 import { chartToChordPro } from '../formats/chordpro'
+import { irealFile } from '../formats/irealWrite'
 import { chartToMusicXml } from '../formats/musicxml'
 import type { Chart } from '../music/chart'
 import { keyPrefersFlats, noteName } from '../music/chords'
@@ -149,6 +150,11 @@ export function downloadMusicXml(chart: Chart, transpose: number): void {
 export function downloadChartFile(chart: Chart): void {
   const filename = `${sanitizeFilename(chart.title)}.openstand.json`
   downloadBlob(chartToFile(chart), filename, 'application/json;charset=utf-8')
+}
+
+/** A playlist as the kind of file iReal Pro imports. */
+export function downloadIrealFile(charts: Chart[], playlist: string): void {
+  downloadBlob(irealFile(charts, playlist), `${sanitizeFilename(playlist)}.html`, 'text/html;charset=utf-8')
 }
 
 export function downloadBackup(tunes: readonly Tune[], setlists: readonly Setlist[], styles: readonly LabStyle[]): void {

@@ -62,6 +62,11 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 - The count-in has its own volume in Settings, and is heard when the drums are turned down or off.
 - Better search: the words can be in any order and without apostrophes ("jobim wave", "dont get around"), the tune you mean comes first, and a mistyped letter is forgiven.
 - A recording made with headphones can be mixed again: how loud you are next to the band, and a few milliseconds earlier or later.
+- **196 more jazz tunes** in the library: Blue Train, Charade, Cool Blues, Dahomey Dance, The Way We Were and others.
+- **Eight new styles**: Guitar Trio, Cool Cats Swing, Soul Jazz, Even 8ths Open, Long Notes, Ballad Melodic, Glam Funk and Virtual Funk.
+- Sort tunes and setlists by tempo.
+- Save a setlist as an iReal Pro file, and copy a tune as a link for a post on the iReal Pro forum.
+- `/G` after a chord in the editor keeps the chord and moves the bass: `Am /G /F#`.
 - The chords window can stay open while the band plays, and be dragged out of the way.
 - **Chord diagrams in the chart**: guitar, ukulele or piano, under every chord, on screen and in print (Settings).
 - Look up any chord in Chords, whether it is in the tune or not. The tempo goes up to 360.
@@ -124,7 +129,7 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 - Practice > **Record yourself**: your microphone is recorded while the band plays, and each take stays with its tune to listen to, save as a file or delete. On headphones the band is mixed in, in time with you. Recordings never leave your device.
 - Library backups include favorites and the practice log.
 - Library > **Practice**: what you played with the band, kept in your browser. The last seven days in time, choruses and tunes, a **Continue** button for the last tune, and for each tune when you played it, for how long, at what tempo and in which keys.
-- **5,100+ tunes ready to play**: jazz standards, modern, gypsy and trad jazz, Brazilian, choro, tango, Latin, blues, bluegrass, fiddle tunes, country, pop, The Beatles, Stevie Wonder, Steely Dan, French chansons, film music and Christmas chord charts come with the app, with no import needed. They load after the app opens and work offline. Tunes you imported yourself are not listed twice.
+- **5,300+ tunes ready to play**: jazz standards, modern, gypsy and trad jazz, Brazilian, choro, tango, Latin, blues, bluegrass, fiddle tunes, country, pop, The Beatles, Stevie Wonder, Steely Dan, French chansons, film music and Christmas chord charts come with the app, with no import needed. They load after the app opens and work offline. Tunes you imported yourself are not listed twice.
 - Practice > **Trade with the band**: trade fours or eights. The band plays, then bass and chords drop out for your turn while the drums keep time, and the stand says "Your turn".
 - Practice > **Comping > Long chords**: each chord once, held until the next one, with no rhythm to follow.
 - Practice > Speed up > **Then back down**: the tempo climbs to the middle chorus and returns to where it started.
@@ -143,9 +148,11 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 - New look on phones and narrow screens (`< 960 px`): compact top bar with an overflow menu (Edit, Share, Add to setlist, Style lab, Full screen, Settings, language), stand playback area with an expandable Tune / Mixer / Practice / Chords sheet, bottom navigation, and a library screen with a now-playing mini bar.
 
 #### Fixed
+- Chords no longer run into the next bar where a row has eight bars, or a bar a time signature.
+- iReal Pro links with an apostrophe in the title (You'll Never Know) are read, also from the forum.
 - iReal Pro links that were cut off, escaped twice or put inside another address are read.
 - C7sus2 has a second, not a fourth.
-- Tunes in the Long Notes style play as ballads, and Bebop, Up and Mo-Slo find their styles.
+- Bebop, Up and Mo-Slo find their styles.
 - The bar shown no longer jumps back for a moment when the band changes its arrangement while playing.
 - Fewer choruses than have been played makes the chorus being played the last one, instead of cutting the band off.
 - The band ends on the home chord of the key, also in tunes whose last bar turns around.

@@ -4,6 +4,7 @@ import { setlistShareUrl } from '../formats/share'
 import { canSend, send } from './sendTo'
 import { useT } from '../i18n'
 import { keyPrefersFlats, noteName } from '../music/chords'
+import { downloadIrealFile } from './download'
 import { setlistText, type Setlist, type SetlistSort } from '../music/setlist'
 import type { Tune } from '../music/songs'
 import { getStyle } from '../styles'
@@ -225,6 +226,9 @@ export function SetlistDetail(props: SetlistDetailProps) {
               : t(link.state === 'failed' ? 'share.copyFailed' : kind === 'text' ? 'setlist.textCopied' : 'share.linkCopied')}
           </button>
         ))}
+        <button type="button" className="panel-text-btn" disabled={items.length === 0} onClick={() => downloadIrealFile(items.map((item) => item.tune.chart), setlist.name)}>
+          {t('setlist.irealFile')}
+        </button>
         <button type="button" className="panel-text-btn" disabled={items.length === 0} onClick={() => props.onPrint(setlist.name, items.map((item) => item.tune))}>
           {t('setlist.print')}
         </button>
@@ -241,7 +245,7 @@ export function SetlistDetail(props: SetlistDetailProps) {
           <option value="" disabled>
             {t('setlist.sort')}
           </option>
-          {(['title', 'composer', 'style', 'key'] as const).map((by) => (
+          {(['title', 'composer', 'style', 'tempo', 'key'] as const).map((by) => (
             <option key={by} value={by}>
               {t(`setlist.sort.${by}`)}
             </option>
