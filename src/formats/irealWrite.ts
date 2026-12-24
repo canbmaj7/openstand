@@ -90,19 +90,8 @@ const isReaderBlank = (b: ChartBar) =>
 function wouldReadAsSpacer(bars: ChartBar[], i: number, prevClose: string, open: string): boolean {
   const bar = bars[i]
   const prev = bars[i - 1]
-  const next = bars[i + 1]
   if (!prev || !isReaderBlank(bar)) return false
-  if (!['}', ']', 'Z'].includes(prevClose) && open !== '[') return false
-  const trailing = bars.slice(i + 1).every((b) => Boolean(b.spacer) && isReaderBlank(b))
-  const closes =
-    prevClose === 'Z' || /^d\.[cs]\./i.test(prev.directive ?? '') || (Boolean(prev.repeatEnd) && next?.ending !== undefined)
-  const rowPad =
-    !bar.barline &&
-    !bar.directive &&
-    !bar.end &&
-    !bar.time &&
-    Boolean(!next || next.section || next.repeatStart || next.coda || next.segno)
-  return trailing || closes || rowPad
+  return ['}', ']', 'Z'].includes(prevClose) || open === '[' || bars.slice(i + 1).every((b) => Boolean(b.spacer) && isReaderBlank(b))
 }
 
 export function chartToMusic(chart: Chart): string {
@@ -158,7 +147,7 @@ export function chartToMusic(chart: Chart): string {
     }
 
     // Text goes after the first cell so it belongs to this bar
-    const texts = [bar.section && !/^\w$/.test(bar.section) ? SECTION_TEXT + bar.section : '', bar.comment, bar.directive, bar.repeatTimes && bar.repeatTimes !== 2 ? `${bar.repeatTimes}x` : '']
+    const texts = [bar.section && !/^\w$/.test(bar.section) ? SECTION_TEXT + bar.section : '', bar.comment, ...(bar.directive?.split(/, (?=fine)/i) ?? []), bar.repeatTimes && bar.repeatTimes !== 2 ? `${bar.repeatTimes}x` : '']
       .filter((t): t is string => Boolean(t))
       .map((t) => `<${t.replace(/[<>]/g, '')}>`)
       .join('')

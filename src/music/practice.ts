@@ -68,7 +68,7 @@ const ENDLESS_BEATS = 5000
 /** How many choruses to write for the settings: the number chosen, or enough to go on and on. */
 export function roundsFor(chart: Chart, settings: PracticeSettings, choruses: number): number {
   if (!settings.endless) return choruses
-  const beats = practiceOrder(chart, settings.loop).reduce((sum, i) => sum + beatsPerBar(timeAt(chart, i)), 0)
+  const beats = practiceOrder(chart, settings.loop, { first: false, last: false }).reduce((sum, i) => sum + beatsPerBar(timeAt(chart, i)), 0)
   return Math.max(12, Math.ceil(ENDLESS_BEATS / Math.max(1, beats)))
 }
 

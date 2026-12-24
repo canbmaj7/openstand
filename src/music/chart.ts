@@ -114,74 +114,153 @@ export function chartFromMeasures(
   }
 }
 
-// The order bars are played in, following repeats, endings, D.C./D.S., coda and fine
-export function playbackOrder(chart: Chart): number[] {
+interface Jump {
+  to: 'coda' | 'fine' | 'end'
+  ending?: number // the bracket to take on the way back
+}
+
+/** Which chorus an order is for; a tune played once is both the first and the last. */
+export interface ChorusPlace {
+  first?: boolean
+  last?: boolean
+}
+
+/**
+ * The order bars are played in, following repeats, endings, D.C./D.S., coda and fine, as iReal Pro reads a
+ * chart: a coda without a D.C. or D.S. is played after the last chorus only, with one it is part of every
+ * chorus. A written intro is played once, and the "stop here" sign counts in the last chorus.
+ */
+export function playbackOrder(chart: Chart, { first = true, last = true }: ChorusPlace = {}): number[] {
   const { bars } = chart
   const order: number[] = []
   const segno = bars.findIndex((b) => b.segno)
   const codas = bars.flatMap((b, i) => (b.coda ? [i] : []))
-  const lastEnding = Math.max(1, ...bars.map((b) => b.ending ?? 0))
+  const directiveOf = (bar: ChartBar) => bar.directive?.toLowerCase().replace(/^d\.[cs]\. on cue.*/, '') ?? ''
+  const isFine = (bar: ChartBar) => /(^|, )fine\W*$/.test(directiveOf(bar))
+  const hasFine = bars.some(isFine)
+  const jumps = bars.some((b) => /^d\.[cs]\./.test(directiveOf(b)))
+  // Of two signs the first says where to leave from; one alone stands over the coda itself
+  const codaFrom = codas.length > 1 ? codas[0] : -1
+  const codaAt = codas[1] ?? codas[0] ?? -1
 
-  let jump: { to: 'coda' | 'fine' | 'end'; ending?: number } | null = null
+  let jump: Jump | null = null
+  let waiting: { by: number; from: number; jump: Jump } | null = null
+  let inCoda = false
+  let arrived = false // the way back has reached its coda or named ending: another D.C. or D.S. may follow
+  const taken = new Set<number>() // bars whose D.C. or D.S. has been followed
   let repeatStart = 0
   let pass = 1
+  let bracket = -1 // the last ending played of this repeat
   let i = 0
+
+  const enterRepeat = (at: number) => {
+    repeatStart = at
+    pass = 1
+    bracket = -1
+  }
+
+  // An ending further on in the same group: the numbers go up, and a new repeat closes it
+  const endingAfter = (from: number, wanted: (n: number) => boolean): number => {
+    let n = bars[from].ending!
+    for (let j = from + 1; j < bars.length; j++) {
+      const { ending } = bars[j]
+      if (ending !== undefined) {
+        if (ending <= n) return -1
+        if (wanted(ending)) return j
+        n = ending
+      }
+      if (bars[j].repeatStart) return -1
+    }
+    return -1
+  }
+  const lastOfGroup = (from: number): number => {
+    let at = from
+    for (let next = from; next !== -1; next = endingAfter(at, () => true)) at = next
+    return at
+  }
+
+  if (!first && bars[0]?.section === 'i') {
+    const form = bars.findIndex((b) => b.section && b.section !== 'i')
+    if (form !== -1) i = form
+    enterRepeat(i)
+  }
 
   while (i < bars.length && order.length < 4000) {
     const bar = bars[i]
-    if (bar.spacer) {
+    if (bar.spacer && i !== codaFrom && !bar.directive) {
       i++
       continue
     }
+    if (!jumps && !last && i === codaAt && order.length) break
+    if (bar.repeatStart && repeatStart !== i) enterRepeat(i)
 
-    if (bar.repeatStart && repeatStart !== i) {
-      repeatStart = i
-      pass = 1
-    }
-
-    // Endings: play only the bracket that matches this pass
     if (bar.ending) {
-      const wanted = jump ? (jump.ending ?? lastEnding) : pass
-      if (bar.ending !== wanted) {
-        const next = bars.findIndex((b, j) => j > i && b.ending === wanted)
-        if (next !== -1) {
-          i = next
-          continue
-        }
-        const close = bars.findIndex((b, j) => j >= i && b.repeatEnd)
-        i = close === -1 ? i + 1 : close + 1
+      // A first ending beyond the brackets already played belongs to a repeat whose opening sign was left out
+      if (bar.ending === 1 && bracket !== -1 && bracket !== repeatStart && i > bracket && !jump) {
+        let at = i
+        while (at > bracket + 1 && !bars[at].section) at--
+        enterRepeat(at)
+      }
+      let to = i
+      if (jump && !inCoda) {
+        const named = arrived ? undefined : jump.ending
+        const next = endingAfter(i, () => true)
+        // The sign to the coda may stand under an earlier ending
+        const leavesHere = jump.to === 'coda' && codaFrom >= i && codaFrom < next
+        if (named === undefined) to = leavesHere ? i : lastOfGroup(i)
+        else if (bar.ending !== named) to = bars.findIndex((b, j) => j > i && b.ending === named)
+        if (named !== undefined && to <= i) arrived = true
+      } else if (bar.ending !== pass) to = endingAfter(i, (n) => n === pass)
+      if (to > i) {
+        i = to
         continue
       }
+      bracket = i
     }
 
-    order.push(i)
-    if (bar.end && jump) break
+    if (!bar.spacer) order.push(i)
+    if (bar.end && (jump || (last && !jumps))) break
     // After any jump, Fine ends the tune
-    if (jump && bar.directive?.toLowerCase() === 'fine') break
+    if (jump && isFine(bar) && (jump.to !== 'coda' || inCoda || codaFrom === -1)) break
 
-    // After a D.C./D.S. al Coda, the first coda sign sends the band to the second one
-    if (jump?.to === 'coda' && bar.coda && codas.length > 1 && i === codas[0]) {
-      i = codas[1]
-      jump = { to: 'end' }
+    if (i === codaFrom && !inCoda && (jumps ? jump?.to === 'coda' : last)) {
+      inCoda = arrived = true
+      i = codaAt
+      enterRepeat(i)
       continue
     }
 
-    if (bar.repeatEnd && !jump && pass < (bar.repeatTimes ?? 2)) {
-      pass++
-      i = repeatStart
-      continue
-    }
-
-    const directive = bar.directive?.toLowerCase() ?? ''
-    if (!jump && /^d\.[cs]\./.test(directive)) {
-      const ending = /(\d)(st|nd|rd|th) end/.exec(directive)
-      jump = {
-        to: directive.includes('coda') ? 'coda' : directive.includes('fine') ? 'fine' : 'end',
-        ending: ending ? Number(ending[1]) : undefined,
+    if (bar.repeatEnd && (!jump || inCoda)) {
+      const times = bar.repeatTimes ?? Math.max(2, ...bars.slice(repeatStart, lastEndingOf(bars, i) + 1).map((b) => b.ending ?? 0))
+      if (pass < times) {
+        pass++
+        waiting = null
+        i = repeatStart
+        continue
       }
-      i = directive.startsWith('d.s.') && segno !== -1 ? segno : 0
-      repeatStart = i
-      pass = 1
+      if (!bar.ending && bracket === -1) enterRepeat(i + 1)
+    }
+
+    const directive = directiveOf(bar)
+    if ((!jump || arrived) && !waiting && !taken.has(i) && /^d\.[cs]\./.test(directive)) {
+      const ending = /(\d)(st|nd|rd|th) end/.exec(directive)
+      waiting = {
+        by: i,
+        from: directive.startsWith('d.s.') && segno !== -1 ? segno : 0,
+        jump: {
+          to: directive.includes('coda') || (directive.includes('fine') && !hasFine && codaFrom !== -1) ? 'coda' : directive.includes('fine') ? 'fine' : 'end',
+          ending: ending ? Number(ending[1]) : undefined,
+        },
+      }
+    }
+    // The words are often written a bar or two before the end of the phrase, which is where the band goes back
+    if (waiting && (bar.spacer || endsPhrase(bars, i, codaAt))) {
+      jump = waiting.jump
+      inCoda = arrived = false
+      taken.add(waiting.by)
+      i = waiting.from
+      waiting = null
+      enterRepeat(i)
       continue
     }
 
@@ -189,4 +268,25 @@ export function playbackOrder(chart: Chart): number[] {
   }
 
   return order
+}
+
+function endsPhrase(bars: ChartBar[], i: number, codaAt: number): boolean {
+  const next = bars[i + 1]
+  return !next || !!(bars[i].barline || bars[i].repeatEnd || next.spacer || next.section || next.repeatStart || next.ending || i + 1 === codaAt)
+}
+
+/** The bar that opens the last ending of the group the repeat sign at `i` stands in. */
+function lastEndingOf(bars: ChartBar[], i: number): number {
+  let at = i
+  let n = 0
+  for (let j = i; j >= 0 && !n; j--) {
+    if (bars[j].ending) n = bars[j].ending!
+    if (bars[j].repeatStart) break
+  }
+  for (let j = i + 1; j < bars.length && n; j++) {
+    const { ending, repeatStart, section } = bars[j]
+    if (repeatStart || (section && !ending) || (ending && ending <= n)) break
+    if (ending) [at, n] = [j, ending]
+  }
+  return at
 }

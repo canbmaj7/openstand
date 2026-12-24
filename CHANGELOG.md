@@ -129,6 +129,8 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 - New look on phones and narrow screens (`< 960 px`): compact top bar with an overflow menu (Edit, Share, Add to setlist, Style lab, Full screen, Settings, language), stand playback area with an expandable Tune / Mixer / Practice / Chords sheet, bottom navigation, and a library screen with a now-playing mini bar.
 
 #### Fixed
+- Tunes are played through in the right order more often: a D.C. or D.S. goes back at the end of its phrase, third endings are played, and blank room in a chart no longer counts as a bar. Cherokee has its 64 bars again.
+- A coda without a D.C. or D.S. is played after the last chorus only, and a written intro only once, as in iReal Pro.
 - With the app open in two tabs, one no longer writes over the favorites, tune settings, styles and setlists saved in the other.
 - Every row starts with its bar number, also in tunes you write yourself, in bars you add and next to a section name.
 - A connection that drops while the sounds download is tried again, instead of leaving the player without sound.

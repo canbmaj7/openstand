@@ -1,5 +1,5 @@
 import type { PadSound } from './pad'
-import { beatsPerBar, isCompound, playbackOrder, type BarChord, type Chart, type TimeSignature } from '../music/chart'
+import { beatsPerBar, isCompound, playbackOrder, type BarChord, type Chart, type ChorusPlace, type TimeSignature } from '../music/chart'
 import { parseChord, transposeChord, type Chord } from '../music/chords'
 import { groupsFor, sameGroups } from '../music/meter'
 import { groupStarts } from '../styles/aksak'
@@ -188,14 +188,21 @@ export function shouldUseSubstitution(
 export { chorusKeyOffset, chorusTranspose }
 
 // Bars in the order they are played, or the looped range in written order
-export function practiceOrder(chart: Chart, loop: PracticeOptions['loop']): number[] {
-  if (!loop) return playbackOrder(chart)
+export function practiceOrder(chart: Chart, loop: PracticeOptions['loop'], place?: ChorusPlace): number[] {
+  if (!loop) return playbackOrder(chart, place)
   const [from, to] = loop[0] <= loop[1] ? loop : [loop[1], loop[0]]
   const order: number[] = []
   for (let i = Math.max(0, from); i <= Math.min(to, chart.bars.length - 1); i++) {
     if (!chart.bars[i].spacer) order.push(i)
   }
   return order.length ? order : playbackOrder(chart)
+}
+
+/** Whether the chorus being played can still become the last one: not once it has gone past the way to the coda. */
+export function canEndThisChorus(chart: Chart, loop: PracticeOptions['loop'], measure: number, first = false): boolean {
+  const going = practiceOrder(chart, loop, { first, last: false })
+  const ending = practiceOrder(chart, loop, { first, last: true })
+  return going.slice(0, going.lastIndexOf(measure) + 1).every((bar, n) => bar === ending[n])
 }
 
 export function buildTimeline(chart: Chart, transpose: number, choruses: number, practice: PracticeOptions = {}): Timeline {
@@ -245,7 +252,11 @@ export function buildTimeline(chart: Chart, transpose: number, choruses: number,
   })
 
   const barLength: BarLength = practice.barLength ?? 'normal'
-  const order = practiceOrder(chart, practice.loop)
+  const middle = practiceOrder(chart, practice.loop, { first: false, last: false })
+  const orderOf = (chorus: number) => {
+    const place = { first: chorus === 0, last: chorus === choruses - 1 }
+    return place.first || place.last ? practiceOrder(chart, practice.loop, place) : middle
+  }
   const slots: Slot[] = []
   const bars: Bar[] = []
   const measures: MeasureSpan[] | undefined = barLength === 'normal' ? undefined : []
@@ -263,14 +274,14 @@ export function buildTimeline(chart: Chart, transpose: number, choruses: number,
   }
 
   // The band plays the end of the form to lead in, the usual way to start a tune without a written intro
-  const introBars = practice.intro && !practice.loop && order.length > practice.intro ? practice.intro : 0
+  const introBars = practice.intro && !practice.loop && middle.length > practice.intro ? practice.intro : 0
   const passes = [
-    ...(introBars ? [{ chorus: 0, intro: true, order: order.slice(-introBars), carried: chordBefore(order.slice(0, -introBars)) }] : []),
+    ...(introBars ? [{ chorus: 0, intro: true, order: middle.slice(-introBars), carried: chordBefore(middle.slice(0, -introBars)) }] : []),
     ...Array.from({ length: choruses }, (_, chorus) => ({
       chorus,
       intro: false,
-      order,
-      carried: practice.loop ? chordBefore(Array.from({ length: Math.max(0, order[0]) }, (_, i) => i)) : null,
+      order: orderOf(chorus),
+      carried: practice.loop ? chordBefore(Array.from({ length: Math.max(0, middle[0]) }, (_, i) => i)) : null,
     })),
   ]
 
@@ -431,11 +442,12 @@ export function buildTimeline(chart: Chart, transpose: number, choruses: number,
     }
   }
 
-  // Ending: resolve to the first chord played (usually the tonic) and hold for a bar of the
+  // Ending: resolve to the first chord of the form (usually the tonic) and hold for a bar of the
   // last meter (two bars of a short one), in the last chorus's key
-  const first = order.flatMap((m) => chart.bars[m].chords).find((c) => c.symbol)?.symbol
+  const lastOrder = passes.at(-1)?.order ?? middle
+  const first = middle.flatMap((m) => chart.bars[m].chords).find((c) => c.symbol)?.symbol
   if (first && choruses > 0) {
-    const last = meters[order[order.length - 1]] ?? { beats: 4 }
+    const last = meters[lastOrder[lastOrder.length - 1]] ?? { beats: 4 }
     const beats = last.beats >= 3 ? last.beats : last.beats * 2
     bars.push({ start: beat, beats, measure: -1, chorus: choruses, isFirst: false, isLast: false, compound: last.compound, ...(last.groups ? { groups: last.groups } : {}) })
     slots.push({
