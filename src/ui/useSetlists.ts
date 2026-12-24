@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { loadSetlists, removeSetlist, saveSetlist } from '../library/db'
-import { addTune, createSetlist, move, nextShuffledTuneId, nextTuneId, prevTuneId, removeAt, sorted, type Setlist, type SetlistSort } from '../music/setlist'
+import { addTune, addTunes, createSetlist, move, nextShuffledTuneId, nextTuneId, prevTuneId, removeAt, sorted, type Setlist, type SetlistSort } from '../music/setlist'
 import type { Tune } from '../music/songs'
 
 const PLAY_THROUGH_KEY = 'openstand:play-through'
@@ -162,6 +162,8 @@ export function useSetlists({ tunes, songId, showTune, startNext, onError }: Use
     [updateSetlist],
   )
 
+  const addAll = useCallback((setlistId: string, ids: string[]) => updateSetlist(setlistId, (s) => addTunes(s, ids)), [updateSetlist])
+
   const removeTuneAt = useCallback(
     (setlistId: string, index: number) => {
       updateSetlist(setlistId, (s) => removeAt(s, index))
@@ -316,6 +318,7 @@ export function useSetlists({ tunes, songId, showTune, startNext, onError }: Use
     rename,
     remove,
     add,
+    addAll,
     removeTuneAt,
     moveTune,
     selectTune,

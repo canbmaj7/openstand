@@ -29,6 +29,7 @@ export interface SetlistsProps {
   onToggleShuffle: () => void
   onToggleRepeat: () => void
   onAddTune: (setlistId: string, tuneId: string) => void
+  onAddTunes: (setlistId: string, tuneIds: string[]) => void
   onPrint: (tunes: Tune[]) => void
   inMenu?: boolean // the setlists are listed in the library menu, so there is no list to go back to
 }
@@ -70,6 +71,8 @@ export function Setlists(props: SetlistsProps) {
         onToggleShuffle={props.onToggleShuffle}
         onToggleRepeat={props.onToggleRepeat}
         onAddTune={props.onAddTune}
+        onAddTunes={props.onAddTunes}
+        tunes={tunes}
         onPrint={props.onPrint}
       />
     )

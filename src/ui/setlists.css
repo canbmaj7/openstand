@@ -220,3 +220,50 @@
 .setlist-sort:disabled {
   opacity: 0.4;
 }
+
+.tune-picker form {
+  display: flex;
+  flex-direction: column;
+  max-height: min(640px, calc(100dvh - 90px));
+}
+
+.tune-picker-list {
+  flex: 1;
+  min-height: 120px;
+  margin: 10px 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.tune-picker-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 0.7fr);
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  padding: 0 6px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.tune-picker-row:hover {
+  background: var(--control);
+}
+
+.tune-picker-row > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (pointer: coarse) {
+  .tune-picker-row {
+    min-height: 46px;
+  }
+}
+
+.tune-picker .library-search {
+  flex: none;
+  min-height: 40px;
+}

@@ -31,6 +31,8 @@ export function addTune(setlist: Setlist, id: string): Setlist {
   return { ...setlist, tuneIds: [...setlist.tuneIds, id] }
 }
 
+export const addTunes = (setlist: Setlist, ids: string[]): Setlist => ids.reduce(addTune, setlist)
+
 export function removeAt(setlist: Setlist, index: number): Setlist {
   if (index < 0 || index >= setlist.tuneIds.length) return setlist
   return { ...setlist, tuneIds: setlist.tuneIds.filter((_, i) => i !== index) }

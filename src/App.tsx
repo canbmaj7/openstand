@@ -1728,6 +1728,7 @@ export default function App() {
             onToggleShuffle: setlists.toggleShuffle,
             onToggleRepeat: setlists.toggleRepeat,
             onAddTune: setlists.add,
+            onAddTunes: setlists.addAll,
             onPrint: setPrintBook,
           }}
         />
