@@ -23,6 +23,7 @@ export const swingTwoFour: StyleDefinition = {
   bass: { ...mediumSwing.bass },
   comp: { ...mediumSwing.comp },
   drums: { ...mediumSwing.drums },
+  contrast: { turns: 'sections', swing: mediumSwing.swing, bass: mediumSwing.bass, comp: mediumSwing.comp, drums: mediumSwing.drums },
 
   firstChorus: {
     bass: {

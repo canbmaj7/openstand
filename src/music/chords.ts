@@ -138,7 +138,7 @@ function basicTones(chord: Chord): number[] {
       if (chord.tensions.includes('alt')) return [0, 4, 8, 10]
       return [0, 4, 7, 10]
     case 'sus7':
-      return [0, 5, 7, 10]
+      return [0, chord.suffix.includes('sus2') ? 2 : 5, 7, 10]
     case 'min':
     case 'min7':
       return [0, 3, 7, 10]
@@ -173,8 +173,29 @@ function addedTone(tensions: string[]): number | null {
   return null
 }
 
-// Rootless A/B voicings for piano, as intervals above the root
+const NAMED: Record<string, number> = { b9: 1, '9': 2, '#9': 3, b5: 6, '#5': 8, '11': 5, '#11': 6, b6: 8, '6': 9, b13: 8, '13': 9 }
+
+/** The notes the symbol itself asks for, in semitones above the root; a pianist may add others. */
+export function writtenTones(chord: Chord): Set<number> {
+  const [, third, fifth, seventh] = chordTones(chord)
+  const tones = new Set([0, third, fifth].map((n) => n % 12))
+  if (chord.quality !== 'maj' && chord.quality !== 'min' && !isPlainAug(chord)) tones.add(seventh % 12)
+  for (const [name] of chord.suffix.matchAll(/[b#]?(?:13|11|9|6|5)/g)) if (name in NAMED) tones.add(NAMED[name])
+  return tones
+}
+
+// Rootless A/B voicings for piano, as intervals above the root. Over a slash bass, a note the pianist would
+// have added stays out where it is a semitone from the bass: the 6 of C/Bb, the 7 of C-/B.
 export function rootlessVoicings(chord: Chord): [number[], number[]] {
+  const voicings = rootlessForms(chord)
+  const bass = (chord.bass - chord.root + 12) % 12
+  if (!bass) return voicings
+  const written = writtenTones(chord)
+  const fits = (n: number) => written.has(n % 12) || ![1, 11].includes((n - bass + 24) % 12)
+  return [voicings[0].filter(fits), voicings[1].filter(fits)]
+}
+
+function rootlessForms(chord: Chord): [number[], number[]] {
   const t = chord.tensions
   switch (chord.quality) {
     case 'maj7': {
@@ -218,6 +239,11 @@ export function rootlessVoicings(chord: Chord): [number[], number[]] {
       ]
     }
     case 'sus7': {
+      if (chord.suffix.includes('sus2'))
+        return [
+          [2, 7, 10, 14],
+          [7, 10, 14, 19],
+        ]
       const ninth = t.includes('b9') ? 13 : 14
       const colour = t.includes('b13') ? 8 : chord.suffix.includes('13') ? 9 : 7
       return [

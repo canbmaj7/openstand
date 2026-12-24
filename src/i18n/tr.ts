@@ -255,6 +255,13 @@ export const tr: Record<keyof typeof en, string> = {
   'mixer.syncMs': '{ms} ms',
   'mixer.syncHint': 'Vurgu sesten önden gidiyorsa (Bluetooth) bunu artır.',
 
+  'tuneMenu.open': 'Aç',
+  'tuneMenu.favorite': 'Favorilere ekle',
+  'tuneMenu.unfavorite': 'Favorilerden çıkar',
+  'tuneMenu.addToSetlist': 'Bir listeye ekle',
+  'tuneMenu.linkCopied': 'Bağlantı kopyalandı',
+  'tuneMenu.delete': 'Sil',
+  'tuneMenu.deleted': '{title} çöp kutusunda.',
   'library.navAria': 'Parçalar',
   'library.tabsAria': 'Kitaplık',
   'library.tab.tunes': 'Parçalar',

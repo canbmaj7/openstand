@@ -155,8 +155,11 @@ function renderPattern(
 ): number {
   const root = reg.nearest(slot.chord.bass, reg.floor(roots.last))
   roots.last = root
-  for (const note of pattern) {
-    const n = resolveTone(reg, note, root, slot.chord, next)
+  for (const [i, note] of pattern.entries()) {
+    let n = resolveTone(reg, note, root, slot.chord, next)
+    // From the upper octave the hand comes down to the nearer fifth, not to the one under the root
+    const closer = n + Math.sign(prev - n) * 12
+    if (i && Math.abs(n - prev) > 12 && reg.contains(closer)) n = closer
     events.push(
       humanize(
         {

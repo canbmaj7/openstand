@@ -21,7 +21,8 @@ interface VoicingRange {
   home: number
 }
 
-function rangeFor(kind: CompPart['voicing']): VoicingRange {
+function rangeFor(kind: CompPart['voicing'], lowest?: number): VoicingRange {
+  if (lowest !== undefined) return { lowest, highestBottom: lowest + 14, highestTop: 88, home: lowest + 14 }
   if (kind === 'guitar') return { lowest: 40, highestBottom: 52, highestTop: 76, home: 56 }
   return { lowest: 48, highestBottom: 62, highestTop: 127, home: 62 }
 }
@@ -82,8 +83,8 @@ const leap = (from: number[], to: number[]) => from.reduce((sum, p) => sum + Mat
 // Voice leading: each note moves as little as possible from the previous voicing, so common
 // tones stay where they are and the top voice moves by step (the measure Impro-Visor and MMA
 // use). A gentle pull keeps the voicings from drifting out of the middle of the instrument.
-export function chooseVoicing(chord: Chord, kind: CompPart['voicing'], prev: number[]): number[] {
-  const range = rangeFor(kind)
+export function chooseVoicing(chord: Chord, kind: CompPart['voicing'], prev: number[], lowest?: number): number[] {
+  const range = rangeFor(kind, lowest)
   let best: number[] = []
   let bestScore = Infinity
   for (const form of voicingForms(chord, kind)) {
@@ -177,7 +178,7 @@ export function generateComp(
     const feel = slot.groups || slot.compound ? 0.5 : swing
     const strummed = activePart.voicing === 'guitar' && activePart.program !== NYLON
     const line = slot.measure !== -1 && lined(slot, activePart)
-    const voicing = line ? prev : guide ? guideTones(slot.chord, prev) : chooseVoicing(slot.chord, activePart.voicing, prev)
+    const voicing = line ? prev : guide ? guideTones(slot.chord, prev) : chooseVoicing(slot.chord, activePart.voicing, prev, activePart.lowest)
     prev = voicing
 
     if (slot.measure === -1) {

@@ -21,7 +21,13 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 - The band is ready sooner: a tune waits only for its own instruments, and the rest arrive while you play.
 - Playing takes about half the processor time it did.
 
+- Styles with two feels (Latin / Swing, Bossa / Swing, Swing Two/Four) follow the section letters on the first and last chorus and stay in swing behind the solos. Ballad Double Time is a ballad under the tune and doubles up for the solos.
+- The piano keeps every altered note a chord is written with, and stays clear of a slash bass a half step away.
+- Bass patterns come down to the nearer note instead of leaping, and the trad jazz banjo stays above the bass.
+- Drop 3 guitar chords have their ninth, plain or altered, and minor elevenths their eleventh.
+
 #### Added
+- A right click on a tune in the list opens a menu: open, favorite, add to a setlist, copy a link, delete. Enter in the search opens the first tune found.
 - The chords window can show the notes the bass and the piano are playing, as they play them.
 - Chords on black keys can always be written as flats, or always as sharps.
 - With the chords hidden, the section to come is named one beat ahead.
@@ -137,6 +143,9 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 - New look on phones and narrow screens (`< 960 px`): compact top bar with an overflow menu (Edit, Share, Add to setlist, Style lab, Full screen, Settings, language), stand playback area with an expandable Tune / Mixer / Practice / Chords sheet, bottom navigation, and a library screen with a now-playing mini bar.
 
 #### Fixed
+- iReal Pro links that were cut off, escaped twice or put inside another address are read.
+- C7sus2 has a second, not a fourth.
+- Tunes in the Long Notes style play as ballads, and Bebop, Up and Mo-Slo find their styles.
 - The bar shown no longer jumps back for a moment when the band changes its arrangement while playing.
 - Fewer choruses than have been played makes the chorus being played the last one, instead of cutting the band off.
 - The band ends on the home chord of the key, also in tunes whose last bar turns around.

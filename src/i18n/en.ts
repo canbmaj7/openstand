@@ -254,6 +254,13 @@ export const en = {
   'mixer.syncHint': 'If the highlight runs ahead of the sound (Bluetooth), raise this.',
 
   'library.navAria': 'Tunes',
+  'tuneMenu.open': 'Open',
+  'tuneMenu.favorite': 'Add to favorites',
+  'tuneMenu.unfavorite': 'Remove from favorites',
+  'tuneMenu.addToSetlist': 'Add to a setlist',
+  'tuneMenu.linkCopied': 'Link copied',
+  'tuneMenu.delete': 'Delete',
+  'tuneMenu.deleted': '{title} is in the trash.',
   'library.tabsAria': 'Library',
   'library.tab.tunes': 'Tunes',
   'library.tab.setlists': 'Setlists',

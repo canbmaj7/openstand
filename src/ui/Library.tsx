@@ -14,6 +14,7 @@ import { ALL, emptyMessage, groupViews, isDated, SMART_VIEWS, TRASH, tunesIn, vi
 import { ForumResults } from './ForumResults'
 import { PracticeList } from './PracticeList'
 import { Setlists, type SetlistsProps } from './Setlists'
+import { TuneMenu, type TuneActions } from './TuneMenu'
 import { TrashList } from './TrashList'
 import { useMedia } from './useWideLayout'
 
@@ -27,6 +28,7 @@ interface LibraryProps {
   styleNames: Record<string, string>
   onSelect: (id: string) => void
   onImport: () => void
+  tuneActions: TuneActions
   onForumCharts: (links: string) => Promise<void>
   onRetryLibrary?: () => void // given when the tune library could not be loaded
   onNew: () => void
@@ -101,6 +103,7 @@ interface TuneListProps {
   wide: boolean
   sort: TuneSort
   onSelect: (id: string) => void
+  onMenu: (tune: Tune, at: { x: number; y: number }) => void
 }
 
 const JUMPS = ['Home', 'End', 'PageUp', 'PageDown']
@@ -128,7 +131,7 @@ function moveFocus(e: KeyboardEvent<HTMLElement>) {
 }
 
 // While the band plays the app draws every frame; hundreds of rows must not be drawn with it
-const TuneList = memo(function TuneList({ tunes, selectedId, progression, styleNameOf, wide, sort, onSelect }: TuneListProps) {
+const TuneList = memo(function TuneList({ tunes, selectedId, progression, styleNameOf, wide, sort, onSelect, onMenu }: TuneListProps) {
   const t = useT()
   return (
     <ul className="library-list" onKeyDown={wide ? moveFocus : undefined}>
@@ -145,6 +148,12 @@ const TuneList = memo(function TuneList({ tunes, selectedId, progression, styleN
               draggable={wide}
               onDragStart={(e) => e.dataTransfer.setData(TUNE_DRAG, tune.id)}
               onClick={() => onSelect(tune.id)}
+              onContextMenu={(e) => {
+                e.preventDefault()
+                // The menu key has no pointer to open at
+                const row = e.currentTarget.getBoundingClientRect()
+                onMenu(tune, e.clientX || e.clientY ? { x: e.clientX, y: e.clientY } : { x: row.left + 24, y: row.bottom })
+              }}
             >
               {wide ? (
                 <span className="tune-line" title={[tune.chart.title, tune.chart.composer, styleName].filter(Boolean).join(' · ')}>
@@ -178,6 +187,7 @@ const TuneList = memo(function TuneList({ tunes, selectedId, progression, styleN
 
 export function Library({
   tunes,
+  tuneActions,
   selectedId,
   styleOverrides,
   styleNames,
@@ -226,6 +236,8 @@ export function Library({
 
   const groups = useMemo(() => groupViews(tunes), [tunes])
   const listed = [...groups.start, ...groups.playlists, ...groups.collections]
+  const [menu, setMenu] = useState<{ tune: Tune; at: { x: number; y: number } } | null>(null)
+  const openMenu = useCallback((tune: Tune, at: { x: number; y: number }) => setMenu({ tune, at }), [setMenu])
   const searching = Boolean(query.trim())
   const current = picked === ALL || picked === TRASH || (SMART_VIEWS as readonly string[]).includes(picked) || listed.includes(picked) ? picked : ALL
   const openedSetlist = tab === 'setlists' && !searching ? setlists.setlists.find((s) => s.id === setlists.openSetlistId) : undefined
@@ -516,7 +528,9 @@ export function Library({
             wide={wide}
             sort={sort}
             onSelect={selectTune}
+            onMenu={openMenu}
           />
+          {menu && <TuneMenu key={menu.tune.id} {...tuneActions} {...menu} tunes={tunes} onOpen={selectTune} onClose={() => setMenu(null)} />}
           {matches.length > limit && (
             <button type="button" className="library-show-more" onClick={() => setMore({ view, pages: pages + 1 })}>
               {t('library.more', { count: matches.length - limit })}

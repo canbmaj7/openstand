@@ -2,7 +2,7 @@
 // voiced, so the top notes are chosen as one line that rises, falls and arrives somewhere, instead of
 // each chord taking the position nearest to the last one.
 
-import { chordTones, rootlessVoicings, type Chord } from '../music/chords'
+import { chordTones, rootlessVoicings, writtenTones, type Chord } from '../music/chords'
 import { rand } from './events'
 
 export interface Stroke {
@@ -14,6 +14,7 @@ export interface Stroke {
 const LOWEST = 52 // under this the bass has the room
 const HIGHEST_BOTTOM = 62
 const TOP: [number, number] = [60, 76]
+const ALTERED = new Set([1, 3, 6, 8])
 const PATHS = 12 // hand positions kept for each stroke
 
 const sameChord = (a: Chord, b: Chord) => a.root === b.root && a.quality === b.quality && a.suffix === b.suffix
@@ -32,12 +33,14 @@ const positions = new Map<string, number[][]>()
 
 /** Every position the hands can take on a chord: its rootless notes, turned over, opened up, or one colour short. */
 export function handPositions(chord: Chord): number[][] {
-  const key = `${chord.root} ${chord.quality} ${chord.suffix}`
+  const key = `${chord.root} ${chord.quality} ${chord.suffix} ${chord.bass}`
   const known = positions.get(key)
   if (known) return known
   const pcs = [...new Set(rootlessVoicings(chord)[0].map((n) => n % 12))]
   const [, third, , seventh] = chordTones(chord)
-  const guides = [third, seventh].map((n) => n % 12).filter((n) => pcs.includes(n))
+  // An altered note is the point of the chord: C7b9 never goes without its b9
+  const altered = [...writtenTones(chord)].filter((n) => ALTERED.has(n) && n !== 0)
+  const guides = [third, seventh, ...altered].map((n) => n % 12).filter((n) => pcs.includes(n))
   const sets = [pcs, ...(pcs.length > 3 ? pcs.filter((n) => !guides.includes(n)).map((left) => pcs.filter((n) => n !== left)) : [])]
   const out: number[][] = []
   for (const set of sets) {
