@@ -7,7 +7,8 @@ import type { DrumHit, StyleDefinition } from '../styles/types'
 import { breakSpans, pedalWithBreaks, withBreaks } from './breaks'
 import { chorusEnergy, chorusLevel, withBuild, withLevel } from './build'
 import { generateBass } from './bass'
-import { generateMelody, MELODY_CHANNEL, MELODY_PROGRAM } from './melody'
+import { melodyAccents } from './accents'
+import { generateMelody, melodyNotes, MELODY_CHANNEL, MELODY_PROGRAM } from './melody'
 import { CLICK_CHANNEL, generateClicks, type ClickBeats, type ClickSound } from './click'
 import { generateComp, pedalChanges } from './comp'
 import { DRUM_CHANNEL, generateCountIn, generateDrums } from './drums'
@@ -155,9 +156,11 @@ export function arrange(
       ? [{ ...style, ...style.contrast, compound: compoundStyle({ ...style, ...style.contrast }), own: (measure: number) => inContrast.has(measure), firstChorus: undefined }]
       : []),
   ]
+  const tune = melodyNotes(chart, timeline, (measure) => (inContrast.has(measure) ? style.contrast!.swing : swing), transpose, choruses, practice)
+  const accents = melodyAccents(tune)
   const comp = feels
     .flatMap((f) =>
-      generateComp(compSlots.filter((s) => f.own(s.measure)), f.comp, f.swing, timeline.countIn, f.compound.comp, f.family, f.firstChorus?.comp, longChords, practice.comping, practice.guideTones),
+      generateComp(compSlots.filter((s) => f.own(s.measure)), f.comp, f.swing, timeline.countIn, f.compound.comp, f.family, f.firstChorus?.comp, longChords, practice.comping, practice.guideTones, accents),
     )
     .sort((a, b) => a.tick - b.tick)
   const barAt = barFinder(timeline)
@@ -235,7 +238,7 @@ export function arrange(
       events: shaped(withLevel(withBreaks(drums, breaks), style.balance?.drums)),
     },
   ]
-  const melody = generateMelody(chart, timeline, (measure) => (inContrast.has(measure) ? style.contrast!.swing : swing), transpose, choruses, practice)
+  const melody = generateMelody(tune)
   if (melody.length) {
     tracks.push({ name: 'Melody', channel: CHANNELS.melody, program: MELODY_PROGRAM, pan: 58, reverb: PART_REVERB.melody, events: withBreaks(melody, [...silences, ...drumTurns]) })
   }

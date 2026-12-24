@@ -2,6 +2,7 @@ import { chordTones, closeCompTones, closeVoicingTones, rootlessVoicings, type C
 import { guitarShapes } from '../music/fretboard'
 import { aksakComp } from '../styles/aksak'
 import type { CompHit, CompPart, StyleFamily } from '../styles/types'
+import { catchAccents, type Accent } from './accents'
 import { chance, clampVelocity, humanize, pick, place, rand, toTicks, type NoteEvent } from './events'
 import { guideTones } from './guideTones'
 import { patternFor } from './meter'
@@ -156,12 +157,14 @@ export function generateComp(
   longChords = false,
   amount?: CompingAmount,
   guide = false, // only thirds and sevenths
+  accents: Accent[] = [], // of the melody, for the piano to land on
 ): NoteEvent[] {
   const events: NoteEvent[] = []
   let prev: number[] = []
   let activeTwoBar: CompHit[] | null = null
   const partOf = (slot: Slot) => (slot.compound ? compound : slot.chorus === 0 && firstChorus ? firstChorus : part)
   const phrased = longChords ? undefined : planPhrases(slots, partOf)
+  if (phrased) catchAccents(phrased, accents, (slot) => partOf(slot).velocity[1])
   const played: { slot: Slot; hit: CompHit; velocity: number; feel: number; stroke: Stroke }[] = []
   // Jazz piano is voiced once all its strokes are known, as one line (see pianist.ts)
   const lined = (slot: Slot, p: CompPart) => family === 'jazz' && p.voicing === 'rootless' && !guide && !slot.groups && !slot.compound
