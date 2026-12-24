@@ -2,8 +2,8 @@
 // them having to tell us. What is sent: the error, where in the code it happened, the browser
 // name and major version, the operating system name, and the page path. What is not: charts or
 // styles (they live in the address after #, which is cut off), the address's query, HTTP headers
-// or the full User-Agent string, screen size, language, cookies, IP-based user info, or anything
-// typed. The reporting code is downloaded only when an error actually happens.
+// or the full User-Agent string, screen size, language, cookies, or anything typed. Sentry itself
+// adds an approximate place (country, often the city) from the address the report comes from. The reporting code is downloaded only when an error actually happens.
 
 import { isOfficial } from './home/address'
 
