@@ -11,6 +11,15 @@ export const en = {
 
   'errorBoundary.message': 'Something went wrong. Reload the page.',
   'update.ready': 'A new version of OpenStand is ready.',
+  'home.ask': 'OpenStand has moved to {address}. Take your tunes and settings with you:',
+  'home.move': 'Move everything',
+  'home.later': 'Later',
+  'home.moving': 'Moving to the new address…',
+  'home.moved': 'Everything is at {address} now. You can close this tab.',
+  'home.failed': 'That didn’t work; everything is still here. Try again, or use Import > Back up library here and restore the file at {address}.',
+  'home.arriving': 'Bringing your tunes over…',
+  'home.arriveFailed': 'Your tunes couldn’t be brought over. They are still safe at the old address.',
+  'home.open': 'Open OpenStand',
 
   'audio.startError': "Couldn't start the audio. Check your sound output and try Play again.",
   'audio.soundBankDownloadError': 'Could not download the sound bank ({status})',

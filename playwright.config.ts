@@ -1,5 +1,5 @@
 import { defineConfig, devices } from '@playwright/test'
-import { WITH_EXAMPLES } from './e2e/storage'
+import { NEW_HOME, WITH_EXAMPLES } from './e2e/storage'
 
 // Browser tests: the built app, served the way it is deployed, in a clean Chromium.
 // Run with `npm run test:e2e` (builds first). Unit tests stay in tests/ and run with `npm test`.
@@ -33,6 +33,7 @@ export default defineConfig({
   webServer: {
     command: 'npx vite build && npx vite preview --port 4173 --strictPort',
     url: 'http://localhost:4173',
+    env: { VITE_NEW_HOME: NEW_HOME },
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
   },

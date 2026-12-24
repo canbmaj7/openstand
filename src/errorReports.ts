@@ -5,7 +5,8 @@
 // or the full User-Agent string, screen size, language, cookies, IP-based user info, or anything
 // typed. The reporting code is downloaded only when an error actually happens.
 
-const OFFICIAL_HOST = 'openstand-eta.vercel.app'
+import { isOfficial } from './home/address'
+
 const DSN: string | undefined = import.meta.env.VITE_SENTRY_DSN
 const MAX_REPORTS = 10 // per page load, so a loop of errors doesn't flood the reports
 const IGNORED_SUBSTRINGS = ['wrsParams', 'sw.js', 'Importing a module script is canceled']
@@ -111,13 +112,13 @@ function load() {
 }
 
 export function reportError(error: unknown, where?: string) {
-  if (!DSN || location.hostname !== OFFICIAL_HOST || sent >= MAX_REPORTS) return
+  if (!DSN || !isOfficial(location.origin) || sent >= MAX_REPORTS) return
   sent++
   void load().then((Sentry) => Sentry?.captureException(error, where ? { tags: { where } } : undefined))
 }
 
 export function startErrorReports() {
-  if (!DSN || location.hostname !== OFFICIAL_HOST) return
+  if (!DSN || !isOfficial(location.origin)) return
   window.addEventListener('error', (e) => reportError(e.error ?? e.message, 'window'))
   window.addEventListener('unhandledrejection', (e) => reportError(e.reason, 'promise'))
 }

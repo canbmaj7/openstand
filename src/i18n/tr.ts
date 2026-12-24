@@ -13,6 +13,15 @@ export const tr: Record<keyof typeof en, string> = {
 
   'errorBoundary.message': 'Bir sorun çıktı. Sayfayı yenileyin.',
   'update.ready': 'OpenStand’ın yeni bir sürümü hazır.',
+  'home.ask': 'OpenStand {address} adresine taşındı. Şarkılarını ve ayarlarını da götür:',
+  'home.move': 'Her şeyi taşı',
+  'home.later': 'Sonra',
+  'home.moving': 'Yeni adrese taşınıyor…',
+  'home.moved': 'Her şey artık {address} adresinde. Bu sekmeyi kapatabilirsin.',
+  'home.failed': 'Olmadı, her şey hâlâ burada duruyor. Yeniden dene ya da burada İçe aktar’dan kütüphaneyi yedekle, dosyayı {address} adresinde geri yükle.',
+  'home.arriving': 'Şarkıların getiriliyor…',
+  'home.arriveFailed': 'Şarkıların getirilemedi. Eski adreste duruyorlar.',
+  'home.open': 'OpenStand’ı aç',
 
   'audio.startError': 'Ses başlatılamadı. Ses çıkışını kontrol edip tekrar Çal’a basın.',
   'audio.soundBankDownloadError': 'Ses bankası indirilemedi ({status})',

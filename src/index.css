@@ -2711,6 +2711,11 @@ input.fader::-moz-range-thumb {
   font-weight: 600;
 }
 
+.update-banner .update-banner-later {
+  background: none;
+  color: inherit;
+}
+
 /* Turkish labels are longer: on the narrowest phones the GitHub link gives way */
 @media (max-width: 420px) {
   html:lang(tr) .topbar-github {
