@@ -15,6 +15,7 @@ import { startInstallPrompt } from './ui/installPrompt'
 import { MovingIn } from './ui/MovingIn'
 import { applyTheme, loadAccent, loadTheme } from './ui/themeSetting'
 import { UpdateBanner } from './ui/UpdateBanner'
+import { WaitingFile } from './ui/WaitingFile'
 
 applyTheme(loadTheme(), loadAccent())
 startErrorReports()
@@ -31,6 +32,7 @@ function openApp() {
       </ErrorBoundary>
       <HomeBanner />
       <UpdateBanner />
+      <WaitingFile />
       {/* Visitor counts for the official site only: no cookies, and the address is cut before ? and #,
           so shared charts are never sent. Copies hosted elsewhere load nothing. */}
       {isOfficial(location.origin) && <Analytics beforeSend={(event) => ({ ...event, url: event.url.split(/[?#]/)[0] })} />}

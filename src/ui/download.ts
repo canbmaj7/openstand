@@ -7,6 +7,7 @@ import { masterGainFor } from '../audio/constants'
 import { fetchSounds, soundFilesFor } from '../audio/soundBank'
 import { renderAudio, type AudioFormat } from '../audio/renderWav'
 import { centsForA4, DEFAULT_A4 } from '../audio/tuning'
+import { handOver } from './homeScreenFiles'
 import { arrange, CHANNELS, type Part, type RampOptions } from '../engine/arrange'
 import type { PracticeOptions } from '../engine/timeline'
 import { makeBackup } from '../formats/backup'
@@ -47,6 +48,7 @@ export function sanitizeFilename(name: string): string {
 
 export function downloadBlob(content: BlobPart, filename: string, mimeType: string): void {
   const blob = new Blob([content], { type: mimeType })
+  if (handOver(new File([blob], filename, { type: mimeType.split(';')[0] }))) return
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url

@@ -7,6 +7,7 @@ import { keyPrefersFlats, noteName } from '../music/chords'
 import { setlistText, type Setlist, type SetlistSort } from '../music/setlist'
 import type { Tune } from '../music/songs'
 import { getStyle } from '../styles'
+import { TunePicker } from './TunePicker'
 
 type LinkKind = 'openstand' | 'ireal' | 'text'
 const COPY_LABELS = { openstand: 'setlist.copyLink', ireal: 'share.copyIreal', text: 'setlist.copyText' } as const
@@ -33,12 +34,15 @@ export interface SetlistDetailProps {
   onToggleShuffle: () => void
   onToggleRepeat: () => void
   onAddTune: (setlistId: string, tuneId: string) => void
-  onPrint: (tunes: Tune[]) => void
+  onAddTunes: (setlistId: string, tuneIds: string[]) => void
+  tunes: Tune[] // to add from
+  onPrint: (title: string, tunes: Tune[]) => void
 }
 
 export function SetlistDetail(props: SetlistDetailProps) {
   const t = useT()
   const { setlist, items, selectedId, activeSetlistId, playThrough, shuffle, repeat, styleOverrides, styleNames } = props
+  const [adding, setAdding] = useState(false)
   const [renaming, setRenaming] = useState(false)
   const [renameText, setRenameText] = useState('')
   const [confirmDelete, setConfirmDelete] = useState(false)
@@ -185,6 +189,9 @@ export function SetlistDetail(props: SetlistDetailProps) {
         >
           {t('setlist.addThisTune')}
         </button>
+        <button type="button" className="chip" onClick={() => setAdding(true)}>
+          {t('setlist.addTunes')}
+        </button>
       </div>
       <div className="setlist-share">
         {canSend() && (
@@ -204,7 +211,7 @@ export function SetlistDetail(props: SetlistDetailProps) {
               : t(link.state === 'failed' ? 'share.copyFailed' : kind === 'text' ? 'setlist.textCopied' : 'share.linkCopied')}
           </button>
         ))}
-        <button type="button" className="panel-text-btn" disabled={items.length === 0} onClick={() => props.onPrint(items.map((item) => item.tune))}>
+        <button type="button" className="panel-text-btn" disabled={items.length === 0} onClick={() => props.onPrint(setlist.name, items.map((item) => item.tune))}>
           {t('setlist.print')}
         </button>
         <button type="button" className="panel-text-btn" onClick={() => props.onDuplicate(setlist.id, t('editor.copyTitle', { title: setlist.name }))}>
@@ -227,6 +234,10 @@ export function SetlistDetail(props: SetlistDetailProps) {
           ))}
         </select>
       </div>
+
+      {adding && (
+        <TunePicker name={setlist.name} tunes={props.tunes} taken={setlist.tuneIds} onAdd={(ids) => props.onAddTunes(setlist.id, ids)} onClose={() => setAdding(false)} />
+      )}
 
       <ul className="library-list">
         {items.map((item, pos) => {

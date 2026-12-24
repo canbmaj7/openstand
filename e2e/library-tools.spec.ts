@@ -47,7 +47,7 @@ test('a setlist is put in order by dragging, copied as text and printed whole', 
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.addInitScript(() => {
     window.print = () => {
-      document.body.dataset.printed = String(document.querySelectorAll('.print-book .sheet').length)
+      document.body.dataset.printed = String(document.querySelectorAll('.print-pages .sheet').length)
     }
   })
   await page.goto('/')
@@ -71,13 +71,14 @@ test('a setlist is put in order by dragging, copied as text and printed whole', 
   expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/^Friday\n\n1\. Rhythm Changes.*\n2\. Jazz Blues.*F$/)
 
   await page.getByRole('button', { name: 'Print all' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Print', exact: true }).click()
   await expect(page.locator('body')).toHaveAttribute('data-printed', '2')
   await page.emulateMedia({ media: 'print' })
-  await expect(page.locator('.print-book .sheet').first()).toBeVisible()
+  await expect(page.locator('.print-pages .sheet').first()).toBeVisible()
   await expect(page.locator('.app')).toBeHidden()
   await page.emulateMedia({ media: 'screen' })
-  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')))
-  await expect(page.locator('.print-book')).toHaveCount(0)
+  await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click()
+  await expect(page.locator('.print-pages')).toHaveCount(0)
 })
 
 test('an import says what is here already and takes only the rest', async ({ page }) => {

@@ -2031,7 +2031,7 @@ input.fader::-moz-range-thumb {
     padding: 24px;
   }
 
-  .sheet {
+  .app .sheet {
     --chord-size: 36px;
     --chord-pair-size: 36px;
     --chord-dense-size: 26px;
@@ -2068,7 +2068,7 @@ input.fader::-moz-range-thumb {
     padding: 14px 18px 20px;
   }
 
-  .sheet {
+  .app .sheet {
     --sheet-head-gap: 30px;
     --sheet-title-size: 36px;
     --sheet-meta-size: 17px;
@@ -2116,7 +2116,7 @@ input.fader::-moz-range-thumb {
     padding: 4px 10px 10px;
   }
 
-  .sheet {
+  .app .sheet {
     --sheet-head-gap: 24px;
     --sheet-title-size: 30px;
     --sheet-meta-size: 15px;
@@ -2152,45 +2152,45 @@ input.fader::-moz-range-thumb {
     padding: 18px 12px 24px;
   }
 
-  .sheet-head {
+  .app .sheet-head {
     grid-template-columns: 1fr 1fr;
     row-gap: 6px;
   }
 
-  .sheet-title {
+  .app .sheet-title {
     grid-column: 1 / -1;
     grid-row: 1;
   }
 
-  .chord {
+  .app .chord {
     font-size: min(calc(var(--chord-size) * var(--chord-factor, 1) * var(--sheet-scale)), calc(8.2vw * var(--chord-factor, 1)));
   }
 
-  .bar-pair .chord {
+  .app .bar-pair .chord {
     font-size: min(calc(var(--chord-pair-size) * var(--chord-factor, 1) * var(--sheet-scale)), calc(5.2vw * var(--chord-factor, 1)));
   }
 
-  .bar-dense .chord {
+  .app .bar-dense .chord {
     font-size: min(calc(var(--chord-dense-size) * var(--chord-factor, 1) * var(--sheet-scale)), calc(4vw * var(--chord-factor, 1)));
   }
 
-  .chord.chord-nc {
+  .app .chord.chord-nc {
     font-size: min(calc(var(--chord-nc-size) * var(--sheet-scale)), 5.5vw);
   }
 
   /* A time signature leaves little room for the chords, and less with a repeat sign */
-  .sheet .bar-with-time:is(.bar-pair, .bar-dense) .chord-main {
+  .app .sheet .bar-with-time:is(.bar-pair, .bar-dense) .chord-main {
     font-size: 0.8em;
   }
 
-  .sheet .bar-repeat-start.bar-with-time:is(.bar-pair, .bar-dense) .chord-main,
-  .sheet[data-symbols='letters'] .bar-with-time:is(.bar-pair, .bar-dense) .chord-main {
+  .app .sheet .bar-repeat-start.bar-with-time:is(.bar-pair, .bar-dense) .chord-main,
+  .app .sheet[data-symbols='letters'] .bar-with-time:is(.bar-pair, .bar-dense) .chord-main {
     font-size: 0.72em;
   }
 }
 
 @media (max-width: 500px) {
-  .sheet {
+  .app .sheet {
     /* Cap the effective scale on narrow phones so barline paddings and chords do not overflow */
     --sheet-scale: min(var(--chart-scale), 1.3);
   }
@@ -2391,7 +2391,7 @@ input.fader::-moz-range-thumb {
     padding: 0;
   }
 
-  .sheet {
+  .app .sheet {
     /* Paper is read from a music stand, further away than a screen */
     --chord-size: 48px;
     --chord-pair-size: 40px;
@@ -2414,22 +2414,22 @@ input.fader::-moz-range-thumb {
     color: #000;
   }
 
-  .sheet * {
+  .app .sheet * {
     color: #000 !important;
     background-color: transparent !important;
     box-shadow: none !important;
   }
 
-  .sheet-head {
+  .app .sheet-head {
     break-after: avoid-page;
   }
 
-  .row {
+  .app .row {
     break-inside: avoid;
     page-break-inside: avoid;
   }
 
-  .bar-highlight {
+  .app .bar-highlight {
     display: none !important;
   }
 

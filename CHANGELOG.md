@@ -21,6 +21,9 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 - Playing takes about half the processor time it did.
 
 #### Added
+- Printing shows the pages first: choose the paper and the size, then print or save a PDF. A tune stays on one page unless it is very long.
+- Add many tunes to a setlist at once: search, tick and add.
+- On an iPhone or iPad with the app on the Home Screen, files go to the share sheet, where they can be saved or sent.
 - In tunes with a written melody, the piano often lands with the melody's accents.
 - Section names: Intro, Verse, Pre-Chorus, Chorus, Bridge, Solo, Interlude and Outro, numbered if you like (Verse 2, A1). They survive export and import in every format.
 - Trade with the drummer: the band plays under your turn and the drummer answers with a solo.
