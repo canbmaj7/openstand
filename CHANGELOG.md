@@ -15,6 +15,7 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 - Playing takes about half the processor time it did.
 
 #### Added
+- Ready for a new address: when the site moves, one click on the old address takes tunes, setlists, recordings, sheet music and settings to the new one, straight from tab to tab.
 - Silent bars: the whole band stops for some bars, so you can test your time.
 - Trade twos or whole choruses with the band, not only fours and eights.
 - The tempo can also slow down each chorus, and it can stop at a tempo you choose.

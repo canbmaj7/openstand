@@ -3,6 +3,8 @@
 interface ImportMetaEnv {
   // Where error reports go (Sentry). Unset in development and in copies of the app: nothing is sent.
   readonly VITE_SENTRY_DSN?: string
+  // The official site's new address, once it moves (src/home). Unset: nothing moves.
+  readonly VITE_NEW_HOME?: string
 }
 
 // Set from package.json at build time

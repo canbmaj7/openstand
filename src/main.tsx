@@ -8,27 +8,38 @@ import App from './App.tsx'
 import { startAppUpdates } from './appUpdates'
 import { preloadDrums } from './audio/soundBank'
 import { startErrorReports } from './errorReports'
+import { isOfficial } from './home/address'
+import { atOldHome, forward, isMovingIn } from './home/move'
 import { ErrorBoundary } from './ui/ErrorBoundary'
+import { HomeBanner } from './ui/HomeBanner'
 import { startInstallPrompt } from './ui/installPrompt'
+import { MovingIn } from './ui/MovingIn'
 import { applyTheme, loadAccent, loadTheme } from './ui/themeSetting'
 import { UpdateBanner } from './ui/UpdateBanner'
 
-preloadDrums()
 applyTheme(loadTheme(), loadAccent())
 startErrorReports()
-startAppUpdates()
-startInstallPrompt()
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <ErrorBoundary>
-      <App />
-    </ErrorBoundary>
-    <UpdateBanner />
-    {/* Visitor counts for the official site only: no cookies, and the address is cut before ? and #,
-        so shared charts are never sent. Copies hosted elsewhere load nothing. */}
-    {location.hostname === 'openstand-eta.vercel.app' && (
-      <Analytics beforeSend={(event) => ({ ...event, url: event.url.split(/[?#]/)[0] })} />
-    )}
-  </StrictMode>,
-)
+const root = createRoot(document.getElementById('root')!)
+
+function openApp() {
+  preloadDrums()
+  startAppUpdates()
+  startInstallPrompt()
+  root.render(
+    <StrictMode>
+      <ErrorBoundary>
+        <App />
+      </ErrorBoundary>
+      <HomeBanner />
+      <UpdateBanner />
+      {/* Visitor counts for the official site only: no cookies, and the address is cut before ? and #,
+          so shared charts are never sent. Copies hosted elsewhere load nothing. */}
+      {isOfficial(location.origin) && <Analytics beforeSend={(event) => ({ ...event, url: event.url.split(/[?#]/)[0] })} />}
+    </StrictMode>,
+  )
+}
+
+if (isMovingIn()) root.render(<MovingIn />)
+else if (atOldHome()) void forward().then((left) => left || openApp())
+else openApp()
