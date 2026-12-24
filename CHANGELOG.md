@@ -145,6 +145,7 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 #### Fixed
 - iReal Pro links that were cut off, escaped twice or put inside another address are read.
 - C7sus2 has a second, not a fourth.
+- Tunes in the Long Notes style play as ballads, and Bebop, Up and Mo-Slo find their styles.
 - The bar shown no longer jumps back for a moment when the band changes its arrangement while playing.
 - Fewer choruses than have been played makes the chorus being played the last one, instead of cutting the band off.
 - The band ends on the home chord of the key, also in tunes whose last bar turns around.

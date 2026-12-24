@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { arrange } from '../src/engine/arrange'
 import { toTicks } from '../src/engine/events'
-import { parseIrealLinks } from '../src/formats/ireal'
+import { mapStyle, parseIrealLinks } from '../src/formats/ireal'
 import type { Chart } from '../src/music/chart'
 import { getStyle } from '../src/styles'
 import { chooseVoicing } from '../src/engine/comp'
@@ -45,6 +45,13 @@ describe('styles with two feels', () => {
     expect(mean(1)).toBeGreaterThan(5)
     expect(mean(0)).toBeLessThan(4)
     expect(mean(2)).toBeLessThan(4)
+  })
+})
+
+describe('style names', () => {
+  it('long notes are a ballad, bebop is fast', () => {
+    const names = { 'Long Notes': 'ballad', Bebop: 'up-tempo-swing', 'Double Time Swing': 'up-tempo-swing', Up: 'medium-up-swing', 'Mo-Slo': 'slow-blues', 'Medium Swing': 'medium-swing', 'Ballad Double Time Feel': 'ballad-double-time' }
+    for (const [name, id] of Object.entries(names)) expect(mapStyle(name), name).toBe(id)
   })
 })
 
