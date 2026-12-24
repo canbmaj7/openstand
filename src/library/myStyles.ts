@@ -2,13 +2,13 @@
 
 import { labId, normalizeLab, type LabStyle } from '../styles/lab'
 
-const KEY = 'openstand:my-styles'
+export const MY_STYLES_KEY = 'openstand:my-styles'
 
 export const myStyleId = (lab: LabStyle) => `my:${labId(lab)}`
 
 export function loadMyStyles(): LabStyle[] {
   try {
-    const saved = JSON.parse(localStorage.getItem(KEY) ?? '[]') as unknown[]
+    const saved = JSON.parse(localStorage.getItem(MY_STYLES_KEY) ?? '[]') as unknown[]
     return saved.map(normalizeLab).filter((s): s is LabStyle => s !== null)
   } catch {
     return []
@@ -17,7 +17,7 @@ export function loadMyStyles(): LabStyle[] {
 
 function store(styles: LabStyle[]): LabStyle[] {
   try {
-    localStorage.setItem(KEY, JSON.stringify(styles))
+    localStorage.setItem(MY_STYLES_KEY, JSON.stringify(styles))
   } catch {
     // Storage may be disabled in private browsing
   }

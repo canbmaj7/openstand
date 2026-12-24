@@ -12,6 +12,7 @@ import type { Tune } from '../music/songs'
 import type { SheetMusic } from './sheetMusic'
 import type { Take } from './takes'
 import { mergeMyStyles } from './myStyles'
+import { tellOtherTabs } from './otherTabs'
 
 export interface TrashedTune {
   id: string
@@ -92,6 +93,7 @@ export async function addTunes(
   )
   try {
     await db.tunes.bulkPut(tunes)
+    tellOtherTabs('tunes')
   } catch {
     onError?.(STORAGE_ERROR)
   }
@@ -106,6 +108,7 @@ async function moveToTrash(find: () => Promise<Tune[]>): Promise<void> {
       await db.trash.bulkPut(tunes.map((tune) => ({ id: tune.id, tune, deletedAt })))
       await db.tunes.bulkDelete(tunes.map((tune) => tune.id))
     })
+    tellOtherTabs('tunes')
   } catch {
     // Storage may be closed or unavailable
   }
@@ -134,6 +137,7 @@ export async function restoreTrash(ids: string[]): Promise<void> {
       await db.tunes.bulkPut(items.filter((_, i) => !present[i]).map((item) => item.tune))
       await db.trash.bulkDelete(ids)
     })
+    tellOtherTabs('tunes')
   } catch {
     // Storage may be closed or unavailable
   }
@@ -150,6 +154,7 @@ export async function emptyTrash(): Promise<void> {
 export async function saveTune(tune: Tune, onError?: (message: string) => void): Promise<boolean> {
   try {
     await db.tunes.put(tune)
+    tellOtherTabs('tunes')
     return true
   } catch {
     onError?.(STORAGE_ERROR)
@@ -190,6 +195,7 @@ export async function loadSetlists(onError?: (message: string) => void): Promise
 export async function saveSetlist(setlist: Setlist, onError?: (message: string) => void): Promise<boolean> {
   try {
     await db.setlists.put(setlist)
+    tellOtherTabs('setlists')
     return true
   } catch {
     onError?.(STORAGE_ERROR)
@@ -200,6 +206,7 @@ export async function saveSetlist(setlist: Setlist, onError?: (message: string) 
 export async function removeSetlist(id: string, onError?: (message: string) => void): Promise<boolean> {
   try {
     await db.setlists.delete(id)
+    tellOtherTabs('setlists')
     return true
   } catch {
     onError?.(STORAGE_ERROR)
@@ -270,6 +277,8 @@ export async function restoreBackup(backup: ParsedBackup, onError?: (message: st
     }
     if (backup.practiceLog) savePracticeLog(mergePracticeLog(loadPracticeLog(), backup.practiceLog, idMap))
     if (backup.notes) saveTuneNotes(mergeTuneNotes(loadTuneNotes(), backup.notes, idMap))
+    tellOtherTabs('tunes')
+    tellOtherTabs('setlists')
     return {
       tunes: { added: tunesAdded, skipped: tunesSkipped, invalid: backup.invalidTunes },
       setlists: { added: setlistsAdded, skipped: setlistsSkipped },

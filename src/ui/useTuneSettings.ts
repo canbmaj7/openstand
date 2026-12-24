@@ -14,6 +14,7 @@ export function useTuneSettings() {
   const tuneSettingsRef = useRef(tuneSettings)
   const timerRef = useRef(0)
   const dirtyRef = useRef(false)
+  const waitingRef = useRef(new Set<string>()) // tunes with a change that is not saved yet
 
   const flush = useCallback(() => {
     if (timerRef.current) {
@@ -65,6 +66,8 @@ export function useTuneSettings() {
   const update = useCallback(
     (tuneId: string, patch: Partial<TuneSettings>, defaults: TuneDefaults, options?: { debounceMs?: number }) => {
       const next = updateTuneSettings(tuneSettingsRef.current, tuneId, patch, defaults)
+      if (!dirtyRef.current) waitingRef.current.clear()
+      waitingRef.current.add(tuneId)
       commit(next, options?.debounceMs ?? 0)
     },
     [commit],
@@ -85,6 +88,20 @@ export function useTuneSettings() {
     [commit],
   )
 
+  /** Takes in what another tab saved, except where this one has something newer to save. */
+  const adopt = useCallback(() => {
+    const next = loadTuneSettings()
+    if (dirtyRef.current) {
+      for (const id of waitingRef.current) {
+        const mine = tuneSettingsRef.current[id]
+        if (mine) next[id] = mine
+        else delete next[id]
+      }
+    }
+    tuneSettingsRef.current = next
+    setTuneSettingsState(next)
+  }, [])
+
   const styleOverrides = useMemo(
     () => Object.fromEntries(Object.entries(tuneSettings).flatMap(([id, s]) => (s.style ? [[id, s.style]] : []))),
     [tuneSettings],
@@ -98,5 +115,6 @@ export function useTuneSettings() {
     reset,
     clearStyle,
     flush,
+    adopt,
   }
 }

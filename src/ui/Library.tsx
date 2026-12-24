@@ -11,6 +11,7 @@ import { LibraryMenu, TUNE_DRAG } from './LibraryMenu'
 import { ListEdge } from './ListEdge'
 import { loadListWidth } from './listWidth'
 import { ALL, emptyMessage, groupViews, isDated, SMART_VIEWS, TRASH, tunesIn, viewLabel } from './libraryViews'
+import { ForumResults } from './ForumResults'
 import { PracticeList } from './PracticeList'
 import { Setlists, type SetlistsProps } from './Setlists'
 import { TrashList } from './TrashList'
@@ -26,6 +27,7 @@ interface LibraryProps {
   styleNames: Record<string, string>
   onSelect: (id: string) => void
   onImport: () => void
+  onForumCharts: (links: string) => Promise<void>
   onNew: () => void
   disabled?: boolean // while a chart is being edited
   onRemovePlaylist: (playlist: string) => void
@@ -45,6 +47,7 @@ interface LibraryProps {
   onEmptyTrash: () => void
 }
 
+const FEW = 5 // tunes found; with fewer, the forum is offered too
 const PAGE = 250 // tunes listed at first; more on request
 const SORT_KEY = 'openstand:tune-sort'
 const MENU_KEY = 'openstand:library-menu'
@@ -166,6 +169,7 @@ export function Library({
   styleOverrides,
   styleNames,
   onSelect,
+  onForumCharts,
   onImport,
   onNew,
   disabled,
@@ -516,17 +520,9 @@ export function Library({
                   .
                 </>
               )}
-              {searching && !progression && (
-                <>
-                  {' '}
-                  <a href={`https://forums.irealpro.com/search/1/?q=${encodeURIComponent(query.trim())}&o=relevance`} target="_blank" rel="noreferrer">
-                    {t('library.searchForum')}
-                  </a>{' '}
-                  {t('library.searchForumHint')}
-                </>
-              )}
             </p>
           )}
+          {searching && !progression && matches.length < FEW && <ForumResults query={query.trim()} onCharts={onForumCharts} />}
         </div>
       )}
 

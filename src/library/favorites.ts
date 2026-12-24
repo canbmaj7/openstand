@@ -1,6 +1,6 @@
 // Favourite tunes, by id, the newest first. Kept in this browser.
 
-const FAVORITES_KEY = 'openstand:favorites'
+export const FAVORITES_KEY = 'openstand:favorites'
 
 export function parseFavorites(raw: string | null): string[] {
   try {

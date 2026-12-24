@@ -21,9 +21,10 @@ import { reportError } from './errorReports'
 import { chartFromHash, labFromHash, sessionFromHash, setlistFromHash, shareUrl, styleShareUrl } from './formats/share'
 import { makeSession, type Session } from './formats/session'
 import { addTunes, emptyTrash, keepVersion, loadTrash, loadTunes, removePlaylist, removeTune, restoreBackup, restoreTrash, saveTune, type TrashedTune } from './library/db'
-import { addRecent, loadRecents } from './library/recents'
-import { loadMyStyles, myStyleId, removeMyStyle, saveMyStyle } from './library/myStyles'
-import { BPM_RANGE, clampBpm, DEFAULT_CHORUSES, MAX_CHORUSES, type TuneSettings } from './library/tuneSettings'
+import { onOtherTab } from './library/otherTabs'
+import { addRecent, loadRecents, RECENTS_KEY } from './library/recents'
+import { loadMyStyles, MY_STYLES_KEY, myStyleId, removeMyStyle, saveMyStyle } from './library/myStyles'
+import { TUNE_SETTINGS_KEY, BPM_RANGE, clampBpm, DEFAULT_CHORUSES, MAX_CHORUSES, type TuneSettings } from './library/tuneSettings'
 import { keyPrefersFlats, noteName, transposeChord, type Chord } from './music/chords'
 import { hiddenFraction, hideOrder, isBarHidden, loadHideChords, saveHideChords, type HideChords } from './music/hideChords'
 import { findTwoFives } from './music/findChords'
@@ -38,8 +39,8 @@ import { stepAt, tuneSteps } from './music/guitarPath'
 import { EXERCISES } from './music/exercises'
 import type { Tune } from './music/songs'
 import { OPENING_TUNE } from './library/openingTune'
-import { loadFavorites, saveFavorites, toggleFavorite } from './library/favorites'
-import { loadTuneLibrary, recallLibraryTune, rememberLibraryTune, withoutImported } from './library/tuneLibrary'
+import { FAVORITES_KEY, loadFavorites, saveFavorites, toggleFavorite } from './library/favorites'
+import { isLibraryTune, loadTuneLibrary, recallLibraryTune, rememberLibraryTune, withoutImported } from './library/tuneLibrary'
 
 const BUILTIN_TUNES: Tune[] = EXERCISES
 import { inTwo } from './styles/inTwo'
@@ -96,6 +97,7 @@ import {
 } from './music/practice'
 import { createTapTempo, type TapTempo } from './music/tapTempo'
 import { PrintDialog } from './ui/PrintDialog'
+import { reportUrl } from './ui/reportChord'
 import type { PrintItem } from './ui/PrintPages'
 import { StyleLab } from './ui/StyleLab'
 import { switchMode } from './music/mode'
@@ -185,6 +187,7 @@ export default function App() {
     reset: resetSavedTune,
     clearStyle: clearSavedStyle,
     flush: flushSavedTunes,
+    adopt: adoptSavedTunes,
   } = useTuneSettings()
   const initialTune = OPENING_TUNE
   const initialSaved = tuneSettings[initialTune.id]
@@ -233,6 +236,7 @@ export default function App() {
     bpmRef.current = bpm
   }, [bpm])
   const [importOpen, setImportOpen] = useState(false)
+  const [offered, setOffered] = useState('') // charts from the forum, to choose from
   const [printing, setPrinting] = useState<{ title: string; items: PrintItem[] } | null>(null)
   const [shareState, setShareState] = useState<'idle' | 'copied' | 'failed'>('idle')
   const [choruses, setChoruses] = useState(() => initialSaved?.choruses ?? DEFAULT_CHORUSES)
@@ -987,6 +991,25 @@ export default function App() {
 
   const { clearActive: clearSetlist, reload: reloadSetlists, addShared: addSharedSetlist } = setlists
 
+  // What another tab saved, before this one saves over it
+  useEffect(
+    () =>
+      onOtherTab((what) => {
+        if (what === 'tunes') {
+          void loadTunes().then((saved) => setTunes([...BUILTIN_TUNES, ...saved]))
+          reloadTrash()
+        } else if (what === 'setlists') void reloadSetlists()
+        else if (what === FAVORITES_KEY) setFavorites(loadFavorites())
+        else if (what === RECENTS_KEY) setRecents(loadRecents())
+        else if (what === TUNE_SETTINGS_KEY) adoptSavedTunes()
+        else if (what === MY_STYLES_KEY) {
+          myStylesRef.current = loadMyStyles()
+          setMyStylesState(myStylesRef.current)
+        }
+      }),
+    [adoptSavedTunes, reloadSetlists, reloadTrash],
+  )
+
   // A setlist from a link: its tunes are saved, and it opens on the first one
   const openSharedSetlist = useCallback(
     async (hash: string): Promise<Tune[]> => {
@@ -1143,6 +1166,16 @@ export default function App() {
     },
     [clearSetlist, reloadPracticeLog, reloadSetlists, showTune],
   )
+
+  // One chart opens at once; from a thread with several, the player chooses
+  const takeForumCharts = async (links: string) => {
+    if (parseIrealLinks(links).reduce((n, list) => n + list.charts.length, 0) > 1) {
+      setOffered(links)
+      setImportOpen(true)
+    } else {
+      await importText(links)
+    }
+  }
 
   // Pasting an iReal Pro link outside a text field imports it; in the editor, pasting bars takes priority
   const pasteEditorRef = useRef({ editing: false, canPaste: false, isCopiedText: (text: string): boolean => text === '', paste: () => {} })
@@ -1524,6 +1557,7 @@ export default function App() {
         close()
       }}
       sessionState={sessionState}
+      reportLink={isLibraryTune(tune.id) ? reportUrl(tune.chart, position && position.measure >= 0 ? position.measure : (practice.loop?.[0] ?? null)) : undefined}
       onPrint={() => {
         setPrinting({ title: chart.title, items: [{ chart, style, transpose: viewTranspose }] })
         close()
@@ -1675,6 +1709,7 @@ export default function App() {
           styleNames={styleNames}
           onSelect={selectSong}
           onImport={() => setImportOpen(true)}
+          onForumCharts={takeForumCharts}
           onNew={() => setNewTuneOpen(true)}
           disabled={editing}
           query={searchQuery}
@@ -1957,7 +1992,11 @@ export default function App() {
 
       <ImportDialog
         open={importOpen}
-        onClose={() => setImportOpen(false)}
+        offered={offered}
+        onClose={() => {
+          setImportOpen(false)
+          setOffered('')
+        }}
         onImport={importText}
         tunes={tunes}
         onBackup={() => downloadBackup(tunes, setlists.setlists, myStyles)}

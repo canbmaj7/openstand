@@ -12,7 +12,7 @@ const fold = (s: string) =>
     .replace(/ı/g, 'i') // Turkish: "isik" finds "Işık"
 
 // Apostrophes vanish (dont = Don't); other signs only part words
-const plain = (s: string) =>
+export const plain = (s: string) =>
   fold(s)
     .replace(/['’‘`]/g, '')
     .replace(/[^\p{L}\p{N}#]+/gu, ' ')

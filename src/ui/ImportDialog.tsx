@@ -12,10 +12,23 @@ export type ImportResult =
 
 interface ImportDialogProps {
   open: boolean
+  offered?: string // links to choose from as the dialog opens
   onClose: () => void
   onImport: (text: string, filename?: string, wanted?: (list: number, tune: number) => boolean) => Promise<ImportResult>
   onBackup: () => void
   tunes: Tune[]
+}
+
+interface Preview {
+  input: string
+  filename?: string
+  lists: IrealPlaylist[]
+  known: (Known | null)[][]
+}
+
+function previewOf(input: string, tunes: Tune[], filename?: string): Preview {
+  const lists = parseIrealLinks(input)
+  return { input, filename, lists, known: lists.map((l) => knownCharts(l.charts, tunes)) }
 }
 
 const CODE_TOKENS: Record<string, string> = {
@@ -50,7 +63,7 @@ function formatRestoreSummary({ tunes, setlists, styles }: RestoreSummary, t: Tr
   return parts.join(' ')
 }
 
-export function ImportDialog({ open, onClose, onImport, onBackup, tunes }: ImportDialogProps) {
+export function ImportDialog({ open, offered, onClose, onImport, onBackup, tunes }: ImportDialogProps) {
   const t = useT()
   const ref = useRef<HTMLDialogElement>(null)
   const [text, setText] = useState('')
@@ -59,7 +72,7 @@ export function ImportDialog({ open, onClose, onImport, onBackup, tunes }: Impor
   })
 
   // A playlist is shown first, so only the tunes that are wanted come in
-  const [preview, setPreview] = useState<{ input: string; filename?: string; lists: IrealPlaylist[]; known: (Known | null)[][] } | null>(null)
+  const [preview, setPreview] = useState<Preview | null>(null)
   const [left, setLeft] = useState<ReadonlySet<string>>(new Set())
   const count = preview ? preview.lists.reduce((n, l) => n + l.charts.length, 0) - left.size : 0
 
@@ -70,20 +83,21 @@ export function ImportDialog({ open, onClose, onImport, onBackup, tunes }: Impor
     if (!dialog) return
     if (open && !dialog.open) {
       setStatus({ kind: 'idle' })
-      setPreview(null)
+      setLeft(new Set())
+      setPreview(offered ? previewOf(offered, tunes) : null)
       dialog.showModal()
     }
     if (!open && dialog.open) dialog.close()
-  }, [open])
+  }, [open, offered, tunes])
 
   const begin = async (input: string, filename?: string) => {
     if (/irealb(ook)?:\/\//.test(input) && !/\.json$/i.test(filename ?? '')) {
       try {
-        const lists = parseIrealLinks(input)
-        if (lists.reduce((n, l) => n + l.charts.length, 0) > 1) {
+        const offer = previewOf(input, tunes, filename)
+        if (offer.lists.reduce((n, l) => n + l.charts.length, 0) > 1) {
           setLeft(new Set())
           setStatus({ kind: 'idle' })
-          setPreview({ input, filename, lists, known: lists.map((l) => knownCharts(l.charts, tunes)) })
+          setPreview(offer)
           return
         }
       } catch {

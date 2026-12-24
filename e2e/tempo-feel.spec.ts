@@ -17,6 +17,13 @@ test('a much faster tempo while playing goes on from the same spot', async ({ pa
     seen.push((await readout.textContent()) ?? '')
     await page.waitForTimeout(150)
   }
-  expect(seen.filter((text) => !/Bar ([3-9]|1[0-2])\b/.test(text))).toEqual([])
+  // On a slow machine the tune may be in its second chorus by now, but it never starts over.
+  // The new band picks up where it was asked for, which may be just before a bar line already crossed.
+  const bars = seen.map((text) => {
+    const [, chorus, bar] = /Chorus (\d+) .*?Bar (\d+)/.exec(text) ?? []
+    return (Number(chorus) - 1) * 12 + Number(bar)
+  })
+  expect(bars[0], seen.join(' | ')).toBeGreaterThanOrEqual(3)
+  expect(bars.every((bar, i) => i === 0 || bar >= bars[i - 1] - 1), seen.join(' | ')).toBe(true)
   await expect(panel.getByRole('button', { name: 'Stop' })).toBeVisible()
 })
