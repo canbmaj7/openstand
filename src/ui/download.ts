@@ -79,6 +79,7 @@ export function downloadMidi(
 ): void {
   const filename = backingTrackFilename(chart, transpose, bpm, 'mid')
   const { midi } = arrange(chart, style, transpose, choruses, practice, bpm, {
+    tempo: bpm,
     click: Boolean(options.click),
     ramp: options.ramp,
   })
@@ -101,6 +102,7 @@ export async function downloadAudio(
   }
   const masterGain = masterGainFor(mixer.masterMuted ? 0 : mixer.master)
   const { midi } = arrange(chart, style, transpose, choruses, practice, bpm, {
+    tempo: bpm,
     click: !mixer.muted.click,
     countInApart: true,
     ramp: options.ramp,

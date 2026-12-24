@@ -73,7 +73,7 @@ function phraseEnds(chart: Chart, bars: Bar[]): Set<Bar> {
 export function planFills(
   chart: Chart,
   bars: Bar[],
-  { family, swing, loopBars, energyAt }: { family: StyleFamily; swing: number; loopBars?: number; energyAt: (bar: Bar) => number },
+  { family, swing, loopBars, energyAt, bpm = chart.bpm }: { bpm?: number; family: StyleFamily; swing: number; loopBars?: number; energyAt: (bar: Bar) => number },
 ): Map<Bar, Fill | 'own'> {
   const plan = new Map<Bar, Fill | 'own'>()
   if (loopBars !== undefined && loopBars < SHORTEST) return plan
@@ -84,7 +84,7 @@ export function planFills(
     if (!chance(jazz ? 0.3 + 0.45 * energy : 0.4 + 0.35 * energy)) continue
     // Latin and world drummers have their own way into the next part, which their styles write out
     if (family === 'latin' || family === 'world') plan.set(bar, 'own')
-    else plan.set(bar, jazz ? swingFill(bar.beats, energy, chart.bpm) : straightFill(bar.beats, energy, swing))
+    else plan.set(bar, jazz ? swingFill(bar.beats, energy, bpm) : straightFill(bar.beats, energy, swing))
   }
   return plan
 }

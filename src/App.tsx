@@ -4,6 +4,7 @@ import { DEFAULT_MUTED, DEFAULT_VOLUMES, loadMuted, loadVolumes, saveMuted, save
 import type { Player } from './audio/player'
 import { DEFAULT_REVERB, loadReverb, REVERB_KEY } from './audio/reverb'
 import { DEFAULT_A4, loadTuning, saveTuning } from './audio/tuning'
+import { atTempo } from './engine/byTempo'
 import { arrange, BASE_BPM, CHANNELS, type Part } from './engine/arrange'
 import { auditionMidi } from './engine/audition'
 import { warmUpMidi } from './engine/warmup'
@@ -234,6 +235,7 @@ export default function App() {
   const [printBook, setPrintBook] = useState<Tune[] | null>(null)
   const [shareState, setShareState] = useState<'idle' | 'copied' | 'failed'>('idle')
   const [choruses, setChoruses] = useState(() => initialSaved?.choruses ?? DEFAULT_CHORUSES)
+  const arrangedBpmRef = useRef(0) // the tempo the band was asked to play at
   const [swing, setSwing] = useState<number | undefined>(() => initialSaved?.swing)
   const [barLength, setBarLength] = useState<BarLength>(() => initialSaved?.barLength ?? 'normal')
   const endlessRef = useRef(false)
@@ -584,8 +586,9 @@ export default function App() {
       last ?? roundsFor(chartToUse, opts.practice, opts.choruses),
       practiceOptions(opts.practice, substitutionSeedRef.current, opts.barLength),
       undefined,
-      { click: true, clickBeats: clickBeatsRef.current, clickSound: clickSoundRef.current, countInSound: countInSoundRef.current, countInApart: true },
+      { click: true, clickBeats: clickBeatsRef.current, clickSound: clickSoundRef.current, countInSound: countInSoundRef.current, countInApart: true, tempo: liveBpm },
     )
+    arrangedBpmRef.current = liveBpm
     timelineRef.current = timeline
     setTimelineBarCount(timeline.bars.length)
 
@@ -682,6 +685,23 @@ export default function App() {
     setBpm(clamped)
     updateSavedTune(tune.id, { bpm: clamped }, { style: tune.chart.style, bpm: tune.chart.bpm }, { debounceMs: 400 })
   }
+
+  // The swing depends on the tempo: once a new one has settled, the band goes on from the same spot with it
+  const followTempo = () => {
+    const player = playerRef.current
+    if (!playing || !player || draft || practice.ramp) return
+    const played = resolvePlayStyle(styleId, swing)
+    if (Math.abs(atTempo(played, bpm).swing - atTempo(played, arrangedBpmRef.current).swing) < 0.02) return
+    void start({ styleId, transpose, choruses, practice, swing, barLength }, player.position, chart, null, lastRound)
+  }
+  const followTempoRef = useRef(followTempo)
+  useEffect(() => {
+    followTempoRef.current = followTempo
+  })
+  useEffect(() => {
+    const timer = window.setTimeout(() => followTempoRef.current(), 700)
+    return () => window.clearTimeout(timer)
+  }, [bpm])
 
   const tapTempo = () => {
     tapTempoRef.current ??= createTapTempo()
@@ -1992,7 +2012,7 @@ export default function App() {
           onInstrument={setInstrument}
           keyPc={keyPc}
           swing={swing}
-          styleSwing={style.swing}
+          styleSwing={atTempo(style, bpm).swing}
           swingDisabled={styleId === LAB_STYLE}
           onSwing={(nextSwing) => changeArrangement({ swing: nextSwing })}
           countIn={practice.countIn}

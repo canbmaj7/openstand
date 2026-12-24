@@ -158,6 +158,7 @@ export function generateComp(
   amount?: CompingAmount,
   guide = false, // only thirds and sevenths
   accents: Accent[] = [], // of the melody, for the piano to land on
+  bpm = 120,
 ): NoteEvent[] {
   const events: NoteEvent[] = []
   let prev: number[] = []
@@ -225,7 +226,7 @@ export function generateComp(
 
     for (const [i, [at, written, vel]] of hits.entries()) {
       // The phrases say where the chords fall; a stab rings as long as there is room for it
-      const duration = planned && !strummed && !line ? ring(written, (hits[i + 1]?.[0] ?? slot.beats) - at) : written
+      const duration = planned && !strummed && !line ? ring(written, (hits[i + 1]?.[0] ?? slot.beats) - at, bpm) : written
       const velocity = vel ?? rand(activePart.velocity[0], activePart.velocity[1])
       if (line) {
         const start = slot.start + place(at, feel)
@@ -271,7 +272,7 @@ export function generateComp(
     const before = played[i - 1]
     if (!before || before.stroke.phrase !== stroke.phrase) touch.newPhrase()
     const next = played[i + 1]?.stroke.at ?? Infinity
-    const length = longChords ? written : ring(written, Math.min(next, slot.start + slot.beats) - stroke.at)
+    const length = longChords ? written : ring(written, Math.min(next, slot.start + slot.beats) - stroke.at, bpm)
     const tick = toTicks(stroke.at) + touch.late(!Number.isInteger(at))
     const lean = velocity + touch.lean(length, before?.slot === slot)
     line[i].forEach((note, voice) => {

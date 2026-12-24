@@ -6,6 +6,8 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 ## Unreleased
 
 #### Changed
+- The band plays to the tempo: the swing gets straighter as it goes up, and the piano connects its chords in slow tunes.
+- Swing drummers start a slow tune on brushes, and bring the tune back after the solos with a cymbal.
 - The bass sits lower in the styles that play a pattern, and the chords and drums of some twenty styles are better balanced.
 - A first visit plays sooner: a small set of the same sounds comes first, and the full recordings take over while you play.
 - Drummers end phrases with fills, bigger ones as the tune builds.

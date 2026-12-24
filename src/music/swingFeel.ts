@@ -13,7 +13,7 @@ export type SwingFeelId = SwingFeel['id']
 /** Returns the style with an overridden swing ratio, or the original object when ratio is undefined. */
 export function withSwing(style: StyleDefinition, ratio: number | undefined): StyleDefinition {
   if (ratio === undefined) return style
-  return { ...style, swing: ratio }
+  return { ...style, swing: ratio, swingChosen: true }
 }
 
 /** Formats a swing ratio for display ('straight' for 0.5, otherwise rounded percentage). */

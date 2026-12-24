@@ -6,6 +6,7 @@ export interface TrackSpec {
   name: string
   channel: number
   program: number
+  programs?: { tick: number; program: number }[] // changes of sound along the way
   pan?: number
   reverb?: number
   drums?: boolean // turns a non-9 channel into a percussion part via Roland GS SysEx
@@ -144,6 +145,7 @@ export function writeMidi(
       { tick: 0, order: 0, bytes: [0xff, 0x03, ...varLen(name.length), ...name] },
       ...(t.drums && t.channel !== 9 ? [{ tick: 0, order: 0, bytes: gsDrumSysEx(t.channel) }] : []),
       { tick: 0, order: 0, bytes: [0xc0 | t.channel, t.program] },
+      ...(t.programs ?? []).map(({ tick, program }) => ({ tick, order: 0, bytes: [0xc0 | t.channel, program] })),
       { tick: 0, order: 0, bytes: [0xb0 | t.channel, 10, t.pan ?? 64] },
       { tick: 0, order: 0, bytes: [0xb0 | t.channel, 91, t.reverb ?? 30] },
       // Pedal up, in case a previous song stopped with it down
