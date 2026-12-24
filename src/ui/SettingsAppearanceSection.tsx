@@ -1,5 +1,5 @@
 import { useT, type TranslationKey } from '../i18n'
-import { DIAGRAMS, type ChartLook } from './chartLook'
+import { ACCIDENTALS, DIAGRAMS, type ChartLook } from './chartLook'
 import type { ChordFont } from '../music/chordText'
 import type { ChordNames } from '../music/degrees'
 import { CHART_SCALES, stepScale, type ChartScale } from './chartScale'
@@ -177,6 +177,20 @@ export function SettingsAppearanceSection({
             ))}
           </div>
         </div>
+
+        <label className="settings-row">
+          <div className="settings-row-text">
+            <div className="settings-row-label">{t('look.accidentals')}</div>
+            <div className="settings-row-hint">{t('look.accidentalsHint')}</div>
+          </div>
+          <select className="settings-select" aria-label={t('look.accidentals')} value={look.accidentals} onChange={(e) => onLook({ ...look, accidentals: ACCIDENTALS.find((a) => a === e.target.value) ?? 'key' })}>
+            {ACCIDENTALS.map((a) => (
+              <option key={a} value={a}>
+                {t(`look.accidentals.${a}`)}
+              </option>
+            ))}
+          </select>
+        </label>
 
         <label className="settings-row">
           <div className="settings-row-text">

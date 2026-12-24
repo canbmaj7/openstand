@@ -100,6 +100,7 @@ function buildConductor(chart: Chart, timeline: Timeline): ConductorEvent[] {
 export interface Arrangement {
   midi: Uint8Array
   timeline: Timeline
+  band: NoteEvent[] // what the bass and the chords play, for showing it
 }
 
 // The written bars where a style plays its other feel: every section but A, a verse, and the parts around the tune
@@ -288,5 +289,7 @@ export function arrange(
     })
   }
   const midi = writeMidi(bpm, tracks, buildTempoChanges(timeline, bpm, options.ramp), buildConductor(chart, timeline))
-  return { midi, timeline }
+  const { bass: bassChannel, comp: compChannel } = CHANNELS
+  const band = tracks.filter((t) => t.channel === bassChannel || t.channel === compChannel).flatMap((t) => t.events)
+  return { midi, timeline, band }
 }

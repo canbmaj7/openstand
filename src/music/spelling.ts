@@ -1,6 +1,6 @@
 // Chords keep the spelling they were written with: F#o7 in C stays F#o7, and is Ao7 in Eb.
 
-import { parseChord, transposeChord, type Chord } from './chords'
+import { noteName, parseChord, transposeChord, type Chord } from './chords'
 import { keySignatureOf } from './melody'
 
 const LINE = ['F', 'C', 'G', 'D', 'A', 'E', 'B'] // a fifth apart, from F = -1
@@ -13,6 +13,12 @@ function move(name: string, by: number): string {
   if (place > SHARPEST) place -= 12
   const at = place + 1
   return LINE[((at % 7) + 7) % 7] + (at < 0 ? 'b' : at > 6 ? '#' : '')
+}
+
+/** The chord with its black keys named one way, whatever the key asks for. */
+export function spelledWith(chord: Chord, accidentals: 'flats' | 'sharps'): Chord {
+  const name = (pc: number) => noteName(pc, accidentals === 'flats')
+  return { ...chord, spelled: { root: name(chord.root), bass: name(chord.bass) } }
 }
 
 /** Reads a chord of a chart and moves it to the key shown, with its root and bass spelled after the written ones. */

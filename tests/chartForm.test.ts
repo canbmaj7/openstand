@@ -54,3 +54,12 @@ test('choruses differ: the intro comes once and the coda last', () => {
   expect(canEndThisChorus(read('[T44C   |D  Q |F   ][QG   Z'), null, 1)).toBe(true)
   expect(canEndThisChorus(read('[T44C   |D  Q |F   ][QG   Z'), null, 2)).toBe(false)
 })
+
+test('a tune comes to rest on its tonic', () => {
+  const last = (title: string) => {
+    const chart = tune(title)
+    const slot = buildTimeline(chart, 0, 1).slots.at(-1)!
+    return [slot.chord.root === chart.key, slot.measure]
+  }
+  for (const title of ['Autumn Leaves', 'Cherokee', 'All The Things You Are', 'Solar']) expect([title, ...last(title)]).toEqual([title, true, -1])
+})

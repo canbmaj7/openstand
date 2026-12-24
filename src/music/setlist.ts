@@ -38,6 +38,25 @@ export function removeAt(setlist: Setlist, index: number): Setlist {
   return { ...setlist, tuneIds: setlist.tuneIds.filter((_, i) => i !== index) }
 }
 
+/** Puts a tune back where it was taken from. */
+export function insertAt(setlist: Setlist, tuneId: string, index: number): Setlist {
+  if (setlist.tuneIds.includes(tuneId)) return setlist
+  return { ...setlist, tuneIds: setlist.tuneIds.toSpliced(index, 0, tuneId) }
+}
+
+const NAME_MAX = 80
+
+/** The name, numbered when another setlist already has it. */
+export function freeName(name: string, others: readonly Setlist[]): string {
+  const base = name.trim().slice(0, NAME_MAX).trim()
+  const taken = new Set(others.map((s) => s.name.toLowerCase()))
+  if (!taken.has(base.toLowerCase())) return base
+  for (let n = 2; ; n++) {
+    const next = `${base.slice(0, NAME_MAX - ` ${n}`.length).trim()} ${n}`
+    if (!taken.has(next.toLowerCase())) return next
+  }
+}
+
 export function move(setlist: Setlist, from: number, to: number): Setlist {
   if (from === to || from < 0 || from >= setlist.tuneIds.length || to < 0 || to >= setlist.tuneIds.length) {
     return setlist

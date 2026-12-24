@@ -28,6 +28,7 @@ interface LibraryProps {
   onSelect: (id: string) => void
   onImport: () => void
   onForumCharts: (links: string) => Promise<void>
+  onRetryLibrary?: () => void // given when the tune library could not be loaded
   onNew: () => void
   disabled?: boolean // while a chart is being edited
   onRemovePlaylist: (playlist: string) => void
@@ -102,8 +103,20 @@ interface TuneListProps {
   onSelect: (id: string) => void
 }
 
+const JUMPS = ['Home', 'End', 'PageUp', 'PageDown']
+
 // The arrow keys walk the list; Enter opens the tune under the focus
 function moveFocus(e: KeyboardEvent<HTMLElement>) {
+  if (JUMPS.includes(e.key) && !e.altKey && !e.ctrlKey && !e.metaKey) {
+    const rows = [...e.currentTarget.querySelectorAll<HTMLElement>(':scope > li > button')]
+    const at = rows.indexOf(e.target as HTMLElement)
+    const page = Math.max(1, Math.floor((e.currentTarget.parentElement?.clientHeight ?? 0) / (rows[0]?.offsetHeight || 1)) - 1)
+    const to = e.key === 'Home' ? 0 : e.key === 'End' ? rows.length - 1 : Math.max(0, Math.min(rows.length - 1, at + (e.key === 'PageDown' ? page : -page)))
+    if (at < 0) return
+    e.preventDefault()
+    rows[to].focus()
+    return
+  }
   if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
   const row = (e.target as HTMLElement).closest('li')
   const next = e.key === 'ArrowDown' ? row?.nextElementSibling : row?.previousElementSibling
@@ -170,6 +183,7 @@ export function Library({
   styleNames,
   onSelect,
   onForumCharts,
+  onRetryLibrary,
   onImport,
   onNew,
   disabled,
@@ -507,6 +521,14 @@ export function Library({
             <button type="button" className="library-show-more" onClick={() => setMore({ view, pages: pages + 1 })}>
               {t('library.more', { count: matches.length - limit })}
             </button>
+          )}
+          {onRetryLibrary && (
+            <p className="library-more" role="status">
+              {t('library.notLoaded')}{' '}
+              <button type="button" className="library-link" onClick={onRetryLibrary}>
+                {t('library.loadAgain')}
+              </button>
+            </p>
           )}
           {matches.length === 0 && (
             <p className="library-more">

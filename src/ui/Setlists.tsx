@@ -25,6 +25,7 @@ export interface SetlistsProps {
   onSelectTune: (setlistId: string, tune: Tune) => void
   onMoveTune: (setlistId: string, from: number, to: number) => void
   onRemoveTune: (setlistId: string, index: number) => void
+  onRestoreTune: (setlistId: string, tuneId: string, index: number) => void
   onTogglePlayThrough: () => void
   onToggleShuffle: () => void
   onToggleRepeat: () => void
@@ -67,6 +68,7 @@ export function Setlists(props: SetlistsProps) {
         onSelectTune={props.onSelectTune}
         onMoveTune={props.onMoveTune}
         onRemoveTune={props.onRemoveTune}
+        onRestoreTune={props.onRestoreTune}
         onTogglePlayThrough={props.onTogglePlayThrough}
         onToggleShuffle={props.onToggleShuffle}
         onToggleRepeat={props.onToggleRepeat}

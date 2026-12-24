@@ -59,6 +59,15 @@ describe('meters', () => {
     expect(evenSplit(2, [3, 4])).toEqual([2, 1])
     expect(evenSplit(2, [6, 8])).toEqual([1.5, 1.5])
     expect(evenSplit(2, [12, 8])).toEqual([3, 3])
+    expect(evenSplit(3, [4, 4])).toEqual([2, 1, 1])
+    expect(evenSplit(2, [5, 4])).toEqual([3, 2])
+    expect(evenSplit(3, [5, 4])).toEqual([2, 2, 1])
+    expect(evenSplit(2, [7, 4])).toEqual([4, 3])
+    expect(evenSplit(2, [7, 8])).toEqual([2, 1.5])
+    expect(evenSplit(2, [9, 8])).toEqual([3, 1.5])
+    expect(evenSplit(3, [2, 4])).toEqual([1, 0.5, 0.5])
+    expect(evenSplit(5, [4, 4])).toEqual([1, 1, 1, 0.5, 0.5])
+    expect(evenSplit(3, [6, 8])).toEqual([1, 1, 1])
   })
 
   test('a 4/4 pattern in 3/4 plays beats 1, 2 and 4', () => {
