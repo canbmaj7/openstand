@@ -19,6 +19,7 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 - Playing takes about half the processor time it did.
 
 #### Added
+- In tunes with a written melody, the piano often lands with the melody's accents.
 - Section names: Intro, Verse, Pre-Chorus, Chorus, Bridge, Solo, Interlude and Outro, numbered if you like (Verse 2, A1). They survive export and import in every format.
 - Trade with the drummer: the band plays under your turn and the drummer answers with a solo.
 - Ready for a new address: when the site moves, one click on the old address takes tunes, setlists, recordings, sheet music and settings to the new one, straight from tab to tab.

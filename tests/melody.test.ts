@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
 import { arrange } from '../src/engine/arrange'
 import { PPQ } from '../src/engine/events'
-import { generateMelody } from '../src/engine/melody'
+import { generateMelody, melodyNotes } from '../src/engine/melody'
 import { buildTimeline } from '../src/engine/timeline'
 import { chartToFile, parseChartFile } from '../src/formats/chartFile'
 import { chartToMusicXml } from '../src/formats/musicxml'
@@ -70,7 +70,7 @@ describe('the staff', () => {
 
 describe('playing the melody', () => {
   const play = (transpose = 0, practice = {}, choruses = 1) =>
-    generateMelody(chart, buildTimeline(chart, transpose, choruses, practice), 0.62, transpose, choruses, practice)
+    generateMelody(melodyNotes(chart, buildTimeline(chart, transpose, choruses, practice), 0.62, transpose, choruses, practice))
 
   test('starts on time, joins ties and swings the eighths', () => {
     const tl = buildTimeline(chart, 0, 1)
