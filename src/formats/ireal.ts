@@ -138,6 +138,7 @@ const CHORD_RE = /^([A-GW][b#]?)((?:[-^+ohø0-9]|sus|add|alt|b(?=\d)|#(?=\d)|\/(
 export function parseMusic(music: string, time: TimeSignature): { bars: ChartBar[]; time: TimeSignature } {
   const bars: ChartBar[] = []
   const bracketBars = new Set<number>()
+  const lateMarks = new Set<number>() // bars whose signs stand after blank cells
   let current: PendingBar = { cells: [], marks: {} }
   let firstTime: TimeSignature | null = null
   let barTime = time
@@ -179,9 +180,10 @@ export function parseMusic(music: string, time: TimeSignature): { bars: ChartBar
   }
 
   // Markings that belong to the next bar are stored on `current` before any cell is added
-  let s = music
+  let s = music.replace(/\*(\w)([[{|])/g, '$2*$1') // a letter in front of a barline names the bar after it
   while (s.length > 0) {
     let m: RegExpExecArray | null
+    if (/^(\*\w|[SQ]|T\d\d)/.test(s) && current.cells.length && current.copyOf === undefined && current.cells.every((c) => c.chord === undefined)) lateMarks.add(bars.length)
 
     if ((m = /^T(1[01])8/.exec(s))) {
       const t: TimeSignature = [Number(m[1]), 8]
@@ -202,7 +204,9 @@ export function parseMusic(music: string, time: TimeSignature): { bars: ChartBar
       const text = m[1].replace(/^\*\d\d/, '').trim()
       const section = m[1].startsWith(SECTION_TEXT) && text.length > 1 ? readSection(text) : undefined
       const times = /^(\d+)x$/i.exec(text)
-      const target = current.cells.length || bars.length === 0 ? current.marks : bars[bars.length - 1]
+      // Words stand over the cell that follows them; after the last bar there is none
+      const more = /[A-GWxrnp ]/.test(s.slice(m[0].length))
+      const target = current.cells.length || bars.length === 0 || more ? current.marks : bars[bars.length - 1]
       if (section) {
         target.section = section
       } else if (times) {
@@ -210,7 +214,8 @@ export function parseMusic(music: string, time: TimeSignature): { bars: ChartBar
         const n = Number(times[1])
         if (n > 0 && n !== 2) target.repeatTimes = n
       } else if (/^(d\.[cs]\.|fine)/i.test(text)) {
-        target.directive = text
+        // One bar can both send the band back and be where it stops the next time
+        target.directive = [target.directive, text].filter(Boolean).sort((a) => (/^d/i.test(a!) ? -1 : 1)).join(', ')
       } else if (text) {
         target.comment = target.comment ? `${target.comment} ${text}` : text
       }
@@ -315,13 +320,36 @@ export function parseMusic(music: string, time: TimeSignature): { bars: ChartBar
   }
   closeBar()
 
-  return { bars: markSpacers(bars, bracketBars), time: firstTime ?? time }
+  return { bars: markSpacers(bars, bracketBars, lateMarks), time: firstTime ?? time }
 }
 
 // Blank cells after a closing barline or a jump are layout space, not bars of music
-function markSpacers(bars: ChartBar[], bracketBars: Set<number>): ChartBar[] {
+function markSpacers(bars: ChartBar[], bracketBars: Set<number>, lateMarks: Set<number>): ChartBar[] {
   const isBlank = (b: ChartBar) => b.chords.length === 0 && !b.section && !b.repeatStart && !b.ending && !b.coda && !b.segno
-  while (bars.length && isBlank(bars[bars.length - 1]) && !bars[bars.length - 1].repeatEnd) {
+  // Words written in the room after a closing barline are about the bar they follow
+  bars.forEach((bar, i) => {
+    const prev = bars[i - 1]
+    const next = bars[i + 1]
+    const closed = prev && (prev.repeatEnd || prev.barline)
+    // Signs at the far end of that room belong to the bar after it
+    if (closed && next && !bar.chords.length && !bar.repeatStart && !bar.repeatEnd && !bar.ending && !bar.barline && (lateMarks.has(i) || bar.cells <= 1)) {
+      for (const mark of ['section', 'coda', 'segno', 'time'] as const) {
+        if (bar[mark] === undefined) continue
+        if (next[mark] === undefined) Object.assign(next, { [mark]: bar[mark] })
+        delete bar[mark]
+      }
+    }
+    if (!closed || !isBlank(bar) || bar.repeatEnd || bar.barline || !(bar.directive || bar.comment)) return
+    if (bar.directive && !prev.directive) {
+      prev.directive = bar.directive
+      delete bar.directive
+    }
+    if (bar.comment && !prev.comment && !bar.directive) {
+      prev.comment = bar.comment
+      delete bar.comment
+    }
+  })
+  while (bars.length && isBlank(bars[bars.length - 1]) && !bars[bars.length - 1].repeatEnd && !(bars[bars.length - 1].comment && bars[bars.length - 1].barline)) {
     const last = bars.pop()!
     if (last.barline && bars.length) bars[bars.length - 1].barline = last.barline
   }
@@ -340,7 +368,7 @@ function markSpacers(bars: ChartBar[], bracketBars: Set<number>): ChartBar[] {
       !bar.directive &&
       !bar.end &&
       !bar.time &&
-      Boolean(!next || next.section || next.repeatStart || next.coda || next.segno)
+      Boolean(!next || prev.repeatEnd || prev.barline || next.section || next.repeatStart || next.coda || next.segno)
     return isBlank(bar) && !bar.repeatEnd && (closes || rowPad) ? { ...bar, spacer: true } : bar
   })
 }

@@ -9,7 +9,7 @@ import { arrange, BASE_BPM, CHANNELS, type Part } from './engine/arrange'
 import { auditionMidi } from './engine/audition'
 import { warmUpMidi } from './engine/warmup'
 import { fetchSounds, openingFiles } from './audio/soundBank'
-import { chorusKeyOffset, shouldUseSubstitution, type BarLength, type Timeline } from './engine/timeline'
+import { canEndThisChorus, chorusKeyOffset, shouldUseSubstitution, type BarLength, type Timeline } from './engine/timeline'
 import { parseBackup } from './formats/backup'
 import { parseChartFile } from './formats/chartFile'
 import { looksLikeChordPro, parseChordPro } from './formats/chordproRead'
@@ -753,7 +753,7 @@ export default function App() {
   const playLastChorus = () => {
     const player = playerRef.current
     if (!player || !position || position.ending) return
-    void start({ styleId, transpose, choruses, practice, swing, barLength }, player.position, chart, null, position.chorus + 1)
+    void start({ styleId, transpose, choruses, practice, swing, barLength }, player.position, chart, null, position.chorus + (canEndThisChorus(chart, practice.loop, position.measure, position.chorus === 0) ? 1 : 2))
   }
 
   const shortcuts: PracticeShortcuts = {

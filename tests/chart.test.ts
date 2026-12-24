@@ -46,6 +46,41 @@ describe('playback order', () => {
     ])
     expect(playbackOrder(c)).toEqual([0, 1, 2, 1, 2, 3, 1, 2, 4, 5])
   })
+
+  test('words written before the end of the phrase wait for it', () => {
+    const c = chart([{ section: 'A' }, { directive: 'Fine', barline: 'double' }, { section: 'B' }, { directive: 'D.C. al Fine' }, { barline: 'double' }])
+    expect(playbackOrder(c)).toEqual([0, 1, 2, 3, 4, 0, 1])
+  })
+
+  test('a D.S. inside a repeat is followed the last time through', () => {
+    const c = chart([{ segno: true }, { coda: true }, { repeatStart: true }, { directive: 'D.S. al Coda' }, { repeatEnd: true }, { coda: true }])
+    expect(playbackOrder(c)).toEqual([0, 1, 2, 3, 4, 2, 3, 4, 0, 1, 5])
+  })
+
+  test('a coda without a D.C. is played after the last chorus only', () => {
+    const c = chart([{}, { coda: true }, {}, { coda: true }, {}])
+    expect(playbackOrder(c, { first: true, last: false })).toEqual([0, 1, 2])
+    expect(playbackOrder(c, { first: false, last: true })).toEqual([0, 1, 3, 4])
+    const tag = chart([{}, {}, { coda: true }])
+    expect(playbackOrder(tag, { first: true, last: false })).toEqual([0, 1])
+    expect(playbackOrder(tag, { first: false, last: true })).toEqual([0, 1, 2])
+  })
+
+  test('an intro is played once', () => {
+    const c = chart([{ section: 'i' }, { barline: 'double' }, { section: 'A' }, {}])
+    expect(playbackOrder(c, { first: true, last: false })).toEqual([0, 1, 2, 3])
+    expect(playbackOrder(c, { first: false, last: false })).toEqual([2, 3])
+  })
+
+  test('a third ending is a third time through', () => {
+    const c = chart([{ repeatStart: true }, { ending: 1, repeatEnd: true }, { ending: 2, repeatEnd: true }, { ending: 3 }])
+    expect(playbackOrder(c)).toEqual([0, 1, 0, 2, 0, 3])
+  })
+
+  test('two jumps: to the coda first, then back to the top', () => {
+    const c = chart([{ directive: 'Fine', coda: true, barline: 'double' }, { directive: 'D.C. al Coda', barline: 'double' }, { coda: true }, { directive: 'D.C. al Fine' }])
+    expect(playbackOrder(c)).toEqual([0, 1, 0, 2, 3, 0])
+  })
 })
 
 test('share links round-trip a chart', async () => {
