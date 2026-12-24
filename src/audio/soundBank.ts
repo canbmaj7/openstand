@@ -81,6 +81,22 @@ export interface LoadedSounds {
   data: ArrayBuffer
 }
 
+// Phones drop connections when they change networks or wake up: try again before giving up
+const RETRY_AFTER_MS = [800, 2500]
+
+async function withRetries<T>(attempt: () => Promise<T>, signal?: AbortSignal): Promise<T> {
+  for (const wait of RETRY_AFTER_MS) {
+    try {
+      return await attempt()
+    } catch (err) {
+      // A lost connection is a TypeError in every browser; an answer from the server, or our own stop, is final
+      if (!(err instanceof TypeError) || signal?.aborted) throw err
+      await new Promise((resolve) => setTimeout(resolve, wait))
+    }
+  }
+  return attempt()
+}
+
 export async function fetchSounds(
   names: string[],
   { onProgress, signal }: { onProgress?: (ratio: number) => void; signal?: AbortSignal } = {},
@@ -89,7 +105,7 @@ export async function fetchSounds(
   const loaded = new Map<string, number>()
   const sum = (m: Map<string, number>) => [...m.values()].reduce((a, b) => a + b, 0)
   return Promise.all(
-    names.map(async (name) => {
+    names.map((name) => withRetries(async () => {
       const res = await fetch(addressOf(name), { signal })
       if (!res.ok || !res.body) throw new Error(t('audio.soundBankDownloadError', { status: res.status }))
       total.set(name, Number(res.headers.get('content-length')) || 0)
@@ -105,6 +121,6 @@ export async function fetchSounds(
         if (total.size === names.length && sum(total)) onProgress?.(Math.min(1, sum(loaded) / sum(total)))
       }
       return { name, data: await new Blob(chunks).arrayBuffer() }
-    }),
+    }, signal)),
   )
 }

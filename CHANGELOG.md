@@ -120,6 +120,7 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 - New look on phones and narrow screens (`< 960 px`): compact top bar with an overflow menu (Edit, Share, Add to setlist, Style lab, Full screen, Settings, language), stand playback area with an expandable Tune / Mixer / Practice / Chords sheet, bottom navigation, and a library screen with a now-playing mini bar.
 
 #### Fixed
+- A connection that drops while the sounds download is tried again, instead of leaving the player without sound.
 - Coming back after a while could leave the player without sound until the next visit.
 - The recorded piano and nylon guitar were out of tune in the upper half, by up to 60 cents; every note is in tune now.
 - Playing takes about a third of the processor time it took on a phone: the app is drawn four times a beat, and the browser moves the highlighter in between.
