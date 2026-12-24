@@ -3,7 +3,7 @@
 // doesn't wait for decoding (slow on phones, where it can take a second or more).
 
 import type { StyleDefinition } from '../styles/types'
-import { DRUM_NOTES } from '../styles/drums'
+import { DRUM_NOTES, type DrumName } from '../styles/drums'
 import { CHANNELS } from './arrange'
 import { CLICK_NOTES } from './click'
 import type { NoteEvent } from './events'
@@ -13,6 +13,16 @@ import { writeMidi } from './midiWriter'
 const BASS_NOTES: [number, number] = [26, 60]
 const COMP_NOTES: [number, number] = [36, 96]
 const VELOCITIES = [40, 80, 120]
+
+// The drums a style plays, with those of the count-in, fills and drum solos
+const ALWAYS: DrumName[] = ['kick', 'snare', 'sidestick', 'hhClosed', 'hhPedal', 'tomHigh', 'tomMid', 'tomLow', 'crash']
+function drumsOf({ drums, firstChorus, contrast, family }: StyleDefinition): number[] {
+  const jazz: DrumName[] = family === 'jazz' ? ['hhOpen', 'ride'] : []
+  const written = [drums, firstChorus?.drums, contrast?.drums].flatMap((part) =>
+    part ? [...part.ending, ...Object.values(part.grooves).flatMap((list) => list.flatMap((g) => g.hits))].map(([, drum]) => drum) : [],
+  )
+  return [...new Set([...ALWAYS, ...jazz, ...written].map((drum) => DRUM_NOTES[drum]))]
+}
 
 function sweep(channel: number, notes: number[]): NoteEvent[] {
   const events: NoteEvent[] = []
@@ -34,7 +44,7 @@ export function warmUpMidi(style: StyleDefinition): Uint8Array {
       name: 'Drums',
       channel: CHANNELS.drums,
       program: style.drums.kit,
-      events: sweep(CHANNELS.drums, [...new Set(Object.values(DRUM_NOTES))]),
+      events: sweep(CHANNELS.drums, drumsOf(style)),
     },
     {
       name: 'Click',

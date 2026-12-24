@@ -5,6 +5,7 @@
 // The music string of irealb:// links is lightly scrambled; once restored it is
 // a sequence of 16-cell rows: chords, blank cells, barlines and markings.
 
+import { readSection, SECTION_TEXT } from '../music/sections'
 import { MAX_GAP, beatsPerBar, evenSplit, type BarChord, type Chart, type ChartBar, type TimeSignature } from '../music/chart'
 import { parseChord } from '../music/chords'
 import { getStyle } from '../styles'
@@ -199,9 +200,12 @@ export function parseMusic(music: string, time: TimeSignature): { bars: ChartBar
       s = s.slice(2)
     } else if ((m = /^<([^>]*)>/.exec(s))) {
       const text = m[1].replace(/^\*\d\d/, '').trim()
+      const section = m[1].startsWith(SECTION_TEXT) && text.length > 1 ? readSection(text) : undefined
       const times = /^(\d+)x$/i.exec(text)
       const target = current.cells.length || bars.length === 0 ? current.marks : bars[bars.length - 1]
-      if (times) {
+      if (section) {
+        target.section = section
+      } else if (times) {
         // "3x" sits in the bar that closes the repeat; 2x is the default
         const n = Number(times[1])
         if (n > 0 && n !== 2) target.repeatTimes = n

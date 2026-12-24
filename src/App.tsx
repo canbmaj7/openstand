@@ -7,7 +7,7 @@ import { DEFAULT_A4, loadTuning, saveTuning } from './audio/tuning'
 import { arrange, BASE_BPM, CHANNELS, type Part } from './engine/arrange'
 import { auditionMidi } from './engine/audition'
 import { warmUpMidi } from './engine/warmup'
-import { fetchSounds, soundFilesFor } from './audio/soundBank'
+import { fetchSounds, openingFiles } from './audio/soundBank'
 import { chorusKeyOffset, shouldUseSubstitution, type BarLength, type Timeline } from './engine/timeline'
 import { parseBackup } from './formats/backup'
 import { parseChartFile } from './formats/chartFile'
@@ -409,7 +409,7 @@ export default function App() {
     // comping sound or kit is ready too), while the player itself is still on its way
     const first = getStyle(styleRef.current)
     const opening = warmUpMidi(withSounds(first, soundsRef.current))
-    const sounds = fetchSounds(soundFilesFor(opening), { onProgress: (progress) => active && setReadiness({ kind: 'loading', progress }) })
+    const sounds = openingFiles(opening).then((names) => fetchSounds(names, { onProgress: (progress) => active && setReadiness({ kind: 'loading', progress }) }))
     sounds.catch(() => {}) // reported below, where the player waits for them
 
     void (async () => {
@@ -436,7 +436,7 @@ export default function App() {
         void ready
           .warmUp([opening])
           .then(() => ready.loadRest())
-          .then(() => ready.warmUp(STYLES.filter((s) => s !== first).map((s) => warmUpMidi(withSounds(s, soundsRef.current)))))
+          .then(() => ready.warmUp([first, ...STYLES.filter((s) => s !== first)].map((s) => warmUpMidi(withSounds(s, soundsRef.current)))))
           .catch(() => {}) // offline: a tune that needs a missing sound asks for it again
       } catch (err: unknown) {
         if (!active) return
@@ -1023,8 +1023,10 @@ export default function App() {
     }
   }, [openSession, openSharedSetlist])
 
-  // The tune library comes after the app is up; the stand and the player don't wait for it
+  // The tune library comes after the first sounds: together they would only slow each other down
+  const soundsSettled = readiness.kind !== 'loading'
   useEffect(() => {
+    if (!soundsSettled) return
     let cancelled = false
     const show = (library: Tune[]) => {
       if (cancelled || !library.length) return
@@ -1035,7 +1037,7 @@ export default function App() {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [soundsSettled])
 
   // A share link opened while the app is already open only changes the URL fragment
   useEffect(() => {
@@ -1356,6 +1358,7 @@ export default function App() {
     if (picking) return picking === 'first' ? t('transport.pickLoopFirst') : t('transport.pickLoopLast')
     const extras = [
       position?.solo && !position.silent ? t('transport.yourTurn') : '',
+      position?.drumSolo && !position.silent ? t('transport.drumSolo') : '',
       position?.silent ? t('transport.silent') : '',
       (practice.keyStep || practice.randomKeys) && position && !position.countIn
         ? t('transport.inKey', { key: noteNameFor((chart.key + shownTranspose + 12) % 12) })
@@ -1534,7 +1537,7 @@ export default function App() {
     onLastChorus: playing && practice.endless && !lastRound ? playLastChorus : undefined,
     canPlayInTwo: Boolean(inTwo(style) ?? style.firstChorus),
     barNum: position && position.measure >= 0 ? position.measure + 1 : undefined,
-    turn: position?.silent ? 'silent' : position?.solo ? 'solo' : undefined,
+    turn: position?.silent ? 'silent' : position?.solo ? 'solo' : position?.drumSolo ? 'drums' : undefined,
     setlistStatus: setlistStatusText,
     notice,
     styleId,

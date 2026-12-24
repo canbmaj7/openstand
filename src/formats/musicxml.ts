@@ -1,5 +1,6 @@
 // MusicXML 4.0 partwise exporter: writes a chart as a single-part chord/slash lead sheet (.musicxml).
 
+import { sectionName } from '../music/sections'
 import { beatsPerBar, type Chart, type ChartBar, type TimeSignature } from '../music/chart'
 import { shownMelody, spellNote, staffItems, type StaffItem } from '../music/melody'
 import { chordToHarmony, escapeXml, renderHarmonyXml } from './musicxmlChords'
@@ -15,9 +16,6 @@ interface NoteChunk {
   tieStart: boolean
 }
 
-function sectionLabel(section: string): string {
-  return section === 'i' ? 'Intro' : section === 'v' ? 'Verse' : section
-}
 
 function chooseDivisions(bars: ChartBar[], initialTime: TimeSignature): number {
   const values: number[] = []
@@ -240,7 +238,7 @@ export function chartToMusicXml(chart: Chart, transpose = 0): string {
       )
     }
 
-    if (bar.section) lines.push(...directionXml(`<rehearsal>${escapeXml(sectionLabel(bar.section))}</rehearsal>`, indent))
+    if (bar.section) lines.push(...directionXml(`<rehearsal>${escapeXml(sectionName(bar.section))}</rehearsal>`, indent))
     if (bar.segno) lines.push(...directionXml('<segno/>', indent, '<sound segno="segno"/>'))
     const isToCoda = Boolean(bar.coda && codaBars.length > 1 && i === codaBars[0])
     if (bar.coda && !isToCoda) lines.push(...directionXml('<coda/>', indent, '<sound coda="coda"/>'))

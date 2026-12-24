@@ -705,6 +705,7 @@ button:disabled {
   font-size: calc(var(--mark-section-size) * var(--sheet-scale));
   line-height: 1.1;
   text-align: center;
+  white-space: nowrap;
 }
 
 .mark-section-filled {

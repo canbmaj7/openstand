@@ -1,6 +1,7 @@
 // Writer for iReal Pro links (irealb://), so charts made in OpenStand open in iReal Pro too.
 // The reverse of ireal.ts: bars become 16-cell rows of chords, blanks and barlines.
 
+import { SECTION_TEXT, splitSection } from '../music/sections'
 import { beatsPerBar, type BarChord, type Chart, type ChartBar, type TimeSignature } from '../music/chart'
 import { keyPrefersFlats, noteName } from '../music/chords'
 import { getStyle } from '../styles'
@@ -123,7 +124,9 @@ export function chartToMusic(chart: Chart): string {
     if (!open && prevClose === '') open = '|'
     out += 'Y'.repeat(bar.gap ?? 0) + open
 
-    if (bar.section) out += `*${bar.section}`
+    // iReal has one-letter sections, Intro and Verse; the full name goes along as text
+    const letter = bar.section && (/^\w$/.test(bar.section) ? bar.section : { Intro: 'i', Verse: 'v' }[splitSection(bar.section).base] ?? /^[A-Z](?=\d)/.exec(bar.section)?.[0])
+    if (letter) out += `*${letter}`
     if (i === 0 || bar.time) out += timeToken(i === 0 ? chart.time : time)
     if (bar.ending) out += `N${bar.ending}`
     if (bar.segno) out += 'S'
@@ -155,7 +158,7 @@ export function chartToMusic(chart: Chart): string {
     }
 
     // Text goes after the first cell so it belongs to this bar
-    const texts = [bar.comment, bar.directive, bar.repeatTimes && bar.repeatTimes !== 2 ? `${bar.repeatTimes}x` : '']
+    const texts = [bar.section && !/^\w$/.test(bar.section) ? SECTION_TEXT + bar.section : '', bar.comment, bar.directive, bar.repeatTimes && bar.repeatTimes !== 2 ? `${bar.repeatTimes}x` : '']
       .filter((t): t is string => Boolean(t))
       .map((t) => `<${t.replace(/[<>]/g, '')}>`)
       .join('')

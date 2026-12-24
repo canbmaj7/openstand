@@ -35,7 +35,7 @@ Lyrics with no chords are skipped
     expect(chart.bpm).toBe(92)
     expect(symbols(chart)).toEqual([['A-'], ['F'], ['C'], ['G7'], ['A-7'], ['D-7/F']])
     expect(chart.bars.map((b) => b.lyrics)).toEqual(['Woke up this', 'morning,', 'sun in my', 'eyes', 'Still', 'here'])
-    expect(chart.bars[0].section).toBe('v')
+    expect(chart.bars[0].section).toBe('Verse 1')
     expect(chart.bars[0].rowStart).toBe(true)
     expect(chart.bars[4].rowStart).toBe(true)
     expect(chart.bars[0].chords[0].beats).toBe(3)
@@ -122,7 +122,7 @@ Lyrics with no chords are skipped
 [Am]verse two
 {chorus}`)
     expect(symbols(lyricsOnly)).toEqual([['F'], ['G'], ['A-'], ['F'], ['G']])
-    expect(lyricsOnly.bars.map((b) => b.section)).toEqual(['C', undefined, undefined, 'C', undefined])
+    expect(lyricsOnly.bars.map((b) => b.section)).toEqual(['Chorus', undefined, undefined, 'Chorus', undefined])
     expect(lyricsOnly.bars[0].comment).toBe('Loud')
     expect(lyricsOnly.bars[3].lyrics).toBe('la la')
     expect(lyricsOnly.bars[3].rowStart).toBe(true)

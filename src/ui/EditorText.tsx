@@ -98,7 +98,7 @@ export function EditorText({ chart, selected, field, noKeyboard, onChange, onSel
                   ['Dm7 | G7 | Cmaj7 |', 'editorText.help.bars'],
                   ['Dm7 G7 · C / / G7 · C:3 G7:1', 'editorText.help.beats'],
                   ['.  ·  %', 'editorText.help.hold'],
-                  ['[A] [Intro]  ·  3/4', 'editorText.help.sections'],
+                  ['[A] [Verse 2]  ·  3/4', 'editorText.help.sections'],
                   ['{ … 1. … } 2. …  ·  }3x', 'editorText.help.repeats'],
                   ['||  ·  |]', 'editorText.help.barlines'],
                   ['C7(Gb7)  ·  ~G7  ·  NC', 'editorText.help.chords'],

@@ -1,3 +1,4 @@
+import { sectionLabel } from '../music/sections'
 import { useContext, useEffect, useMemo, useRef, type CSSProperties, type ReactNode, type Ref } from 'react'
 import { useT } from '../i18n'
 import { beatsPerBar, isCompound, ROW_CELLS, type Chart as ChartData, type ChartBar, type TimeSignature } from '../music/chart'
@@ -228,7 +229,7 @@ function Bar({
       {bar.rowStart && !bar.spacer && <span className="bar-number">{index + 1}</span>}
       {bar.section && (
         <span className={sections === 'filled' ? 'mark-section mark-section-filled' : 'mark-section'}>
-          {bar.section === 'i' ? t('chart.section.intro') : bar.section === 'v' ? t('chart.section.verse') : bar.section}
+          {sectionLabel(bar.section, t)}
         </span>
       )}
       {bar.ending && <span className="mark-ending">{bar.ending}.</span>}

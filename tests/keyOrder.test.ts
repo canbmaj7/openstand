@@ -91,6 +91,7 @@ describe('KEY_STEPS and chorusBpm', () => {
       keyStep: 0,
       subs: 'off',
       countIn: 'auto',
+      build: 'choruses',
     })
     expect(practiceOptions({ ...NO_PRACTICE, randomKeys: { seed: 55 } })).toEqual({
       loop: null,
@@ -98,6 +99,7 @@ describe('KEY_STEPS and chorusBpm', () => {
       randomKeys: { seed: 55 },
       subs: 'off',
       countIn: 'auto',
+      build: 'choruses',
     })
     expect(practiceOptions(NO_PRACTICE, 42)).toEqual({
       loop: null,
@@ -105,6 +107,7 @@ describe('KEY_STEPS and chorusBpm', () => {
       subs: 'off',
       substitutionSeed: 42,
       countIn: 'auto',
+      build: 'choruses',
     })
   })
 })

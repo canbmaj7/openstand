@@ -1,19 +1,39 @@
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import pkg from './package.json' with { type: 'json' }
-import { SOUND_FILES } from './src/audio/soundFiles.ts'
+import { OPENING, SOUND_FILES } from './src/audio/soundFiles.ts'
 
 // The sound files keep their addresses but are cached for good once downloaded (CacheFirst below):
 // a fingerprint of each goes in its address, so a rebuilt file reaches everyone, and only that one
 const soundbankVersions = Object.fromEntries(
-  SOUND_FILES.map(({ name }) => [
+  [...SOUND_FILES.map((f) => f.name), OPENING].map((name) => [
     name,
     createHash('sha256').update(readFileSync(new URL(`./public/soundfonts/${name}.sf3`, import.meta.url))).digest('hex').slice(0, 12),
   ]),
 )
+
+// What the first sound waits for, asked for by the page itself instead of one after the other as the code runs
+function preloadPlayer(): Plugin {
+  return {
+    name: 'preload-player',
+    transformIndexHtml: {
+      order: 'post',
+      handler(_, { bundle }) {
+        const links = [{ rel: 'preload', as: 'fetch', crossorigin: true, href: `/soundfonts/${OPENING}.sf3?v=${soundbankVersions[OPENING]}` }]
+        const tags = links.map((attrs) => ({ tag: 'link', attrs, injectTo: 'head' as const }))
+        const files = Object.values(bundle ?? {})
+        const player = files.find((f) => f.type === 'chunk' && f.facadeModuleId?.endsWith('/src/audio/player.ts'))
+        if (player?.type === 'chunk') {
+          for (const file of [player.fileName, ...player.imports]) tags.push({ tag: 'link', attrs: { rel: 'modulepreload', crossorigin: true, href: `/${file}` } as never, injectTo: 'head' })
+        }
+        return tags
+      },
+    },
+  }
+}
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -23,6 +43,7 @@ export default defineConfig({
   },
   plugins: [
     react(),
+    preloadPlayer(),
     // Works offline after the first visit, sound bank included
     VitePWA({
       registerType: 'autoUpdate',
@@ -66,7 +87,7 @@ export default defineConfig({
           {
             urlPattern: ({ url }) => url.pathname.startsWith('/soundfonts/'),
             handler: 'CacheFirst',
-            options: { cacheName: 'soundbank', expiration: { maxEntries: 2 * SOUND_FILES.length } },
+            options: { cacheName: 'soundbank', expiration: { maxEntries: 2 * (SOUND_FILES.length + 1) } },
           },
         ],
       },

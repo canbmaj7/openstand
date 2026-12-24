@@ -32,7 +32,7 @@ export function PhonePlayArea(props: PhonePlayAreaProps) {
     Boolean(practice.silent) ||
     Boolean(practice.longChords) ||
     Boolean(practice.comping) ||
-    Boolean(practice.build) ||
+    practice.build === false ||
     Boolean(practice.guideTones) ||
     Boolean(practice.pad) ||
     Boolean(practice.intro) ||
@@ -75,7 +75,7 @@ export function PhonePlayArea(props: PhonePlayAreaProps) {
                   {playing && props.chorusNum && props.barNum ? (
                     <div className="panel-readout-split">
                       {props.turn ? (
-                        <span className="readout-turn">{t(props.turn === 'silent' ? 'transport.silent' : 'transport.yourTurn')}</span>
+                        <span className="readout-turn">{t(props.turn === 'silent' ? 'transport.silent' : props.turn === 'drums' ? 'transport.drumSolo' : 'transport.yourTurn')}</span>
                       ) : (
                         <span>{props.chorusText}</span>
                       )}

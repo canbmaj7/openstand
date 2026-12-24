@@ -1,3 +1,4 @@
+import { sectionLabel } from '../music/sections'
 import type { ReactNode } from 'react'
 import { useT } from '../i18n'
 import type { Chart } from '../music/chart'
@@ -40,8 +41,6 @@ export function PlayPanelPractice({
   const marks = sections(chart)
   const barRange = ([a, b]: [number, number]) =>
     a === b ? t('practice.barSingle', { n: a + 1 }) : t('practice.barRange', { from: a + 1, to: b + 1 })
-  const sectionLabel = (name: string) =>
-    name === 'Intro' ? t('chart.section.intro') : name === 'Verse' ? t('chart.section.verse') : name
 
   const toggle = (label: string, on: boolean, onClick: () => void) => (
     <button type="button" role="switch" className="panel-switch" aria-label={label} aria-checked={on} onClick={onClick}>
@@ -82,7 +81,7 @@ export function PlayPanelPractice({
 
       <div className="prow" title={t('practice.build.hint')}>
         <span className="prow-label">{t('practice.build')}</span>
-        {toggle(t('practice.build'), Boolean(practice.build), () => onPracticeChange({ ...practice, build: !practice.build || undefined }))}
+        {toggle(t('practice.build'), Boolean(practice.build), () => onPracticeChange({ ...practice, build: !practice.build }))}
       </div>
 
       <label className="prow" title={t('practice.comping.hint')}>
@@ -277,7 +276,7 @@ export function PlayPanelPractice({
                 title={barRange([s.from, s.to])}
                 onClick={() => onPracticeChange({ ...practice, loop: on ? null : [s.from, s.to] })}
               >
-                {sectionLabel(s.name)}
+                {sectionLabel(s.name, t)}
                 <span className="chip-meta">{s.from + 1}</span>
               </button>
             )
@@ -301,6 +300,21 @@ export function PlayPanelPractice({
           ))}
         </select>
       </label>
+
+      {practice.trade && (
+        <label className="prow" title={t('practice.tradeWith.hint')}>
+          <span className="prow-label">{t('practice.tradeWith')}</span>
+          <select
+            className={practice.tradeWith ? 'prow-select prow-select-on' : 'prow-select'}
+            aria-label={t('practice.tradeWith')}
+            value={practice.tradeWith ?? 'band'}
+            onChange={(e) => onPracticeChange({ ...practice, tradeWith: e.target.value === 'drums' ? 'drums' : undefined })}
+          >
+            <option value="band">{t('practice.tradeWith.band')}</option>
+            <option value="drums">{t('practice.tradeWith.drums')}</option>
+          </select>
+        </label>
+      )}
 
       <label className="prow" title={t('practice.silent.hint')}>
         <span className="prow-label">{t('practice.silent')}</span>

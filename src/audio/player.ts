@@ -4,8 +4,8 @@ import { Sequencer, WorkletSynthesizer } from 'spessasynth_lib'
 import processorUrl from 'spessasynth_lib/dist/spessasynth_processor.min.js?url'
 import { masterGainFor } from './constants'
 import { applyReverb, DEFAULT_REVERB } from './reverb'
-import { fetchSounds, soundFilesFor, type LoadedSounds } from './soundBank'
-import { SOUND_FILES } from './soundFiles'
+import { coveredByOpening, fetchSounds, soundFilesFor, type LoadedSounds } from './soundBank'
+import { OPENING, SOUND_FILES } from './soundFiles'
 import { startTake, type RunningTake } from './takeRecorder'
 import { applyTuning, centsForA4, clampA4, DEFAULT_A4 } from './tuning'
 
@@ -26,6 +26,7 @@ export class Player {
   private latencyOffset = 0
   private removeUnlock: () => void = () => {}
   private added = new Set<string>() // sound files the synthesizer has
+  private here = new Map<string, LoadedSounds>() // downloaded, not given to the synthesizer yet
   private coming = new Map<string, Promise<LoadedSounds[]>>() // on their way, or waiting for the band to stop
   onEnded: () => void = () => {}
 
@@ -140,7 +141,11 @@ export class Player {
     if (!this.synth || this.added.has(name)) return
     this.added.add(name)
     this.coming.delete(name)
-    await this.synth.soundBankManager.addSoundBank(data, name)
+    this.here.delete(name)
+    const banks = this.synth.soundBankManager
+    await banks.addSoundBank(data, name)
+    // The first bank in the list wins: the full sounds go before the ones that stood in for them
+    if (name !== OPENING && this.added.has(OPENING)) banks.priorityOrder = [...[...this.added].filter((n) => n !== OPENING), OPENING]
   }
 
   private fetch(name: string): Promise<LoadedSounds[]> {
@@ -148,6 +153,10 @@ export class Player {
     if (!job) {
       job = fetchSounds([name])
       this.coming.set(name, job)
+      job.then(
+        (files) => files.forEach((file) => this.here.set(file.name, file)),
+        () => {},
+      )
       job.catch(() => this.coming.delete(name)) // asked for again when a tune needs it
     }
     return job
@@ -203,7 +212,9 @@ export class Player {
 
   private load(midi: Uint8Array, fileName: string): Promise<void> {
     const seq = this.requireSeq()
-    const missing = soundFilesFor(midi).filter((name) => !this.added.has(name))
+    // Don't wait for full sounds while the opening file can play the tune; use them if they are in, though
+    const standIn = this.added.has(OPENING) ? coveredByOpening(midi) : []
+    const missing = soundFilesFor(midi).filter((name) => !this.added.has(name) && (!standIn.includes(name) || this.here.has(name)))
     const files = Promise.all(missing.map((name) => this.fetch(name)))
     files.catch(() => {})
     const next = this.loading.then(async () => {

@@ -3,22 +3,25 @@ import type { DrumName } from '../styles/drums'
 import { compoundStyle } from '../styles/compound'
 import { headDrums } from '../styles/headDrums'
 import { inTwo } from '../styles/inTwo'
-import type { StyleDefinition } from '../styles/types'
+import type { DrumHit, StyleDefinition } from '../styles/types'
 import { breakSpans, pedalWithBreaks, withBreaks } from './breaks'
-import { chorusLevel, withBuild } from './build'
+import { chorusEnergy, chorusLevel, withBuild } from './build'
 import { generateBass } from './bass'
 import { generateMelody, MELODY_CHANNEL, MELODY_PROGRAM } from './melody'
 import { CLICK_CHANNEL, generateClicks, type ClickBeats, type ClickSound } from './click'
 import { generateComp, pedalChanges } from './comp'
 import { DRUM_CHANNEL, generateCountIn, generateDrums } from './drums'
-import { toTicks, type NoteEvent } from './events'
+import { drumSolo } from './drumSolo'
+import { chance, toTicks, type NoteEvent } from './events'
+import { planFills } from './fills'
 import { timeAt } from '../music/edit'
+import { sectionName } from '../music/sections'
 import { writeMidi, type ConductorEvent, type TempoChange, type TrackSpec } from './midiWriter'
 import { generatePad, PAD_CHANNEL, PADS } from './pad'
 import { rampedBpm, rampStep } from './ramp'
 import { silentSpans } from './silence'
 import { buildTimeline, type Bar, type PracticeOptions, type Timeline } from './timeline'
-import { bandSlots, joinHeldChords, soloStarts } from './trade'
+import { bandSlots, drumTurnsOf, joinHeldChords, soloStarts } from './trade'
 
 // Channel layout, shared with the mixer
 // Reverb send (CC91) written for each part; the mixer's Reverb fader scales these
@@ -64,8 +67,6 @@ function buildTempoChanges(timeline: Timeline, baseBpm: number, ramp?: RampOptio
   return changes.length > 0 ? changes : undefined
 }
 
-const SECTION_NAMES: Record<string, string> = { i: 'Intro', v: 'Verse' }
-
 // Time signature at the start and wherever it changes, rehearsal marks and lyrics on every pass
 function buildConductor(chart: Chart, timeline: Timeline): ConductorEvent[] {
   const events: ConductorEvent[] = [{ tick: 0, time: chart.time }]
@@ -80,7 +81,7 @@ function buildConductor(chart: Chart, timeline: Timeline): ConductorEvent[] {
       event.time = time
       current = time
     }
-    if (written?.section) event.marker = SECTION_NAMES[written.section] ?? written.section
+    if (written?.section) event.marker = sectionName(written.section)
     const lyric = written?.lyrics?.trim().replace(/\s+/g, ' ')
     if (lyric) event.lyric = lyric
     if (event.time || event.marker || event.lyric) events.push(event)
@@ -93,14 +94,14 @@ export interface Arrangement {
   timeline: Timeline
 }
 
-// The written bars where a style plays its other feel: every section but A and the intro
+// The written bars where a style plays its other feel: every section but A, a verse, and the parts around the tune
 function contrastBars(chart: Chart, style: StyleDefinition): Set<number> {
   const out = new Set<number>()
   if (!style.contrast) return out
   let section = 'A'
   chart.bars.forEach((bar, i) => {
     section = bar.section ?? section
-    if (!/^(a|i)/i.test(section)) out.add(i)
+    if (!/^(a|i|v|o)/i.test(section)) out.add(i)
   })
   return out
 }
@@ -129,7 +130,9 @@ export function arrange(
   bpm: number = BASE_BPM,
   options: ArrangeOptions = {},
 ): Arrangement {
-  const timeline = buildTimeline(chart, transpose, choruses, practice)
+  const hasDrummer = style.drums.grooves.middle.some((g) => g.hits.length > 0)
+  // Without a drummer there is no one to answer: the band trades instead
+  const timeline = buildTimeline(chart, transpose, choruses, hasDrummer ? practice : { ...practice, tradeWith: undefined })
   const { swing } = style
   const written = practice.headInTwo ? (style.firstChorus ?? inTwo(style)) : style.firstChorus
   // With solos to come, the drummer keeps the ride for them
@@ -140,7 +143,6 @@ export function arrange(
   // Bass and comping rest in the player's turns when trading. A band without a drummer (gypsy jazz)
   // keeps its rhythm guitar going, so someone holds the time.
   const slots = bandSlots(timeline.slots, timeline.bars)
-  const hasDrummer = style.drums.grooves.middle.some((g) => g.hits.length > 0)
   const longChords = practice.longChords ?? false
   const turns = hasDrummer ? slots : timeline.slots
   const compSlots = longChords ? joinHeldChords(turns) : turns
@@ -165,11 +167,26 @@ export function arrange(
       return feels.length === 1 ? line : line.filter((e) => f.own(barAt(e.tick)?.measure ?? -1))
     })
     .sort((a, b) => a.tick - b.tick)
+  const levelOf = (bar: Bar | undefined) => (practice.build ? chorusLevel(bar?.chorus ?? 0, choruses, practice.build === 'endless') : 1)
+  const fills = hasDrummer
+    ? planFills(chart, timeline.bars, {
+        family: style.family,
+        swing,
+        loopBars: practice.loop ? practice.loop[1] - practice.loop[0] + 1 : undefined,
+        energyAt: (bar) => (practice.build ? chorusEnergy(levelOf(bar)) : 0.5),
+      })
+    : undefined
+  // A fill written into the style ends the form as often as a new one does
+  for (const bar of fills?.keys() ?? []) if (bar.isLast && style.drums.grooves.last && chance(0.5)) fills?.delete(bar)
+  const solos = new Map<Bar, DrumHit[]>()
+  for (const turn of drumTurnsOf(timeline.bars)) drumSolo(turn, swing).forEach((hits, i) => solos.set(turn[i], hits))
   const drums = feels
     .flatMap((f, i) =>
-      generateDrums(timeline.bars.filter((b) => f.own(b.measure)), f.drums, f.swing, i || options.countInApart ? [] : timeline.clicks, f.compound.drums, f.family, f.firstChorus?.drums, options.countInSound),
+      generateDrums(timeline.bars.filter((b) => f.own(b.measure)), f.drums, f.swing, i || options.countInApart ? [] : timeline.clicks, f.compound.drums, f.family, f.firstChorus?.drums, options.countInSound, fills, solos),
     )
     .sort((a, b) => a.tick - b.tick)
+  // Nothing written sounds over the drummer's turns
+  const drumTurns = silentSpans(timeline.bars.map((b) => ({ ...b, silent: b.drumSolo })))
   // The second instrument leaves grouped meters to the first: two of the same pattern would only be louder
   const behind = style.second
     ? generateComp(
@@ -181,7 +198,7 @@ export function arrange(
   const breaks = [...breakSpans(chart, timeline), ...silences]
   // The ending bar belongs to the last chorus; the intro is as quiet as the head it leads to
   const shaped = (events: NoteEvent[]) =>
-    practice.build ? withBuild(events, (tick) => chorusLevel(barAt(tick)?.chorus ?? 0, choruses, practice.build === 'endless')) : events
+    practice.build ? withBuild(events, (tick) => levelOf(barAt(tick))) : events
   const compUsesPedal = (slot: (typeof timeline.slots)[number]) =>
     slot.chorus === 0 && firstChorus?.comp ? !!firstChorus.comp.pedal : !!style.comp.pedal
   const tracks: TrackSpec[] = [
@@ -220,7 +237,7 @@ export function arrange(
   ]
   const melody = generateMelody(chart, timeline, (measure) => (inContrast.has(measure) ? style.contrast!.swing : swing), transpose, choruses, practice)
   if (melody.length) {
-    tracks.push({ name: 'Melody', channel: CHANNELS.melody, program: MELODY_PROGRAM, pan: 58, reverb: PART_REVERB.melody, events: withBreaks(melody, silences) })
+    tracks.push({ name: 'Melody', channel: CHANNELS.melody, program: MELODY_PROGRAM, pan: 58, reverb: PART_REVERB.melody, events: withBreaks(melody, [...silences, ...drumTurns]) })
   }
   if (style.second) {
     tracks.push({ name: 'Second', channel: CHANNELS.second, program: style.second.program, pan: 50, reverb: PART_REVERB.second, events: shaped(withBreaks(behind, breaks)) })

@@ -20,12 +20,13 @@ export interface PracticeSettings {
   rampTop?: number // bpm: speeding up, or slowing down, stops here
   rampBack?: boolean // speed up to the middle, then slow back down
   trade?: TradeBars // take turns with the band
+  tradeWith?: 'drums' // the drummer answers with solos, and the band plays under the player
   silent?: SilentBars // bars where nobody plays
   melody?: 'head' // a written melody in the first and last chorus only
   longChords?: boolean // comping holds each chord instead of playing a rhythm
   comping?: CompingAmount // less or more comping than the style has
   guideTones?: boolean // comping plays only thirds and sevenths
-  build?: boolean // a lighter first chorus, solos that grow
+  build?: boolean // a lighter first chorus, solos that grow; on unless switched off
   pad?: PadSound // held chords under the band
   intro?: IntroBars // the band leads in with the last bars of the form
   headInTwo?: boolean // the bass plays the first chorus in two
@@ -34,7 +35,7 @@ export interface PracticeSettings {
   countIn: CountInMode // count-in bars: 'auto', 'off', 1, or 2
 }
 
-export const NO_PRACTICE: PracticeSettings = { loop: null, keyStep: 0, keyEvery: 1, ramp: 0, rampEvery: 1, subs: 'off', countIn: 'auto' }
+export const NO_PRACTICE: PracticeSettings = { loop: null, keyStep: 0, keyEvery: 1, ramp: 0, rampEvery: 1, build: true, subs: 'off', countIn: 'auto' }
 
 export function practiceOptions(settings: PracticeSettings, substitutionSeed?: number, barLength?: BarLength): PracticeOptions {
   return {
@@ -47,12 +48,14 @@ export function practiceOptions(settings: PracticeSettings, substitutionSeed?: n
     countIn: settings.countIn,
     ...(barLength && barLength !== 'normal' ? { barLength } : {}),
     ...(settings.trade ? { trade: settings.trade } : {}),
+    ...(settings.trade && settings.tradeWith ? { tradeWith: settings.tradeWith } : {}),
     ...(settings.silent ? { silent: settings.silent } : {}),
     ...(settings.melody ? { melody: settings.melody } : {}),
     ...(settings.longChords ? { longChords: true } : {}),
     ...(settings.comping ? { comping: settings.comping } : {}),
     ...(settings.guideTones ? { guideTones: true } : {}),
-    ...(settings.build ? { build: settings.endless ? ('endless' as const) : ('choruses' as const) } : {}),
+    // A looped passage stays the same each time round
+    ...(settings.build && !settings.loop ? { build: settings.endless ? ('endless' as const) : ('choruses' as const) } : {}),
     ...(settings.pad ? { pad: settings.pad } : {}),
     ...(settings.intro ? { intro: settings.intro } : {}),
     ...(settings.headInTwo ? { headInTwo: true } : {}),
@@ -158,7 +161,7 @@ export function sections(chart: Chart): { name: string; from: number; to: number
     let to = (starts[n + 1] ?? chart.bars.length) - 1
     while (to > from && chart.bars[to].spacer) to--
     const mark = chart.bars[from].section!
-    return { name: mark === 'i' ? 'Intro' : mark === 'v' ? 'Verse' : mark, from, to }
+    return { name: mark, from, to }
   })
 }
 
