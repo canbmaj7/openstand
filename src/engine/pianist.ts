@@ -130,10 +130,13 @@ export function voiceLine(strokes: Stroke[], from: number[] = []): number[][] {
 }
 
 /** How long a stroke sounds when there is `space` until the next one: a stab is let ring where nothing follows it. */
-export function ring(written: number, space: number): number {
+export function ring(written: number, space: number, bpm = 120): number {
+  // Slow tunes are connected; a stab in a fast one still takes a moment to speak
+  if (bpm < 90 && written < 0.6 && space > 0.6) return Math.min(space - 0.05, rand(0.8, 0.95) * Math.min(space, 2.5))
+  const least = Math.min(0.75, (0.17 * bpm) / 60)
   if (written >= 0.6) return Math.min(written, space - 0.05)
   const length = space > 1.2 ? Math.min(space * rand(0.55, 0.8), rand(0.8, 1.7)) : rand(0.5, 0.7)
-  return Math.max(0.15, Math.min(space - 0.05, Math.max(written, length)))
+  return Math.max(0.15, Math.min(space - 0.05, Math.max(written, length, least)))
 }
 
 /** The touch of the hands: they sit a little behind the beat together, and the weight drifts through the phrase. */

@@ -7,6 +7,7 @@ import type { DrumHit, StyleDefinition } from '../styles/types'
 import { breakSpans, pedalWithBreaks, withBreaks } from './breaks'
 import { chorusEnergy, chorusLevel, withBuild, withLevel } from './build'
 import { generateBass } from './bass'
+import { atTempo } from './byTempo'
 import { melodyAccents } from './accents'
 import { generateMelody, melodyNotes, MELODY_CHANNEL, MELODY_PROGRAM } from './melody'
 import { CLICK_CHANNEL, generateClicks, type ClickBeats, type ClickSound } from './click'
@@ -48,6 +49,7 @@ export interface ArrangeOptions {
   clickSound?: ClickSound
   ramp?: RampOptions
   countInSound?: DrumName // default: the cross-stick
+  tempo?: number // the tempo it will be heard at; the band plays to it (default: the tune's own)
   countInApart?: boolean // the count-in on its own channel, so it is heard with the drums turned down
 }
 
@@ -124,21 +126,23 @@ function barFinder({ bars }: Timeline): (tick: number) => Bar | undefined {
 
 export function arrange(
   chart: Chart,
-  style: StyleDefinition,
+  written: StyleDefinition,
   transpose: number,
   choruses: number,
   practice: PracticeOptions = {},
   bpm: number = BASE_BPM,
   options: ArrangeOptions = {},
 ): Arrangement {
+  const tempo = options.tempo ?? chart.bpm
+  const style = atTempo(written, tempo)
   const hasDrummer = style.drums.grooves.middle.some((g) => g.hits.length > 0)
   // Without a drummer there is no one to answer: the band trades instead
   const timeline = buildTimeline(chart, transpose, choruses, hasDrummer ? practice : { ...practice, tradeWith: undefined })
   const { swing } = style
-  const written = practice.headInTwo ? (style.firstChorus ?? inTwo(style)) : style.firstChorus
+  const opening = practice.headInTwo ? (style.firstChorus ?? inTwo(style)) : style.firstChorus
   // With solos to come, the drummer keeps the ride for them
-  const head = choruses > 1 && !written?.drums ? headDrums(style) : undefined
-  const firstChorus = head ? { ...written, drums: head } : written
+  const head = choruses > 1 && !opening?.drums ? headDrums(style, tempo) : undefined
+  const firstChorus = head ? { ...opening, drums: head } : opening
   // The same band in 6/8, for bars in a compound meter
   const compound = timeline.bars.some((b) => b.compound) ? compoundStyle(style) : style
   // Bass and comping rest in the player's turns when trading. A band without a drummer (gypsy jazz)
@@ -160,7 +164,7 @@ export function arrange(
   const accents = melodyAccents(tune)
   const comp = feels
     .flatMap((f) =>
-      generateComp(compSlots.filter((s) => f.own(s.measure)), f.comp, f.swing, timeline.countIn, f.compound.comp, f.family, f.firstChorus?.comp, longChords, practice.comping, practice.guideTones, accents),
+      generateComp(compSlots.filter((s) => f.own(s.measure)), f.comp, f.swing, timeline.countIn, f.compound.comp, f.family, f.firstChorus?.comp, longChords, practice.comping, practice.guideTones, accents, tempo),
     )
     .sort((a, b) => a.tick - b.tick)
   const barAt = barFinder(timeline)
@@ -175,6 +179,7 @@ export function arrange(
     ? planFills(chart, timeline.bars, {
         family: style.family,
         swing,
+        bpm: tempo,
         loopBars: practice.loop ? practice.loop[1] - practice.loop[0] + 1 : undefined,
         energyAt: (bar) => (practice.build ? chorusEnergy(levelOf(bar)) : 0.5),
       })
@@ -183,9 +188,11 @@ export function arrange(
   for (const bar of fills?.keys() ?? []) if (bar.isLast && style.drums.grooves.last && chance(0.5)) fills?.delete(bar)
   const solos = new Map<Bar, DrumHit[]>()
   for (const turn of drumTurnsOf(timeline.bars)) drumSolo(turn, swing).forEach((hits, i) => solos.set(turn[i], hits))
+  // After the solos the drummer brings the tune back with a cymbal
+  const outHead = style.family === 'jazz' && swing > 0.55 && choruses > 2 && !practice.loop ? timeline.bars.find((b) => b.isFirst && b.measure >= 0 && b.chorus === choruses - 1) : undefined
   const drums = feels
     .flatMap((f, i) =>
-      generateDrums(timeline.bars.filter((b) => f.own(b.measure)), f.drums, f.swing, i || options.countInApart ? [] : timeline.clicks, f.compound.drums, f.family, f.firstChorus?.drums, options.countInSound, fills, solos),
+      generateDrums(timeline.bars.filter((b) => f.own(b.measure)), f.drums, f.swing, i || options.countInApart ? [] : timeline.clicks, f.compound.drums, f.family, f.firstChorus?.drums, options.countInSound, fills, solos, outHead),
     )
     .sort((a, b) => a.tick - b.tick)
   // Nothing written sounds over the drummer's turns
@@ -194,7 +201,7 @@ export function arrange(
   const behind = style.second
     ? generateComp(
         compSlots.filter((s) => !s.groups && !inContrast.has(s.measure)), style.second, swing, timeline.countIn,
-        compoundStyle({ ...style, comp: style.second }).comp, style.family, undefined, longChords, undefined, practice.guideTones,
+        compoundStyle({ ...style, comp: style.second }).comp, style.family, undefined, longChords, undefined, practice.guideTones, [], tempo,
       ).map((e) => ({ ...e, channel: CHANNELS.second }))
     : []
   const silences = silentSpans(timeline.bars)
@@ -204,6 +211,9 @@ export function arrange(
     practice.build ? withBuild(events, (tick) => levelOf(barAt(tick))) : events
   const compUsesPedal = (slot: (typeof timeline.slots)[number]) =>
     slot.chorus === 0 && firstChorus?.comp ? !!firstChorus.comp.pedal : !!style.comp.pedal
+  // Brushes under a slow tune, sticks for the solos
+  const headKit = head && head.kit !== style.drums.kit ? head.kit : undefined
+  const soloing = timeline.bars.find((b) => b.measure >= 0 && b.chorus > 0)
   const tracks: TrackSpec[] = [
     {
       name: 'Bass',
@@ -232,7 +242,8 @@ export function arrange(
     {
       name: 'Drums',
       channel: CHANNELS.drums,
-      program: style.drums.kit,
+      program: headKit ?? style.drums.kit,
+      programs: headKit !== undefined && soloing ? [{ tick: toTicks(soloing.start) - 24, program: style.drums.kit }] : undefined,
       pan: 64,
       reverb: PART_REVERB.drums,
       events: shaped(withLevel(withBreaks(drums, breaks), style.balance?.drums)),

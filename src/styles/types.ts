@@ -79,6 +79,7 @@ export interface StyleDefinition {
   name: string
   family: StyleFamily
   swing: number // position of the off-beat eighth: 0.5 straight, ~0.66 swing
+  swingChosen?: true // set by the player: it stays the same at every tempo
   tempo: { default: number; min: number; max: number }
   bass: BassPart
   comp: CompPart

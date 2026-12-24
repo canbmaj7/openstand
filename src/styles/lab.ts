@@ -254,6 +254,7 @@ export function styleFromLab(lab: LabStyle): StyleDefinition {
     id: labId(lab),
     name: lab.name.trim() || 'My style',
     swing: lab.swing,
+    swingChosen: true,
     bass,
     comp: {
       ...base.comp,

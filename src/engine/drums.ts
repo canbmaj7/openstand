@@ -56,6 +56,7 @@ export function generateDrums(
   countInSound?: DrumName,
   fills: ReadonlyMap<Bar, Fill | 'own'> = new Map(),
   solos: ReadonlyMap<Bar, DrumHit[]> = new Map(),
+  outHead?: Bar, // where the tune comes back after the solos
 ): NoteEvent[] {
   const startsCompound = bars[0]?.compound ?? false
   const events = generateCountIn(clicks, countInSound)
@@ -81,6 +82,7 @@ export function generateDrums(
       events.push(...render(solo, bar.start, 0.5, 0, bar.beats))
       continue
     }
+    if (bar === outHead) crashNext = Math.max(crashNext, 0.85)
     // Where the drummer keeps the bass drum out of it, a fill and the crash after it do too
     const kicks = drums.grooves.middle.some((g) => g.hits.some(([, drum]) => drum === 'kick'))
     const allowed = (hits: DrumHit[]) => (kicks ? hits : hits.filter(([, drum]) => drum !== 'kick'))
