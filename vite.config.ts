@@ -26,6 +26,8 @@ function preloadPlayer(): Plugin {
         const tags = links.map((attrs) => ({ tag: 'link', attrs, injectTo: 'head' as const }))
         const files = Object.values(bundle ?? {})
         const player = files.find((f) => f.type === 'chunk' && f.facadeModuleId?.endsWith('/src/audio/player.ts'))
+        const processor = files.find((f) => f.type === 'asset' && f.fileName.includes('spessasynth_processor'))
+        if (processor) tags.push({ tag: 'link', attrs: { rel: 'preload', as: 'fetch', crossorigin: true, href: `/${processor.fileName}` }, injectTo: 'head' })
         if (player?.type === 'chunk') {
           for (const file of [player.fileName, ...player.imports]) tags.push({ tag: 'link', attrs: { rel: 'modulepreload', crossorigin: true, href: `/${file}` } as never, injectTo: 'head' })
         }

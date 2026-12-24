@@ -13,6 +13,22 @@ export { masterGainFor }
 const UNLOCK_EVENTS = ['pointerdown', 'touchend', 'keydown'] as const
 
 // Thin layer over SpessaSynth: sound bank loading, MIDI playback, mixer
+// A browser doesn't match a worklet to a file the page asked for early (see preloadPlayer in vite.config.ts),
+// but it does match a plain download: take the code that way and hand it over.
+async function addProcessor(ctx: AudioContext): Promise<void> {
+  let url: string | undefined
+  try {
+    const response = await fetch(processorUrl)
+    if (!response.ok) throw new Error(`${response.status}`)
+    url = URL.createObjectURL(new Blob([await response.arrayBuffer()], { type: 'text/javascript' }))
+    await ctx.audioWorklet.addModule(url)
+  } catch {
+    await ctx.audioWorklet.addModule(processorUrl)
+  } finally {
+    if (url) URL.revokeObjectURL(url)
+  }
+}
+
 export class Player {
   private ctx: AudioContext | null = null
   private synth: WorkletSynthesizer | null = null
@@ -121,7 +137,7 @@ export class Player {
   async init(sounds: Promise<LoadedSounds[]>): Promise<void> {
     const ctx = this.ctx
     if (!ctx || !ctx.audioWorklet) throw new Error("This browser can't play audio.")
-    const [first] = await Promise.all([sounds, ctx.audioWorklet.addModule(processorUrl)])
+    const [first] = await Promise.all([sounds, addProcessor(ctx)])
     const synth = new WorkletSynthesizer(ctx)
     synth.connect(this.master(ctx))
     this.synth = synth
