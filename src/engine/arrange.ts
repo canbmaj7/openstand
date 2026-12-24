@@ -5,7 +5,7 @@ import { headDrums } from '../styles/headDrums'
 import { inTwo } from '../styles/inTwo'
 import type { DrumHit, StyleDefinition } from '../styles/types'
 import { breakSpans, pedalWithBreaks, withBreaks } from './breaks'
-import { chorusEnergy, chorusLevel, withBuild } from './build'
+import { chorusEnergy, chorusLevel, withBuild, withLevel } from './build'
 import { generateBass } from './bass'
 import { generateMelody, MELODY_CHANNEL, MELODY_PROGRAM } from './melody'
 import { CLICK_CHANNEL, generateClicks, type ClickBeats, type ClickSound } from './click'
@@ -216,7 +216,7 @@ export function arrange(
       program: style.comp.program,
       pan: 74,
       reverb: PART_REVERB.comp,
-      events: shaped(withBreaks(comp, breaks)),
+      events: shaped(withLevel(withBreaks(comp, breaks), style.balance?.comp)),
       pedal:
         style.comp.pedal || firstChorus?.comp?.pedal
           ? pedalWithBreaks([
@@ -232,7 +232,7 @@ export function arrange(
       program: style.drums.kit,
       pan: 64,
       reverb: PART_REVERB.drums,
-      events: shaped(withBreaks(drums, breaks)),
+      events: shaped(withLevel(withBreaks(drums, breaks), style.balance?.drums)),
     },
   ]
   const melody = generateMelody(chart, timeline, (measure) => (inContrast.has(measure) ? style.contrast!.swing : swing), transpose, choruses, practice)

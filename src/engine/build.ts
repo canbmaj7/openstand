@@ -17,6 +17,11 @@ export function chorusLevel(chorus: number, choruses: number, endless = false): 
 /** The same shape from 0 (the quietest chorus) to 1 (the loudest). */
 export const chorusEnergy = (level: number): number => Math.max(0, Math.min(1, (level - 0.82) / 0.3))
 
+/** A part a few decibels louder or softer; a note's level goes with the square of its velocity. */
+export function withLevel(events: NoteEvent[], decibels = 0): NoteEvent[] {
+  return decibels ? withBuild(events, () => 10 ** (decibels / 40)) : events
+}
+
 export function withBuild(events: NoteEvent[], levelAt: (tick: number) => number): NoteEvent[] {
   return events.map((event) => ({ ...event, velocity: Math.max(1, Math.min(127, Math.round(event.velocity * levelAt(event.tick)))) }))
 }

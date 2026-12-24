@@ -6,6 +6,7 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 ## Unreleased
 
 #### Changed
+- The bass sits lower in the styles that play a pattern, and the chords and drums of some twenty styles are better balanced.
 - A first visit plays sooner: a small set of the same sounds comes first, and the full recordings take over while you play.
 - Drummers end phrases with fills, bigger ones as the tune builds.
 - The band builds through the solos by default. It can be switched off under Practice.
@@ -119,6 +120,7 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 - New look on phones and narrow screens (`< 960 px`): compact top bar with an overflow menu (Edit, Share, Add to setlist, Style lab, Full screen, Settings, language), stand playback area with an expandable Tune / Mixer / Practice / Chords sheet, bottom navigation, and a library screen with a now-playing mini bar.
 
 #### Fixed
+- Coming back after a while could leave the player without sound until the next visit.
 - The recorded piano and nylon guitar were out of tune in the upper half, by up to 60 cents; every note is in tune now.
 - Playing takes about a third of the processor time it took on a phone: the app is drawn four times a beat, and the browser moves the highlighter in between.
 - Notes of chords and scales are spelled from their root: C7 is C E G Bb, not A#.

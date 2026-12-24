@@ -68,6 +68,12 @@ export interface DrumPart {
   ending: DrumHit[]
 }
 
+/** Decibels a part plays above or below its written touch. */
+export interface StyleBalance {
+  comp?: number
+  drums?: number
+}
+
 export interface StyleDefinition {
   id: string
   name: string
@@ -78,6 +84,7 @@ export interface StyleDefinition {
   comp: CompPart
   second?: CompPart // another harmony instrument behind the first
   drums: DrumPart
+  balance?: StyleBalance
   // What the band changes to outside the A sections (Latin on A and swing on the bridge)
   contrast?: { swing: number; bass: BassPart; comp: CompPart; drums: DrumPart }
   firstChorus?: { bass?: BassPart; drums?: DrumPart; comp?: CompPart }
