@@ -81,7 +81,10 @@ export function generateDrums(
       events.push(...render(solo, bar.start, 0.5, 0, bar.beats))
       continue
     }
-    if (crashNext && chance(crashNext)) events.push(...render([[0, 'crash', 78], [0, 'kick', 76]], bar.start, feel))
+    // Where the drummer keeps the bass drum out of it, a fill and the crash after it do too
+    const kicks = drums.grooves.middle.some((g) => g.hits.some(([, drum]) => drum === 'kick'))
+    const allowed = (hits: DrumHit[]) => (kicks ? hits : hits.filter(([, drum]) => drum !== 'kick'))
+    if (crashNext && chance(crashNext)) events.push(...render(allowed([[0, 'crash', 78], [0, 'kick', 76]]), bar.start, feel))
     crashNext = 0
     if (bar.groups) {
       groove = null
@@ -144,7 +147,7 @@ export function generateDrums(
     }
     if (fill) {
       const start = toTicks(bar.start + fill.from) - 24
-      events.push(...barEvents.filter((e) => e.tick < start || !HANDS.has(e.note)), ...render(fill.hits, bar.start, feel))
+      events.push(...barEvents.filter((e) => e.tick < start || !HANDS.has(e.note)), ...render(allowed(fill.hits), bar.start, feel))
       crashNext = fill.crash
     } else events.push(...barEvents)
   }

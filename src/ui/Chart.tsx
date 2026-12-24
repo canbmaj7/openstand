@@ -52,6 +52,7 @@ interface PlacedBar {
   bar: ChartBar
   column: number
   chords: { chord: Chord | null; altChord: Chord | null; symbol: string | null; beats: number; small?: boolean }[]
+  opensRow: boolean // the first bar on its row, wherever the row comes from: it carries the number
   closesRow: boolean
 }
 
@@ -86,7 +87,7 @@ function rows(chart: ChartData, transpose: number, widen = 1): PlacedBar[][] {
       }
     })
     const shown = widen === 1 ? bar : { ...bar, cells: Math.min(ROW_CELLS, bar.cells * widen) }
-    row.push({ index, bar: shown, column, chords, closesRow: false })
+    row.push({ index, bar: shown, column, chords, opensRow: !bar.spacer && row.every((placed) => placed.bar.spacer), closesRow: false })
     column += shown.cells
   })
   if (row.length) out.push(row)
@@ -226,10 +227,13 @@ function Bar({
             })
       }
     >
-      {bar.rowStart && !bar.spacer && <span className="bar-number">{index + 1}</span>}
+      {placed.opensRow && !bar.section && <span className="bar-number">{index + 1}</span>}
       {bar.section && (
-        <span className={sections === 'filled' ? 'mark-section mark-section-filled' : 'mark-section'}>
-          {sectionLabel(bar.section, t)}
+        <span className="mark-head">
+          <span className={sections === 'filled' ? 'mark-section mark-section-filled' : 'mark-section'}>
+            {sectionLabel(bar.section, t)}
+          </span>
+          {placed.opensRow && !bar.ending && !bar.segno && !bar.coda && <span className="bar-number">{index + 1}</span>}
         </span>
       )}
       {bar.ending && <span className="mark-ending">{bar.ending}.</span>}

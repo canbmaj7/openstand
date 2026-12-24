@@ -693,10 +693,21 @@ button:disabled {
   color: var(--chart-muted);
 }
 
-.mark-section {
+/* A section's name, with the bar number after it at the start of a row */
+.mark-head {
   position: absolute;
   top: calc(var(--mark-section-top) * var(--sheet-scale));
   left: calc(var(--mark-section-left) * var(--sheet-scale));
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.mark-head > .bar-number {
+  position: static;
+}
+
+.mark-section {
   min-width: calc(var(--mark-section-min-w) * var(--sheet-scale));
   padding: 2px 6px 0;
   border: 2px solid var(--chart-ink);
@@ -727,10 +738,6 @@ button:disabled {
 
 .bar-same circle {
   stroke: none;
-}
-
-.bar:has(> .mark-section) > .bar-number {
-  display: none;
 }
 
 /* An ending's bracket starts where the number stands: the number moves past the end of it */
