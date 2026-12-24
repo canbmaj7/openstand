@@ -195,3 +195,16 @@ export function irealLink(charts: Chart[], playlist?: string): string {
   const body = charts.length > 1 || playlist ? [...songs, playlist ?? 'OpenStand'].join('===') : songs[0]
   return 'irealb://' + encodeURIComponent(body).replace(/%3D/g, '=').replace(/'/g, '%27')
 }
+
+/** The link as the iReal Pro forum takes it in a post. */
+export function irealForumCode(chart: Chart): string {
+  return `[url=${irealLink([chart])}]${chart.title.replace(/[[\]]/g, '')}[/url]`
+}
+
+const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+
+/** A page with one link in it: what iReal Pro writes and reads as a file. */
+export function irealFile(charts: Chart[], playlist: string): string {
+  const name = escapeHtml(playlist)
+  return `<!DOCTYPE html>\n<html>\n<head><meta charset="utf-8"><title>${name}</title></head>\n<body><h3><a href="${escapeHtml(irealLink(charts, playlist))}">${name}</a></h3></body>\n</html>\n`
+}

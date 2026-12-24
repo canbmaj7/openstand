@@ -61,6 +61,21 @@ const rowGap = (row: PlacedBar[]) => {
   return gap ? { marginTop: `calc(var(--chord-size) * ${gap * 0.6})` } : undefined
 }
 
+// A short bar, or one with several chords, has no room for a time signature as well, so it gets more of the row
+const NARROW = 2 // cells
+const rowColumns = (row: PlacedBar[]) => {
+  const signed = row.filter(({ index, bar, chords }) => (bar.cells <= NARROW || (bar.cells <= 4 && chords.length > 1)) && (index === 0 || bar.time))
+  if (!signed.length) return undefined
+  const share = new Map(signed.flatMap(({ column, bar }) => Array.from({ length: bar.cells }, (_, i): [number, number] => [column + i, bar.cells <= NARROW ? 1.7 : 1.35])))
+  return { gridTemplateColumns: Array.from({ length: ROW_CELLS }, (_, i) => `minmax(0, ${share.get(i) ?? 1}fr)`).join(' ') }
+}
+
+// About how wide a symbol is, in its own type size: root, kind of chord, then the small alterations
+const symbolWidth = (symbol: string | null) => {
+  const [, root = '', kind = '', rest = ''] = /^([A-G][b#]?)([^b#/]*)(.*)$/.exec(symbol ?? 'NC') ?? []
+  return 0.62 + 0.25 * Math.max(0, root.length - 1) + 0.46 * kind.length + 0.3 * rest.length + (symbol?.includes('/') ? 0.6 : 0) + (symbol ? 0 : 1)
+}
+
 const prettyKey = (name: string) => name.replace('b', '♭').replace('#', '♯')
 
 // `widen` 2 gives every bar twice the width, so rows hold half as many
@@ -178,6 +193,8 @@ function Bar({
   if (showTime && showGroups) classes.push('bar-with-groups')
   if (chords.length > 2) classes.push('bar-dense')
   else if (chords.length === 2 && bar.cells <= 4) classes.push('bar-pair')
+  const narrow = chords.length === 1 && (bar.cells <= NARROW || showTime !== null)
+  if (narrow) classes.push('bar-narrow')
   if (inRange) classes.push('bar-in-range')
   if (inSelection) classes.push('bar-selected-range')
   if (selected) classes.push('bar-selected')
@@ -193,7 +210,9 @@ function Bar({
   const style: CSSProperties = {
     gridColumn: `${column + 1} / span ${bar.cells}`,
     gridTemplateColumns: chords.map((c) => `${c.beats}fr`).join(' ') || '1fr',
-  }
+    // Side by side, the symbols and the space between them
+    '--symbol-width': chords.reduce((sum, { symbol }) => sum + symbolWidth(symbol), 0.4 * Math.max(0, chords.length - 1)) || 1,
+  } as CSSProperties
 
   if (reveal) classes.push('bar-clickable')
 
@@ -413,7 +432,7 @@ export function Chart(props: ChartProps) {
 
       <div className="rows">
         {layout.map((row, r) => (
-          <div className="row" key={r} style={rowGap(row)}>
+          <div className="row" key={r} style={{ ...rowGap(row), ...rowColumns(row) }}>
             {row.map((placed, b) => {
               const showTime = placed.index === 0 ? chart.time : (placed.bar.time ?? null)
               return (

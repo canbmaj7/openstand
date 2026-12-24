@@ -281,6 +281,13 @@
   white-space: nowrap;
 }
 
+.tune-bpm {
+  flex: none;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
 .tune-key {
   flex: none;
   min-width: 24px;

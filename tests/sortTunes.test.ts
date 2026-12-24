@@ -35,6 +35,7 @@ describe('parseTuneSort', () => {
     expect(parseTuneSort('composer')).toBe('composer')
     expect(parseTuneSort('style')).toBe('style')
     expect(parseTuneSort('key')).toBe('key')
+    expect(parseTuneSort('tempo')).toBe('tempo')
 
     expect(parseTuneSort(null)).toBe('title')
     expect(parseTuneSort(undefined)).toBe('title')

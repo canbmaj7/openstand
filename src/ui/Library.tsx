@@ -59,6 +59,7 @@ const SORTS: { sort: TuneSort; label: TranslationKey }[] = [
   { sort: 'title', label: 'library.sort.title' },
   { sort: 'composer', label: 'library.sort.composer' },
   { sort: 'style', label: 'library.sort.style' },
+  { sort: 'tempo', label: 'library.sort.tempo' },
   { sort: 'key', label: 'library.sort.key' },
 ]
 
@@ -159,6 +160,7 @@ const TuneList = memo(function TuneList({ tunes, selectedId, progression, styleN
                 <span className="tune-line" title={[tune.chart.title, tune.chart.composer, styleName].filter(Boolean).join(' · ')}>
                   <span className="tune-title">{tune.chart.title}</span>
                   <span className="tune-meta">{foundAt >= 0 ? t('library.foundAtBar', { n: foundAt + 1 }) : sort === 'style' ? styleName : (tune.chart.composer ?? styleName)}</span>
+                  {sort === 'tempo' && <span className="tune-bpm">{tune.chart.bpm}</span>}
                   <span className="tune-key">{keyText}</span>
                 </span>
               ) : (

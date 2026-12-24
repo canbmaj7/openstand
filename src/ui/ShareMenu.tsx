@@ -29,6 +29,7 @@ interface ShareMenuProps {
   tuning: number
   shareState: 'idle' | 'copied' | 'failed'
   irealState: 'idle' | 'copied' | 'failed'
+  forumState: 'idle' | 'copied' | 'failed'
   sessionState: 'idle' | 'copied' | 'failed'
   onCopySession: () => void
   onPrint: () => void
@@ -37,6 +38,7 @@ interface ShareMenuProps {
   onCopyOpenStand: () => void
   onSend: () => void
   onCopyIreal: () => void
+  onCopyForum: () => void
   onExportAudio: (format: 'wav' | 'mp3', opts: AudioExportRequest, onDone: () => void) => Promise<void>
   onClose: () => void
 }
@@ -60,6 +62,7 @@ export function ShareMenu({
   tuning,
   shareState,
   irealState,
+  forumState,
   sessionState,
   onCopySession,
   onPrint,
@@ -68,6 +71,7 @@ export function ShareMenu({
   onCopyOpenStand,
   onSend,
   onCopyIreal,
+  onCopyForum,
   onExportAudio,
   onClose,
 }: ShareMenuProps) {
@@ -107,6 +111,12 @@ export function ShareMenu({
               : t('share.copyIreal')}
         </span>
         <span className="share-desc">{t('share.copyIrealDesc')}</span>
+      </button>
+      <button className="share-option" onClick={onCopyForum}>
+        <span className="share-name">
+          {t(forumState === 'copied' ? 'share.forumCopied' : forumState === 'failed' ? 'share.copyFailed' : 'share.copyForum')}
+        </span>
+        <span className="share-desc">{t('share.copyForumDesc')}</span>
       </button>
       <button
         className="share-option"

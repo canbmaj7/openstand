@@ -37,6 +37,7 @@ import { upTempoSwing } from './library/up-tempo-swing'
 import { bossaSwing, electricBossa, latinJazz, latinSwing, sonMontuno23, sonMontuno32 } from './library/more-latin'
 import { balladDoubleTime, balladEven, evenSixteenths, house, rnb, rock, slowRock } from './library/more-straight'
 import { mediumUpSwing, newOrleansSwing, slowSwing, tradJazz } from './library/more-swing'
+import { balladMelodic, cool, evenOpen, glamFunk, guitarTrio, longNotes, soulJazz, virtualFunk } from './library/more-feels'
 import { SECOND } from './second'
 import type { StyleDefinition } from './types'
 
@@ -46,16 +47,22 @@ const LIBRARY: StyleDefinition[] = [
   mediumUpSwing,
   swingTwoFour,
   upTempoSwing,
+  guitarTrio,
+  cool,
   ballad,
+  balladMelodic,
   balladEven,
   balladDoubleTime,
+  longNotes,
   jazzWaltz,
   gypsyJazz,
   tradJazz,
   newOrleansSwing,
   secondLine,
   evenEighths,
+  evenOpen,
   evenSixteenths,
+  soulJazz,
   latinJazz,
   latinSwing,
   bossaNova,
@@ -81,6 +88,8 @@ const LIBRARY: StyleDefinition[] = [
   smoothJazz,
   disco,
   funk,
+  glamFunk,
+  virtualFunk,
   soul,
   rnb,
   house,

@@ -53,4 +53,5 @@ export const SECOND: Record<string, CompPart> = {
   shuffle: rockOrgan,
   'slow-blues': organ,
   gospel: organ,
+  'long-notes': { ...organ, program: 48, velocity: [30, 36] },
 }

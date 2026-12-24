@@ -1,8 +1,8 @@
 import type { Tune } from './songs'
 
-export type TuneSort = 'title' | 'composer' | 'style' | 'key'
+export type TuneSort = 'title' | 'composer' | 'style' | 'tempo' | 'key'
 
-const VALID_SORTS = new Set<TuneSort>(['title', 'composer', 'style', 'key'])
+const VALID_SORTS = new Set<TuneSort>(['title', 'composer', 'style', 'tempo', 'key'])
 
 const fold = (s: string) =>
   s
@@ -106,7 +106,7 @@ export function parseTuneSort(value: unknown): TuneSort {
 // One collator for all comparisons: far faster than localeCompare on a library of thousands
 const compareText = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true }).compare
 
-/** Return a new array of tunes sorted by title, composer, style, or key. */
+/** Return a new array of tunes sorted by title, composer, style, tempo, or key. */
 export function sortTunes(tunes: readonly Tune[], sort: TuneSort, styleNameOf: (t: Tune) => string): Tune[] {
   return [...tunes].sort((a, b) => {
     if (sort === 'composer') {
@@ -121,6 +121,8 @@ export function sortTunes(tunes: readonly Tune[], sort: TuneSort, styleNameOf: (
     } else if (sort === 'style') {
       const diff = compareText(styleNameOf(a), styleNameOf(b))
       if (diff !== 0) return diff
+    } else if (sort === 'tempo') {
+      if (a.chart.bpm !== b.chart.bpm) return a.chart.bpm - b.chart.bpm
     } else if (sort === 'key') {
       const keyDiff = (((a.chart.key % 12) + 12) % 12) - (((b.chart.key % 12) + 12) % 12)
       if (keyDiff !== 0) return keyDiff

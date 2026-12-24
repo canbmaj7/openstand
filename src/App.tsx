@@ -15,7 +15,7 @@ import { parseChartFile } from './formats/chartFile'
 import { looksLikeChordPro, parseChordPro } from './formats/chordproRead'
 import { looksLikeMusicXml, parseMusicXml } from './formats/musicxmlRead'
 import { parseIrealLinks } from './formats/ireal'
-import { irealLink } from './formats/irealWrite'
+import { irealForumCode, irealLink } from './formats/irealWrite'
 import { loadLang, saveLang, setLang, useT, type Lang, type TranslationKey } from './i18n'
 import { reportError } from './errorReports'
 import { chartFromHash, labFromHash, sessionFromHash, setlistFromHash, shareUrl, styleShareUrl } from './formats/share'
@@ -307,6 +307,7 @@ export default function App() {
   const draftChart = editor.chart
   const { fullscreen, enter: enterFullscreen, exit: exitFullscreen, toggle: toggleFullscreen } = useFullscreen(draft !== null)
   const [irealState, setIrealState] = useState<'idle' | 'copied' | 'failed'>('idle')
+  const [forumState, setForumState] = useState<'idle' | 'copied' | 'failed'>('idle')
   const [sessionState, setSessionState] = useState<'idle' | 'copied' | 'failed'>('idle')
   const { audioState, exportAudio } = useAudioExport()
   const [mode, setMode] = useState<ModeOption>('original')
@@ -1602,6 +1603,7 @@ export default function App() {
       tuning={tuning}
       shareState={shareState}
       irealState={irealState}
+      forumState={forumState}
       audioState={audioState}
       onCopyOpenStand={() => void copy(() => shareUrl(baseChart), setShareState)}
       onSend={() => {
@@ -1618,6 +1620,7 @@ export default function App() {
         void copy(() => shareUrl(baseChart, makeSession({ style: styleId, bpm, transpose, choruses, swing, barLength }, practice)), setSessionState)
       }
       onCopyIreal={() => void copy(() => irealLink([baseChart]), setIrealState)}
+      onCopyForum={() => void copy(() => irealForumCode(baseChart), setForumState)}
       onExportAudio={exportAudio}
       onClose={close}
     />

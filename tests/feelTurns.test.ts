@@ -49,8 +49,8 @@ describe('styles with two feels', () => {
 })
 
 describe('style names', () => {
-  it('long notes are a ballad, bebop is fast', () => {
-    const names = { 'Long Notes': 'ballad', Bebop: 'up-tempo-swing', 'Double Time Swing': 'up-tempo-swing', Up: 'medium-up-swing', 'Mo-Slo': 'slow-blues', 'Medium Swing': 'medium-swing', 'Ballad Double Time Feel': 'ballad-double-time' }
+  it('find the style that is meant', () => {
+    const names = { 'Long Notes': 'long-notes', 'Blue Note': 'soul-jazz', 'Guitar Trio': 'guitar-trio', 'Doo Doo Cats': 'cool-cats', 'Even 8ths Open': 'even-8ths-open', 'Virtual Funk': 'virtual-funk', 'Ballad Melodic': 'ballad-melodic', Soul: 'soul', Bebop: 'up-tempo-swing', 'Double Time Swing': 'up-tempo-swing', Up: 'medium-up-swing', 'Mo-Slo': 'slow-blues', 'Medium Swing': 'medium-swing', 'Ballad Double Time Feel': 'ballad-double-time' }
     for (const [name, id] of Object.entries(names)) expect(mapStyle(name), name).toBe(id)
   })
 })

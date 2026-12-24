@@ -67,13 +67,13 @@ export function move(setlist: Setlist, from: number, to: number): Setlist {
   return { ...setlist, tuneIds }
 }
 
-export type SetlistSort = 'title' | 'composer' | 'style' | 'key'
+export type SetlistSort = 'title' | 'composer' | 'style' | 'tempo' | 'key'
 
 /** The setlist put in order; tunes that are not in the library any more stay at the end. */
 export function sorted(setlist: Setlist, tunes: { id: string; chart: Chart }[], by: SetlistSort): Setlist {
   const charts = new Map(tunes.map((tune) => [tune.id, tune.chart]))
   const text = (c: Chart) =>
-    by === 'key' ? `${String(c.key).padStart(2, '0')}${c.minor ? 1 : 0}` : ((by === 'title' ? c.title : by === 'composer' ? c.composer : (c.sourceStyle ?? c.style)) ?? '\uffff')
+    by === 'tempo' ? String(c.bpm) : by === 'key' ? `${String(c.key).padStart(2, '0')}${c.minor ? 1 : 0}` : ((by === 'title' ? c.title : by === 'composer' ? c.composer : (c.sourceStyle ?? c.style)) ?? '\uffff')
   const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' })
   const known = setlist.tuneIds.filter((id) => charts.has(id))
   const order = known.sort((a, b) => collator.compare(text(charts.get(a)!), text(charts.get(b)!)) || collator.compare(charts.get(a)!.title, charts.get(b)!.title))
