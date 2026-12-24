@@ -414,9 +414,10 @@ export default function App() {
 
     void (async () => {
       try {
-        const { Player } = await import('./audio/player')
-        if (!active) return
-        player = new Player()
+        const module = (await import('./audio/player')) as typeof import('./audio/player') | undefined
+        // Nothing comes back when the page is about to reload into a new version (see appUpdates.ts)
+        if (!active || !module) return
+        player = new module.Player()
         playerRef.current = player
         player.onEnded = () => {
           if (previewingRef.current) {
