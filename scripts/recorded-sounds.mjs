@@ -118,27 +118,38 @@ const rms = (data, from = 0, seconds = 0.3) => {
 const scale = (data, gain) => data.map((v) => v * gain)
 
 // How far a note is from its pitch, in cents, from the period of its steady part
-function centsOff(data, key) {
-  const f = 440 * 2 ** ((key - 69) / 12)
+export function centsOff(data, key) {
+  const period = RATE / (440 * 2 ** ((key - 69) / 12))
   const from = Math.round(0.25 * RATE)
   const size = Math.round(0.5 * RATE)
-  const periods = Math.max(1, Math.floor(f * 0.08)) // several periods apart: finer than one
-  const centre = (RATE / f) * periods
+  // Normalised, so that a note dying away doesn't favour the shorter lags
   const at = (lag) => {
     let sum = 0
-    for (let i = from; i < from + size; i++) sum += data[i] * data[i + lag]
-    return sum
+    let energy = 0
+    for (let i = from; i < from + size; i++) {
+      sum += data[i] * data[i + lag]
+      energy += data[i + lag] * data[i + lag]
+    }
+    return sum / Math.sqrt(energy || 1)
   }
-  let best = 0
-  let top = -Infinity
-  const span = centre * (2 ** (60 / 1200) - 1)
-  for (let lag = Math.floor(centre - span); lag <= centre + span; lag++) {
-    const v = at(lag)
-    if (v > top) [top, best] = [v, lag]
+  // The period, looked for `span` samples around `periods` times the expected one
+  const measure = (expected, periods, span) => {
+    const centre = expected * periods
+    let best = 0
+    let top = -Infinity
+    for (let lag = Math.ceil(centre - span); lag <= centre + span; lag++) {
+      const v = at(lag)
+      if (v > top) [top, best] = [v, lag]
+    }
+    const [a, b, c] = [at(best - 1), top, at(best + 1)]
+    return (best + (a - c) / (2 * (a - 2 * b + c))) / periods
   }
-  const [a, b, c] = [at(best - 1), top, at(best + 1)]
-  const lag = best + (a - c) / (2 * (a - 2 * b + c))
-  return 1200 * Math.log2(centre / lag)
+  // Several periods apart is finer than one, but the search must stay within half a period of the right
+  // one, or it settles on a neighbour and the note comes out up to 60 cents off. So few periods first, then many.
+  const many = Math.max(1, Math.floor(0.08 * (RATE / period)))
+  const few = Math.min(many, 8)
+  const rough = measure(period, few, period * few * (2 ** (60 / 1200) - 1))
+  return 1200 * Math.log2(period / (many > few ? measure(rough, many, period * 0.4) : rough))
 }
 
 // Splits 1-127 between the layers; inside a layer, takes alternate every few velocities, so that the
