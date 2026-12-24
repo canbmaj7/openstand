@@ -97,6 +97,48 @@ async function withRetries<T>(attempt: () => Promise<T>, signal?: AbortSignal): 
   return attempt()
 }
 
+const ASK_AGAIN_MS = 15_000
+
+/** Until the page is on screen with a connection again: a phone cuts the downloads of a page it puts away. */
+function connectionBack(signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve) => {
+    const usable = () => document.visibilityState === 'visible' && navigator.onLine !== false
+    let timer = 0
+    const done = () => {
+      window.clearTimeout(timer)
+      document.removeEventListener('visibilitychange', check)
+      window.removeEventListener('online', check)
+      signal?.removeEventListener('abort', done)
+      resolve()
+    }
+    const check = () => {
+      if (usable()) done()
+    }
+    const later = () => {
+      check()
+      if (!usable()) timer = window.setTimeout(later, ASK_AGAIN_MS)
+    }
+    document.addEventListener('visibilitychange', check)
+    window.addEventListener('online', check)
+    signal?.addEventListener('abort', done)
+    timer = window.setTimeout(later, ASK_AGAIN_MS)
+  })
+}
+
+/** Keeps at a download through lost connections, however long they last; `onLost` hears of each one. */
+export async function throughLostConnections<T>(attempt: () => Promise<T>, onLost: (times: number) => void, signal?: AbortSignal): Promise<T> {
+  for (let times = 1; ; times++) {
+    try {
+      return await attempt()
+    } catch (err) {
+      if (!(err instanceof TypeError) || signal?.aborted) throw err
+      onLost(times)
+      await connectionBack(signal)
+      if (signal?.aborted) throw err
+    }
+  }
+}
+
 export async function fetchSounds(
   names: string[],
   { onProgress, signal }: { onProgress?: (ratio: number) => void; signal?: AbortSignal } = {},

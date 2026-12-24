@@ -65,6 +65,9 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 - **196 more jazz tunes** in the library: Blue Train, Charade, Cool Blues, Dahomey Dance, The Way We Were and others.
 - **Eight new styles**: Guitar Trio, Cool Cats Swing, Soul Jazz, Even 8ths Open, Long Notes, Ballad Melodic, Glam Funk and Virtual Funk.
 - Sort tunes and setlists by tempo.
+- An empty search field offers your recent searches.
+- Repeat signs (Settings) also stand for bars, and pairs of bars, that repeat the ones before.
+- Share also looks a tune up on Apple Music, and looks for its lead sheet.
 - Save a setlist as an iReal Pro file, and copy a tune as a link for a post on the iReal Pro forum.
 - `/G` after a chord in the editor keeps the chord and moves the bass: `Am /G /F#`.
 - The chords window can stay open while the band plays, and be dragged out of the way.
@@ -162,7 +165,8 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 - A coda without a D.C. or D.S. is played after the last chorus only, and a written intro only once, as in iReal Pro.
 - With the app open in two tabs, one no longer writes over the favorites, tune settings, styles and setlists saved in the other.
 - Every row starts with its bar number, also in tunes you write yourself, in bars you add and next to a section name.
-- A connection that drops while the sounds download is tried again, instead of leaving the player without sound.
+- A connection that drops while the sounds download is tried again for as long as it takes, also when a phone puts the page away, instead of leaving the player without sound.
+- The newest playlist comes first in the library.
 - Coming back after a while could leave the player without sound until the next visit.
 - The recorded piano and nylon guitar were out of tune in the upper half, by up to 60 cents; every note is in tune now.
 - Playing takes about a third of the processor time it took on a phone: the app is drawn four times a beat, and the browser moves the highlighter in between.

@@ -1,6 +1,7 @@
 import { sectionLabel } from '../music/sections'
 import { useContext, useEffect, useMemo, useRef, type CSSProperties, type ReactNode, type Ref } from 'react'
 import { useT } from '../i18n'
+import { repeatSigns, type RepeatSign } from '../music/repeatedBars'
 import { beatsPerBar, isCompound, ROW_CELLS, type Chart as ChartData, type ChartBar, type TimeSignature } from '../music/chart'
 import { keyPrefersFlats, noteName, type Chord } from '../music/chords'
 import { shownChord } from '../music/spelling'
@@ -145,6 +146,7 @@ interface BarProps {
   onReveal?: (barIndex: number) => void
   showLyrics: boolean
   staff?: ReactNode
+  sign?: RepeatSign // written with a repeat sign instead of its chords
   lead?: boolean // starts a row with a clef
   onClick?: (index: number, shiftKey?: boolean) => void
   onChordClick?: (chord: Chord, barIndex: number, chordIndex: number) => void
@@ -172,6 +174,7 @@ function Bar({
   onReveal,
   showLyrics,
   staff,
+  sign,
   lead,
   onClick,
   onChordClick,
@@ -272,7 +275,14 @@ function Bar({
         </span>
       )}
       {showTime && <TimeSig time={showTime} groups={showGroups} />}
-      {repeatSign && chords.length === 0 && !bar.spacer && index > 0 && (
+      {sign === 'two' && (
+        <svg className="bar-same bar-same-two" viewBox="0 0 40 24" aria-hidden="true">
+          <path d="M6 21 26 3M14 21 34 3" />
+          <circle cx="9" cy="7" r="2.6" />
+          <circle cx="31" cy="17" r="2.6" />
+        </svg>
+      )}
+      {((repeatSign && chords.length === 0 && !bar.spacer && index > 0) || sign === 'one') && (
         <svg className="bar-same" viewBox="0 0 30 24" aria-hidden="true">
           <path d="M5 21 25 3" />
           <circle cx="8" cy="7" r="2.6" />
@@ -280,7 +290,7 @@ function Bar({
         </svg>
       )}
       {active && playMark && <Highlight progress={progress} stepTime={stepTime} />}
-      {chords.map(({ chord, altChord, symbol, small }, j) => (
+      {!sign && chords.map(({ chord, altChord, symbol, small }, j) => (
         <BarChord
           key={j}
           chord={chord}
@@ -327,11 +337,13 @@ function findScrollContainer(el: HTMLElement): HTMLElement | null {
 export function Chart(props: ChartProps) {
   const t = useT()
   const { chart, style, transpose, activeMeasure, activeSubstitution, beatInBar, bpm = 120, barBeats, range, selectedBar, selectedRange, plain, chordNames = 'letters', scale = 100, fitScale, sheetRef, startAt, hiddenBars, onReveal, showLyrics = true, showMelody = true, roomy = false, onBarClick, onChordClick, header } = props
-  const { symbols } = useContext(ChartLookContext)
+  const { symbols, repeatSign, diagrams } = useContext(ChartLookContext)
   const keyPc = (chart.key + transpose + 12) % 12
   const minor = Boolean(chart.minor)
   const withMelody = showMelody && hasMelody(chart)
   const layout = useMemo(() => rows(chart, transpose, withMelody && roomy ? 2 : 1), [chart, transpose, withMelody, roomy])
+  // The editor and the diagrams need the chords themselves
+  const signs = useMemo(() => (repeatSign && diagrams === 'off' && !onBarClick ? repeatSigns(chart.bars) : null), [repeatSign, diagrams, onBarClick, chart])
   const staff = useMemo(() => {
     if (!withMelody) return null
     const melodies = chart.bars.map((bar) => shownMelody(chart, bar, transpose))
@@ -458,6 +470,7 @@ export function Chart(props: ChartProps) {
                   hidden={Boolean(hiddenBars?.(placed.index))}
                   onReveal={onReveal}
                   showLyrics={showLyrics}
+                  sign={signs?.get(placed.index)}
                   lead={staff !== null && b === 0 && !placed.bar.spacer}
                   staff={
                     staff && !placed.bar.spacer ? (
