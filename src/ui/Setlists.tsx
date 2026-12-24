@@ -30,7 +30,7 @@ export interface SetlistsProps {
   onToggleRepeat: () => void
   onAddTune: (setlistId: string, tuneId: string) => void
   onAddTunes: (setlistId: string, tuneIds: string[]) => void
-  onPrint: (tunes: Tune[]) => void
+  onPrint: (title: string, tunes: Tune[]) => void
   inMenu?: boolean // the setlists are listed in the library menu, so there is no list to go back to
 }
 

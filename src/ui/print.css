@@ -1,0 +1,109 @@
+/* The pages as they come out on paper, whatever the theme and the screen */
+.print-page {
+  --chart-bg: #fff;
+  --chart-ink: #000;
+  --chart-muted: #000;
+  --line: #000;
+  --accent: transparent;
+  --highlighter: transparent;
+
+  box-sizing: border-box;
+  padding: 45px;
+  overflow: hidden;
+  background: #fff;
+  color: #000;
+  color-scheme: light;
+}
+
+.print-page-body {
+  position: relative;
+  height: 100%;
+}
+
+.print-page .sheet {
+  max-width: none;
+  min-height: 0;
+  margin: 0;
+  /* Room for the section names, which hang over the first barline, and for text under the last row */
+  padding: 0 2px 26px 16px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.print-page .mark-section-filled {
+  color: #fff;
+}
+
+.print-pages {
+  position: fixed;
+  top: 0;
+  left: -20000px;
+}
+
+.print-dialog {
+  /* Laid out before it opens: the pages are fitted by measuring them */
+  display: block;
+  width: min(720px, calc(100vw - 24px));
+}
+
+.print-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  align-items: end;
+}
+
+.print-size {
+  flex: 1;
+  min-width: 180px;
+}
+
+.print-preview {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+  max-height: min(520px, calc(100dvh - 300px));
+  margin-top: 14px;
+  padding: 14px;
+  overflow: auto;
+  border-radius: 6px;
+  background: var(--desk);
+}
+
+.print-preview .print-page {
+  flex: none;
+  zoom: 0.43;
+  box-shadow: 0 2px 14px rgb(0 0 0 / 0.25);
+}
+
+.print-note {
+  margin: 10px 0 0;
+  color: var(--ink-2);
+}
+
+@media (max-width: 600px) {
+  .print-preview .print-page {
+    zoom: 0.36;
+  }
+}
+
+@media print {
+  body:has(> .print-pages) > :not(.print-pages) {
+    display: none !important;
+  }
+
+  .print-pages {
+    position: static;
+  }
+
+  .print-pages .print-page {
+    break-after: page;
+    break-inside: avoid;
+  }
+
+  .print-pages .print-page:last-child {
+    break-after: auto;
+  }
+}

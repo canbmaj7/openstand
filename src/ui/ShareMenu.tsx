@@ -31,6 +31,7 @@ interface ShareMenuProps {
   irealState: 'idle' | 'copied' | 'failed'
   sessionState: 'idle' | 'copied' | 'failed'
   onCopySession: () => void
+  onPrint: () => void
   audioState: AudioExportState
   onCopyOpenStand: () => void
   onSend: () => void
@@ -60,6 +61,7 @@ export function ShareMenu({
   irealState,
   sessionState,
   onCopySession,
+  onPrint,
   audioState,
   onCopyOpenStand,
   onSend,
@@ -165,11 +167,7 @@ export function ShareMenu({
       </button>
       <button
         className="share-option"
-        onClick={() => {
-          onClose()
-          // Let the menu close before the print dialog takes a snapshot of the page
-          window.setTimeout(() => window.print(), 50)
-        }}
+        onClick={onPrint}
       >
         <span className="share-name">{t('share.print')}</span>
         <span className="share-desc">{t('share.printDesc')}</span>

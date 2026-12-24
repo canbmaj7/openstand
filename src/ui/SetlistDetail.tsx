@@ -36,7 +36,7 @@ export interface SetlistDetailProps {
   onAddTune: (setlistId: string, tuneId: string) => void
   onAddTunes: (setlistId: string, tuneIds: string[]) => void
   tunes: Tune[] // to add from
-  onPrint: (tunes: Tune[]) => void
+  onPrint: (title: string, tunes: Tune[]) => void
 }
 
 export function SetlistDetail(props: SetlistDetailProps) {
@@ -211,7 +211,7 @@ export function SetlistDetail(props: SetlistDetailProps) {
               : t(link.state === 'failed' ? 'share.copyFailed' : kind === 'text' ? 'setlist.textCopied' : 'share.linkCopied')}
           </button>
         ))}
-        <button type="button" className="panel-text-btn" disabled={items.length === 0} onClick={() => props.onPrint(items.map((item) => item.tune))}>
+        <button type="button" className="panel-text-btn" disabled={items.length === 0} onClick={() => props.onPrint(setlist.name, items.map((item) => item.tune))}>
           {t('setlist.print')}
         </button>
         <button type="button" className="panel-text-btn" onClick={() => props.onDuplicate(setlist.id, t('editor.copyTitle', { title: setlist.name }))}>

@@ -95,7 +95,8 @@ import {
   type PracticeSettings,
 } from './music/practice'
 import { createTapTempo, type TapTempo } from './music/tapTempo'
-import { PrintBook } from './ui/PrintBook'
+import { PrintDialog } from './ui/PrintDialog'
+import type { PrintItem } from './ui/PrintPages'
 import { StyleLab } from './ui/StyleLab'
 import { switchMode } from './music/mode'
 import { useTuneSettings } from './ui/useTuneSettings'
@@ -232,7 +233,7 @@ export default function App() {
     bpmRef.current = bpm
   }, [bpm])
   const [importOpen, setImportOpen] = useState(false)
-  const [printBook, setPrintBook] = useState<Tune[] | null>(null)
+  const [printing, setPrinting] = useState<{ title: string; items: PrintItem[] } | null>(null)
   const [shareState, setShareState] = useState<'idle' | 'copied' | 'failed'>('idle')
   const [choruses, setChoruses] = useState(() => initialSaved?.choruses ?? DEFAULT_CHORUSES)
   const arrangedBpmRef = useRef(0) // the tempo the band was asked to play at
@@ -1523,6 +1524,10 @@ export default function App() {
         close()
       }}
       sessionState={sessionState}
+      onPrint={() => {
+        setPrinting({ title: chart.title, items: [{ chart, style, transpose: viewTranspose }] })
+        close()
+      }}
       onCopySession={() =>
         void copy(() => shareUrl(baseChart, makeSession({ style: styleId, bpm, transpose, choruses, swing, barLength }, practice)), setSessionState)
       }
@@ -1729,7 +1734,11 @@ export default function App() {
             onToggleRepeat: setlists.toggleRepeat,
             onAddTune: setlists.add,
             onAddTunes: setlists.addAll,
-            onPrint: setPrintBook,
+            onPrint: (title, list) =>
+              setPrinting({
+                title,
+                items: list.map((tune) => ({ chart: tune.chart, style: getStyle(tune.chart.style), transpose: (tuneSettings[tune.id]?.transpose ?? 0) + viewOffset(instrument) })),
+              }),
           }}
         />
 
@@ -2053,16 +2062,7 @@ export default function App() {
         />
       )}
     </div>
-      {printBook && (
-        <PrintBook
-          tunes={printBook}
-          transposeOf={(tune) => (tuneSettings[tune.id]?.transpose ?? 0) + viewOffset(instrument)}
-          chordNames={chordNames}
-          plain={chordFont === 'Plain'}
-          scale={chartScale}
-          onDone={() => setPrintBook(null)}
-        />
-      )}
+      {printing && <PrintDialog {...printing} chordNames={chordNames} plain={chordFont === 'Plain'} onClose={() => setPrinting(null)} />}
     </ChartLookContext>
   )
 }
