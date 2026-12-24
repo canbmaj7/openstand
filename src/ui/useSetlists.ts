@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { loadSetlists, removeSetlist, saveSetlist } from '../library/db'
-import { addTune, addTunes, createSetlist, move, nextShuffledTuneId, nextTuneId, prevTuneId, removeAt, sorted, type Setlist, type SetlistSort } from '../music/setlist'
+import { freeName, insertAt, addTune, addTunes, createSetlist, move, nextShuffledTuneId, nextTuneId, prevTuneId, removeAt, sorted, type Setlist, type SetlistSort } from '../music/setlist'
 import type { Tune } from '../music/songs'
 
 const PLAY_THROUGH_KEY = 'openstand:play-through'
@@ -93,7 +93,7 @@ export function useSetlists({ tunes, songId, showTune, startNext, onError }: Use
 
   const create = useCallback(
     (name: string, initialTuneId?: string): Setlist => {
-      const base = createSetlist(name)
+      const base = createSetlist(freeName(name, setlistsRef.current))
       const created = initialTuneId ? addTune(base, initialTuneId) : base
       commitSetlists([created, ...setlistsRef.current])
       void saveSetlist(created, onError)
@@ -122,7 +122,8 @@ export function useSetlists({ tunes, songId, showTune, startNext, onError }: Use
     (id: string, name: string) => {
       const trimmed = name.trim()
       if (!trimmed) return
-      updateSetlist(id, (s) => (s.name === trimmed ? s : { ...s, name: trimmed }))
+      const free = freeName(trimmed, setlistsRef.current.filter((s) => s.id !== id))
+      updateSetlist(id, (s) => (s.name === free ? s : { ...s, name: free }))
     },
     [updateSetlist],
   )
@@ -131,7 +132,7 @@ export function useSetlists({ tunes, songId, showTune, startNext, onError }: Use
     (id: string, name: string) => {
       const original = setlistsRef.current.find((s) => s.id === id)
       if (!original) return
-      const copy = { ...createSetlist(name), tuneIds: [...original.tuneIds] }
+      const copy = { ...createSetlist(freeName(name, setlistsRef.current)), tuneIds: [...original.tuneIds] }
       commitSetlists([copy, ...setlistsRef.current])
       void saveSetlist(copy, onError)
       setOpenSetlistId(copy.id)
@@ -168,6 +169,11 @@ export function useSetlists({ tunes, songId, showTune, startNext, onError }: Use
     (setlistId: string, index: number) => {
       updateSetlist(setlistId, (s) => removeAt(s, index))
     },
+    [updateSetlist],
+  )
+
+  const restoreTuneAt = useCallback(
+    (setlistId: string, tuneId: string, index: number) => updateSetlist(setlistId, (s) => insertAt(s, tuneId, index)),
     [updateSetlist],
   )
 
@@ -320,6 +326,7 @@ export function useSetlists({ tunes, songId, showTune, startNext, onError }: Use
     add,
     addAll,
     removeTuneAt,
+    restoreTuneAt,
     moveTune,
     selectTune,
     clearActive,

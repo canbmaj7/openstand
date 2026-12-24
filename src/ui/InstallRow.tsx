@@ -1,6 +1,15 @@
 import { useSyncExternalStore } from 'react'
 import { useT } from '../i18n'
-import { install, installWay, subscribeInstall } from './installPrompt'
+import { install, installWay, subscribeInstall, type InstallWay } from './installPrompt'
+
+const HINT = {
+  prompt: 'settings.installHint',
+  safari: 'settings.installIos',
+  safariMore: 'settings.installIosMore',
+  iosBrowser: 'settings.installIosBrowser',
+  androidMenu: 'settings.installAndroid',
+  inApp: 'settings.installInApp',
+} as const satisfies Record<Exclude<InstallWay, 'none'>, string>
 
 /** Puts the app on the home screen; nothing where it already is, or can't be. */
 export function InstallRow() {
@@ -11,7 +20,7 @@ export function InstallRow() {
     <div className="settings-row">
       <div className="settings-row-text">
         <div className="settings-row-label">{t('settings.install')}</div>
-        <div className="settings-row-hint">{t(way === 'ios' ? 'settings.installIos' : 'settings.installHint')}</div>
+        <div className="settings-row-hint">{t(HINT[way])}</div>
       </div>
       {way === 'prompt' && (
         <button type="button" className="settings-action" onClick={() => void install()}>

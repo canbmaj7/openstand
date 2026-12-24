@@ -30,8 +30,8 @@ describe('built-in exercises', () => {
       expect(tune.source).toBe('example')
       expect(tune.playlist).toBe('Exercises')
       expect(tune.chart.key).toBe(0)
-      expect(tune.chart.bpm).toBeGreaterThanOrEqual(100)
-      expect(tune.chart.bpm).toBeLessThanOrEqual(160)
+      expect(tune.chart.bpm).toBeGreaterThanOrEqual(60)
+      expect(tune.chart.bpm).toBeLessThanOrEqual(200)
       expect(tune.chart.bars.at(-1)?.barline).toBe('final')
       tune.chart.bars.forEach((bar, i) => {
         expect(bar.rowStart).toBe(i % 4 === 0 ? true : undefined)

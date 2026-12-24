@@ -347,6 +347,16 @@ export function SettingsDialog(props: SettingsDialogProps) {
               </button>
             )}
           </div>
+
+          <div className="settings-row">
+            <div className="settings-row-text">
+              <div className="settings-row-label">{t('settings.privacy')}</div>
+              <div className="settings-row-hint">{t('settings.privacyHint')}</div>
+            </div>
+            <a className="settings-action" href={`/privacy/index.html${props.lang === 'tr' ? '#tr' : ''}`} target="_blank" rel="noopener">
+              {t('settings.privacyAction')}
+            </a>
+          </div>
         </div>
       </section>
 

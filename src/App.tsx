@@ -26,6 +26,7 @@ import { addRecent, loadRecents, RECENTS_KEY } from './library/recents'
 import { loadMyStyles, MY_STYLES_KEY, myStyleId, removeMyStyle, saveMyStyle } from './library/myStyles'
 import { TUNE_SETTINGS_KEY, BPM_RANGE, clampBpm, DEFAULT_CHORUSES, MAX_CHORUSES, type TuneSettings } from './library/tuneSettings'
 import { keyPrefersFlats, noteName, transposeChord, type Chord } from './music/chords'
+import { sectionLabel } from './music/sections'
 import { hiddenFraction, hideOrder, isBarHidden, loadHideChords, saveHideChords, type HideChords } from './music/hideChords'
 import { findTwoFives } from './music/findChords'
 import { distinctChords } from './music/tuneChords'
@@ -63,6 +64,8 @@ import { FullscreenBar } from './ui/FullscreenBar'
 import { ImportDialog, type ImportResult } from './ui/ImportDialog'
 import type { ClickBeats } from './engine/click'
 import { loadCountInSound, saveCountInSound } from './audio/countInSound'
+import type { NoteEvent } from './engine/events'
+import { heardAt } from './ui/bandHeard'
 import { ChartLookContext, DEFAULT_LOOK, loadLook, saveLook } from './ui/chartLook'
 import { TuneNote } from './ui/TuneNote'
 import { send } from './ui/sendTo'
@@ -156,6 +159,7 @@ export default function App() {
   const stageRef = useRef<HTMLElement | null>(null)
   const sheetRef = useRef<HTMLElement | null>(null)
   const timelineRef = useRef<Timeline | null>(null)
+  const bandRef = useRef<readonly NoteEvent[]>([])
   const tapTempoRef = useRef<TapTempo | null>(null)
   const pointerFocusedButtonRef = useRef<HTMLElement | null>(null)
   const pendingTurnScrollRef = useRef<1 | -1 | null>(null)
@@ -390,6 +394,11 @@ export default function App() {
   const lookedAt = `${tune.id}:${chorus}`
   const [looked, setLooked] = useState<{ at: string; bars: number[] }>({ at: '', bars: [] })
   const seen = looked.at === lookedAt ? looked.bars : []
+  // With the chords hidden, the section to come is named one beat ahead
+  const nextSection =
+    hideChords !== 'off' && position && position.measure >= 0 && position.nextMeasure !== undefined && position.barBeats - position.beatInBar <= 1
+      ? chart.bars[position.nextMeasure]?.section
+      : undefined
   const hiddenBars = !draft && playing && hideChords !== 'off' ? (i: number) => !seen.includes(i) && isBarHidden(barsToHide, i, hiddenFraction(hideChords, chorus)) : undefined
   const shownChord = selectedChord
     ? transposeChord(selectedChord, viewTranspose)
@@ -584,7 +593,7 @@ export default function App() {
     setNotice(null)
     setPausedAt(null)
     setLastRound(last)
-    const { midi, timeline } = arrange(
+    const { midi, timeline, band } = arrange(
       chartToUse,
       resolvePlayStyle(opts.styleId, opts.swing),
       opts.transpose,
@@ -595,6 +604,7 @@ export default function App() {
     )
     arrangedBpmRef.current = liveBpm
     timelineRef.current = timeline
+    bandRef.current = band
     setTimelineBarCount(timeline.bars.length)
 
     let offsetSeconds = fromSeconds
@@ -662,6 +672,9 @@ export default function App() {
   // Changing style, key or choruses while playing continues from the same spot with a new arrangement;
   // a new loop starts over
   const changeArrangement = (patch: Partial<ArrangeOptions>) => {
+    // Fewer choruses than have been played: the one being played becomes the last
+    const played = playing && position && patch.choruses && !practice.endless && !practice.loop ? position.chorus + (canEndThisChorus(chart, null, position.measure, position.chorus === 0) ? 1 : 2) : 0
+    if (patch.choruses && position && patch.choruses < played && patch.choruses <= position.chorus + 1) patch = { ...patch, choruses: played }
     const next = { styleId, transpose, choruses, practice, swing, barLength, ...patch }
     setStyleId(next.styleId)
     setTranspose(next.transpose)
@@ -862,6 +875,11 @@ export default function App() {
       window.removeEventListener('keydown', onKey)
     }
   }, [editing, modalOpen])
+
+  const readBand = useCallback(() => {
+    const player = playerRef.current
+    return player && playing ? heardAt(bandRef.current, (player.heardPosition * BASE_BPM) / 60) : null
+  }, [playing])
 
   // Follow the audio clock to highlight the current bar
   useEffect(() => {
@@ -1070,6 +1088,12 @@ export default function App() {
 
   // The tune library comes after the first sounds: together they would only slow each other down
   const soundsSettled = readiness.kind !== 'loading'
+  const [libraryTries, setLibraryTries] = useState(0)
+  const [libraryFailed, setLibraryFailed] = useState(false)
+  const retryLibrary = useCallback(() => {
+    setLibraryFailed(false)
+    setLibraryTries((n) => n + 1)
+  }, [])
   useEffect(() => {
     if (!soundsSettled) return
     let cancelled = false
@@ -1078,11 +1102,19 @@ export default function App() {
       // Keep the tune the app opened on, if it isn't among these yet
       setTuneLibrary((now) => (now.length > 1 ? library : [...library, ...now.filter((t) => !library.some((l) => l.id === t.id))]))
     }
-    void loadTuneLibrary(show).then(show)
+    void loadTuneLibrary(show).then((library) => {
+      show(library)
+      if (!cancelled && !library.length) setLibraryFailed(true)
+    })
     return () => {
       cancelled = true
     }
-  }, [soundsSettled])
+  }, [soundsSettled, libraryTries])
+  useEffect(() => {
+    if (!libraryFailed) return
+    window.addEventListener('online', retryLibrary)
+    return () => window.removeEventListener('online', retryLibrary)
+  }, [libraryFailed, retryLibrary])
 
   // A share link opened while the app is already open only changes the URL fragment
   useEffect(() => {
@@ -1527,6 +1559,7 @@ export default function App() {
     },
     clef: iPlay === 'bass' || iPlay === 'trombone' ? ('bass' as const) : ('treble' as const),
     canAudition: readiness.kind === 'ready' && !playing,
+    readBand,
     onAudition: (c: Chord, scale?: number[], notes?: number[]) => void audition(c, scale, notes),
   }
 
@@ -1588,8 +1621,9 @@ export default function App() {
     position: readout,
     progress: progressRatio,
     chorusNum: position && !position.countIn && !position.ending && !position.intro ? position.chorus + 1 : undefined,
-    chorusText:
-      rounds > 1 && chorus === rounds - 1
+    chorusText: nextSection
+      ? t('transport.nextSection', { section: sectionLabel(nextSection, t) })
+      : rounds > 1 && chorus === rounds - 1
         ? t('transport.lastChorus', { chorus: chorus + 1 })
         : rounds === Infinity
           ? t('transport.chorusEndless', { chorus: chorus + 1 })
@@ -1710,6 +1744,7 @@ export default function App() {
           onSelect={selectSong}
           onImport={() => setImportOpen(true)}
           onForumCharts={takeForumCharts}
+          onRetryLibrary={libraryFailed ? retryLibrary : undefined}
           onNew={() => setNewTuneOpen(true)}
           disabled={editing}
           query={searchQuery}
@@ -1764,6 +1799,7 @@ export default function App() {
             onSelectTune: setlists.selectTune,
             onMoveTune: setlists.moveTune,
             onRemoveTune: setlists.removeTuneAt,
+            onRestoreTune: setlists.restoreTuneAt,
             onTogglePlayThrough: setlists.togglePlayThrough,
             onToggleShuffle: setlists.toggleShuffle,
             onToggleRepeat: setlists.toggleRepeat,

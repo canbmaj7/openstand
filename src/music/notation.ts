@@ -10,6 +10,7 @@ const ROOT_RE = /^([A-Ga-g])([b#♭♯]?)(.*)$/
 const QUALITY: [RegExp, string][] = [
   [/^(m7b5|-7b5|min7b5|mi7b5)/, 'h7'],
   [/^[hø]/, 'h'],
+  [/^(mM|-M)(?=7|9|$)/, '-^'],
   [/^(mmaj|m\(maj\)|-maj|-Δ|minmaj|-\^)/i, '-^'],
   [/^(dim\(?maj7?\)?|omaj7?|dimΔ|°Δ|o\^|°\^)/i, 'o^'],
   [/^(aug\(?maj7?\)?|augΔ|\+maj7?|\+Δ|\+\^)/i, '+^'],
@@ -23,7 +24,11 @@ const QUALITY: [RegExp, string][] = [
 export function toChartSymbol(input: string): string | null {
   const [main, bassRaw, extra] = input.trim().replace('6/9', '69').split('/')
   if (extra !== undefined) return null
-  const m = ROOT_RE.exec(main)
+  const plain = main
+    .replace(/[∆△]/g, 'Δ')
+    .replace(/[−–]/g, '-')
+    .replace(/(\d)-(?=5|9|13)/g, '$1b') // C7-9, Cm7-5
+  const m = ROOT_RE.exec(plain)
   if (!m) return null
   const root = m[1].toUpperCase() + m[2].replace('♭', 'b').replace('♯', '#')
   let rest = m[3].replace(/♭/g, 'b').replace(/♯/g, '#').replace(/[()]/g, '')

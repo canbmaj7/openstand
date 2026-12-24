@@ -75,14 +75,18 @@ export function isCompound([beats, unit]: TimeSignature): boolean {
   return unit === 8 && beats % 3 === 0 && beats > 3
 }
 
-// Split a bar between its chords: 1 → whole bar, 2 → halves, 3 → 2+1+1 in 4/4.
-// Two chords in 3/4 are 2+1; in 6/8 they take a dotted quarter each.
+// Split a bar between its chords, in whole beats while there are enough, the longer ones first:
+// 2+1+1 in 4/4, 2+1 in 3/4, 3+2 in 5/4, a dotted quarter each in 6/8.
 export function evenSplit(count: number, time: TimeSignature): number[] {
   const barBeats = beatsPerBar(time)
   if (count <= 1) return [barBeats]
-  if (count === 3 && barBeats === 4) return [2, 1, 1]
-  if (count === 2 && barBeats === 3 && !isCompound(time)) return [2, 1]
-  return Array.from({ length: count }, () => barBeats / count)
+  const compound = isCompound(time)
+  let units = compound ? time[0] / 3 : time[1] === 8 ? time[0] : Math.max(1, Math.round(barBeats))
+  if (compound && units < count) units *= 3
+  while (units < count) units *= 2
+  const each = Math.floor(units / count)
+  const longer = units % count
+  return Array.from({ length: count }, (_, i) => ((each + (i < longer ? 1 : 0)) * barBeats) / units)
 }
 
 // Build a plain chart from lists of chords per bar, four bars to a row

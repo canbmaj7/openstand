@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { addTune, createSetlist, move, nextTuneId, removeAt, type Setlist } from '../src/music/setlist'
+import { addTune, addTunes, createSetlist, freeName, insertAt, move, nextTuneId, removeAt, type Setlist } from '../src/music/setlist'
 
 const sample = (tuneIds: string[] = ['a', 'b', 'c']): Setlist => ({
   id: 'set-1',
@@ -60,5 +60,20 @@ describe('setlist helpers', () => {
     expect(nextTuneId(s, 'c', true)).toBe('a')
     expect(nextTuneId(sample(['a']), 'a', true)).toBe('a')
     expect(nextTuneId(s, 'missing', true)).toBeNull()
+  })
+})
+
+describe('names and undo', () => {
+  test('a name another setlist has gets a number, whatever its capitals', () => {
+    const others = [createSetlist('Gig'), createSetlist('gig 2')]
+    expect(freeName('GIG', others)).toBe('GIG 3')
+    expect(freeName(' New ', others)).toBe('New')
+    expect(freeName('x'.repeat(200), []).length).toBe(80)
+  })
+
+  test('a removed tune goes back where it was', () => {
+    const list = addTunes(createSetlist('Gig'), ['a', 'b', 'c'])
+    expect(insertAt(removeAt(list, 1), 'b', 1).tuneIds).toEqual(['a', 'b', 'c'])
+    expect(insertAt(list, 'b', 0)).toBe(list)
   })
 })

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { irealLink } from '../formats/irealWrite'
 import { setlistShareUrl } from '../formats/share'
 import { canSend, send } from './sendTo'
@@ -30,6 +30,7 @@ export interface SetlistDetailProps {
   onSelectTune: (setlistId: string, tune: Tune) => void
   onMoveTune: (setlistId: string, from: number, to: number) => void
   onRemoveTune: (setlistId: string, index: number) => void
+  onRestoreTune: (setlistId: string, tuneId: string, index: number) => void
   onTogglePlayThrough: () => void
   onToggleShuffle: () => void
   onToggleRepeat: () => void
@@ -55,6 +56,19 @@ export function SetlistDetail(props: SetlistDetailProps) {
 
   const [dragged, setDragged] = useState<number | null>(null)
   const [over, setOver] = useState<number | null>(null)
+  const [removed, setRemoved] = useState<{ title: string; id: string; index: number } | null>(null)
+  const listRef = useRef<HTMLUListElement>(null)
+
+  // Alt and an arrow key carry the tune under the focus up or down the list
+  const moveByKey = (e: KeyboardEvent<HTMLElement>, pos: number) => {
+    if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return
+    e.preventDefault()
+    const to = items[pos + (e.key === 'ArrowUp' ? -1 : 1)]
+    if (!to) return
+    props.onMoveTune(setlist.id, items[pos].rawIndex, to.rawIndex)
+    const next = pos + (e.key === 'ArrowUp' ? -1 : 1)
+    requestAnimationFrame(() => listRef.current?.children[next]?.querySelector<HTMLElement>('.setlist-tune')?.focus())
+  }
 
   const copyLink = async (kind: LinkKind) => {
     const charts = items.map((item) => item.tune.chart)
@@ -239,7 +253,23 @@ export function SetlistDetail(props: SetlistDetailProps) {
         <TunePicker name={setlist.name} tunes={props.tunes} taken={setlist.tuneIds} onAdd={(ids) => props.onAddTunes(setlist.id, ids)} onClose={() => setAdding(false)} />
       )}
 
-      <ul className="library-list">
+      {removed && (
+        <div className="setlist-confirm" role="status">
+          <span>{t('setlist.removed', { title: removed.title })}</span>
+          <button
+            type="button"
+            className="chip"
+            onClick={() => {
+              props.onRestoreTune(setlist.id, removed.id, removed.index)
+              setRemoved(null)
+            }}
+          >
+            {t('common.undo')}
+          </button>
+        </div>
+      )}
+
+      <ul className="library-list" ref={listRef}>
         {items.map((item, pos) => {
           const isActive = activeSetlistId === setlist.id && item.tune.id === selectedId
           const overrideName = styleNames[styleOverrides[item.tune.id]]
@@ -280,6 +310,7 @@ export function SetlistDetail(props: SetlistDetailProps) {
                 type="button"
                 className="tune setlist-tune"
                 aria-current={isActive ? 'true' : undefined}
+                onKeyDown={(e) => moveByKey(e, pos)}
                 onClick={() => props.onSelectTune(setlist.id, item.tune)}
               >
                 <span className="tune-title">
@@ -313,7 +344,10 @@ export function SetlistDetail(props: SetlistDetailProps) {
                   type="button"
                   className="setlist-move"
                   aria-label={t('setlist.removeTuneAria')}
-                  onClick={() => props.onRemoveTune(setlist.id, item.rawIndex)}
+                  onClick={() => {
+                    setRemoved({ title: item.tune.chart.title, id: item.tune.id, index: item.rawIndex })
+                    props.onRemoveTune(setlist.id, item.rawIndex)
+                  }}
                 >
                   ×
                 </button>

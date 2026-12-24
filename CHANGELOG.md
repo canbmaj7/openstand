@@ -22,6 +22,14 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 - Playing takes about half the processor time it did.
 
 #### Added
+- The chords window can show the notes the bass and the piano are playing, as they play them.
+- Chords on black keys can always be written as flats, or always as sharps.
+- With the chords hidden, the section to come is named one beat ahead.
+- Six more exercises: blues with sus chords, blues and minor blues in three, and sixteen bars each of bossa, samba and ballad.
+- In a setlist, a removed tune can be brought back, and Alt with an arrow key moves a tune. Home, End, Page Up and Page Down walk the tune list.
+- A privacy page, linked from Settings.
+- Installing is explained for each browser: Safari, other browsers on iPhone, Android and browsers inside other apps.
+- If the tune library cannot be loaded, a button tries again.
 - Share has a link for telling us about a wrong chord in the library, with the tune and the bar filled in.
 - A search that finds little in the library also lists threads of the iReal Pro forum; picking one brings its chart in.
 - Printing shows the pages first: choose the paper and the size, then print or save a PDF. A tune stays on one page unless it is very long.
@@ -129,6 +137,11 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 - New look on phones and narrow screens (`< 960 px`): compact top bar with an overflow menu (Edit, Share, Add to setlist, Style lab, Full screen, Settings, language), stand playback area with an expandable Tune / Mixer / Practice / Chords sheet, bottom navigation, and a library screen with a now-playing mini bar.
 
 #### Fixed
+- The bar shown no longer jumps back for a moment when the band changes its arrangement while playing.
+- Fewer choruses than have been played makes the chorus being played the last one, instead of cutting the band off.
+- The band ends on the home chord of the key, also in tunes whose last bar turns around.
+- Chords split a bar of 5/4, 7/8 or 9/8 on whole beats, and more ways of writing chords are read (∆, 7-9, m7-5).
+- Two setlists no longer get the same name.
 - Tunes are played through in the right order more often: a D.C. or D.S. goes back at the end of its phrase, third endings are played, and blank room in a chart no longer counts as a bar. Cherokee has its 64 bars again.
 - A coda without a D.C. or D.S. is played after the last chorus only, and a written intro only once, as in iReal Pro.
 - With the app open in two tabs, one no longer writes over the favorites, tune settings, styles and setlists saved in the other.

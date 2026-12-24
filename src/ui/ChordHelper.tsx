@@ -1,3 +1,5 @@
+import type { Heard } from './bandHeard'
+import { BandNotes } from './BandNotes'
 import { useState } from 'react'
 import { useT, type TranslationKey } from '../i18n'
 import { chordKey, chordSpellLabel, chordToneData, type Chord } from '../music/chords'
@@ -28,12 +30,15 @@ export type HelperView = 'both' | 'keyboard' | 'guitar' | 'ukulele'
 export type HelperScope = 'chord' | 'tune' | 'steps'
 
 const HELPER_VIEW_KEY = 'openstand:helper-view'
+const HELPER_BAND_KEY = 'openstand:helper-band'
 const HELPER_SCOPE_KEY = 'openstand:helper-scope'
 const HELPER_VOICING_KEY = 'openstand:helper-voicing'
 const HELPER_PIANO_KEY = 'openstand:helper-piano'
 
 const isGuitarVoicing = (value: unknown): value is GuitarVoicing => GUITAR_VOICINGS.includes(value as GuitarVoicing)
 const isPianoVoicing = (value: unknown): value is PianoVoicing => PIANO_VOICINGS.includes(value as PianoVoicing)
+
+const isOnOff = (value: unknown): value is 'on' | 'off' => value === 'on' || value === 'off'
 
 function isHelperView(value: unknown): value is HelperView {
   return value === 'both' || value === 'keyboard' || value === 'guitar' || value === 'ukulele'
@@ -78,6 +83,7 @@ interface ChordHelperProps {
   clef: Clef // the one the player reads
   canAudition: boolean
   onAudition: (chord: Chord, scale?: number[], notes?: number[]) => void
+  readBand: () => Heard | null // what the band is playing at this moment, null when it is not
   className?: string
   buttonLabel?: string
 }
@@ -106,6 +112,7 @@ export function ChordHelperPanel({
   clef,
   canAudition,
   onAudition,
+  readBand,
 }: ChordHelperPanelProps) {
   const t = useT()
   const key = chordKey(chord)
@@ -115,6 +122,7 @@ export function ChordHelperPanel({
 
   const [voicing, setVoicing] = useState<GuitarVoicing>(() => loadSetting(HELPER_VOICING_KEY, 'open', isGuitarVoicing))
   const [pianoKind, setPianoKind] = useState<PianoVoicing>(() => loadSetting(HELPER_PIANO_KEY, 'close', isPianoVoicing))
+  const [bandShown, setBandShown] = useState(() => loadSetting(HELPER_BAND_KEY, 'off', isOnOff) === 'on')
   const [leftHanded, setLeftHanded] = useState(loadLeftHanded)
 
   const handleViewChange = (next: HelperView) => {
@@ -277,6 +285,19 @@ export function ChordHelperPanel({
           </div>
 
           {viewBar}
+
+          <label className="check chords-follow">
+            <input
+              type="checkbox"
+              checked={bandShown}
+              onChange={(e) => {
+                setBandShown(e.target.checked)
+                saveSetting(HELPER_BAND_KEY, e.target.checked ? 'on' : 'off')
+              }}
+            />
+            {t('chords.bandNotes')}
+          </label>
+          {bandShown && <BandNotes read={readBand} />}
 
           {(view === 'both' || view === 'keyboard') && (
             <>

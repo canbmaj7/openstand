@@ -198,6 +198,21 @@ export function practiceOrder(chart: Chart, loop: PracticeOptions['loop'], place
   return order.length ? order : playbackOrder(chart)
 }
 
+/** The chord a tune comes to rest on: the last chord or the first, if it is on the tonic, else the nearest tonic chord in the form. */
+function closingChord(chart: Chart, last: number[], form: number[]): string | undefined {
+  const symbols = (order: number[]) => order.flatMap((m) => chart.bars[m].chords.flatMap((c) => c.symbol ?? []))
+  const played = symbols(last)
+  const opening = symbols(form)[0]
+  const home = (symbol: string | undefined) => {
+    const chord = symbol ? parseChord(symbol) : null
+    return !!chord && chord.root === chart.key
+  }
+  if (home(played.at(-1))) return played.at(-1)
+  if (home(opening)) return opening
+  // On the way through, the tonic as a dominant is on its way somewhere else
+  return played.findLast((s) => home(s) && !/^[A-G][b#]?(7|9|13)/.test(s) && /^[A-G][b#]?(-|h|o)/.test(s) === !!chart.minor) ?? opening
+}
+
 /** Whether the chorus being played can still become the last one: not once it has gone past the way to the coda. */
 export function canEndThisChorus(chart: Chart, loop: PracticeOptions['loop'], measure: number, first = false): boolean {
   const going = practiceOrder(chart, loop, { first, last: false })
@@ -442,10 +457,10 @@ export function buildTimeline(chart: Chart, transpose: number, choruses: number,
     }
   }
 
-  // Ending: resolve to the first chord of the form (usually the tonic) and hold for a bar of the
+  // Ending: resolve to the tonic and hold for a bar of the
   // last meter (two bars of a short one), in the last chorus's key
   const lastOrder = passes.at(-1)?.order ?? middle
-  const first = middle.flatMap((m) => chart.bars[m].chords).find((c) => c.symbol)?.symbol
+  const first = closingChord(chart, lastOrder, middle)
   if (first && choruses > 0) {
     const last = meters[lastOrder[lastOrder.length - 1]] ?? { beats: 4 }
     const beats = last.beats >= 3 ? last.beats : last.beats * 2

@@ -25,16 +25,29 @@ export function subscribeInstall(listener: () => void): () => void {
   return () => listeners.delete(listener)
 }
 
-export type InstallWay = 'prompt' | 'ios' | 'none'
+export type InstallWay = 'prompt' | 'safari' | 'safariMore' | 'iosBrowser' | 'androidMenu' | 'inApp' | 'none'
 
-/** How this browser installs the app: it can ask, Safari on iOS has it in its Share menu, or not at all. */
+const IN_APP = /FBAN|FBAV|FB_IAB|Instagram|Line\/|Twitter|Snapchat|TikTok|musical_ly|Bytedance|LinkedInApp|Pinterest|WhatsApp|GSA\/|; wv\)/
+
+/** Where the browser with this user agent keeps "Add to Home Screen"; a page can only open that itself when the browser offers it. */
+export function homeScreenWay(ua: string, touchPoints: number): InstallWay {
+  // An iPad calls itself a Mac, but a Mac has no touch screen
+  const ipad = /iPad/.test(ua) || (/Macintosh/.test(ua) && touchPoints > 1)
+  if (ipad || /iPhone|iPod/.test(ua)) {
+    if (IN_APP.test(ua)) return 'inApp'
+    if (/CriOS|FxiOS|EdgiOS|OPT\/|DuckDuckGo/.test(ua)) return 'iosBrowser'
+    const version = Number(/Version\/(\d+)/.exec(ua)?.[1] ?? 0)
+    return version >= 26 && !ipad ? 'safariMore' : 'safari'
+  }
+  if (/Android/.test(ua)) return IN_APP.test(ua) ? 'inApp' : 'androidMenu'
+  return 'none'
+}
+
+/** How this browser installs the app: it can ask, it has it in a menu of its own, or not at all. */
 export function installWay(): InstallWay {
   const installed = window.matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true
   if (installed) return 'none'
-  if (offer) return 'prompt'
-  // An iPad calls itself a Mac, but a Mac has no touch screen
-  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
-  return ios ? 'ios' : 'none'
+  return offer ? 'prompt' : homeScreenWay(navigator.userAgent, navigator.maxTouchPoints)
 }
 
 export async function install(): Promise<void> {

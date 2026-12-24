@@ -18,6 +18,7 @@ export interface Position {
   silent?: boolean // nobody plays: the player keeps the time
   intro?: boolean
   slotChord?: Chord
+  nextMeasure?: number // the written bar that comes after this one
 }
 
 export function firstChord(chart: Chart, transpose: number): Chord {
@@ -96,5 +97,6 @@ export function positionAt(timeline: Timeline, beat: number): Position | null {
     ...(bar.silent ? { silent: true } : {}),
     ...(bar.intro ? { intro: true } : {}),
     slotChord: activeSlot?.chord,
+    nextMeasure: span ? timeline.measures?.find((m) => m.start > beat)?.measure : timeline.bars[barNumber + 1]?.measure,
   }
 }

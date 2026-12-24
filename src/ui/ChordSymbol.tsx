@@ -3,6 +3,7 @@ import { useT } from '../i18n'
 import type { Chord } from '../music/chords'
 import { chordAriaLabel, plainChordParts, typesetLetters } from '../music/chordText'
 import { formatChordRoot, type ChordNames, type RootParts } from '../music/degrees'
+import { spelledWith } from '../music/spelling'
 import { ChartDiagram } from './ChartDiagram'
 import { ChartLookContext } from './chartLook'
 
@@ -100,8 +101,8 @@ function ChordBody({
 }
 
 export function ChordSymbol({
-  chord,
-  alt,
+  chord: written,
+  alt: writtenAlt,
   small = false,
   subActive = false,
   keyPc,
@@ -125,7 +126,9 @@ export function ChordSymbol({
   onSelect?: (chord: Chord) => void
 }) {
   const t = useT()
-  const { diagrams } = useContext(ChartLookContext)
+  const { diagrams, accidentals } = useContext(ChartLookContext)
+  const chord = accidentals === 'key' ? written : spelledWith(written, accidentals)
+  const alt = writtenAlt && accidentals !== 'key' ? spelledWith(writtenAlt, accidentals) : writtenAlt
   const interactive = Boolean(onSelect && !hidden)
   const baseLabel = chordAriaLabel(chord, keyPc, minor, chordNames, chordNames !== 'letters')
   const altLabel = alt ? chordAriaLabel(alt, keyPc, minor, chordNames, true) : ''
