@@ -18,3 +18,12 @@ export const SOUND_FILES: SoundFile[] = [
   { name: 'ensemble', programs: [48, 49, 52, 56, 61, 65, 66, 89], kits: [] },
   { name: 'more-drums', programs: [], kits: [8, 16, 24, 25, 40, 48] },
 ]
+
+// A small file that lets a new visitor hear a swing trio within a few seconds: the same recordings, each note
+// at the one dynamic it is played at most, and the drums a jazz drummer sits at. The full files take over
+// between songs as soon as they are in; someone who has those already never uses this one.
+export const OPENING = 'opening'
+export const OPENING_PROGRAMS = [0, 32]
+export const OPENING_KITS = [0, 32]
+// Kick, cross-stick, snare, hi-hat, toms, crash, ride, and the metronome's two pitches
+export const OPENING_DRUM_NOTES = [33, 34, 36, 37, 38, 42, 44, 45, 46, 47, 49, 50, 51]

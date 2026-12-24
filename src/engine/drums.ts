@@ -2,10 +2,14 @@ import { aksakDrums } from '../styles/aksak'
 import { DRUM_NOTES, type DrumName } from '../styles/drums'
 import type { DrumHit, DrumPart, Groove, StyleFamily } from '../styles/types'
 import { chance, humanize, pick, place, toTicks, type NoteEvent } from './events'
+import type { Fill } from './fills'
 import { beatMap } from './meter'
 import type { Bar, Click } from './timeline'
 
 export const DRUM_CHANNEL = 9
+
+// The hands leave these for a fill; the feet carry on
+const HANDS = new Set<number>((['hhClosed', 'hhOpen', 'ride', 'rideBell', 'snare', 'snare2', 'sidestick', 'clap'] as const).map((d) => DRUM_NOTES[d]))
 
 function render(hits: DrumHit[], start: number, swing: number, from = 0, to = Infinity): NoteEvent[] {
   const out: NoteEvent[] = []
@@ -50,9 +54,12 @@ export function generateDrums(
   family: StyleFamily = 'pop',
   firstChorus?: DrumPart,
   countInSound?: DrumName,
+  fills: ReadonlyMap<Bar, Fill | 'own'> = new Map(),
+  solos: ReadonlyMap<Bar, DrumHit[]> = new Map(),
 ): NoteEvent[] {
   const startsCompound = bars[0]?.compound ?? false
   const events = generateCountIn(clicks, countInSound)
+  let crashNext = 0 // how likely the coming bar opens with a crash
   let groove: Groove | null = null
   let grooveBar = 0
   let wasCompound = startsCompound
@@ -66,6 +73,16 @@ export function generateDrums(
       events.push(...render(drums.ending, bar.start, feel))
       continue
     }
+    const solo = solos.get(bar)
+    if (solo) {
+      groove = null
+      grooveBar = 0
+      crashNext = 1 // the band comes back in together
+      events.push(...render(solo, bar.start, 0.5, 0, bar.beats))
+      continue
+    }
+    if (crashNext && chance(crashNext)) events.push(...render([[0, 'crash', 78], [0, 'kick', 76]], bar.start, feel))
+    crashNext = 0
     if (bar.groups) {
       groove = null
       grooveBar = 0
@@ -81,9 +98,12 @@ export function generateDrums(
       wasFirstChorus = isFirstChorus
     }
 
+    const planned = fills.get(bar)
+    const fill = planned === 'own' ? undefined : planned
+    const barEvents: NoteEvent[] = []
     let current: Groove
     let barIndex: number
-    if (bar.isLast && drums.grooves.last) {
+    if (((bar.isLast && !fill) || planned === 'own') && drums.grooves.last) {
       current = pick(drums.grooves.last)
       barIndex = 0
       grooveBar = 0
@@ -104,7 +124,7 @@ export function generateDrums(
     const unit = current.beats ?? 4
     const from = barIndex * unit
     if (Math.abs(unit - bar.beats) < 1e-9) {
-      events.push(...render(current.hits, bar.start, feel, from, from + unit))
+      barEvents.push(...render(current.hits, bar.start, feel, from, from + unit))
     } else if (bar.compound) {
       // 12/8 and 9/8 repeat the 6/8 bar; an opening crash only on the first half, a fill only on the last
       const halves = Math.ceil(bar.beats / unit - 1e-9)
@@ -114,14 +134,19 @@ export function generateDrums(
         const beforeFill = (drums.grooves.last?.includes(current) ?? false) && k < halves - 1
         // The other halves of an opening or fill bar play the groove's first bar
         const [hits, start] = opening || beforeFill ? [drums.grooves.middle[0].hits, 0] : [current.hits, from]
-        events.push(...render(hits, bar.start + at, feel, start, start + Math.min(unit, bar.beats - at)))
+        barEvents.push(...render(hits, bar.start + at, feel, start, start + Math.min(unit, bar.beats - at)))
       }
     } else {
       beatMap(unit, bar.beats).forEach((source, beat) => {
         const length = Math.min(1, bar.beats - beat)
-        events.push(...render(current.hits, bar.start + beat, feel, from + source, from + source + length))
+        barEvents.push(...render(current.hits, bar.start + beat, feel, from + source, from + source + length))
       })
     }
+    if (fill) {
+      const start = toTicks(bar.start + fill.from) - 24
+      events.push(...barEvents.filter((e) => e.tick < start || !HANDS.has(e.note)), ...render(fill.hits, bar.start, feel))
+      crashNext = fill.crash
+    } else events.push(...barEvents)
   }
 
   return events

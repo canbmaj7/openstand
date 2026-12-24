@@ -5,6 +5,7 @@
 // When a file has both (OpenStand's own export), the grid gives the bars and the lyrics are laid
 // onto them chord by chord.
 
+import { readSection } from '../music/sections'
 import { beatsPerBar, ROW_CELLS, type BarChord, type Chart, type ChartBar, type TimeSignature } from '../music/chart'
 import { parseChord } from '../music/chords'
 import { toChartSymbol } from '../music/notation'
@@ -45,17 +46,10 @@ function readChord(raw: string): string | null | undefined {
 
 function sectionFor(kind: string, label: string | undefined): string | undefined {
   const l = label?.trim()
-  if (l) {
-    if (/^[A-D]$/i.test(l)) return l.toUpperCase()
-    if (/^intro/i.test(l)) return 'i'
-    if (/^verse/i.test(l)) return 'v'
-    if (/^(chorus|refrain)/i.test(l)) return 'C'
-    if (/^bridge/i.test(l)) return 'B'
-  }
-  if (kind === 'verse') return 'v'
-  if (kind === 'chorus') return 'C'
-  if (kind === 'bridge') return 'B'
-  return undefined
+  // "Verse 1: quietly" is still a verse
+  const section = l && (readSection(/^[a-z]$/i.test(l) ? l.toUpperCase() : l) ?? readSection(/^[a-z-]+(\s*\d+)?/i.exec(l)?.[0] ?? ''))
+  if (section) return section
+  return kind === 'verse' || kind === 'chorus' || kind === 'bridge' ? readSection(kind) : undefined
 }
 
 // `{start_of_grid: label="A" shape="4x4"}`, `{sog 1+4x2+4}`, `{start_of_grid: A}`

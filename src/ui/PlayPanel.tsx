@@ -31,7 +31,7 @@ export interface PlayPanelProps {
   onLastChorus?: () => void // while the band plays on until stopped
   canPlayInTwo: boolean // the style's bass walks, so it can start in two
   barNum?: number
-  turn?: 'solo' | 'silent' // the band has dropped out for the player
+  turn?: 'solo' | 'drums' | 'silent' // the band has dropped out for the player or the drummer
   setlistStatus?: string | null
   notice?: string | null
   styleId: string
@@ -114,7 +114,7 @@ export function PlayPanel(props: PlayPanelProps) {
                   {playing && props.chorusNum && props.barNum ? (
                     <div className="panel-readout-split">
                       {props.turn ? (
-                        <span className="readout-turn">{t(props.turn === 'silent' ? 'transport.silent' : 'transport.yourTurn')}</span>
+                        <span className="readout-turn">{t(props.turn === 'silent' ? 'transport.silent' : props.turn === 'drums' ? 'transport.drumSolo' : 'transport.yourTurn')}</span>
                       ) : (
                         <span>{props.chorusText}</span>
                       )}

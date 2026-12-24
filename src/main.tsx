@@ -6,7 +6,6 @@ import '@fontsource/ibm-plex-mono/500.css'
 import './index.css'
 import App from './App.tsx'
 import { startAppUpdates } from './appUpdates'
-import { preloadDrums } from './audio/soundBank'
 import { startErrorReports } from './errorReports'
 import { isOfficial } from './home/address'
 import { atOldHome, forward, isMovingIn } from './home/move'
@@ -23,7 +22,6 @@ startErrorReports()
 const root = createRoot(document.getElementById('root')!)
 
 function openApp() {
-  preloadDrums()
   startAppUpdates()
   startInstallPrompt()
   root.render(

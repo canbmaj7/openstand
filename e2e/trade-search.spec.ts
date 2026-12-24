@@ -4,13 +4,13 @@ test('trading fours: the stand says when it is your turn', async ({ page }) => {
   await page.goto('/')
   const play = page.getByRole('button', { name: 'Play', exact: true })
   await expect(play).toBeEnabled({ timeout: 20_000 })
-  await page.getByLabel('Trade with the band').selectOption('4')
+  await page.getByLabel('Trade', { exact: true }).selectOption('4')
   await page.getByLabel('Comping', { exact: true }).selectOption('long')
   // From the last bar of the band's four, so the turn comes within a bar
   await page.locator('.chord').filter({ has: page.locator('.sr-only', { hasText: /^C/ }) }).first().click()
   await play.click()
   await expect(page.locator('.readout-turn')).toHaveText('Your turn', { timeout: 15_000 })
-  await expect(page.getByLabel('Trade with the band')).toHaveValue('4')
+  await expect(page.getByLabel('Trade', { exact: true })).toHaveValue('4')
 })
 
 test('speed up offers the way back down only when the tempo climbs', async ({ page }) => {

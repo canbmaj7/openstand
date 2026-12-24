@@ -42,7 +42,7 @@ test('barlines are forgiving', () => {
 
 test('mistakes are reported with their line', () => {
   expect(read('C | D\nHm7 | G').errors).toMatchObject([{ line: 2 }])
-  expect(read('[Chorus] C').errors).toMatchObject([{ line: 1 }])
+  expect(read('[Nothing] C').errors).toMatchObject([{ line: 1 }])
   expect(read('17/4 C').errors).toMatchObject([{ line: 1 }])
   expect(read('% | C').errors).toHaveLength(1)
   expect(read('').errors).toHaveLength(1)

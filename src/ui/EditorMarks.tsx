@@ -1,8 +1,9 @@
 import { useT } from '../i18n'
 import type { Chart, ChartBar, TimeSignature } from '../music/chart'
+import { joinSection, SECTION_LETTERS, SECTION_WORDS, sectionLabel, splitSection } from '../music/sections'
 import { BarTimeField } from './BarTimeField'
 
-const SECTIONS = ['A', 'B', 'C', 'D', 'i', 'v']
+const SECTIONS: string[] = [...SECTION_LETTERS, ...SECTION_WORDS]
 const DIRECTIVES = ['Fine', 'D.C. al Fine', 'D.C. al Coda', 'D.S. al Fine', 'D.S. al Coda', 'D.C. al 1st End.', 'D.C. al 2nd End.', 'D.S. al 1st End.', 'D.S. al 2nd End.']
 // Words players write over a bar. "Break" is also played: the band stops after the first beat.
 const TEXTS = ['Break', 'Solos', 'Head', 'Vamp', 'Open', 'Rubato', 'Swing', 'Latin', 'Half time', 'Double time', 'Last time']
@@ -32,6 +33,7 @@ export function EditorMarks({
   onLyricsStep,
 }: EditorMarksProps) {
   const t = useT()
+  const section = bar.section ? splitSection(bar.section) : null
   const sign = bar.segno ? 'segno' : bar.coda ? 'coda' : ''
   const barline = bar.repeatEnd ? 'repeat' : (bar.barline ?? '')
 
@@ -39,15 +41,36 @@ export function EditorMarks({
     <div className="editor-row editor-marks">
       <label className="field">
         <span className="label">{t('editor.section')}</span>
-        <select className="select" value={bar.section ?? ''} onChange={(e) => onPatch({ section: e.target.value || undefined })}>
+        <select
+          className="select"
+          value={section?.base ?? ''}
+          onChange={(e) => onPatch({ section: e.target.value ? joinSection(e.target.value, section?.number ?? null) : undefined })}
+        >
           <option value="">–</option>
-          {SECTIONS.map((s) => (
+          {(section && !SECTIONS.includes(section.base) ? [...SECTIONS, section.base] : SECTIONS).map((s) => (
             <option key={s} value={s}>
-              {s === 'i' ? t('chart.section.intro') : s === 'v' ? t('chart.section.verse') : s}
+              {sectionLabel(s, t)}
             </option>
           ))}
         </select>
       </label>
+      {section && (
+        <label className="field">
+          <span className="label">{t('editor.sectionNumber')}</span>
+          <select
+            className="select"
+            value={section.number ?? ''}
+            onChange={(e) => onPatch({ section: joinSection(section.base, e.target.value ? Number(e.target.value) : null) })}
+          >
+            <option value="">–</option>
+            {[...new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, section.number ?? 1])].map((n) => (
+              <option key={n} value={n}>
+                {n}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <label className="field">
         <span className="label">{t('editor.start')}</span>
         <select

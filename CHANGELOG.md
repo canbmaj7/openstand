@@ -6,6 +6,9 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 ## Unreleased
 
 #### Changed
+- A first visit plays sooner: a small set of the same sounds comes first, and the full recordings take over while you play.
+- Drummers end phrases with fills, bigger ones as the tune builds.
+- The band builds through the solos by default. It can be switched off under Practice.
 - The example tunes are gone, and the Turkish playlist and the Aksak style are switched off for now. A first visit opens on Autumn Leaves.
 - A recorded concert grand and a recorded nylon-string guitar take the place of the old ones.
 - The jazz pianist plans a phrase ahead: the top notes make a line, chords ring where there is room, stay clear of the bass and sit a little behind the beat.
@@ -15,6 +18,8 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 - Playing takes about half the processor time it did.
 
 #### Added
+- Section names: Intro, Verse, Pre-Chorus, Chorus, Bridge, Solo, Interlude and Outro, numbered if you like (Verse 2, A1). They survive export and import in every format.
+- Trade with the drummer: the band plays under your turn and the drummer answers with a solo.
 - Ready for a new address: when the site moves, one click on the old address takes tunes, setlists, recordings, sheet music and settings to the new one, straight from tab to tab.
 - Silent bars: the whole band stops for some bars, so you can test your time.
 - Trade twos or whole choruses with the band, not only fours and eights.

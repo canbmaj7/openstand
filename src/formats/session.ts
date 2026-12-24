@@ -36,11 +36,12 @@ export function parseSession(raw: unknown, bars: number): Session | null {
   if (whole(p.rampTop, 40, 360)) practice.rampTop = p.rampTop
   const trade = parseTrade(p.trade)
   if (trade) practice.trade = trade
+  if (trade && p.tradeWith === 'drums') practice.tradeWith = 'drums'
   if (p.silent === 1 || p.silent === 2 || p.silent === 4) practice.silent = p.silent
   if (p.longChords === true) practice.longChords = true
   if (p.comping === 'sparse' || p.comping === 'busy') practice.comping = p.comping
   if (p.guideTones === true) practice.guideTones = true
-  if (p.build === true) practice.build = true
+  if (typeof p.build === 'boolean') practice.build = p.build
   if (isPadSound(p.pad)) practice.pad = p.pad
   if (p.intro === 4 || p.intro === 8) practice.intro = p.intro
   if (p.headInTwo === true) practice.headInTwo = true

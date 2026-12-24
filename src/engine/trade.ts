@@ -17,21 +17,36 @@ export function markTrades(bars: Bar[], trade: TradeBars): Bar[] {
   })
 }
 
-/** The chords bass and piano play: everything outside the player's turns. */
+// Trading with the drummer comes between the tune at the start and the tune at the end, when there are enough
+// choruses for both. The player goes first and the drummer answers.
+export function markDrumTrades(bars: Bar[], trade: TradeBars): Bar[] {
+  const lastChorus = Math.max(...bars.filter((b) => b.measure >= 0).map((b) => b.chorus))
+  const heads = lastChorus >= 2
+  let n = 0
+  return bars.map((bar) => {
+    if (bar.measure < 0 || bar.intro || (heads && (bar.chorus === 0 || bar.chorus === lastChorus))) return bar
+    const turn = trade === 'chorus' ? bar.chorus - (heads ? 1 : 0) : Math.floor(n++ / trade)
+    return turn % 2 === 1 ? { ...bar, drumSolo: true as const } : bar
+  })
+}
+
+const rests = (bar: Bar | undefined) => Boolean(bar?.solo || bar?.drumSolo)
+
+/** The chords bass and piano play: everything outside the turns they sit out. */
 export function bandSlots(slots: Slot[], bars: Bar[]): Slot[] {
-  if (!bars.some((b) => b.solo)) return slots
+  if (!bars.some(rests)) return slots
   const out: Slot[] = []
   let i = 0
   for (const slot of slots) {
     while (i + 1 < bars.length && bars[i + 1].start <= slot.start + 1e-9) i++
-    if (!bars[i].solo) out.push(slot)
+    if (!rests(bars[i])) out.push(slot)
   }
   return out
 }
 
-/** Beats where a turn of the player's begins. */
+/** Beats where the bass and piano begin to rest. */
 export function soloStarts(bars: Bar[]): number[] {
-  return bars.filter((b, i) => b.solo && !bars[i - 1]?.solo).map((b) => b.start)
+  return bars.filter((b, i) => rests(b) && !rests(bars[i - 1])).map((b) => b.start)
 }
 
 /** One slot per chord change: a chord held over several bars becomes a single long one. */
@@ -49,4 +64,15 @@ export function joinHeldChords(slots: Slot[]): Slot[] {
     else out.push(slot)
   }
   return out
+}
+
+/** The drummer's turns, each as its bars. */
+export function drumTurnsOf(bars: Bar[]): Bar[][] {
+  const turns: Bar[][] = []
+  bars.forEach((bar, i) => {
+    if (!bar.drumSolo) return
+    if (bars[i - 1]?.drumSolo) turns[turns.length - 1].push(bar)
+    else turns.push([bar])
+  })
+  return turns
 }

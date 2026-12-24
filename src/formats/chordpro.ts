@@ -1,13 +1,8 @@
 // ChordPro exporter: writes a chart as a ChordPro chord grid (.cho) for songbook apps.
 
+import { sectionName } from '../music/sections'
 import { beatsPerBar, ROW_CELLS, type Chart, type ChartBar, type TimeSignature } from '../music/chart'
 import { keyPrefersFlats, noteName, parseChord, spellRoot, transposeChord } from '../music/chords'
-
-function sectionLabel(section: string): string {
-  if (section === 'i') return 'Intro'
-  if (section === 'v') return 'Verse'
-  return section
-}
 
 function chordProSuffix(suffix: string): string {
   const s = suffix.replace(/ø/g, 'h').replace(/Δ/g, '^').replace(/°/g, 'o')
@@ -95,7 +90,8 @@ function groupRows(chart: Chart, keyPc: number, transpose: number): GridBar[][] 
   chart.bars.forEach((bar, index) => {
     if (bar.time) time = bar.time
     const startsRow = hasRows ? Boolean(bar.rowStart) : index % 4 === 0
-    if (row.length && (startsRow || column + bar.cells > ROW_CELLS)) {
+    // A section is only read back from the start of a grid
+    if (row.length && (startsRow || bar.section || column + bar.cells > ROW_CELLS)) {
       rows.push(row)
       row = []
       column = 0
@@ -132,10 +128,9 @@ function formatRow(row: GridBar[]): string {
   return line
 }
 
-function rowNotes(row: GridBar[], includeSection: boolean): string[] {
+function rowNotes(row: GridBar[]): string[] {
   const notes: string[] = []
   for (const { bar } of row) {
-    if (includeSection && bar.section) notes.push(sectionLabel(bar.section))
     if (bar.ending) notes.push(`${bar.ending}.`)
     if (bar.segno) notes.push('Segno')
     if (bar.coda) notes.push('Coda')
@@ -156,7 +151,7 @@ function lyricsLines(rows: GridBar[][], keyPc: number, transpose: number): strin
     const section = row[0].bar.section
     if (!open || section) {
       if (open) lines.push('{end_of_verse}')
-      lines.push('', section ? `{start_of_verse: ${sectionLabel(section)}}` : '{start_of_verse}')
+      lines.push('', section ? `{start_of_verse: ${sectionName(section)}}` : '{start_of_verse}')
       open = true
     }
     const parts = row.map(({ bar }) => {
@@ -189,16 +184,14 @@ export function chartToChordPro(chart: Chart, transpose = 0): string {
   for (const row of rows) {
     const firstSection = row[0].bar.section
     if (!gridOpen) {
-      lines.push('', firstSection ? `{start_of_grid: ${sectionLabel(firstSection)}}` : '{start_of_grid}')
+      lines.push('', firstSection ? `{start_of_grid: ${sectionName(firstSection)}}` : '{start_of_grid}')
       gridOpen = true
     } else if (firstSection) {
-      lines.push('{end_of_grid}', '', `{start_of_grid: ${sectionLabel(firstSection)}}`)
+      lines.push('{end_of_grid}', '', `{start_of_grid: ${sectionName(firstSection)}}`)
     }
 
-    const notes = rowNotes(row, false)
-    const midSections = row.slice(1).flatMap((g) => (g.bar.section ? [sectionLabel(g.bar.section)] : []))
-    const allNotes = [...midSections, ...notes]
-    if (allNotes.length > 0) lines.push(`# ${allNotes.join(' · ')}`)
+    const notes = rowNotes(row)
+    if (notes.length > 0) lines.push(`# ${notes.join(' · ')}`)
     lines.push(formatRow(row))
   }
   if (gridOpen) lines.push('{end_of_grid}')

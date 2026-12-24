@@ -6,7 +6,7 @@ import { groupStarts } from '../styles/aksak'
 import { chorusKeyOffset, chorusTranspose } from './keyOrder'
 import { PULSE } from './meter'
 import { markSilence, type SilentBars } from './silence'
-import { markTrades, type TradeBars } from './trade'
+import { markDrumTrades, markTrades, type TradeBars } from './trade'
 
 // One click of the count-in: where it falls, the number shown, and how strong it is
 // (the start of a bar, a beat or pulse, or an eighth in between)
@@ -108,6 +108,7 @@ export interface Bar {
   compound?: boolean // in 6/8, 9/8 or 12/8
   groups?: number[] // eighth-note beat grouping for aksak / odd meters
   solo?: true // the player's turn when trading: bass and comping rest, the drums keep time
+  drumSolo?: true // the drummer's turn when trading with the drums: everyone else rests
   silent?: true // nobody plays: the player keeps the time
   intro?: true // before the first chorus
 }
@@ -147,6 +148,7 @@ export interface PracticeOptions {
   barLength?: BarLength // playback duration per written bar: 'half', 'normal' (default), or 'double'
   silent?: SilentBars // bars where nobody plays
   trade?: TradeBars // trade twos, fours, eights or choruses: the band plays that many bars, then leaves as many to the player
+  tradeWith?: 'drums' // the band plays under the player's turns, and the other turns are drum solos
   melody?: 'head' // play a written melody in the first and last chorus only (default: every chorus)
   longChords?: boolean // comping holds each chord until the next one, with no rhythm
   comping?: CompingAmount // how much the comping plays (default: as the style is written)
@@ -448,7 +450,7 @@ export function buildTimeline(chart: Chart, transpose: number, choruses: number,
     beat += beats
   }
 
-  const traded = practice.trade ? markTrades(bars, practice.trade) : bars
+  const traded = practice.trade ? (practice.tradeWith === 'drums' ? markDrumTrades : markTrades)(bars, practice.trade) : bars
   return { slots, bars: practice.silent ? markSilence(traded, practice.silent) : traded, totalBeats: beat, countIn, clicks: countInClicks(chart, countInMode), ...(measures ? { measures } : {}) }
 }
 

@@ -10,8 +10,8 @@ import { type Chart, type ChartBar, type TimeSignature } from '../music/chart'
 import { timeAt } from '../music/edit'
 import { isValidGroups } from '../music/meter'
 import { barToInput, parseBarInput } from '../music/notation'
+import { readSection, sectionName } from '../music/sections'
 
-const SECTION_NAMES: Record<string, string> = { i: 'Intro', v: 'Verse' }
 const DIRECTIVE = /^(fine$|d\.? ?[cs]\.?( |$))/i
 const TOKEN = /"[^"\n]*"?|\|\]|\|\||\[[^\]\n]*\]?|[{}|]|[^\s|{}"[]+/g
 const TIME = /^(\d{1,2})\/(\d{1,2})(?:\(([\d+]+)\))?$/
@@ -25,7 +25,7 @@ const startsRow = (chart: Chart, index: number, hasRows: boolean) => index === 0
 function barText(bar: ChartBar, time: TimeSignature, meter: string): string {
   const parts: string[] = []
   if (bar.repeatStart) parts.push('{')
-  if (bar.section) parts.push(`[${SECTION_NAMES[bar.section] ?? bar.section}]`)
+  if (bar.section) parts.push(`[${sectionName(bar.section)}]`)
   if (meter) parts.push(meter)
   if (bar.ending) parts.push(`${bar.ending}.`)
   if (bar.segno) parts.push('segno')
@@ -145,9 +145,9 @@ export function textToChart(text: string, base: Chart): TextChart {
       } else if (token === '{') head(at).bar.repeatStart = true
       else if (token.startsWith('[')) {
         const name = token.slice(1).replace(/\]$/, '').trim()
-        const section = /^\w$/.test(name) ? name : { intro: 'i', verse: 'v' }[name.toLowerCase()]
+        const section = readSection(name)
         if (section) head(at).bar.section = section
-        else fail(`Can't read "${token}": sections are [A] to [Z], [Intro] and [Verse]`)
+        else fail(`Can't read "${token}": sections are letters like [A] or [A2], and names like [Intro], [Verse 2], [Chorus], [Bridge] and [Outro]`)
       } else if (meter) {
         const next: TimeSignature = [Number(meter[1]), Number(meter[2])]
         const groups = meter[3]?.split('+').map(Number)

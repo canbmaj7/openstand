@@ -5,6 +5,7 @@
 // segno/coda, D.C./D.S./Fine, fermatas, line breaks, the melody (the first voice of the top staff)
 // and the words of the first lyric line.
 
+import { readSection } from '../music/sections'
 import { beatsPerBar, type BarChord, type Chart, type ChartBar, type MelodyNote, type TimeSignature } from '../music/chart'
 import { parseChord } from '../music/chords'
 import { keySignatureOf } from '../music/melody'
@@ -136,16 +137,8 @@ function pcOf(name: string): number {
   return (STEP_PC[name[0]] + (name.match(/#/g)?.length ?? 0) - (name.match(/b/g)?.length ?? 0) + 24) % 12
 }
 
-const SECTION_FOR: [RegExp, string][] = [
-  [/^[A-D]$/, ''],
-  [/^intro/i, 'i'],
-  [/^verse/i, 'v'],
-]
-
-function sectionFrom(label: string): string | undefined {
-  for (const [re, out] of SECTION_FOR) if (re.test(label)) return out || label.toUpperCase()
-  return undefined
-}
+// Not every rehearsal mark is a section: some scores number their bars with them
+const sectionFrom = (label: string) => (/^\s*[a-z]/i.test(label) ? readSection(label) : undefined)
 
 const DIRECTIVE_RE = /^(d\.?\s?[cs]\.?(\s+al\s+(coda|fine|2nd\s+end\.?))?|fine)$/i
 

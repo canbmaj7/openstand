@@ -1,21 +1,15 @@
 import { CHANNELS } from '../engine/arrange'
 import { t } from '../i18n'
-import { SOUND_FILES } from './soundFiles'
+import { OPENING, OPENING_DRUM_NOTES, SOUND_FILES } from './soundFiles'
 
 // The fingerprint changes only when the file does, so a cached copy is replaced exactly then
 const addressOf = (name: string) => `/soundfonts/${name}.sf3?v=${__SOUNDBANK_VERSIONS__[name]}`
 
-/** Every tune needs the drums, the biggest file: ask for them before the page is even drawn. */
-export function preloadDrums(): void {
-  const link = document.createElement('link')
-  Object.assign(link, { rel: 'preload', as: 'fetch', crossOrigin: 'anonymous', href: addressOf('drums') })
-  document.head.append(link)
-}
-
-/** Which files hold the instruments a MIDI file asks for. The drums are always there: every tune can count in and click. */
-export function soundFilesFor(midi: Uint8Array): string[] {
+// The instruments a MIDI file asks for, and the drums it hits
+function soundsIn(midi: Uint8Array): { programs: Set<number>; kits: Set<number>; drumNotes: Set<number> } {
   const programs = new Set<number>()
   const kits = new Set([0])
+  const drumNotes = new Set<number>()
   // Our own MIDI: plain program changes at the start of each track, no running status
   let at = 14
   const length = () => {
@@ -44,10 +38,42 @@ export function soundFilesFor(midi: Uint8Array): string[] {
         const program = midi[at++]
         if (channel === CHANNELS.drums) kits.add(program)
         else if (channel !== CHANNELS.click && channel !== CHANNELS.count) programs.add(program)
-      } else at += status >> 4 === 0xd ? 1 : 2
+      } else {
+        const channel = status & 0xf
+        if (status >> 4 === 9 && (channel === CHANNELS.drums || channel === CHANNELS.click || channel === CHANNELS.count)) drumNotes.add(midi[at])
+        at += status >> 4 === 0xd ? 1 : 2
+      }
     }
   }
+  return { programs, kits, drumNotes }
+}
+
+/** Which files hold the instruments a MIDI file asks for. The drums are always there: every tune can count in and click. */
+export function soundFilesFor(midi: Uint8Array): string[] {
+  const { programs, kits } = soundsIn(midi)
   return SOUND_FILES.filter((f) => f.programs.some((p) => programs.has(p)) || f.kits.some((k) => kits.has(k))).map((f) => f.name)
+}
+
+/** Of those files, the ones the opening file can stand in for. */
+export function coveredByOpening(midi: Uint8Array): string[] {
+  const { drumNotes } = soundsIn(midi)
+  const drums = [...drumNotes].every((note) => OPENING_DRUM_NOTES.includes(note))
+  return soundFilesFor(midi).filter((name) => name === 'piano' || name === 'double-bass' || (name === 'drums' && drums))
+}
+
+/** What to download before the first tune can play: the full files if they are on this device, else the opening file in their place. */
+export async function openingFiles(midi: Uint8Array): Promise<string[]> {
+  const names = soundFilesFor(midi)
+  const covered = coveredByOpening(midi)
+  const here = async (name: string) => {
+    try {
+      return !!(await caches.match(addressOf(name)))
+    } catch {
+      return false // no cache in private browsing or without https
+    }
+  }
+  if (!covered.length || (await Promise.all(covered.map(here))).every(Boolean)) return names
+  return [OPENING, ...names.filter((name) => !covered.includes(name))]
 }
 
 export interface LoadedSounds {
