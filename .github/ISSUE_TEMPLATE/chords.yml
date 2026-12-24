@@ -1,0 +1,25 @@
+name: Wrong chord
+description: A chart in the library has a wrong chord, bar or repeat
+labels: [chart]
+body:
+  - type: input
+    id: tune
+    attributes:
+      label: Tune
+      description: Title, composer and key. Chords are in concert pitch.
+    validations:
+      required: true
+  - type: textarea
+    id: bar
+    attributes:
+      label: Bar
+      description: The number of the bar and what the chart shows there.
+    validations:
+      required: true
+  - type: textarea
+    id: right
+    attributes:
+      label: What should it be?
+      description: If you can, say where it comes from, such as a recording.
+    validations:
+      required: true

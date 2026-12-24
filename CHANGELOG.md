@@ -6,6 +6,7 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 ## Unreleased
 
 #### Changed
+- The cymbals of the jazz kit are a little warmer.
 - The band plays to the tempo: the swing gets straighter as it goes up, and the piano connects its chords in slow tunes.
 - Swing drummers start a slow tune on brushes, and bring the tune back after the solos with a cymbal.
 - The bass sits lower in the styles that play a pattern, and the chords and drums of some twenty styles are better balanced.
@@ -21,6 +22,8 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 - Playing takes about half the processor time it did.
 
 #### Added
+- Share has a link for telling us about a wrong chord in the library, with the tune and the bar filled in.
+- A search that finds little in the library also lists threads of the iReal Pro forum; picking one brings its chart in.
 - Printing shows the pages first: choose the paper and the size, then print or save a PDF. A tune stays on one page unless it is very long.
 - Add many tunes to a setlist at once: search, tick and add.
 - On an iPhone or iPad with the app on the Home Screen, files go to the share sheet, where they can be saved or sent.
@@ -126,6 +129,7 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 - New look on phones and narrow screens (`< 960 px`): compact top bar with an overflow menu (Edit, Share, Add to setlist, Style lab, Full screen, Settings, language), stand playback area with an expandable Tune / Mixer / Practice / Chords sheet, bottom navigation, and a library screen with a now-playing mini bar.
 
 #### Fixed
+- With the app open in two tabs, one no longer writes over the favorites, tune settings, styles and setlists saved in the other.
 - Every row starts with its bar number, also in tunes you write yourself, in bars you add and next to a section name.
 - A connection that drops while the sounds download is tried again, instead of leaving the player without sound.
 - Coming back after a while could leave the player without sound until the next visit.

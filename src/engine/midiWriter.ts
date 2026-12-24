@@ -9,6 +9,7 @@ export interface TrackSpec {
   programs?: { tick: number; program: number }[] // changes of sound along the way
   pan?: number
   reverb?: number
+  brightness?: number // 64 leaves the sound as it is, less takes from the top of it
   drums?: boolean // turns a non-9 channel into a percussion part via Roland GS SysEx
   events: NoteEvent[]
   pedal?: { tick: number; value: number }[] // sustain pedal (CC 64)
@@ -148,6 +149,7 @@ export function writeMidi(
       ...(t.programs ?? []).map(({ tick, program }) => ({ tick, order: 0, bytes: [0xc0 | t.channel, program] })),
       { tick: 0, order: 0, bytes: [0xb0 | t.channel, 10, t.pan ?? 64] },
       { tick: 0, order: 0, bytes: [0xb0 | t.channel, 91, t.reverb ?? 30] },
+      { tick: 0, order: 0, bytes: [0xb0 | t.channel, 74, t.brightness ?? 64] },
       // Pedal up, in case a previous song stopped with it down
       { tick: 0, order: 0, bytes: [0xb0 | t.channel, 64, 0] },
     ]

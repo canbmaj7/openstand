@@ -27,6 +27,11 @@ import { bandSlots, drumTurnsOf, joinHeldChords, soloStarts } from './trade'
 
 // Channel layout, shared with the mixer
 // Reverb send (CC91) written for each part; the mixer's Reverb fader scales these
+const JAZZ_KIT = 32
+// The cymbals are recorded from close above, brighter than a trio is heard from the room. This takes about
+// 2 dB from them above 5.5 kHz and leaves the drums alone.
+const WARM_CYMBALS = 50
+
 export const PART_REVERB = { bass: 20, comp: 40, drums: 35, melody: 45, pad: 70, second: 45, click: 0, count: 35 } as const
 
 export const CHANNELS = { bass: 0, comp: 1, drums: DRUM_CHANNEL, melody: MELODY_CHANNEL, pad: PAD_CHANNEL, second: 5, click: CLICK_CHANNEL, count: 6 } as const
@@ -246,6 +251,7 @@ export function arrange(
       programs: headKit !== undefined && soloing ? [{ tick: toTicks(soloing.start) - 24, program: style.drums.kit }] : undefined,
       pan: 64,
       reverb: PART_REVERB.drums,
+      brightness: style.drums.kit === JAZZ_KIT ? WARM_CYMBALS : undefined,
       events: shaped(withLevel(withBreaks(drums, breaks), style.balance?.drums)),
     },
   ]

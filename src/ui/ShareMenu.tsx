@@ -32,6 +32,7 @@ interface ShareMenuProps {
   sessionState: 'idle' | 'copied' | 'failed'
   onCopySession: () => void
   onPrint: () => void
+  reportLink?: string // only for a chart of the library
   audioState: AudioExportState
   onCopyOpenStand: () => void
   onSend: () => void
@@ -62,6 +63,7 @@ export function ShareMenu({
   sessionState,
   onCopySession,
   onPrint,
+  reportLink,
   audioState,
   onCopyOpenStand,
   onSend,
@@ -191,6 +193,14 @@ export function ShareMenu({
           Spotify
         </a>
       </p>
+      {reportLink && (
+        <p className="share-find">
+          {t('share.wrongChord')}
+          <a href={reportLink} target="_blank" rel="noreferrer">
+            {t('share.report')}
+          </a>
+        </p>
+      )}
     </div>
   )
 }
