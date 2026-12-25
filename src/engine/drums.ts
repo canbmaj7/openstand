@@ -1,5 +1,5 @@
 import { aksakDrums } from '../styles/aksak'
-import { DRUM_NOTES, type DrumName } from '../styles/drums'
+import { BRUSH_KIT, DRUM_NOTES, type DrumName } from '../styles/drums'
 import type { DrumHit, DrumPart, Groove, StyleFamily } from '../styles/types'
 import { chance, humanize, pick, place, toTicks, type NoteEvent } from './events'
 import type { Fill } from './fills'
@@ -61,6 +61,7 @@ export function generateDrums(
 ): NoteEvent[] {
   const startsCompound = bars[0]?.compound ?? false
   const events = generateCountIn(clicks, countInSound)
+  const played = (hits: DrumHit[], { kit }: DrumPart) => (kit === BRUSH_KIT ? hits : hits.filter(([, drum]) => drum !== 'brushSwirl'))
   let crashNext = 0 // how likely the coming bar opens with a crash
   let groove: Groove | null = null
   let grooveBar = 0
@@ -100,6 +101,7 @@ export function generateDrums(
     }
     if (bar === outHead) crashNext = Math.max(crashNext, 0.85)
     // Where the drummer keeps the bass drum out of it, a fill and the crash after it do too
+    const inKit = (hits: DrumHit[]) => played(steady(hits), drums)
     const kicks = drums.grooves.middle.some((g) => g.hits.some(([, drum]) => drum === 'kick'))
     const allowed = (hits: DrumHit[]) => (kicks ? hits : hits.filter(([, drum]) => drum !== 'kick'))
     if (crashNext && chance(crashNext)) events.push(...render(allowed([[0, 'crash', 78], [0, 'kick', 76]]), bar.start, feel))
@@ -161,10 +163,10 @@ export function generateDrums(
     const unit = current.beats ?? 4
     const from = barIndex * unit
     if (Math.abs(unit - bar.beats) < 1e-9) {
-      barEvents.push(...render(steady(current.hits), bar.start, feel, from, from + unit))
+      barEvents.push(...render(inKit(current.hits), bar.start, feel, from, from + unit))
     } else if (halved && unit === 4) {
       const at = from + 2 * (current === groove ? half : planned || bar.isLast ? 1 : 0)
-      barEvents.push(...render(steady(current.hits), bar.start, feel, at, at + 2))
+      barEvents.push(...render(inKit(current.hits), bar.start, feel, at, at + 2))
     } else if (bar.compound) {
       // 12/8 and 9/8 repeat the 6/8 bar; an opening crash only on the first half, a fill only on the last
       const halves = Math.ceil(bar.beats / unit - 1e-9)
@@ -174,12 +176,12 @@ export function generateDrums(
         const beforeFill = (drums.grooves.last?.includes(current) ?? false) && k < halves - 1
         // The other halves of an opening or fill bar play the groove's first bar
         const [hits, start] = opening || beforeFill ? [drums.grooves.middle[0].hits, 0] : [current.hits, from]
-        barEvents.push(...render(steady(hits), bar.start + at, feel, start, start + Math.min(unit, bar.beats - at)))
+        barEvents.push(...render(inKit(hits), bar.start + at, feel, start, start + Math.min(unit, bar.beats - at)))
       }
     } else {
       beatMap(unit, bar.beats).forEach((source, beat) => {
         const length = Math.min(1, bar.beats - beat)
-        barEvents.push(...render(steady(current.hits), bar.start + beat, feel, from + source, from + source + length))
+        barEvents.push(...render(inKit(current.hits), bar.start + beat, feel, from + source, from + source + length))
       })
     }
     if (fill) {

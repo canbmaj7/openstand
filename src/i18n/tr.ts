@@ -975,6 +975,7 @@ export const tr: Record<keyof typeof en, string> = {
   'styleLab.drum.snare': 'Trampet',
   'styleLab.drum.clap': 'Alkış',
   'styleLab.drum.snare2': 'Trampet 2',
+  'styleLab.drum.brushSwirl': 'Fırça daireleri',
   'styleLab.drum.tomLow': 'Alt tom',
   'styleLab.drum.hhClosed': 'Hi-hat',
   'styleLab.drum.hhPedal': 'Hi-hat pedal',

@@ -22,6 +22,7 @@ const DRUM_LABEL_KEYS: Record<DrumName, TranslationKey> = {
   snare: 'styleLab.drum.snare',
   clap: 'styleLab.drum.clap',
   snare2: 'styleLab.drum.snare2',
+  brushSwirl: 'styleLab.drum.brushSwirl',
   tomLow: 'styleLab.drum.tomLow',
   hhClosed: 'styleLab.drum.hhClosed',
   hhPedal: 'styleLab.drum.hhPedal',

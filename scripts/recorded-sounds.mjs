@@ -1,11 +1,14 @@
 // Puts recorded instruments in place of the sound bank's own, for the parts heard most: a plucked double
 // bass (GM program 32), the drum kit (GS kits 0 and 32: kick, snare, hi-hat, toms, ride, crash), a concert
-// grand (program 0) and a nylon-string guitar (program 24).
+// grand (program 0), a nylon-string, a steel-string and an archtop guitar (programs 24, 25 and 26), a Rhodes
+// (program 4) and brushes on a snare drum (GS kit 40).
 // Everything else in those presets, and every other preset, stays as it was.
 //
 // The recordings are public domain (CC0): Meatbass by Karoryfer Samples, Virtuosity Drums by Versilian
-// Studios and Karoryfer Samples, and Meta Nylon Guitar; the piano is the Salamander Grand by Alexander Holm
-// (CC BY 3.0, credited in the README). Their addresses are in soundbank-src/recordings.txt; missing files are downloaded.
+// Studios and Karoryfer Samples, Shinyguitar and Big Rusty Drums by Karoryfer Samples, and Meta Nylon and Steel
+// Guitar; the piano is the Salamander Grand by Alexander Holm (CC BY 3.0) and the Rhodes jRhodes3d by Jeff Learman
+// (CC BY 4.0), both credited in the README. Their addresses are in soundbank-src/recordings.txt, with a name of our
+// own where theirs is taken; missing files are downloaded.
 
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, renameSync } from 'node:fs'
@@ -17,6 +20,7 @@ const MONO = 1
 
 // SF2 generator numbers
 const PAN = 17
+const ATTACK = 34
 const RELEASE = 38
 const CHOKE_GROUP = 57
 const ROOT_KEY = 58
@@ -64,36 +68,68 @@ const pianoFile = (key, layer) => `${encodeURIComponent(NAMES[key % 12])}${octav
 const GUITAR_KEYS = Array.from({ length: 13 }, (_, i) => 40 + 3 * i)
 const GUITAR_LAYERS = ['01Finger', '02Pick', '03Pick']
 const STRINGS = [[64, 'HighE'], [59, 'B'], [55, 'G'], [50, 'D'], [45, 'A'], [40, 'LowE']]
-const GUITAR_ZIP =
-  'https://github.com/facebookincubator/Meta-open-sound/releases/download/meta-nylon-guitar-v1.0.0/meta-open-sound-meta-nylon-guitar-wav.zip'
+const META = 'https://github.com/facebookincubator/Meta-open-sound/releases/download'
+const GUITAR_ZIP = `${META}/meta-nylon-guitar-v1.0.0/meta-open-sound-meta-nylon-guitar-wav.zip`
+const STEEL_ZIP = `${META}/meta-steel-guitar-v1.0.1/meta-open-sound-meta-steel-guitar-wav.zip`
 const guitarFile = (key, layer) =>
   `INSGuitarNylon_String${STRINGS.find(([open]) => open <= key)[1]}_Vel${layer}_${NAMES[key % 12].replace('#', 's')}${octaveOf(key)}_01.wav`
 
-// The guitar comes as one large archive; only the notes used are kept
-function downloadGuitar() {
-  const files = GUITAR_KEYS.flatMap((key) => GUITAR_LAYERS.map((layer) => guitarFile(key, layer)))
+const STEEL_LAYERS = ['01', '02', '03']
+const steelFile = (key, layer) => guitarFile(key, layer).replace('Nylon', 'Steel')
+
+// ---- The archtop: pickup and microphone of the same stroke, for some air and wood ----
+
+const FLATS = ['c', 'db', 'd', 'eb', 'e', 'f', 'gb', 'g', 'ab', 'a', 'bb', 'b']
+const ARCHTOP_KEYS = [40, 42, 45, 48, 51, 54, 57, 60, 63, 66, 69, 72, 75]
+const archtopFiles = (key, layer) =>
+  [1, 2].map((take) => {
+    const name = `${FLATS[key % 12]}${octaveOf(key)}_vl${layer}_rr${take}`
+    return [[`${name}_2.wav`, 1], [`${name}_1.wav`, 0.56]]
+  })
+
+// ---- The Rhodes: 5 is the softest stroke, and the high keys were recorded at fewer strengths ----
+
+const RHODES_KEYS = [35, 40, 45, 50, 55, 59, 62, 65, 71, 76, 81, 86]
+const rhodesFiles = (key) =>
+  (key < 71 ? [5, 4, 3, 2] : [5, 4, 4, 2]).map((layer) => `A_${String(key).padStart(3, '0')}__${encodeURIComponent(NAMES[key % 12])}${octaveOf(key)}_${layer}.flac`)
+
+// ---- The brushes: taps from soft to hard, and the wires going round on the head ----
+
+const BRUSH_KIT = 40
+const TAP = 38
+const SWIRL = 40
+const TAPS = [2, 4, 6, 8].map((vl) => [1, 2, 3].map((rr) => Object.entries({ oh: 1, top: 0.6, btm: 0.5 }).map(([mic, level]) => [`brush_${mic}_vl${vl}_rr${rr}.flac`, level])))
+const SWIRLS = [1, 2, 3, 4].map((rr) => [[`stir_top_rr${rr}.wav`, 1], [`stir_oh_rr${rr}.wav`, 0.7]])
+const TAP_TONE = 'highpass=f=90,equalizer=f=3500:t=q:w=0.7:g=3,highshelf=f=7000:g=9'
+const SWIRL_TONE = 'highpass=f=180,equalizer=f=1500:t=q:w=0.9:g=-3,highshelf=f=5000:g=6'
+
+// The guitars come as large archives; only the notes used are kept
+function downloadGuitar(archive, url, fileOf, layers) {
+  const files = GUITAR_KEYS.flatMap((key) => layers.map((layer) => fileOf(key, layer)))
   if (files.every((file) => existsSync(`${DIR}/${file}`))) return
-  const zip = `${DIR}/nylon-guitar.zip`
-  if (!existsSync(zip)) execFileSync('curl', ['-sfL', '--retry', '3', '-o', zip, GUITAR_ZIP])
+  const zip = `${DIR}/${archive}.zip`
+  if (!existsSync(zip)) execFileSync('curl', ['-sfL', '--retry', '3', '-o', zip, url])
   execFileSync('unzip', ['-ojq', zip, ...files.map((file) => `*${file}`), '-d', DIR])
 }
 
 function download() {
   mkdirSync(DIR, { recursive: true })
-  for (const url of readFileSync('soundbank-src/recordings.txt', 'utf8').split('\n').filter(Boolean)) {
-    const file = `${DIR}/${url.split('/').pop()}`
+  for (const line of readFileSync('soundbank-src/recordings.txt', 'utf8').split('\n').filter(Boolean)) {
+    const [url, name = url.split('/').pop()] = line.split(' ')
+    const file = `${DIR}/${name}`
     if (existsSync(file)) continue
     execFileSync('curl', ['-sfL', '--retry', '3', '-o', `${file}.part`, url])
     renameSync(`${file}.part`, file) // never leave half a file behind
   }
-  downloadGuitar()
+  downloadGuitar('nylon-guitar', GUITAR_ZIP, guitarFile, GUITAR_LAYERS)
+  downloadGuitar('steel-guitar', STEEL_ZIP, steelFile, STEEL_LAYERS)
 }
 
-function decode(files, seconds) {
+function decode(files, seconds, tone = 'anull') {
   const inputs = files.flatMap(([file]) => ['-i', `${DIR}/${file}`])
   const mix =
     files.map(([, level], i) => `[${i}:a]aformat=sample_rates=${RATE}:channel_layouts=mono,volume=${level}[m${i}]`).join(';') +
-    `;${files.map((_, i) => `[m${i}]`).join('')}amix=inputs=${files.length}:normalize=0[o]`
+    `;${files.map((_, i) => `[m${i}]`).join('')}amix=inputs=${files.length}:normalize=0,${tone}[o]`
   const out = execFileSync('ffmpeg', ['-v', 'error', '-xerror', ...inputs, '-filter_complex', mix, '-map', '[o]', '-f', 'f32le', '-'], {
     maxBuffer: 1 << 28,
   })
@@ -212,10 +248,13 @@ function buildStrings(bank, name, { keys, files, bounds, seconds, release, gain 
   keys.forEach((key, i) => {
     const low = i === 0 ? 0 : Math.floor((keys[i - 1] + key) / 2) + 1
     const high = i === keys.length - 1 ? 127 : Math.floor((key + keys[i + 1]) / 2)
-    const list = files(key).map((file, layer) => {
-      const data = decode([[file, 1]], seconds(key))
-      return [addSample(bank, `${name.slice(9)} ${key} ${layer}`, scale(data, (0.09 / rms(data)) * gain), key, centsOff(data, key))]
-    })
+    // A layer is one recording, or several takes that alternate, each from one microphone or more
+    const list = files(key).map((layer, l) =>
+      (typeof layer === 'string' ? [[[layer, 1]]] : layer).map((mics, take) => {
+        const data = decode(mics, seconds(key))
+        return addSample(bank, `${name.slice(9)} ${key} ${l}${take || ''}`, scale(data, (0.09 / rms(data)) * gain), key, centsOff(data, key))
+      }),
+    )
     for (const z of velocityZones(list, bounds)) zone(instrument, z.sample, [low, high], z, [[RELEASE, timecents(release)]])
   })
   return instrument
@@ -240,6 +279,106 @@ const buildGuitar = (bank, gain) =>
     release: 0.2,
     gain,
   })
+
+const buildSteel = (bank, gain) =>
+  buildStrings(bank, 'Recorded Steel', {
+    keys: GUITAR_KEYS,
+    files: (key) => STEEL_LAYERS.map((layer) => steelFile(key, layer)),
+    bounds: [64, 92],
+    seconds: () => 3.2,
+    release: 0.2,
+    gain,
+  })
+
+const buildArchtop = (bank, gain) =>
+  buildStrings(bank, 'Recorded Archtop', {
+    keys: ARCHTOP_KEYS,
+    files: (key) => [1, 2, 3].map((layer) => archtopFiles(key, layer)),
+    bounds: [60, 88],
+    seconds: () => 3,
+    release: 0.15,
+    gain,
+  })
+
+const buildRhodes = (bank, gain) =>
+  buildStrings(bank, 'Recorded Rhodes', {
+    keys: RHODES_KEYS,
+    files: rhodesFiles,
+    bounds: [48, 68, 92],
+    seconds: (key) => (key > 74 ? 2.5 : 4),
+    release: 0.25,
+    gain,
+  })
+
+function buildBrushes(bank, gains) {
+  const instrument = new BasicInstrument()
+  instrument.name = 'Recorded Brushes'
+  bank.instruments.push(instrument)
+  const taps = TAPS.map((takes, layer) =>
+    takes.map((mics, take) => {
+      const data = decode(mics, 0.6, TAP_TONE)
+      return addSample(bank, `brush tap ${layer}${take}`, scale(data, (0.1 / rms(data, 0, 0.12)) * gains.tap), TAP)
+    }),
+  )
+  for (const z of velocityZones(taps, [40, 56, 76])) zone(instrument, z.sample, [TAP, TAP], z, [[RELEASE, timecents(4)], [SCALE_TUNING, 0]])
+  // The brush never leaves the head: every stroke swells out of the last one and sinks into the next
+  const swirls = SWIRLS.map((mics, take) => {
+    const data = unsqueak(decode(mics, 5, SWIRL_TONE).slice(Math.round(0.3 * RATE)))
+    return addSample(bank, `brush swirl ${take}`, scale(data, (0.05 / rms(data, 0, 4)) * gains.swirl), SWIRL)
+  })
+  for (const z of velocityZones([swirls], [])) {
+    zone(instrument, z.sample, [SWIRL, SWIRL], z, [[ATTACK, timecents(0.22)], [RELEASE, timecents(0.9)], [SCALE_TUNING, 0]])
+  }
+  return instrument
+}
+
+// A brush now and then catches on the head and whistles. Wire on a drum is noise, so a partial that stands far
+// above its neighbours is brought down to them.
+function unsqueak(data) {
+  const size = 1024
+  const hop = size / 2
+  const window = Float64Array.from({ length: size }, (_, i) => Math.sin((Math.PI * (i + 0.5)) / size))
+  const out = new Float32Array(data.length)
+  const lowest = Math.round((2000 * size) / RATE)
+  for (let from = -hop; from < data.length; from += hop) {
+    const re = Float64Array.from({ length: size }, (_, i) => (data[from + i] ?? 0) * window[i])
+    const im = new Float64Array(size)
+    transform(re, im)
+    const level = re.map((v, k) => Math.hypot(v, im[k]))
+    for (let k = lowest; k < size / 2; k++) {
+      const near = [...level.subarray(k - 12, Math.min(size / 2, k + 13))].sort((a, b) => a - b)
+      const most = near[near.length >> 1] * 3
+      if (level[k] <= most) continue
+      for (const bin of [k, size - k]) {
+        re[bin] *= most / level[k]
+        im[bin] *= most / level[k]
+      }
+    }
+    transform(im, re) // backwards, by swapping the parts
+    for (let i = 0; i < size; i++) if (from + i >= 0 && from + i < out.length) out[from + i] += (re[i] / size) * window[i]
+  }
+  return out
+}
+
+// Fourier transform in place, for a power of two
+function transform(re, im) {
+  const n = re.length
+  if (n === 1) return
+  const half = n / 2
+  const parts = [0, 1].map((odd) => [re, im].map((x) => Float64Array.from({ length: half }, (_, i) => x[2 * i + odd])))
+  for (const [r, i] of parts) transform(r, i)
+  const [[er, ei], [or, oi]] = parts
+  for (let k = 0; k < half; k++) {
+    const c = Math.cos((2 * Math.PI * k) / n)
+    const s = -Math.sin((2 * Math.PI * k) / n)
+    const r = or[k] * c - oi[k] * s
+    const i = or[k] * s + oi[k] * c
+    re[k] = er[k] + r
+    im[k] = ei[k] + i
+    re[k + half] = er[k] - r
+    im[k + half] = ei[k] - i
+  }
+}
 
 function buildKit(bank, gainFor) {
   const instrument = new BasicInstrument()
@@ -293,6 +432,7 @@ function silenceKeys(preset, keys) {
 }
 
 const isKit = (p) => p.isGMGSDrum && (p.program === 0 || p.program === 32)
+const MELODIC = [0, 4, 24, 25, 26, 32]
 const isProgram = (program) => (p) => !p.isGMGSDrum && p.bankMSB === 0 && p.bankLSB === 0 && p.program === program
 
 function install(bank, gains) {
@@ -302,7 +442,21 @@ function install(bank, gains) {
     silenceKeys(preset, keys)
     preset.createZone(kit)
   }
-  const melodic = { 32: buildBass(bank, () => gains?.[32] ?? 1), 0: buildPiano(bank, gains?.[0] ?? 1), 24: buildGuitar(bank, gains?.[24] ?? 1) }
+  const brushes = buildBrushes(bank, gains?.brushes ?? { tap: 1, swirl: 1 })
+  for (const preset of bank.presets.filter((p) => p.isGMGSDrum && p.program === BRUSH_KIT)) {
+    silenceKeys(preset, keys)
+    preset.createZone(kit) // the rest of the drums are the same
+    silenceKeys(preset, [TAP, SWIRL])
+    preset.createZone(brushes)
+  }
+  const melodic = {
+    32: buildBass(bank, () => gains?.[32] ?? 1),
+    0: buildPiano(bank, gains?.[0] ?? 1),
+    4: buildRhodes(bank, gains?.[4] ?? 1),
+    24: buildGuitar(bank, gains?.[24] ?? 1),
+    25: buildSteel(bank, gains?.[25] ?? 1),
+    26: buildArchtop(bank, gains?.[26] ?? 1),
+  }
   for (const [program, instrument] of Object.entries(melodic)) {
     for (const preset of bank.presets.filter(isProgram(Number(program)))) {
       while (preset.zones.length) preset.deleteZone(0)
@@ -337,7 +491,10 @@ async function loudness(buffer) {
     synth.programChange(0, program)
     return Math.exp(keys.reduce((sum, key) => sum + Math.log(play(0, key, velocity)), 0) / keys.length)
   }
-  const levels = { 32: level(32, [31, 34, 38, 41, 45, 48], 90), 0: level(0, [52, 57, 62, 67, 72], 70), 24: level(24, [50, 55, 60, 65, 70], 80) }
+  const levels = { 32: level(32, [31, 34, 38, 41, 45, 48], 90), 0: level(0, [52, 57, 62, 67, 72], 70) }
+  for (const program of [4, 24, 25, 26]) levels[program] = level(program, [50, 55, 60, 65, 70], 80)
+  synth.programChange(9, BRUSH_KIT)
+  levels.tap = play(9, TAP, 56)
   synth.destroy?.()
   return { kit, ...levels }
 }
@@ -350,8 +507,11 @@ export async function addRecordedSounds(bank, source) {
   install(trial, null)
   const after = await loudness(trial.writeSF2())
   const gains = { kit: {} }
-  for (const program of [0, 24, 32]) gains[program] = before[program] / after[program]
+  // Struck short, as they are in the styles, these two come out softer than one held note says
+  const short = { 25: 1.38, 26: 1.12 }
+  for (const program of MELODIC) gains[program] = (before[program] / after[program]) * (short[program] ?? 1)
   for (const key of Object.keys(before.kit)) gains.kit[key] = before.kit[key] / after.kit[key]
-  console.log('gains', ...[32, 0, 24].map((p) => gains[p].toFixed(2)), Object.entries(gains.kit).map(([k, g]) => `${k}:${g.toFixed(2)}`).join(' '))
+  gains.brushes = { tap: before.tap / after.tap, swirl: before.tap / after.tap }
+  console.log('gains', gains.brushes.tap.toFixed(2), ...MELODIC.map((p) => `${p}:${gains[p].toFixed(2)}`), Object.entries(gains.kit).map(([k, g]) => `${k}:${g.toFixed(2)}`).join(' '))
   install(bank, gains)
 }

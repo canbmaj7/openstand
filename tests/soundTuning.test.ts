@@ -26,6 +26,9 @@ function centsOff(sound: Float32Array, key: number): number {
 test.each([
   ['piano', 0, [48, 60, 66, 69, 72, 75, 78, 81, 84, 90, 96]],
   ['nylon-guitar', 24, [60, 64, 67, 70, 73, 76]],
+  ['steel-guitar', 25, [52, 58, 64, 67, 70, 73, 76]],
+  ['jazz-guitar', 26, [54, 57, 60, 63, 66, 69, 72, 75]],
+  ['keys', 4, [50, 55, 59, 62, 65, 68, 71, 76, 81]],
 ])('the recorded %s is in tune at every dynamic', async (file, program, keys) => {
   const synth = new SpessaSynthProcessor(RATE)
   await synth.ready
