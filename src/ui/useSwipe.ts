@@ -31,8 +31,9 @@ export function useSwipe(stage: RefObject<HTMLElement | null>, enabled: boolean,
       const { clientX: x, clientY: y } = e.touches[0]
       const target = e.target as Element
       if (x < EDGE || x > window.innerWidth - EDGE || target.closest('[data-loop-edge], input, select, textarea')) return
-      // A chart wider than the screen, or a page zoomed in, scrolls sideways instead
-      if (el.scrollWidth > el.clientWidth + 2 || (window.visualViewport?.scale ?? 1) > 1.01) return
+      // A chart wider than the screen, or a page zoomed in, scrolls sideways instead. The stage itself also
+      // counts a chart that is still sliding in, so its contents are asked
+      if ([...el.children].some((child) => child.scrollWidth > el.clientWidth + 2) || (window.visualViewport?.scale ?? 1) > 1.01) return
       from = { x, y, at: e.timeStamp }
     }
     const move = (e: TouchEvent) => {
@@ -73,5 +74,13 @@ export function useSwipe(stage: RefObject<HTMLElement | null>, enabled: boolean,
 /** The new chart comes in from the side it was pulled from. */
 export function slideIn(el: HTMLElement | null | undefined, dir: 1 | -1): void {
   if (!el?.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-  el.animate([{ transform: `translateX(${dir * 48}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 180, easing: 'ease-out' })
+  const slide = el.animate([{ transform: `translateX(${dir * 48}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 180, easing: 'ease-out' })
+  // No scroll bar for a chart that is only on its way
+  const stage = el.parentElement
+  if (!stage) return
+  stage.style.overflowX = 'hidden'
+  const done = () => {
+    if (!el.getAnimations().length) stage.style.overflowX = ''
+  }
+  slide.finished.then(done, done)
 }

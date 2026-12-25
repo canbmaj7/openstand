@@ -27,6 +27,17 @@ test('a swipe opens the next tune of the list, and back', async ({ page }) => {
   await swipe(-140)
   await expect(chart(page)).toHaveAttribute('aria-label', `${second} chord chart`)
   await expect(page.locator('.bar-in-range')).toHaveCount(0)
+  // Back at once, while the chart is still sliding in
+  await page.evaluate(() => {
+    const animate = Element.prototype.animate
+    Element.prototype.animate = function (frames, options) {
+      return animate.call(this, frames, { ...(options as KeyframeAnimationOptions), duration: 5000 })
+    }
+  })
+  await swipe(140)
+  await expect(chart(page)).toHaveAttribute('aria-label', `${first} chord chart`)
+  await swipe(-140)
+  await expect(chart(page)).toHaveAttribute('aria-label', `${second} chord chart`)
   await swipe(140)
   await expect(chart(page)).toHaveAttribute('aria-label', `${first} chord chart`)
   await swipe(140) // nothing before the first one
