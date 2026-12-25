@@ -1,6 +1,7 @@
 import type { Heard } from './bandHeard'
 import { BandNotes } from './BandNotes'
-import { useState } from 'react'
+import { BandRollView, type BandRollProps } from './BandRollView'
+import { useCallback, useState } from 'react'
 import { useT, type TranslationKey } from '../i18n'
 import { chordKey, chordSpellLabel, chordToneData, type Chord } from '../music/chords'
 import { guitarShapes, ukuleleShapes } from '../music/fretboard'
@@ -27,7 +28,7 @@ import './chordHelperHear.css'
 import './chordHelperTune.css'
 
 export type HelperView = 'both' | 'keyboard' | 'guitar' | 'ukulele'
-export type HelperScope = 'chord' | 'tune' | 'steps'
+export type HelperScope = 'chord' | 'tune' | 'steps' | 'band'
 
 const HELPER_VIEW_KEY = 'openstand:helper-view'
 const HELPER_BAND_KEY = 'openstand:helper-band'
@@ -45,7 +46,7 @@ function isHelperView(value: unknown): value is HelperView {
 }
 
 function isHelperScope(value: unknown): value is HelperScope {
-  return value === 'chord' || value === 'tune' || value === 'steps'
+  return value === 'chord' || value === 'tune' || value === 'steps' || value === 'band'
 }
 
 function loadSetting<T extends string>(key: string, fallback: T, valid: (value: unknown) => value is T): T {
@@ -84,6 +85,7 @@ interface ChordHelperProps {
   canAudition: boolean
   onAudition: (chord: Chord, scale?: number[], notes?: number[]) => void
   readBand: () => Heard | null // what the band is playing at this moment, null when it is not
+  band: () => Omit<BandRollProps, 'canAudition' | 'onHear'> | null // the whole arrangement, for the roll
   className?: string
   buttonLabel?: string
 }
@@ -113,6 +115,7 @@ export function ChordHelperPanel({
   canAudition,
   onAudition,
   readBand,
+  band,
 }: ChordHelperPanelProps) {
   const t = useT()
   const key = chordKey(chord)
@@ -143,6 +146,8 @@ export function ChordHelperPanel({
   const scales = scalesForChord(chord)
   const activeScale = (picked?.chordKey === key && scales.find((s) => s.id === picked.scaleId)) || scales[0]
 
+  const written = scope === 'band' ? band() : null
+  const hear = useCallback((c: Chord, notes: number[]) => onAudition(c, undefined, notes), [onAudition])
   const label = chordSpellLabel(chord, keyPc)
   const { rootName, toneNames, chordKeys } = chordToneData(chord, keyPc)
   const pcs = (keys: Iterable<number>) => new Set([...keys].map((k) => k % 12))
@@ -227,9 +232,14 @@ export function ChordHelperPanel({
         <button type="button" className="chords-view-btn" aria-pressed={scope === 'steps'} onClick={() => handleScopeChange('steps')}>
           {t('chords.scope.steps')}
         </button>
+        <button type="button" className="chords-view-btn" aria-pressed={scope === 'band'} onClick={() => handleScopeChange('band')}>
+          {t('chords.scope.band')}
+        </button>
       </div>
 
-      {scope === 'steps' ? (
+      {scope === 'band' ? (
+        written && <BandRollView {...written} canAudition={canAudition} onHear={hear} />
+      ) : scope === 'steps' ? (
         <>
           {viewBar}
           {view !== 'keyboard' && guitarOptions}

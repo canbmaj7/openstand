@@ -1,0 +1,21 @@
+import { expect, test } from './fixtures'
+
+test('the notes of the band are read bar by bar, and followed while it plays', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('.sheet .bar').first()).toBeVisible()
+  const scope = page.getByRole('button', { name: 'Band', exact: true })
+  if (!(await scope.isVisible())) await page.getByRole('button', { name: /^Chords/ }).first().click()
+  await scope.click()
+  const roll = page.locator('.band-roll')
+  await expect(roll.locator('.band-roll-stroke').first()).toBeAttached()
+  await roll.getByRole('button', { name: '1 3 5' }).click()
+  await expect(roll.locator('.band-roll-stroke span').first()).toHaveText(/\d/)
+  await roll.locator('.band-roll-stroke span').first().click()
+  await expect(roll.locator('.band-roll-stroke.on')).toHaveCount(1)
+  await roll.getByRole('button', { name: 'Bar 2, chorus 1' }).click()
+  await expect(roll.locator('.band-roll-line')).toBeAttached()
+  await expect.poll(() => roll.locator('.band-roll-page').evaluate((el) => el.scrollTop), { timeout: 20_000 }).toBeGreaterThan(150)
+  await roll.locator('.band-roll-page').dispatchEvent('wheel')
+  await roll.getByRole('button', { name: 'Follow the music' }).click()
+  await expect(roll.getByRole('button', { name: 'Follow the music' })).toHaveCount(0)
+})
