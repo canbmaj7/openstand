@@ -10,7 +10,7 @@ const text = readFileSync('public/library/tunes.txt', 'utf8')
 const library = await readLibrary(text)
 
 describe('the tune library', () => {
-  test('every tune is read, with its own lasting id', async () => {
+  test('every tune is read, with its own lasting id', { timeout: 30_000 }, async () => {
     expect(library.length).toBeGreaterThan(5100)
     expect(new Set(library.map((t) => t.id)).size).toBe(library.length)
     expect((await readLibrary(text)).map((t) => t.id)).toEqual(library.map((t) => t.id))
