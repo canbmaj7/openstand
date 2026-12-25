@@ -176,3 +176,27 @@ test('setlist Repeat is remembered and shown in the readout', async ({ page }) =
   await page.locator('.library-menu').getByRole('button', { name: /Repeat Set/ }).click()
   await expect(page.getByRole('button', { name: 'Repeat', exact: true })).toHaveAttribute('aria-pressed', 'true')
 })
+
+test('a setlist takes all the tunes of another one', async ({ page }) => {
+  const create = async (name: string) => {
+    await page.getByRole('button', { name: 'New setlist' }).click()
+    await page.getByLabel('Setlist name').fill(name)
+    await page.getByRole('button', { name: 'Create' }).click()
+    await page.locator('.library-menu').getByRole('button', { name: new RegExp(name) }).click()
+  }
+  const picker = page.locator('.tune-picker')
+  await create('First set')
+  await page.getByRole('button', { name: 'Add tunes' }).first().click()
+  await picker.getByRole('checkbox').nth(0).check()
+  await picker.getByRole('checkbox').nth(1).check()
+  await picker.getByRole('button', { name: 'Add 2' }).click()
+  await expect(page.locator('.setlist-row')).toHaveCount(2)
+
+  await create('Second set')
+  await page.getByRole('button', { name: 'Add tunes' }).first().click()
+  await picker.getByLabel('Show tunes from').selectOption({ label: 'First set (2)' })
+  await expect(picker.getByRole('checkbox')).toHaveCount(2)
+  await picker.getByRole('button', { name: 'Choose all 2' }).click()
+  await picker.getByRole('button', { name: 'Add 2' }).click()
+  await expect(page.locator('.setlist-row')).toHaveCount(2)
+})

@@ -42,6 +42,15 @@ export function generateCountIn(clicks: Click[], sound: DrumName = 'sidestick'):
   )
 }
 
+const LOWEST_KEY_NOTE = 55 // G below middle C, where most voices find it
+
+/** The count-in on the first note of the key, for singers: one note, louder on the first beat. */
+export function countInOnKey(clicks: Click[], key: number): NoteEvent[] {
+  const note = LOWEST_KEY_NOTE + ((((key - LOWEST_KEY_NOTE) % 12) + 12) % 12)
+  const velocity = { bar: 104, beat: 86, sub: 60 }
+  return clicks.map(({ at, level }) => ({ tick: toTicks(at), channel: DRUM_CHANNEL, note, velocity: velocity[level], duration: toTicks(level === 'sub' ? 0.3 : 0.7) }))
+}
+
 // Plays each bar by its position in the form: first bar, middle bars (two-bar grooves), last bar.
 // Bars in a compound meter (6/8) play `compound`, the style's 6/8 grooves, with straight eighths.
 // Bars with an odd/aksak grouping play `aksakDrums` for the style family with straight eighths.

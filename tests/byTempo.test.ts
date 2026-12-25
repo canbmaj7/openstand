@@ -1,3 +1,4 @@
+import { BasicMIDI } from 'spessasynth_core'
 import { describe, expect, test } from 'vitest'
 import { arrange } from '../src/engine/arrange'
 import { atTempo, swingAt } from '../src/engine/byTempo'
@@ -10,7 +11,8 @@ const swing = getStyle('medium-swing')
 const chart = chartFromMeasures({ title: 'T', style: 'medium-swing', key: 0, bpm: 140, time: [4, 4] }, Array.from({ length: 8 }, (_, i) => [i % 2 ? 'G7' : 'D-7']))
 
 /** The drum kits asked for on channel 10, in order. */
-const kits = (midi: Uint8Array) => [...midi].flatMap((b, i) => (b === 0xc9 ? [midi[i + 1]] : []))
+const kits = (midi: Uint8Array) =>
+  BasicMIDI.fromArrayBuffer(new Uint8Array(midi).buffer).tracks.flatMap((t) => t.events.flatMap((e) => (e.statusByte === 0xc9 ? [e.data[0]] : [])))
 
 describe('the band plays to the tempo', () => {
   test('swing gets straighter as the tempo goes up, never harder than the style', () => {

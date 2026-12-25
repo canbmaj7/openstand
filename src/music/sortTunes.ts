@@ -4,10 +4,15 @@ export type TuneSort = 'title' | 'composer' | 'style' | 'tempo' | 'key'
 
 const VALID_SORTS = new Set<TuneSort>(['title', 'composer', 'style', 'tempo', 'key'])
 
-const fold = (s: string) =>
+// Japanese kana one way: half and full width, hiragana and katakana, and the voicing marks put back on
+const kana = (s: string) =>
   s
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[\u3040-\u30ff][\u3099\u309a]/g, (c) => c.normalize('NFC'))
+    .replace(/[\u30a1-\u30f6]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60))
+    .replace(/・/g, '')
+
+const fold = (s: string) =>
+  kana(s.normalize('NFKD').replace(/[\u0300-\u036f]/g, ''))
     .toLowerCase()
     .replace(/ı/g, 'i') // Turkish: "isik" finds "Işık"
 

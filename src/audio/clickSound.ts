@@ -1,7 +1,7 @@
 import type { ClickSound } from '../engine/click'
-import { COUNT_IN_SOUNDS } from './countInSound'
+import { DRUM_CLICKS } from './countInSound'
 
-export const CLICK_SOUNDS: readonly ClickSound[] = ['metronome', ...COUNT_IN_SOUNDS]
+export const CLICK_SOUNDS: readonly ClickSound[] = ['metronome', ...DRUM_CLICKS]
 
 const KEY = 'openstand:click-sound'
 
