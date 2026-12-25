@@ -30,6 +30,7 @@ interface ChartProps {
   bpm?: number // how fast the highlighter goes on by itself until the next step
   barBeats: number
   range?: [number, number] | null // looped bars
+  loop?: [number, number] | null // its ends can be dragged
   selectedBar?: number | null // the bar being edited
   selectedRange?: [number, number] | null // contiguous selected bars in the editor
   plain?: boolean
@@ -148,6 +149,7 @@ interface BarProps {
   staff?: ReactNode
   sign?: RepeatSign // written with a repeat sign instead of its chords
   lead?: boolean // starts a row with a clef
+  loop?: [number, number] | null
   onClick?: (index: number, shiftKey?: boolean) => void
   onChordClick?: (chord: Chord, barIndex: number, chordIndex: number) => void
   barRef?: (el: HTMLDivElement | null) => void
@@ -176,6 +178,7 @@ function Bar({
   staff,
   sign,
   lead,
+  loop,
   onClick,
   onChordClick,
   barRef,
@@ -308,6 +311,8 @@ function Bar({
         />
       ))}
       {staff}
+      {loop?.[0] === index && <span className="loop-edge loop-edge-start" data-loop-edge={loop[1]} title={t('chart.loopEdge')} />}
+      {loop?.[1] === index && <span className="loop-edge loop-edge-end" data-loop-edge={loop[0]} title={t('chart.loopEdge')} />}
       {bar.fermata && (
         <span className="mark-fermata" aria-label={t('chart.fermataAria')}>
           {GLYPH.fermata}
@@ -336,7 +341,7 @@ function findScrollContainer(el: HTMLElement): HTMLElement | null {
 
 export function Chart(props: ChartProps) {
   const t = useT()
-  const { chart, style, transpose, activeMeasure, activeSubstitution, beatInBar, bpm = 120, barBeats, range, selectedBar, selectedRange, plain, chordNames = 'letters', scale = 100, fitScale, sheetRef, startAt, hiddenBars, onReveal, showLyrics = true, showMelody = true, roomy = false, onBarClick, onChordClick, header } = props
+  const { chart, style, transpose, activeMeasure, activeSubstitution, beatInBar, bpm = 120, barBeats, range, loop, selectedBar, selectedRange, plain, chordNames = 'letters', scale = 100, fitScale, sheetRef, startAt, hiddenBars, onReveal, showLyrics = true, showMelody = true, roomy = false, onBarClick, onChordClick, header } = props
   const { symbols, repeatSign, diagrams } = useContext(ChartLookContext)
   const keyPc = (chart.key + transpose + 12) % 12
   const minor = Boolean(chart.minor)
@@ -471,6 +476,7 @@ export function Chart(props: ChartProps) {
                   onReveal={onReveal}
                   showLyrics={showLyrics}
                   sign={signs?.get(placed.index)}
+                  loop={loop}
                   lead={staff !== null && b === 0 && !placed.bar.spacer}
                   staff={
                     staff && !placed.bar.spacer ? (

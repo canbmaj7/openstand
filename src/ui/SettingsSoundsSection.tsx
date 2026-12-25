@@ -1,3 +1,4 @@
+import { WAKE_DELAYS } from '../audio/wakeDelay'
 import { A4_RANGE, clampA4, DEFAULT_A4 } from '../audio/tuning'
 import { AudioOutputRow } from './AudioOutputRow'
 import { useT, type TranslationKey } from '../i18n'
@@ -11,6 +12,8 @@ interface SettingsSoundsSectionProps {
   onTuning: (hz: number) => void
   sync: number
   onSync: (ms: number) => void
+  wakeDelay: number
+  onWakeDelay: (ms: number) => void
   onOutput: (id: string) => Promise<boolean>
 }
 
@@ -28,6 +31,8 @@ export function SettingsSoundsSection({
   onTuning,
   sync,
   onSync,
+  wakeDelay,
+  onWakeDelay,
   onOutput,
 }: SettingsSoundsSectionProps) {
   const t = useT()
@@ -131,6 +136,19 @@ export function SettingsSoundsSection({
             </output>
           </div>
         </div>
+        <label className="settings-row">
+          <div className="settings-row-text">
+            <div className="settings-row-label">{t('settings.wakeDelay')}</div>
+            <div className="settings-row-hint">{t('settings.wakeDelayHint')}</div>
+          </div>
+          <select className="settings-select" aria-label={t('settings.wakeDelay')} value={wakeDelay} onChange={(e) => onWakeDelay(Number(e.target.value))}>
+            {WAKE_DELAYS.map((ms) => (
+              <option key={ms} value={ms}>
+                {ms ? t('settings.wakeDelaySeconds', { s: ms / 1000 }) : t('settings.wakeDelayOff')}
+              </option>
+            ))}
+          </select>
+        </label>
         <AudioOutputRow onOutput={onOutput} />
       </div>
     </section>

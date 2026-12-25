@@ -39,6 +39,18 @@ const session = () => (typeof navigator !== 'undefined' && 'mediaSession' in nav
 
 let silence: HTMLAudioElement | null = null
 let leaving = 0
+let letGo = false // paused by us
+let interrupted: () => void = () => {}
+
+/** What to do when the phone itself stops the sound: headphones pulled out, a call, another app that plays. */
+export function onInterrupted(run: () => void): void {
+  interrupted = run
+}
+
+function quiet(): void {
+  letGo = true
+  silence?.pause()
+}
 
 /** Starts the silent recording. Called while the player's touch still counts, or a phone refuses it. */
 export function holdLockScreen(): void {
@@ -47,7 +59,11 @@ export function holdLockScreen(): void {
   if (!silence) {
     silence = new Audio(URL.createObjectURL(new Blob([silentWav()], { type: 'audio/wav' })))
     silence.loop = true
+    silence.addEventListener('pause', () => {
+      if (silence?.paused && !letGo) interrupted()
+    })
   }
+  letGo = false
   silence.play().catch(() => {}) // refused: the band plays all the same, without the controls
 }
 
@@ -57,7 +73,7 @@ export function showOnLockScreen(tune: LockScreenTune, state: 'playing' | 'pause
   window.clearTimeout(leaving)
   media.metadata = new MediaMetadata({ ...tune, artwork: [192, 512].map((n) => ({ src: `/icon-${n}.png`, sizes: `${n}x${n}`, type: 'image/png' })) })
   media.playbackState = state
-  if (state === 'paused') silence?.pause()
+  if (state === 'paused') quiet()
   else if (silence?.paused) holdLockScreen()
 }
 
@@ -68,7 +84,7 @@ export function leaveLockScreen(): void {
   window.clearTimeout(leaving)
   media.playbackState = 'paused'
   leaving = window.setTimeout(() => {
-    silence?.pause()
+    quiet()
     media.metadata = null
     media.playbackState = 'none'
   }, LINGER)

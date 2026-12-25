@@ -855,6 +855,80 @@ button:disabled {
   opacity: 0.55;
 }
 
+.loop-edge {
+  position: absolute;
+  z-index: 3;
+  bottom: -9px;
+  width: 30px;
+  height: 34px;
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.loop-edge-start {
+  left: -9px;
+}
+
+.loop-edge-end {
+  right: -9px;
+}
+
+.loop-edge::after {
+  position: absolute;
+  bottom: 6px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--paper);
+  border-radius: 50%;
+  background: var(--ink-2);
+  content: '';
+}
+
+.loop-edge-start::after {
+  left: 3px;
+}
+
+.loop-edge-end::after {
+  right: 3px;
+}
+
+/* While an end is on its way, the bracket under the bars shows where it is */
+.stage-looping .loop-edge {
+  opacity: 0;
+}
+
+/* The count-in, to be read from across the room */
+.count-in-big {
+  position: sticky;
+  z-index: 6;
+  top: 32%;
+  height: 0;
+  color: var(--accent);
+  font: 700 clamp(110px, 26vh, 220px)/1 var(--mono);
+  text-align: center;
+  pointer-events: none;
+}
+
+.count-in-big span {
+  display: inline-block;
+  opacity: 0.45;
+  transform: translateY(-20%);
+}
+
+.file-drop {
+  position: fixed;
+  z-index: 60;
+  inset: 12px;
+  display: grid;
+  place-items: center;
+  border: 2px dashed var(--accent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--paper) 82%, transparent);
+  color: var(--ink);
+  font-size: 18px;
+  pointer-events: none;
+}
+
 .bar-clickable {
   cursor: pointer;
 }

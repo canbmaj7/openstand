@@ -5,6 +5,7 @@ import { ALL, EDITED, FAVORITES, IMPORTED, OWN, SMART_VIEWS, TRASH, viewLabel, V
 import './libraryMenu.css'
 
 export const TUNE_DRAG = 'application/x-openstand-tune'
+const SETLIST_DRAG = 'application/x-openstand-setlist'
 
 const ICONS: Record<string, ReactNode> = {
   [ALL]: <path d="M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm11-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" />,
@@ -35,9 +36,12 @@ interface ItemProps {
   current: boolean
   onClick: () => void
   onDropTune?: (id: string) => void
+  setlistId?: string // a setlist can be moved: dragged, or carried with Alt and an arrow key
+  onDropSetlist?: (id: string) => void
+  onCarry?: (dir: 1 | -1) => void
 }
 
-function Item({ icon, label, count, current, onClick, onDropTune }: ItemProps) {
+function Item({ icon, label, count, current, onClick, onDropTune, setlistId, onDropSetlist, onCarry }: ItemProps) {
   const [over, setOver] = useState(false)
   return (
     <li>
@@ -47,10 +51,21 @@ function Item({ icon, label, count, current, onClick, onDropTune }: ItemProps) {
         aria-current={current ? 'page' : undefined}
         title={label}
         onClick={onClick}
+        draggable={setlistId !== undefined || undefined}
+        onDragStart={setlistId !== undefined ? (e) => e.dataTransfer.setData(SETLIST_DRAG, setlistId) : undefined}
+        onKeyDown={
+          onCarry
+            ? (e) => {
+                if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return
+                e.preventDefault()
+                onCarry(e.key === 'ArrowUp' ? -1 : 1)
+              }
+            : undefined
+        }
         onDragOver={
           onDropTune
             ? (e) => {
-                if (!e.dataTransfer.types.includes(TUNE_DRAG)) return
+                if (!e.dataTransfer.types.includes(TUNE_DRAG) && !e.dataTransfer.types.includes(SETLIST_DRAG)) return
                 e.preventDefault()
                 setOver(true)
               }
@@ -63,7 +78,9 @@ function Item({ icon, label, count, current, onClick, onDropTune }: ItemProps) {
                 e.preventDefault()
                 setOver(false)
                 const id = e.dataTransfer.getData(TUNE_DRAG)
+                const list = e.dataTransfer.getData(SETLIST_DRAG)
                 if (id) onDropTune(id)
+                else if (list) onDropSetlist?.(list)
               }
             : undefined
         }
@@ -89,6 +106,7 @@ interface LibraryMenuProps {
   onSetlist: (id: string) => void
   onNewSetlist: (name: string) => void
   onAddToSetlist: (setlistId: string, tuneId: string) => void
+  onMoveSetlist: (id: string, toId: string) => void
   onImport: () => void
 }
 
@@ -132,7 +150,7 @@ export function LibraryMenu(props: LibraryMenuProps) {
         <section>
           <h3 className="menu-heading">{t('setlist.heading')}</h3>
           <ul>
-            {setlists.map((s) => (
+            {setlists.map((s, i) => (
               <Item
                 key={s.id}
                 icon="setlist"
@@ -141,6 +159,9 @@ export function LibraryMenu(props: LibraryMenuProps) {
                 current={props.openSetlistId === s.id}
                 onClick={() => props.onSetlist(s.id)}
                 onDropTune={(id) => props.onAddToSetlist(s.id, id)}
+                setlistId={s.id}
+                onDropSetlist={(id) => props.onMoveSetlist(id, s.id)}
+                onCarry={(dir) => setlists[i + dir] && props.onMoveSetlist(s.id, setlists[i + dir].id)}
               />
             ))}
             {!creating && (

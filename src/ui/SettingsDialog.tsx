@@ -19,6 +19,7 @@ import type { ChartLook } from './chartLook'
 import type { ChartScale } from './chartScale'
 import { INSTRUMENT_KEYS, SWING_FEEL_KEYS } from './practiceLabels'
 import { SettingsAppearanceSection } from './SettingsAppearanceSection'
+import { loadLastBackup } from './lastBackup'
 import { SettingsSoundsSection } from './SettingsSoundsSection'
 import { EDITOR_SHORTCUTS, PRACTICE_SHORTCUTS } from './shortcuts'
 import type { AccentColor, ThemeMode } from './themeSetting'
@@ -74,6 +75,8 @@ export interface SettingsDialogProps {
   onTuning: (hz: number) => void
   sync: number
   onSync: (ms: number) => void
+  wakeDelay: number
+  onWakeDelay: (ms: number) => void
   lang: Lang
   onLang: (lang: Lang) => void
   onBackup: () => void
@@ -84,6 +87,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
   const t = useT()
   const { atShortcuts } = props
   const ref = useRef<HTMLDialogElement>(null)
+  const [lastBackup, setLastBackup] = useState(loadLastBackup)
   const [confirmReset, setConfirmReset] = useState(false)
 
   useEffect(() => {
@@ -294,6 +298,8 @@ export function SettingsDialog(props: SettingsDialogProps) {
         onTuning={props.onTuning}
         sync={props.sync}
         onSync={props.onSync}
+        wakeDelay={props.wakeDelay}
+        onWakeDelay={props.onWakeDelay}
         onOutput={props.onOutput}
       />
 
@@ -320,9 +326,9 @@ export function SettingsDialog(props: SettingsDialogProps) {
           <div className="settings-row">
             <div className="settings-row-text">
               <div className="settings-row-label">{t('settings.backup')}</div>
-              <div className="settings-row-hint">{t('settings.backupHint')}</div>
+              <div className="settings-row-hint">{t('settings.backupHint')} · {lastBackup ? t('settings.lastBackup', { date: lastBackup.toLocaleDateString(props.lang) }) : t('settings.neverBackedUp')}</div>
             </div>
-            <button type="button" className="settings-action" onClick={props.onBackup}>
+            <button type="button" className="settings-action" onClick={() => { props.onBackup(); setLastBackup(loadLastBackup()) }}>
               {t('settings.backupAction')}
             </button>
           </div>

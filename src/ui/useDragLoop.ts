@@ -8,7 +8,8 @@ function barAt(x: number, y: number): number | null {
   return bar ? Number(bar.dataset.measure) : null
 }
 
-/** Loop bars by dragging over them: with a mouse at once, with a finger after holding the first bar. */
+/** Loop bars by dragging over them: with a mouse at once, with a finger after holding the first bar.
+ *  An end of the loop there is (`[data-loop-edge]`, which names the bar of the other end) moves at once with both. */
 export function useDragLoop(stage: RefObject<HTMLElement | null>, enabled: boolean, onLoop: (loop: [number, number]) => void): [number, number] | null {
   const [range, setRange] = useState<[number, number] | null>(null)
   const latest = useRef(onLoop)
@@ -40,6 +41,13 @@ export function useDragLoop(stage: RefObject<HTMLElement | null>, enabled: boole
     const down = (e: PointerEvent) => {
       reset()
       if (!e.isPrimary || e.button !== 0) return
+      const edge = (e.target as Element).closest<HTMLElement>('[data-loop-edge]')
+      const here = edge?.closest<HTMLElement>('[data-measure]')
+      if (edge && here) {
+        from = Number(edge.dataset.loopEdge)
+        pick(Number(here.dataset.measure))
+        return
+      }
       from = barAt(e.clientX, e.clientY)
       if (from === null) return
       startX = e.clientX

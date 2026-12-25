@@ -8,8 +8,10 @@ import { coveredByOpening, fetchSounds, soundFilesFor, throughLostConnections, t
 import { OPENING, SOUND_FILES } from './soundFiles'
 import { startTake, type RunningTake } from './takeRecorder'
 import { applyTuning, centsForA4, clampA4, DEFAULT_A4 } from './tuning'
+import { wakeSpeaker } from './wakeDelay'
 
 export { masterGainFor }
+const STAYS_AWAKE = 15_000 // ms a speaker is taken to stay on after the last note
 const UNLOCK_EVENTS = ['pointerdown', 'touchend', 'keydown'] as const
 
 // Thin layer over SpessaSynth: sound bank loading, MIDI playback, mixer
@@ -46,11 +48,15 @@ export class Player {
   private playRequested = false
   private gone = new AbortController() // stops what still waits when the player is given up
   private heldAt: { seconds: number; until: number } | null = null
+  private startedAt = 0 // where the song was entered: the clock can't be before it
   private latencyOffset = 0
   private removeUnlock: () => void = () => {}
   private added = new Set<string>() // sound files the synthesizer has
   private here = new Map<string, LoadedSounds>() // downloaded, not given to the synthesizer yet
   private coming = new Map<string, Promise<LoadedSounds[]>>() // on their way, or waiting for the band to stop
+  private wakeDelay = 0
+  private lastSound = -Infinity
+  private asked = 0 // counts plays and stops: a play that waited checks that it is still wanted
   onEnded: () => void = () => {}
 
   constructor() {
@@ -153,7 +159,10 @@ export class Player {
 
     const seq = new Sequencer(synth, { skipToFirstNoteOn: false })
     seq.loopCount = 0
-    seq.eventHandler.addEvent('songEnded', 'player', () => this.onEnded())
+    seq.eventHandler.addEvent('songEnded', 'player', () => {
+      this.lastSound = performance.now()
+      this.onEnded()
+    })
 
     this.seq = seq
     this.applyTuning()
@@ -197,19 +206,31 @@ export class Player {
     }
   }
 
-  // Loads the MIDI and starts playing from the given time (seconds of MIDI time)
-  async play(midi: Uint8Array, fromSeconds = 0): Promise<void> {
+  /** Time for a sleeping Bluetooth speaker to wake up before the first beat, in ms. */
+  setWakeDelay(ms: number): void {
+    this.wakeDelay = ms
+  }
+
+  // Loads the MIDI and starts playing from the given time (seconds of MIDI time).
+  // False when it was stopped, or something else was started, while the speaker woke up.
+  async play(midi: Uint8Array, fromSeconds = 0): Promise<boolean> {
     const seq = this.requireSeq()
     const ctx = this.ctx
     if (!ctx || ctx.state === 'closed') {
       throw new Error("Couldn't start the audio. Check your sound output and try Play again.")
     }
     this.playRequested = true
+    const asked = ++this.asked
+    const asleep = this.wakeDelay > 0 && !this.isPlaying && performance.now() - this.lastSound > STAYS_AWAKE
     const resumed = ctx.state === 'running' ? Promise.resolve() : ctx.resume()
     resumed.catch(() => {})
-    await this.load(midi, 'arrangement.mid')
     // A new song resets the sequencer's clock, which is wrong until the jump has been made
-    this.heldAt = fromSeconds > 0 ? { seconds: fromSeconds, until: performance.now() + 2000 } : null
+    const hold = () => {
+      this.heldAt = fromSeconds > 0 ? { seconds: fromSeconds, until: performance.now() + 2000 } : null
+    }
+    hold()
+    await this.load(midi, 'arrangement.mid')
+    this.startedAt = fromSeconds
     try {
       await resumed
     } catch {
@@ -218,10 +239,16 @@ export class Player {
     if (ctx.state !== 'running') {
       throw new Error("Couldn't start the audio. Check your sound output and try Play again.")
     }
+    if (asleep) {
+      wakeSpeaker(ctx, this.wakeDelay)
+      await new Promise((resolve) => setTimeout(resolve, this.wakeDelay))
+      if (asked !== this.asked) return false
+    }
     this.removeUnlock()
     this.applyVolumes()
     this.applyReverb()
     this.applyTuning()
+    hold()
     if (fromSeconds > 0) {
       seq.eventHandler.addEvent('timeChange', 'player-jump', () => {
         seq.eventHandler.removeEvent('timeChange', 'player-jump')
@@ -230,6 +257,7 @@ export class Player {
       seq.currentTime = fromSeconds
     }
     seq.play()
+    return true
   }
 
   // Loads silent songs so their samples are decoded before they are needed.
@@ -263,8 +291,11 @@ export class Player {
   }
 
   stop(): void {
+    this.asked++
     if (!this.seq || !this.synth) return
+    if (this.isPlaying) this.lastSound = performance.now()
     this.heldAt = null
+    this.startedAt = 0
     this.seq.pause()
     this.seq.currentTime = 0
     this.synth.stopAll(true)
@@ -285,7 +316,7 @@ export class Player {
 
   // Position inside the playing MIDI (seconds at the base tempo)
   get position(): number {
-    return this.jumpingTo() ?? this.seq?.currentTime ?? 0
+    return this.jumpingTo() ?? Math.max(this.startedAt, this.seq?.currentTime ?? 0)
   }
 
   // Where the music is about to go on from, while the sequencer has not got there yet
@@ -300,7 +331,7 @@ export class Player {
     const seq = this.seq
     if (!seq || !this.ctx) return 0
     const latency = (this.ctx.outputLatency || 0) + (this.ctx.baseLatency || 0) + this.latencyOffset
-    return Math.max(0, (this.jumpingTo() ?? seq.currentHighResolutionTime) - latency * seq.playbackRate)
+    return Math.max(0, (this.jumpingTo() ?? Math.max(this.startedAt, seq.currentHighResolutionTime)) - latency * seq.playbackRate)
   }
 
   // Extra output latency in milliseconds, for outputs (such as Bluetooth) that do not report their delay
