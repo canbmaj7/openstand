@@ -67,6 +67,7 @@ import type { ClickBeats } from './engine/click'
 import { loadCountInSound, saveCountInSound } from './audio/countInSound'
 import type { NoteEvent } from './engine/events'
 import { heardAt } from './ui/bandHeard'
+import { bandRoll, type BandRoll } from './ui/bandRoll'
 import { ChartLookContext, DEFAULT_LOOK, loadLook, saveLook } from './ui/chartLook'
 import { TuneNote } from './ui/TuneNote'
 import { send } from './ui/sendTo'
@@ -162,6 +163,8 @@ export default function App() {
   const sheetRef = useRef<HTMLElement | null>(null)
   const timelineRef = useRef<Timeline | null>(null)
   const bandRef = useRef<readonly NoteEvent[]>([])
+  // What the roll shows: the arrangement being played, or until something changes the last one, or one written to be read
+  const rollRef = useRef<{ made: readonly unknown[]; band: readonly NoteEvent[]; roll: BandRoll } | null>(null)
   const tapTempoRef = useRef<TapTempo | null>(null)
   const pointerFocusedButtonRef = useRef<HTMLElement | null>(null)
   const pendingTurnScrollRef = useRef<1 | -1 | null>(null)
@@ -1574,6 +1577,31 @@ export default function App() {
     setHideChords('off')
   }
 
+  const readBeat = useCallback(() => {
+    const player = playerRef.current
+    return player && playing ? (player.heardPosition * BASE_BPM) / 60 : null
+  }, [playing])
+  const bandForRoll = () => {
+    const made = [chart, styleId, swing, sounds, lab, transpose, choruses, practice, barLength]
+    const kept = rollRef.current
+    const played = playing ? timelineRef.current : null
+    if (played) {
+      if (kept?.band !== bandRef.current) rollRef.current = { made, band: bandRef.current, roll: bandRoll(bandRef.current, played) }
+    } else if (!kept?.made.every((v, i) => v === made[i])) {
+      const { band, timeline } = arrange(chart, style, transpose, Math.min(choruses, 3), practiceOptions(practice, substitutionSeedRef.current, barLength), undefined, { tempo: liveBpm })
+      rollRef.current = { made, band, roll: bandRoll(band, timeline) }
+    }
+    return {
+      roll: rollRef.current!.roll,
+      shift: viewOffset(instrument),
+      keyPcOf: (c: number) => (chart.key + chorusKeyOffset(practice, c, transpose) + viewOffset(instrument) + 24) % 12,
+      readBeat,
+      playing,
+      // Playing starts with a new arrangement, but its bars are in the same places
+      onPlayFrom: practice.loop || readiness.kind !== 'ready' ? undefined : (beat: number) => void start({ styleId, transpose, choruses, practice, swing, barLength }, (beat * 60) / BASE_BPM),
+    }
+  }
+
   const chordPanelProps = {
     chord: shownChord,
     tuneChords,
@@ -1595,6 +1623,7 @@ export default function App() {
     clef: iPlay === 'bass' || iPlay === 'trombone' ? ('bass' as const) : ('treble' as const),
     canAudition: readiness.kind === 'ready' && !playing,
     readBand,
+    band: bandForRoll,
     onAudition: (c: Chord, scale?: number[], notes?: number[]) => void audition(c, scale, notes),
   }
 
