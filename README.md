@@ -192,7 +192,9 @@ Copies of OpenStand that others run from this code send us nothing; on your own 
 - [GeneralUser GS](https://www.schristiancollins.com/generaluser.php) by S. Christian Collins — sound bank, trimmed and compressed for OpenStand (see `public/soundfonts/GeneralUser-GS-LICENSE.txt`)
 - [Meatbass](https://github.com/sfzinstruments/karoryfer.meatbass) by Karoryfer Samples and [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums) by Versilian Studios and Karoryfer Samples — the recorded double bass and drum kit (CC0)
 - [Salamander Grand Piano](https://github.com/sfzinstruments/SalamanderGrandPiano) by Alexander Holm — the recorded piano, shortened and compressed for OpenStand ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/))
-- [Meta Nylon Guitar](https://github.com/facebookincubator/Meta-open-sound) — the recorded nylon-string guitar (CC0)
+- [jRhodes3d](https://github.com/sfzinstruments/jlearman.jRhodes3d) by Jeff Learman — the recorded electric piano, a 1977 Rhodes Mark I, shortened, level-matched and compressed for OpenStand ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))
+- [Meta Nylon Guitar and Meta Steel Guitar](https://github.com/facebookincubator/Meta-open-sound) — the recorded nylon-string and steel-string guitars (CC0)
+- [Shinyguitar](https://github.com/sfzinstruments/karoryfer.shinyguitar) and [Big Rusty Drums](https://github.com/sfzinstruments/karoryfer.big-rusty-drums) by Karoryfer Samples — the recorded archtop guitar and brushes (CC0)
 - The iReal Pro format notes in [ireal-musicxml](https://github.com/infojunkie/ireal-musicxml) and [ireal-reader](https://github.com/pianosnake/ireal-reader) helped with the link reader, which is written from scratch
 
 iReal Pro is a trademark of its owner. OpenStand is not affiliated with it; it reads the share links users already have so they can practice with their own charts.

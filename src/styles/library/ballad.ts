@@ -3,6 +3,11 @@ import type { DrumHit, StyleDefinition } from '../types'
 
 // Soft brush time: steady taps on the snare, hi-hat on 2 and 4
 const brushes: DrumHit[] = [
+  // The other hand goes round and round, a circle to a beat
+  [0, 'brushSwirl', 46, 1, 0.9],
+  [1, 'brushSwirl', 54, 1, 0.9],
+  [2, 'brushSwirl', 46, 1, 0.9],
+  [3, 'brushSwirl', 54, 1, 0.9],
   [0, 'snare', 50],
   [1, 'snare', 62],
   [1.5, 'snare', 42, 0.5],

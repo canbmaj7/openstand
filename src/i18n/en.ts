@@ -995,6 +995,7 @@ export const en = {
   'styleLab.drum.snare': 'Snare',
   'styleLab.drum.clap': 'Clap',
   'styleLab.drum.snare2': 'Snare 2',
+  'styleLab.drum.brushSwirl': 'Brush swirl',
   'styleLab.drum.tomLow': 'Low tom',
   'styleLab.drum.hhClosed': 'Hi-hat',
   'styleLab.drum.hhPedal': 'Hi-hat foot',

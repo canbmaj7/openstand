@@ -48,6 +48,7 @@ export const DRUM_ROWS: DrumName[] = [
   'tomMid',
   'tomLow',
   'snare',
+  'brushSwirl',
   'sidestick',
   'clap',
   'kick',

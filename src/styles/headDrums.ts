@@ -1,14 +1,16 @@
 // The drummer under the tune: the time moves from the ride to the hi-hat, opening on one and three and
 // shut on two and four, and goes back to the ride when the solos start. A slow tune starts on brushes.
 
+import { BRUSH_KIT } from './drums'
 import type { DrumHit, DrumPart, StyleDefinition } from './types'
 
 const EPS = 1e-6
 const SLOW = 112
 const JAZZ_KIT = 32
-const BRUSH_KIT = 40
 
 const swish: DrumHit[] = [
+  [0, 'brushSwirl', 48, 1, 1.9],
+  [2, 'brushSwirl', 48, 1, 1.9],
   [0, 'snare', 48],
   [1, 'snare', 62],
   [1.5, 'snare', 40, 0.7],

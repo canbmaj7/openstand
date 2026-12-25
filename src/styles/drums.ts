@@ -1,3 +1,6 @@
+/** The GS kit played with brushes. */
+export const BRUSH_KIT = 40
+
 // Readable drum names used in style files, mapped to General MIDI notes
 export const DRUM_NOTES = {
   kick: 36,
@@ -5,6 +8,7 @@ export const DRUM_NOTES = {
   snare: 38,
   clap: 39,
   snare2: 40,
+  brushSwirl: 40, // on the brush kit only: the wires going round on the snare, for as long as the note
   tomLow: 45,
   hhClosed: 42,
   hhPedal: 44,

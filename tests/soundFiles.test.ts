@@ -59,7 +59,7 @@ test('the opening file plays a swing trio on its own, on every key and drum', ()
 
 // Someone coming back opens the version their browser kept, and it asks for the files it was made with
 test('every sound file ever published is still there', () => {
-  for (const name of ['openstand', 'opening', ...SOUND_FILES.map((f) => f.name)]) {
+  for (const name of ['openstand', 'guitars', 'more-drums', 'opening', ...SOUND_FILES.map((f) => f.name)]) {
     expect(existsSync(`public/soundfonts/${name}.sf3`), name).toBe(true)
   }
 })

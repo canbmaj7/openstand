@@ -218,6 +218,8 @@ export const evenOpen: StyleDefinition = {
 }
 
 const stirred: DrumHit[] = [
+  [0, 'brushSwirl', 46, 1, 1.9],
+  [2, 'brushSwirl', 46, 1, 1.9],
   ...hits('snare', 44, [0, 2]),
   ...hits('snare', 54, [1, 3]),
   ...hits('hhPedal', 58, [1, 3]),

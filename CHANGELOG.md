@@ -26,6 +26,8 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 - Bass patterns come down to the nearer note instead of leaping, and the trad jazz banjo stays above the bass.
 - Drop 3 guitar chords have their ninth, plain or altered, and minor elevenths their eleventh.
 
+- Recordings of a Rhodes, an archtop, a steel-string guitar and brushes take the place of the old electric piano, jazz guitar, steel guitar and brush kit.
+- With brushes, one hand goes round on the snare while the other taps the time.
 - A bossa guitar keeps to one figure and one shape for each chord, with the thumb on one and three. Practice has a switch to set it free.
 - The clave of a bossa no longer turns round in the middle of a tune, and straight drummers keep one beat for a whole section.
 - The piano no longer lets a held chord hang in silence for long, and bars of two beats share a phrase and a groove two by two.
