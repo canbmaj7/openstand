@@ -151,6 +151,7 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 - New look on phones and narrow screens (`< 960 px`): compact top bar with an overflow menu (Edit, Share, Add to setlist, Style lab, Full screen, Settings, language), stand playback area with an expandable Tune / Mixer / Practice / Chords sheet, bottom navigation, and a library screen with a now-playing mini bar.
 
 #### Fixed
+- On tablets and small laptops the chart is sized by the room it has, instead of squeezing full-size signs and tiny chords into it.
 - Chords no longer run into the next bar where a row has eight bars, or a bar a time signature.
 - iReal Pro links with an apostrophe in the title (You'll Never Know) are read, also from the forum.
 - iReal Pro links that were cut off, escaped twice or put inside another address are read.

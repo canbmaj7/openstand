@@ -321,7 +321,7 @@
 }
 
 /* With the menu open the chart has less room: tighter margins and the smaller chords */
-@media (min-width: 1200px) and (max-width: 1599px) {
+@media (min-width: 1280px) and (max-width: 1599px) {
   .library-with-menu ~ .stage {
     padding: 20px 20px 36px;
   }
