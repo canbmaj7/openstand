@@ -72,6 +72,7 @@ import { ChartLookContext, DEFAULT_LOOK, loadLook, saveLook } from './ui/chartLo
 import { TuneNote } from './ui/TuneNote'
 import { send } from './ui/sendTo'
 import { loadClickSound, saveClickSound } from './audio/clickSound'
+import { holdLockScreen, leaveLockScreen } from './audio/lockScreen'
 import { loadClickBeats, saveClickBeats } from './audio/clickBeats'
 import { Library, type LibraryTab } from './ui/Library'
 import { PlayPanel, type PlayPanelProps } from './ui/PlayPanel'
@@ -81,6 +82,7 @@ import type { PhoneSheetTab } from './ui/PhoneSheet'
 import type { ModeOption, Readiness } from './ui/playbackTypes'
 import { SettingsDialog } from './ui/SettingsDialog'
 import { useKeepAwake } from './ui/useKeepAwake'
+import { useLockScreen } from './ui/useLockScreen'
 import { usePracticeLog } from './ui/usePracticeLog'
 import { useSetlists } from './ui/useSetlists'
 import './ui/phoneLayout.css'
@@ -609,6 +611,7 @@ export default function App() {
     }
     cancelAutoPlayRef.current()
     userStoppedRef.current = false
+    holdLockScreen()
     setNotice(null)
     setPausedAt(null)
     setLastRound(last)
@@ -639,6 +642,7 @@ export default function App() {
       player.setRate(liveBpm / BASE_BPM)
       setPlaying(true)
     } catch (err) {
+      leaveLockScreen()
       setPlaying(false)
       setPosition(null)
       setHelperPosition(null)
@@ -1024,6 +1028,26 @@ export default function App() {
       substitutionSeedRef.current = newSubstitutionSeed()
       void start({ styleId, transpose, choruses, practice, swing, barLength })
     }
+  })
+
+  const skipTune = (dir: 1 | -1) => {
+    const opened = setlists.openAdjacent(dir)
+    // The next tune is on the stand by then
+    if (opened && playing) window.setTimeout(() => startNextRef.current(), 300)
+  }
+  useLockScreen({
+    title: chart.title,
+    artist: chart.composer ?? '',
+    album: setlists.activePosition?.name ?? 'OpenStand',
+    state: playing ? 'playing' : pausedAt !== null ? 'paused' : 'stopped',
+    inSetlist: (setlists.activePosition?.total ?? 0) > 1,
+    actions: {
+      play: () => !playing && shortcuts.toggle(),
+      pause: () => playing && pause(),
+      stop,
+      nexttrack: () => skipTune(1),
+      previoustrack: () => skipTune(-1),
+    },
   })
 
   const { clearActive: clearSetlist, reload: reloadSetlists, addShared: addSharedSetlist } = setlists
