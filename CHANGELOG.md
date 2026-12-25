@@ -33,6 +33,7 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 - The piano no longer lets a held chord hang in silence for long, and bars of two beats share a phrase and a groove two by two.
 
 #### Added
+- The chords window has a new page, Band: a keyboard with every note of the chords, bar by bar, and the bass if you like. It follows the music, names the notes or their place in the chord, plays a chord you tap, and starts the band from any bar.
 - A right click on a tune in the list opens a menu: open, favorite, add to a setlist, copy a link, delete. Enter in the search opens the first tune found.
 - The chords window can show the notes the bass and the piano are playing, as they play them.
 - Chords on black keys can always be written as flats, or always as sharps.
