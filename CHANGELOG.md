@@ -33,6 +33,7 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 - A tune that ends on N.C. ends with the drums alone, and "Break, 3x" is played as a break too.
 
 #### Added
+- Play, pause and stop on the lock screen, on headphones and with the media keys of a keyboard; in a setlist the next and previous tune too.
 - The count-in can sound the first note of the key, for singers (Settings, Count-in sound).
 - Adding tunes to a setlist can start from another setlist, and take all of it at once.
 - Japanese titles are found in hiragana or katakana, full or half width, with or without the dot between words.
