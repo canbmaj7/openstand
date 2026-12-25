@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 import { soundFilesFor } from '../src/audio/soundBank'
 import { arrange, CHANNELS } from '../src/engine/arrange'
+import { isBreak } from '../src/engine/breaks'
 import { holdOverBass } from '../src/engine/trade'
 import { buildTimeline } from '../src/engine/timeline'
 import { chartFromMeasures } from '../src/music/chart'
@@ -38,4 +39,20 @@ test('the count-in can be the first note of the key, in any key, on a piano', ()
   expect(notes(click(2, 'key'))).toContain(65)
   expect(notes(click(0))).toContain(37)
   expect(soundFilesFor(arrange(chart([['C7']]), getStyle('gypsy-swing') ?? swing, 0, 1, {}, 120, { countInSound: 'key', countInApart: true }).midi)).toContain('piano')
+})
+
+test('a tune that ends on N.C. gets no last chord', () => {
+  const ending = (measures: (string | null)[][]) => {
+    const { band, timeline } = arrange(chart(measures), getStyle('medium-swing'), 0, 1, { countIn: 'off' })
+    const last = timeline.bars.at(-1)!
+    expect(last.measure).toBe(-1)
+    return band.filter((e) => e.tick / 480 >= last.start - 0.05).length
+  }
+  expect(ending([['C7'], ['G7', null]])).toBe(0)
+  expect(ending([['C7'], [null, 'G7']])).toBeGreaterThan(2)
+})
+
+test('a break may share its text with another note', () => {
+  for (const text of ['Break', 'Break, 3x', '3x, break', 'drum break']) expect(isBreak(text), text).toBe(true)
+  for (const text of ['breakdown', 'after the break', undefined]) expect(isBreak(text), text).toBe(false)
 })

@@ -260,3 +260,9 @@ describe('iReal Pro links', () => {
     expect(reparsed.bars[2].chords).toEqual([{ symbol: 'G', beats: 4 }])
   })
 })
+
+test('one text can hold a break and the number of times', () => {
+  const { bars } = parseMusic('{T44C   |F   |G7   |<Break, 3x>C   } Z', [4, 4])
+  expect(bars[3]).toMatchObject({ comment: 'Break', repeatTimes: 3 })
+  expect(parseMusic('T44C   |<Slow, with feeling>F   Z', [4, 4]).bars[1].comment).toBe('Slow, with feeling')
+})

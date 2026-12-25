@@ -30,6 +30,7 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 - The clave of a bossa no longer turns round in the middle of a tune, and straight drummers keep one beat for a whole section.
 - The piano no longer lets a held chord hang in silence for long, and bars of two beats share a phrase and a groove two by two.
 - Where only the bass moves (C-7 C-7/Bb), the band holds one chord over it instead of playing it again.
+- A tune that ends on N.C. ends with the drums alone, and "Break, 3x" is played as a break too.
 
 #### Added
 - The count-in can sound the first note of the key, for singers (Settings, Count-in sound).

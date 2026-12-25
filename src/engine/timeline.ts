@@ -199,6 +199,12 @@ export function practiceOrder(chart: Chart, loop: PracticeOptions['loop'], place
   return order.length ? order : playbackOrder(chart)
 }
 
+/** The tune ends on a written N.C. */
+function endsWithoutChord(chart: Chart, order: number[]): boolean {
+  const last = order.findLast((i) => chart.bars[i].chords.length > 0)
+  return last !== undefined && chart.bars[last].chords.at(-1)!.symbol === null
+}
+
 /** The chord a tune comes to rest on: the last chord or the first, if it is on the tonic, else the nearest tonic chord in the form. */
 function closingChord(chart: Chart, last: number[], form: number[]): string | undefined {
   const symbols = (order: number[]) => order.flatMap((m) => chart.bars[m].chords.flatMap((c) => c.symbol ?? []))
@@ -466,7 +472,8 @@ export function buildTimeline(chart: Chart, transpose: number, choruses: number,
     const last = meters[lastOrder[lastOrder.length - 1]] ?? { beats: 4 }
     const beats = last.beats >= 3 ? last.beats : last.beats * 2
     bars.push({ start: beat, beats, measure: -1, chorus: choruses, isFirst: false, isLast: false, compound: last.compound, ...(last.groups ? { groups: last.groups } : {}) })
-    slots.push({
+    // After a last bar without a chord the drums end alone
+    if (!endsWithoutChord(chart, lastOrder)) slots.push({
       chord: toChord(first, choruses - 1),
       start: beat,
       beats,
