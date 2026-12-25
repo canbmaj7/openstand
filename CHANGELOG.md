@@ -33,6 +33,7 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 - A tune that ends on N.C. ends with the drums alone, and "Break, 3x" is played as a break too.
 
 #### Added
+- A saved PDF can be searched, copied from and read by a screen reader: title, sections, chords and lyrics.
 - The count-in can sound the first note of the key, for singers (Settings, Count-in sound).
 - Adding tunes to a setlist can start from another setlist, and take all of it at once.
 - Japanese titles are found in hiragana or katakana, full or half width, with or without the dot between words.

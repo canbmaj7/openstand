@@ -51,6 +51,9 @@ test('a PDF is made without the browser, the same on a phone', async ({ page }) 
   expect(fonts.filter((url) => /PetalumaScript/.test(url))).toHaveLength(1)
   expect(fonts.filter((url) => /PetalumaText/.test(url))).toHaveLength(1)
   expect(pdf.length).toBeGreaterThan(60_000) // not an empty page
+  // The title can be searched for
+  const title = (await page.locator('.sheet-title').first().textContent())!
+  expect(pdf.toString('latin1')).toContain(`<${[...title].map((c) => c.charCodeAt(0).toString(16).padStart(4, '0')).join('')}0020> Tj`)
   if (process.env.SHOTS) await download.saveAs(`${process.env.SHOTS}/chart.pdf`)
   await expect(dialog).toBeHidden()
 })
