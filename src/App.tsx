@@ -44,6 +44,7 @@ import { FAVORITES_KEY, loadFavorites, saveFavorites, toggleFavorite } from './l
 import { isLibraryTune, loadTuneLibrary, recallLibraryTune, rememberLibraryTune, withoutImported } from './library/tuneLibrary'
 
 const BUILTIN_TUNES: Tune[] = EXERCISES
+import { playsBossaGuitar } from './engine/bossaGuitar'
 import { inTwo } from './styles/inTwo'
 import { getStyle, STYLES, type StyleDefinition } from './styles'
 import { labFromStyle, styleFromLab, styleSource, labId, STEPS_PER_BEAT, type LabStyle } from './styles/lab'
@@ -1666,6 +1667,7 @@ export default function App() {
           : t('transport.chorusProgress', { chorus: chorus + 1, total: rounds }),
     onLastChorus: playing && practice.endless && !lastRound ? playLastChorus : undefined,
     canPlayInTwo: Boolean(inTwo(style) ?? style.firstChorus),
+    bossaGuitar: playsBossaGuitar(style.comp),
     barNum: position && position.measure >= 0 ? position.measure + 1 : undefined,
     turn: position?.silent ? 'silent' : position?.solo ? 'solo' : position?.drumSolo ? 'drums' : undefined,
     setlistStatus: setlistStatusText,

@@ -152,6 +152,7 @@ export interface PracticeOptions {
   melody?: 'head' // play a written melody in the first and last chorus only (default: every chorus)
   longChords?: boolean // comping holds each chord until the next one, with no rhythm
   comping?: CompingAmount // how much the comping plays (default: as the style is written)
+  bossaGuitar?: 'free' // the bossa guitar changes its figure and its shapes (default: one of each, all the way)
   intro?: IntroBars // the band first plays the end of the form, this many bars of it (not in a loop)
   guideTones?: boolean // comping plays only thirds and sevenths
   build?: 'choruses' | 'endless' // a lighter first chorus, then solos that grow (in waves when there is no last one)

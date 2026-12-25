@@ -57,16 +57,32 @@ export function generateDrums(
   fills: ReadonlyMap<Bar, Fill | 'own'> = new Map(),
   solos: ReadonlyMap<Bar, DrumHit[]> = new Map(),
   outHead?: Bar, // where the tune comes back after the solos
+  sections: ReadonlySet<number> = new Set(), // written bars that open a section (none: every eighth bar)
 ): NoteEvent[] {
   const startsCompound = bars[0]?.compound ?? false
   const events = generateCountIn(clicks, countInSound)
   let crashNext = 0 // how likely the coming bar opens with a crash
   let groove: Groove | null = null
   let grooveBar = 0
+  let half = 0 // a run of bars of two beats plays the first and the second half of the groove's bar in turn
+  // A straight beat is one part for a whole section: its groove, and which of the bass drum's extra strokes are in
+  const keeps = family !== 'jazz' || swing <= 0.55
+  let sectionStart = true
+  let sinceStart = 0
+  const settled = new Map<DrumHit, boolean>()
+  const steady = (hits: DrumHit[]) =>
+    !keeps
+      ? hits
+      : hits.flatMap((hit): DrumHit[] => {
+          const [at, drum, vel, p = 1, dur] = hit
+          if (drum !== 'kick' || p >= 1) return [hit]
+          if (!settled.has(hit)) settled.set(hit, chance(p))
+          return settled.get(hit) ? [[at, drum, vel, 1, dur]] : []
+        })
   let wasCompound = startsCompound
   let wasFirstChorus = !!firstChorus && bars[0]?.chorus === 0 && bars[0]?.measure >= 0
 
-  for (const bar of bars) {
+  for (const [index, bar] of bars.entries()) {
     const isFirstChorus = !!firstChorus && bar.chorus === 0 && bar.measure >= 0
     const drums = bar.compound ? compound : isFirstChorus ? firstChorus : part
     const feel = bar.compound ? 0.5 : swing
@@ -103,6 +119,19 @@ export function generateDrums(
       wasFirstChorus = isFirstChorus
     }
 
+    if (bar.isFirst || (sections.size ? sections.has(bar.measure) : sinceStart >= 8)) {
+      sectionStart = true
+      sinceStart = 0
+      settled.clear()
+    }
+    sinceStart++
+    // Only a run of them: a single bar of two in a longer meter plays the groove's first beats
+    const halved = bar.beats === 2 && !bar.compound
+    const before = bars[index - 1]
+    const after = bars[index + 1]
+    half = halved && before?.beats === 2 && !bar.isFirst ? 1 - half : 0
+    const firstHalf = halved && !half && after?.beats === 2 && !after.isFirst
+
     const planned = fills.get(bar)
     const fill = planned === 'own' ? undefined : planned
     const barEvents: NoteEvent[] = []
@@ -118,10 +147,13 @@ export function generateDrums(
       grooveBar = 0
     } else {
       // A new groove is picked only at the start of a pattern so two-bar figures stay intact
-      if (grooveBar === 0 || !groove) groove = pick(drums.grooves.middle)
+      if (!groove || (grooveBar === 0 && !half && (!keeps || sectionStart))) {
+        groove = pick(drums.grooves.middle)
+        sectionStart = false
+      }
       current = groove
       barIndex = grooveBar
-      grooveBar = (grooveBar + 1) % groove.bars
+      if (!firstHalf) grooveBar = (grooveBar + 1) % groove.bars
     }
 
     // Each groove bar has the groove's own length; a bar of another length rearranges its beats
@@ -129,7 +161,10 @@ export function generateDrums(
     const unit = current.beats ?? 4
     const from = barIndex * unit
     if (Math.abs(unit - bar.beats) < 1e-9) {
-      barEvents.push(...render(current.hits, bar.start, feel, from, from + unit))
+      barEvents.push(...render(steady(current.hits), bar.start, feel, from, from + unit))
+    } else if (halved && unit === 4) {
+      const at = from + 2 * (current === groove ? half : planned || bar.isLast ? 1 : 0)
+      barEvents.push(...render(steady(current.hits), bar.start, feel, at, at + 2))
     } else if (bar.compound) {
       // 12/8 and 9/8 repeat the 6/8 bar; an opening crash only on the first half, a fill only on the last
       const halves = Math.ceil(bar.beats / unit - 1e-9)
@@ -139,12 +174,12 @@ export function generateDrums(
         const beforeFill = (drums.grooves.last?.includes(current) ?? false) && k < halves - 1
         // The other halves of an opening or fill bar play the groove's first bar
         const [hits, start] = opening || beforeFill ? [drums.grooves.middle[0].hits, 0] : [current.hits, from]
-        barEvents.push(...render(hits, bar.start + at, feel, start, start + Math.min(unit, bar.beats - at)))
+        barEvents.push(...render(steady(hits), bar.start + at, feel, start, start + Math.min(unit, bar.beats - at)))
       }
     } else {
       beatMap(unit, bar.beats).forEach((source, beat) => {
         const length = Math.min(1, bar.beats - beat)
-        barEvents.push(...render(current.hits, bar.start + beat, feel, from + source, from + source + length))
+        barEvents.push(...render(steady(current.hits), bar.start + beat, feel, from + source, from + source + length))
       })
     }
     if (fill) {

@@ -40,6 +40,7 @@ export function parseSession(raw: unknown, bars: number): Session | null {
   if (p.silent === 1 || p.silent === 2 || p.silent === 4) practice.silent = p.silent
   if (p.longChords === true) practice.longChords = true
   if (p.comping === 'sparse' || p.comping === 'busy') practice.comping = p.comping
+  if (p.bossaGuitar === 'free') practice.bossaGuitar = 'free'
   if (p.guideTones === true) practice.guideTones = true
   if (typeof p.build === 'boolean') practice.build = p.build
   if (isPadSound(p.pad)) practice.pad = p.pad

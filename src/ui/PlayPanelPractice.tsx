@@ -21,6 +21,7 @@ interface PlayPanelPracticeProps {
   originalMinor?: boolean
   onMode: (mode: ModeOption) => void
   canPlayInTwo: boolean
+  bossaGuitar: boolean
   takes: ReactNode
 }
 
@@ -35,6 +36,7 @@ export function PlayPanelPractice({
   originalMinor,
   onMode,
   canPlayInTwo,
+  bossaGuitar,
   takes,
 }: PlayPanelPracticeProps) {
   const t = useT()
@@ -101,6 +103,21 @@ export function PlayPanelPractice({
           <option value="long">{t('practice.comping.long')}</option>
         </select>
       </label>
+
+      {bossaGuitar && !practice.longChords && !practice.comping && !practice.guideTones && (
+        <label className="prow" title={t('practice.bossaGuitar.hint')}>
+          <span className="prow-label">{t('practice.bossaGuitar')}</span>
+          <select
+            className={practice.bossaGuitar ? 'prow-select prow-select-on' : 'prow-select'}
+            aria-label={t('practice.bossaGuitar')}
+            value={practice.bossaGuitar ?? 'steady'}
+            onChange={(e) => onPracticeChange({ ...practice, bossaGuitar: e.target.value === 'free' ? 'free' : undefined })}
+          >
+            <option value="steady">{t('practice.bossaGuitar.steady')}</option>
+            <option value="free">{t('practice.bossaGuitar.free')}</option>
+          </select>
+        </label>
+      )}
 
       <div className="prow" title={t('practice.guideTones.hint')}>
         <span className="prow-label">{t('practice.guideTones')}</span>

@@ -33,7 +33,25 @@ function barRuns(slots: Slot[]): PhraseBar[][] {
     }
     prev = slot
   }
-  return runs
+  return runs.map(inPairs)
+}
+
+/** Bars of two beats that follow each other share the bars of a phrase two by two. */
+function inPairs(run: PhraseBar[]): PhraseBar[] {
+  const out: PhraseBar[] = []
+  let open = false
+  for (const bar of run) {
+    const plain = bar.beats === 2 && !bar.slots[0].compound && !bar.slots[0].groups
+    if (plain && open) {
+      const first = out[out.length - 1]
+      out[out.length - 1] = { slots: [...first.slots, ...bar.slots], beats: 4 }
+      open = false
+    } else {
+      out.push(bar)
+      open = plain
+    }
+  }
+  return out
 }
 
 const phrasesFor = (part: CompPart, beats: number): CompPhrase[] | undefined => {

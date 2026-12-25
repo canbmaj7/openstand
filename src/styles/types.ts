@@ -45,6 +45,7 @@ export interface CompPart {
   rhythms: ByChordLength<CompHit[]>
   twoBar?: CompHit[][] // optional 2-bar figures (positions 0..8) used on full 4/4 bars
   phrases?: { '3'?: CompPhrase[]; '4'?: CompPhrase[] } // by bar length; rhythms fill in where phrases don't fit
+  steady?: CompPhrase // the one figure a guitar keeps to all the way, over a thumb on one and three
   anticipation?: number // probability of hitting the chord an eighth early
   pedal?: boolean // sustain pedal held through each chord (legato piano)
 }
