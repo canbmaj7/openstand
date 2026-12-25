@@ -31,6 +31,7 @@ export interface SetlistsProps {
   onToggleRepeat: () => void
   onAddTune: (setlistId: string, tuneId: string) => void
   onAddTunes: (setlistId: string, tuneIds: string[]) => void
+  onMoveSetlist: (id: string, toId: string) => void
   onPrint: (title: string, tunes: Tune[]) => void
   inMenu?: boolean // the setlists are listed in the library menu, so there is no list to go back to
 }
@@ -139,13 +140,13 @@ export function Setlists(props: SetlistsProps) {
       )}
 
       <ul className="library-list">
-        {setlists.map((setlist) => {
+        {setlists.map((setlist, i) => {
           const count = setlist.tuneIds.filter((id) => tuneMap.has(id)).length
           return (
-            <li key={setlist.id}>
+            <li key={setlist.id} className="setlist-row">
               <button
                 type="button"
-                className="tune"
+                className="tune setlist-tune"
                 aria-current={setlist.id === activeSetlistId ? 'true' : undefined}
                 onClick={() => props.onOpenSetlist(setlist.id)}
               >
@@ -154,6 +155,22 @@ export function Setlists(props: SetlistsProps) {
                   {t(count === 1 ? 'setlist.tuneCount.one' : 'setlist.tuneCount.other', { count })}
                 </span>
               </button>
+              {setlists.length > 1 && (
+                <span className="setlist-row-actions">
+                  {([-1, 1] as const).map((dir) => (
+                    <button
+                      key={dir}
+                      type="button"
+                      className="setlist-move"
+                      aria-label={`${t(dir < 0 ? 'setlist.moveUpAria' : 'setlist.moveDownAria')}: ${setlist.name}`}
+                      disabled={!setlists[i + dir]}
+                      onClick={() => props.onMoveSetlist(setlist.id, setlists[i + dir].id)}
+                    >
+                      {dir < 0 ? '↑' : '↓'}
+                    </button>
+                  ))}
+                </span>
+              )}
             </li>
           )
         })}

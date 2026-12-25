@@ -417,3 +417,22 @@
 .forum-state a {
   color: inherit;
 }
+
+.tune-in-setlist {
+  overflow: hidden;
+  max-width: 40%;
+  padding: 1px 6px;
+  line-height: 15px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  color: var(--muted);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.phone-tune-main .tune-in-setlist {
+  justify-self: start;
+  align-self: flex-start;
+  max-width: 100%;
+}

@@ -33,6 +33,15 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 - A tune that ends on N.C. ends with the drums alone, and "Break, 3x" is played as a break too.
 
 #### Added
+- A swipe across the chart opens the next or the previous tune of the setlist, or of the list in the library.
+- The ends of a loop can be dragged to make it longer or shorter.
+- Chords from a scale: pick a scale in the chord helper and see the chords it can be played over.
+- Files dropped on the page are imported, several at once too.
+- The count-in shows its number large over the chart.
+- A Bluetooth speaker can be woken up before the count-in, so the first beats are not lost (Settings, Sounds).
+- The band pauses when headphones are pulled out or a call comes in.
+- Setlists can be put in any order, a search says which setlists a tune is in, and Settings shows when the library was last backed up.
+- Saved audio and MIDI count in with the sound chosen in Settings, and "x3" over a repeat is read like "3x".
 - Play, pause and stop on the lock screen, on headphones and with the media keys of a keyboard; in a setlist the next and previous tune too.
 - A saved PDF can be searched, copied from and read by a screen reader: title, sections, chords and lyrics.
 - The count-in can sound the first note of the key, for singers (Settings, Count-in sound).

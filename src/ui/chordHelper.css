@@ -509,3 +509,47 @@
 .chords-panel > .chords-view {
   justify-self: start;
 }
+
+.scale-chords {
+  display: grid;
+  gap: 8px;
+}
+
+.scale-chords-toggle {
+  justify-self: start;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.scale-chords-pick {
+  display: grid;
+  grid-template-columns: 5em minmax(0, 1fr);
+  gap: 6px;
+}
+
+.scale-chords-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scale-chords-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.scale-chords-degree {
+  width: 2em;
+  color: var(--muted);
+  font-size: 13px;
+}

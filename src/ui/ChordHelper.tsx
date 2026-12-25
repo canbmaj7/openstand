@@ -19,6 +19,7 @@ import type { TuneStep } from '../music/guitarPath'
 import { loadChordsPinned, saveChordsPinned } from './chordsPin'
 import { ChordsWindow } from './ChordsWindow'
 import { ChordSearch } from './ChordSearch'
+import { ScaleChords } from './ScaleChords'
 import { ChordHelperSteps } from './ChordHelperSteps'
 import { ChordHelperTune } from './ChordHelperTune'
 import { TwoFives } from './TwoFives'
@@ -270,6 +271,7 @@ export function ChordHelperPanel({
       ) : (
         <>
           <ChordSearch onPick={onPickChord} />
+          <ScaleChords root={chord.root} scaleId={activeScale.id} onPick={onPickChord} />
           <div className="chords-head">
             <div className="chords-title-group">
               <h2 className="chords-name">{label}</h2>
