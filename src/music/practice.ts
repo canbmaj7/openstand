@@ -25,6 +25,7 @@ export interface PracticeSettings {
   melody?: 'head' // a written melody in the first and last chorus only
   longChords?: boolean // comping holds each chord instead of playing a rhythm
   comping?: CompingAmount // less or more comping than the style has
+  bossaGuitar?: 'free' // the bossa guitar changes its figure and shapes instead of keeping to one
   guideTones?: boolean // comping plays only thirds and sevenths
   build?: boolean // a lighter first chorus, solos that grow; on unless switched off
   pad?: PadSound // held chords under the band
@@ -53,6 +54,7 @@ export function practiceOptions(settings: PracticeSettings, substitutionSeed?: n
     ...(settings.melody ? { melody: settings.melody } : {}),
     ...(settings.longChords ? { longChords: true } : {}),
     ...(settings.comping ? { comping: settings.comping } : {}),
+    ...(settings.bossaGuitar ? { bossaGuitar: settings.bossaGuitar } : {}),
     ...(settings.guideTones ? { guideTones: true } : {}),
     // A looped passage stays the same each time round
     ...(settings.build && !settings.loop ? { build: settings.endless ? ('endless' as const) : ('choruses' as const) } : {}),

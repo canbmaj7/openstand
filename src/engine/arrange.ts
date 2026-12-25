@@ -3,7 +3,7 @@ import type { DrumName } from '../styles/drums'
 import { compoundStyle } from '../styles/compound'
 import { headDrums } from '../styles/headDrums'
 import { inTwo } from '../styles/inTwo'
-import type { DrumHit, StyleDefinition } from '../styles/types'
+import type { CompPart, DrumHit, StyleDefinition } from '../styles/types'
 import { breakSpans, pedalWithBreaks, withBreaks } from './breaks'
 import { chorusEnergy, chorusLevel, withBuild, withLevel } from './build'
 import { generateBass } from './bass'
@@ -182,9 +182,10 @@ export function arrange(
   ]
   const tune = melodyNotes(chart, timeline, (at) => (inContrast(at) ? style.contrast!.swing : swing), transpose, choruses, practice)
   const accents = melodyAccents(tune)
+  const asked = (part: CompPart) => (practice.bossaGuitar === 'free' ? { ...part, steady: undefined } : part)
   const comp = feels
     .flatMap((f) =>
-      generateComp(compSlots.filter(f.own), f.comp, f.swing, timeline.countIn, f.compound.comp, f.family, f.firstChorus?.comp, longChords, practice.comping, practice.guideTones, accents, tempo),
+      generateComp(compSlots.filter(f.own), asked(f.comp), f.swing, timeline.countIn, f.compound.comp, f.family, f.firstChorus?.comp, longChords, practice.comping, practice.guideTones, accents, tempo),
     )
     .sort((a, b) => a.tick - b.tick)
   const barAt = barFinder(timeline)
@@ -210,9 +211,10 @@ export function arrange(
   for (const turn of drumTurnsOf(timeline.bars)) drumSolo(turn, swing).forEach((hits, i) => solos.set(turn[i], hits))
   // After the solos the drummer brings the tune back with a cymbal
   const outHead = style.family === 'jazz' && swing > 0.55 && choruses > 2 && !practice.loop ? timeline.bars.find((b) => b.isFirst && b.measure >= 0 && b.chorus === choruses - 1) : undefined
+  const sections = new Set(chart.bars.flatMap((bar, i) => (bar.section ? [i] : [])))
   const drums = feels
     .flatMap((f, i) =>
-      generateDrums(timeline.bars.filter(f.own), f.drums, f.swing, i || options.countInApart ? [] : timeline.clicks, f.compound.drums, f.family, f.firstChorus?.drums, options.countInSound, fills, solos, outHead),
+      generateDrums(timeline.bars.filter(f.own), f.drums, f.swing, i || options.countInApart ? [] : timeline.clicks, f.compound.drums, f.family, f.firstChorus?.drums, options.countInSound, fills, solos, outHead, sections),
     )
     .sort((a, b) => a.tick - b.tick)
   // Nothing written sounds over the drummer's turns

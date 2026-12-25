@@ -43,7 +43,8 @@ test('until stopped is long, and quick to write', () => {
 })
 
 test('sparse comping plays less and busy more, in every style, and no chord goes unsaid', () => {
-  for (const style of STYLES) {
+  for (const written of STYLES) {
+    const style = { ...written, comp: { ...written.comp, steady: undefined } } // the steady bossa guitar has a thumb as well
     const { slots, countIn } = buildTimeline(twelve, 0, 12)
     // Chords struck: the notes of one land within a few ticks of each other
     const count = (amount?: 'sparse' | 'busy') => {

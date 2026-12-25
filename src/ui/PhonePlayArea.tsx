@@ -32,6 +32,7 @@ export function PhonePlayArea(props: PhonePlayAreaProps) {
     Boolean(practice.silent) ||
     Boolean(practice.longChords) ||
     Boolean(practice.comping) ||
+    Boolean(practice.bossaGuitar) ||
     practice.build === false ||
     Boolean(practice.guideTones) ||
     Boolean(practice.pad) ||

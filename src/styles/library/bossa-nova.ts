@@ -1,4 +1,4 @@
-import { BOSSA_PHRASES } from '../phrases'
+import { BOSSA_PHRASES, BOSSA_STEADY } from '../phrases'
 import type { DrumHit, StyleDefinition } from '../types'
 
 // Light eighth-note hi-hat, slightly accented on the beat
@@ -7,9 +7,9 @@ const hats: DrumHit[] = Array.from({ length: 16 }, (_, i): DrumHit => [i / 2, 'h
 // Bossa kick: "dotted quarter + eighth" twice
 const kick: DrumHit[] = [0, 1.5, 2, 3.5, 4, 5.5, 6, 7.5].map((at): DrumHit => [at, 'kick', at % 2 === 0 ? 62 : 48])
 
-// Two-bar cross-stick figure, in both directions
+// Two-bar cross-stick figure: the clave, which never turns round in a tune, and the same with a tap between
 const crossA: DrumHit[] = [0, 1.5, 3, 5, 6.5].map((at): DrumHit => [at, 'sidestick', 70])
-const crossB: DrumHit[] = [1, 2.5, 4, 5.5, 7].map((at): DrumHit => [at, 'sidestick', 70])
+const crossB: DrumHit[] = [...crossA, [7.5, 'sidestick', 46]]
 
 export const bossaNova: StyleDefinition = {
   id: 'bossa-nova',
@@ -57,6 +57,7 @@ export const bossaNova: StyleDefinition = {
     velocity: [50, 66],
     anticipation: 0.3,
     phrases: { '4': BOSSA_PHRASES },
+    steady: BOSSA_STEADY,
     rhythms: {
       '4': [
         [[0, 0.4], [1.5, 0.4], [3, 0.4]],

@@ -1,7 +1,8 @@
-import { chordTones, closeCompTones, closeVoicingTones, rootlessVoicings, type Chord } from '../music/chords'
+import { chordKey, chordTones, closeCompTones, closeVoicingTones, rootlessVoicings, type Chord } from '../music/chords'
 import { guitarShapes } from '../music/fretboard'
 import { aksakComp } from '../styles/aksak'
 import type { CompHit, CompPart, StyleFamily } from '../styles/types'
+import { NYLON, playsBossaGuitar, steadyGrips, steadyPart, type Grip } from './bossaGuitar'
 import { catchAccents, type Accent } from './accents'
 import { chance, clampVelocity, humanize, pick, place, rand, toTicks, type NoteEvent } from './events'
 import { guideTones } from './guideTones'
@@ -108,8 +109,6 @@ export function chooseVoicing(chord: Chord, kind: CompPart['voicing'], prev: num
   return best
 }
 
-const NYLON = 24 // plucked with the fingers, all strings at once
-
 // A pick crosses the strings one after another: down from the lowest on the beat, back up over the
 // top strings between beats. The strings are damped together.
 function strum(voicing: number[], duration: number, spread: number, up: boolean): { note: number; delay: number; duration: number; accent: number }[] {
@@ -145,6 +144,19 @@ function fillIn(hits: CompHit[], slot: Slot): CompHit[] {
   return out.map(([at, dur, vel], i) => [at, Math.min(dur, (out[i + 1]?.[0] ?? Infinity) - at), vel])
 }
 
+// The thumb and the fingers of a bossa guitar: always the same notes, on one and three and on the clave
+function playGrip(events: NoteEvent[], { bass, fifth, fingers }: Grip, slot: Slot, hits: CompHit[], [low, high]: [number, number]): void {
+  const inBar = slot.start - (slot.barStart ?? slot.start)
+  const add = (at: number, note: number, dur: number, velocity: number) =>
+    events.push(humanize({ tick: toTicks(slot.start + at), channel: CHANNEL, note, velocity, duration: toTicks(dur) }, 5, 3))
+  for (let at = 0; at < slot.beats - 0.01; at++) {
+    if (at && (inBar + at) % 2 !== 0) continue
+    add(at, at && Math.round(at / 2) % 2 ? fifth : bass, Math.min(1.8, slot.beats - at - 0.05), low - 4)
+  }
+  const middle = (low + high) / 2
+  for (const [at, dur] of hits) for (const note of fingers) add(at, note, dur, Number.isInteger(at) ? middle : middle + 4)
+}
+
 // Chords lasting 3 beats in a style written for 4 play beats 1, 2 and 4 of a 4-beat rhythm;
 // chords in a compound meter (6/8) play `compound`, the style's 6/8 rhythms, with straight eighths.
 export function generateComp(
@@ -164,12 +176,19 @@ export function generateComp(
   const events: NoteEvent[] = []
   let prev: number[] = []
   let activeTwoBar: CompHit[] | null = null
-  const partOf = (slot: Slot) => (slot.compound ? compound : slot.chorus === 0 && firstChorus ? firstChorus : part)
+  const still = !longChords && !guide && !amount && playsBossaGuitar(part)
+  const main = still ? steadyPart(part) : part
+  const grips = still ? steadyGrips(slots) : undefined
+  const partOf = (slot: Slot) => (slot.compound ? compound : slot.chorus === 0 && firstChorus ? firstChorus : main)
   const phrased = longChords ? undefined : planPhrases(slots, partOf)
-  if (phrased) catchAccents(phrased, accents, (slot) => partOf(slot).velocity[1])
+  if (phrased && !still) catchAccents(phrased, accents, (slot) => partOf(slot).velocity[1])
   const played: { slot: Slot; hit: CompHit; velocity: number; feel: number; stroke: Stroke }[] = []
   // Jazz piano is voiced once all its strokes are known, as one line (see pianist.ts)
   const lined = (slot: Slot, p: CompPart) => family === 'jazz' && p.voicing === 'rootless' && !guide && !slot.groups && !slot.compound
+
+  let heard = -Infinity // where the last chord was struck
+  let end = 0
+  const patience = Math.max(4, Math.min(9, bpm / 10)) * (amount === 'sparse' ? 1.5 : 1)
 
   slots.forEach((slot) => {
     const activePart = partOf(slot)
@@ -217,8 +236,19 @@ export function generateComp(
         ({ at, dur, vel }): CompHit => [at, dur, vel],
       )
     }
+    const grip = planned && activePart === main ? grips?.get(chordKey(slot.chord)) : undefined
+    if (grip) {
+      playGrip(events, grip, slot, hits, activePart.velocity)
+      return
+    }
     if (amount && !longChords) hits = (amount === 'sparse' ? thinOut : fillIn)(hits, slot, strummed)
+    // A rest is part of comping, a long silence is not
+    if (Math.abs(slot.start - end) > 0.01) heard = slot.start // the band was out
+    end = slot.start + slot.beats
+    const first = hits[0]?.[0] ?? Infinity
+    if (planned && first > 1 && slot.start - heard > patience) hits = [[0, Math.min(3.6, slot.beats, first) - 0.1], ...hits]
     if (!hits.length) return
+    heard = slot.start + hits[hits.length - 1][0]
 
     // Sometimes anticipate the chord by an eighth (not in grouped meters)
     if (!longChords && !planned && !slot.groups && hits[0][0] === 0 && slot.start > countIn && chance(anticipation)) {

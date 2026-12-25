@@ -47,7 +47,7 @@ OpenStand is an **early but usable** practice tool (see the [changelog](CHANGELO
 - **Generated accompaniment:**
   - **Bass** walks through chord tones in swing, or plays style patterns (bossa root–fifth, rock eighths), always approaching the next chord smoothly
   - **Piano / guitar** comps with rootless jazz voicings or close-position chords, choosing the shape whose notes move least from the previous one (voice leading); ballad and pop piano use the sustain pedal so chords ring into each other
-  - In swing, waltz, ballad and bossa styles the comping is played **in phrases** of two or four bars: a figure, its answer, a pause, with pushes into the next chord
+  - In swing, waltz, ballad and bossa styles the comping is played **in phrases** of two or four bars: a figure, its answer, a pause, with pushes into the next chord. A bossa guitar keeps to one figure and one shape for each chord, with the thumb on one and three, until you set it free
   - **Drums** pick grooves by position in the form: a set-up on the first bar, two-bar figures in the middle, a fill on the last bar
   - Every chorus is played a little differently
 - **A real-looking lead sheet.** Chord symbols in a handwritten jazz hand (Petaluma), rehearsal marks, repeat signs, endings, segno and coda, correct flat/sharp spelling in every key, and the current bar marked with a highlighter stroke as it plays.

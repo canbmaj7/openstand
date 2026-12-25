@@ -199,6 +199,7 @@ export function PhoneSheet({ tab, onSelectTab, onClose, playProps, chordsPanel }
               hideChords={playProps.hideChords}
               onHideChords={playProps.onHideChords}
               canPlayInTwo={playProps.canPlayInTwo}
+              bossaGuitar={playProps.bossaGuitar}
               mode={playProps.mode}
               originalMinor={playProps.originalMinor}
               onMode={playProps.onMode}

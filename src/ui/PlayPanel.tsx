@@ -29,6 +29,7 @@ export interface PlayPanelProps {
   chorusNum?: number
   chorusText: string // which chorus is playing, and whether it is the last
   onLastChorus?: () => void // while the band plays on until stopped
+  bossaGuitar: boolean // the style is played by a bossa guitar
   canPlayInTwo: boolean // the style's bass walks, so it can start in two
   barNum?: number
   turn?: 'solo' | 'drums' | 'silent' // the band has dropped out for the player or the drummer
@@ -262,6 +263,7 @@ export function PlayPanel(props: PlayPanelProps) {
         originalMinor={props.originalMinor}
         onMode={props.onMode}
         canPlayInTwo={props.canPlayInTwo}
+        bossaGuitar={props.bossaGuitar}
         takes={props.takes}
       />
 
