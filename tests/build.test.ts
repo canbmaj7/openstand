@@ -24,7 +24,7 @@ test('the head is lighter, the solos grow, and the last chorus settles', () => {
 })
 
 test('it is heard in the notes of the band', () => {
-  const loudness = (build?: 'choruses') => {
+  const once = (build?: 'choruses') => {
     const { midi, timeline } = arrange(chart, getStyle('medium-swing'), 0, 4, { countIn: 'off', build })
     const parsed = BasicMIDI.fromArrayBuffer(midi.slice().buffer)
     const start = (c: number) => timeline.bars.find((b) => b.chorus === c)!.start * parsed.timeDivision
@@ -33,6 +33,11 @@ test('it is heard in the notes of the band', () => {
       const v = parsed.tracks.flatMap((t) => t.events).filter((e) => (e.statusByte & 0xf0) === 0x90 && (e.statusByte & 0xf) !== 9 && e.data[1] > 0 && e.ticks >= start(c) && e.ticks < start(c + 1)).map((e) => e.data[1])
       return v.reduce((a, b) => a + b, 0) / v.length
     })
+  }
+  // The band never plays the same chorus twice: twenty times over, chance evens out
+  const loudness = (build?: 'choruses') => {
+    const takes = Array.from({ length: 20 }, () => once(build))
+    return [0, 1].map((i) => takes.reduce((sum, take) => sum + take[i], 0) / takes.length)
   }
   const [head, solo] = loudness('choruses')
   expect(solo / head).toBeGreaterThan(1.15)
