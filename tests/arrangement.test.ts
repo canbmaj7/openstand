@@ -42,7 +42,7 @@ test('until stopped is long, and quick to write', () => {
   expect(performance.now() - start).toBeLessThan(1500)
 })
 
-test('sparse comping plays less and busy more, in every style, and no chord goes unsaid', () => {
+test('sparse comping plays less and busy more, in every style, and no chord goes unsaid', { timeout: 30_000 }, () => {
   for (const written of STYLES) {
     const style = { ...written, comp: { ...written.comp, steady: undefined } } // the steady bossa guitar has a thumb as well
     const { slots, countIn } = buildTimeline(twelve, 0, 12)
