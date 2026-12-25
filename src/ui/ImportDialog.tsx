@@ -13,6 +13,7 @@ export type ImportResult =
 interface ImportDialogProps {
   open: boolean
   offered?: string // links to choose from as the dialog opens
+  dropped?: File[] // files to take in as the dialog opens
   onClose: () => void
   onImport: (text: string, filename?: string, wanted?: (list: number, tune: number) => boolean) => Promise<ImportResult>
   onBackup: () => void
@@ -63,7 +64,7 @@ function formatRestoreSummary({ tunes, setlists, styles }: RestoreSummary, t: Tr
   return parts.join(' ')
 }
 
-export function ImportDialog({ open, offered, onClose, onImport, onBackup, tunes }: ImportDialogProps) {
+export function ImportDialog({ open, offered, dropped, onClose, onImport, onBackup, tunes }: ImportDialogProps) {
   const t = useT()
   const ref = useRef<HTMLDialogElement>(null)
   const [text, setText] = useState('')
@@ -133,6 +134,53 @@ export function ImportDialog({ open, offered, onClose, onImport, onBackup, tunes
       setStatus({ kind: 'error', message: err instanceof Error ? err.message : String(err) })
     }
   }
+
+  const readFile = async (file: File): Promise<[text: string, name: string]> => {
+    if (!/\.mxl$/i.test(file.name)) return [await file.text(), file.name]
+    // Compressed MusicXML: unzip the score, then import it like a .musicxml file
+    const { mxlToXml } = await import('../formats/zip')
+    return [await mxlToXml(new Uint8Array(await file.arrayBuffer())), file.name.replace(/\.mxl$/i, '.musicxml')]
+  }
+
+  const takeFiles = async (files: File[]) => {
+    if (files.length === 1) {
+      try {
+        await begin(...(await readFile(files[0])))
+      } catch (err) {
+        setStatus({ kind: 'error', message: err instanceof Error ? err.message : String(err) })
+      }
+      return
+    }
+    setStatus({ kind: 'busy' })
+    let count = 0
+    const playlists = new Set<string>()
+    const failed: string[] = []
+    for (const file of files) {
+      try {
+        const result = await onImport(...(await readFile(file)))
+        if (result.kind === 'backup') count += result.summary.tunes.added
+        else if (result.tunes === 0) failed.push(file.name)
+        else {
+          count += result.tunes
+          for (const name of result.playlists) playlists.add(playlistLabel(name, t))
+        }
+      } catch {
+        failed.push(file.name)
+      }
+    }
+    const added = t(count === 1 ? 'import.filesAdded.one' : 'import.filesAdded.other', { count, playlists: [...playlists].join(', ') })
+    setStatus({
+      kind: failed.length ? 'error' : 'done',
+      message: [count || !failed.length ? added : '', failed.length ? t('import.filesFailed', { names: failed.join(', ') }) : ''].filter(Boolean).join(' '),
+    })
+  }
+  const takeFilesRef = useRef(takeFiles)
+  useEffect(() => {
+    takeFilesRef.current = takeFiles
+  })
+  useEffect(() => {
+    if (open && dropped?.length) void takeFilesRef.current(dropped)
+  }, [open, dropped])
 
   return (
     <dialog ref={ref} className="dialog" onClose={onClose} aria-labelledby="import-title">
@@ -223,22 +271,11 @@ export function ImportDialog({ open, offered, onClose, onImport, onBackup, tunes
                 <input
                   type="file"
                   accept=".html,.htm,.txt,.json,.openstand.json,.cho,.chordpro,.chopro,.crd,.pro,.musicxml,.xml,.mxl"
-                  onChange={async (e) => {
-                    const file = e.target.files?.[0]
+                  multiple
+                  onChange={(e) => {
+                    const files = [...(e.target.files ?? [])]
                     e.target.value = ''
-                    if (!file) return
-                    if (/\.mxl$/i.test(file.name)) {
-                      // Compressed MusicXML: unzip the score, then import it like a .musicxml file
-                      try {
-                        const { mxlToXml } = await import('../formats/zip')
-                        const xml = await mxlToXml(new Uint8Array(await file.arrayBuffer()))
-                        await begin(xml, file.name.replace(/\.mxl$/i, '.musicxml'))
-                      } catch (err) {
-                        setStatus({ kind: 'error', message: err instanceof Error ? err.message : String(err) })
-                      }
-                      return
-                    }
-                    await begin(await file.text(), file.name)
+                    if (files.length) void takeFiles(files)
                   }}
                 />
               </label>

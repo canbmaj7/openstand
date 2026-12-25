@@ -67,6 +67,12 @@ export function move(setlist: Setlist, from: number, to: number): Setlist {
   return { ...setlist, tuneIds }
 }
 
+/** The setlists as the player arranged them; one made since then stands on top. */
+export function arranged(setlists: readonly Setlist[], order: readonly string[]): Setlist[] {
+  const place = new Map(order.map((id, i) => [id, i]))
+  return [...setlists].sort((a, b) => (place.get(a.id) ?? -1) - (place.get(b.id) ?? -1))
+}
+
 export type SetlistSort = 'title' | 'composer' | 'style' | 'tempo' | 'key'
 
 /** The setlist put in order; tunes that are not in the library any more stay at the end. */

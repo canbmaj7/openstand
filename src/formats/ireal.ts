@@ -210,9 +210,12 @@ export function parseMusic(music: string, time: TimeSignature): { bars: ChartBar
       current.marks.section = m[1]
       s = s.slice(2)
     } else if ((m = /^<([^>]*)>/.exec(s))) {
-      const text = m[1].replace(/^\*\d\d/, '').trim()
+      const parts = m[1].replace(/^\*\d\d/, '').trim().split(/\s*,\s*/)
+      // "Break, 3x" says two things at once
+      const count = parts.length > 1 ? parts.find((part) => /^(\d+x|x\d+)$/i.test(part)) : undefined
+      const text = (count ? parts.filter((part) => part !== count) : parts).join(', ')
       const section = m[1].startsWith(SECTION_TEXT) && text.length > 1 ? readSection(text) : undefined
-      const times = /^(\d+)x$/i.exec(text)
+      const times = /^(?:(\d+)x|x(\d+))$/i.exec(count ?? text)
       // Words stand over the cell that follows them; after the last bar there is none
       const more = /[A-GWxrnp ]/.test(s.slice(m[0].length))
       const target = current.cells.length || bars.length === 0 || more ? current.marks : bars[bars.length - 1]
@@ -220,8 +223,11 @@ export function parseMusic(music: string, time: TimeSignature): { bars: ChartBar
         target.section = section
       } else if (times) {
         // "3x" sits in the bar that closes the repeat; 2x is the default
-        const n = Number(times[1])
+        const n = Number(times[1] ?? times[2])
         if (n > 0 && n !== 2) target.repeatTimes = n
+      }
+      if (section || (times && !count)) {
+        // said already
       } else if (/^(d\.[cs]\.|fine)/i.test(text)) {
         // One bar can both send the band back and be where it stops the next time
         target.directive = [target.directive, text].filter(Boolean).sort((a) => (/^d/i.test(a!) ? -1 : 1)).join(', ')

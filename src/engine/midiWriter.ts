@@ -10,7 +10,7 @@ export interface TrackSpec {
   pan?: number
   reverb?: number
   brightness?: number // 64 leaves the sound as it is, less takes from the top of it
-  drums?: boolean // turns a non-9 channel into a percussion part via Roland GS SysEx
+  drums?: boolean // turns a non-9 channel into a percussion part via Roland GS SysEx, or (false) back into a plain one
   events: NoteEvent[]
   pedal?: { tick: number; value: number }[] // sustain pedal (CC 64)
 }
@@ -70,9 +70,9 @@ function noteEvents(spec: TrackSpec): RawEvent[] {
 }
 
 // Roland GS "Use for Rhythm Part" SysEx (assigns Drum Map 1 to a non-channel-10 MIDI channel)
-function gsDrumSysEx(channel: number): number[] {
+function gsDrumSysEx(channel: number, drums = true): number[] {
   const part = channel === 9 ? 0x10 : 0x10 + channel + (channel < 9 ? 1 : 0)
-  const body = [0x40, part, 0x15, 0x01]
+  const body = [0x40, part, 0x15, drums ? 1 : 0]
   const checksum = (128 - (body.reduce((a, b) => a + b, 0) & 0x7f)) & 0x7f
   const data = [0x41, 0x10, 0x42, 0x12, ...body, checksum, 0xf7]
   return [0xf0, ...varLen(data.length), ...data]
@@ -144,7 +144,7 @@ export function writeMidi(
     const name = text(t.name)
     const setup: RawEvent[] = [
       { tick: 0, order: 0, bytes: [0xff, 0x03, ...varLen(name.length), ...name] },
-      ...(t.drums && t.channel !== 9 ? [{ tick: 0, order: 0, bytes: gsDrumSysEx(t.channel) }] : []),
+      ...(t.drums !== undefined && t.channel !== 9 ? [{ tick: 0, order: 0, bytes: gsDrumSysEx(t.channel, t.drums) }] : []),
       { tick: 0, order: 0, bytes: [0xc0 | t.channel, t.program] },
       ...(t.programs ?? []).map(({ tick, program }) => ({ tick, order: 0, bytes: [0xc0 | t.channel, program] })),
       { tick: 0, order: 0, bytes: [0xb0 | t.channel, 10, t.pan ?? 64] },

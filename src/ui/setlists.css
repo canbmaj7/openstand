@@ -227,6 +227,23 @@
   max-height: min(640px, calc(100dvh - 90px));
 }
 
+.tune-picker-from {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.tune-picker-from select {
+  flex: 1;
+  min-width: 0;
+  padding: 0 28px 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  text-align: left;
+  text-align-last: left;
+}
+
 .tune-picker-list {
   flex: 1;
   min-height: 120px;

@@ -4,10 +4,12 @@ import { loadFavorites } from '../library/favorites'
 import { loadPracticeLog } from '../library/practiceLog'
 import { loadTuneNotes } from '../library/tuneNotes'
 import { masterGainFor } from '../audio/constants'
+import { loadCountInSound } from '../audio/countInSound'
 import { fetchSounds, soundFilesFor } from '../audio/soundBank'
 import { renderAudio, type AudioFormat } from '../audio/renderWav'
 import { centsForA4, DEFAULT_A4 } from '../audio/tuning'
 import { handOver } from './homeScreenFiles'
+import { saveLastBackup } from './lastBackup'
 import { arrange, CHANNELS, type Part, type RampOptions } from '../engine/arrange'
 import type { PracticeOptions } from '../engine/timeline'
 import { makeBackup } from '../formats/backup'
@@ -84,6 +86,7 @@ export function downloadMidi(
   const { midi } = arrange(chart, style, transpose, choruses, practice, bpm, {
     tempo: bpm,
     click: Boolean(options.click),
+    countInSound: loadCountInSound(),
     ramp: options.ramp,
   })
   downloadBlob(new Uint8Array(midi), filename, 'audio/midi')
@@ -108,6 +111,7 @@ export async function downloadAudio(
     tempo: bpm,
     click: !mixer.muted.click,
     countInApart: true,
+    countInSound: loadCountInSound(),
     ramp: options.ramp,
   })
   const sounds = await fetchSounds(soundFilesFor(midi), { signal })
@@ -159,5 +163,6 @@ export function downloadIrealFile(charts: Chart[], playlist: string): void {
 
 export function downloadBackup(tunes: readonly Tune[], setlists: readonly Setlist[], styles: readonly LabStyle[]): void {
   const date = new Date().toISOString().slice(0, 10)
+  saveLastBackup()
   downloadBlob(makeBackup(tunes, setlists, styles, undefined, { favorites: loadFavorites(), practiceLog: loadPracticeLog(), notes: loadTuneNotes() }), `openstand-backup-${date}.json`, 'application/json;charset=utf-8')
 }

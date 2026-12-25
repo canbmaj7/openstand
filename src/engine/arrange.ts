@@ -12,7 +12,7 @@ import { melodyAccents } from './accents'
 import { generateMelody, melodyNotes, MELODY_CHANNEL, MELODY_PROGRAM } from './melody'
 import { CLICK_CHANNEL, generateClicks, type ClickBeats, type ClickSound } from './click'
 import { generateComp, pedalChanges } from './comp'
-import { DRUM_CHANNEL, generateCountIn, generateDrums } from './drums'
+import { countInOnKey, DRUM_CHANNEL, generateCountIn, generateDrums } from './drums'
 import { drumSolo } from './drumSolo'
 import { chance, toTicks, type NoteEvent } from './events'
 import { planFills } from './fills'
@@ -23,7 +23,7 @@ import { generatePad, PAD_CHANNEL, PADS } from './pad'
 import { rampedBpm, rampStep } from './ramp'
 import { silentSpans } from './silence'
 import { buildTimeline, type Bar, type PracticeOptions, type Timeline } from './timeline'
-import { bandSlots, drumTurnsOf, joinHeldChords, soloStarts } from './trade'
+import { bandSlots, drumTurnsOf, holdOverBass, joinHeldChords, soloStarts } from './trade'
 
 // Channel layout, shared with the mixer
 // Reverb send (CC91) written for each part; the mixer's Reverb fader scales these
@@ -33,6 +33,8 @@ const JAZZ_KIT = 32
 const WARM_CYMBALS = 50
 
 export const PART_REVERB = { bass: 20, comp: 40, drums: 35, melody: 45, pad: 70, second: 45, click: 0, count: 35 } as const
+
+const PIANO = 0
 
 export const CHANNELS = { bass: 0, comp: 1, drums: DRUM_CHANNEL, melody: MELODY_CHANNEL, pad: PAD_CHANNEL, second: 5, click: CLICK_CHANNEL, count: 6 } as const
 export type Part = keyof typeof CHANNELS
@@ -53,7 +55,7 @@ export interface ArrangeOptions {
   clickBeats?: ClickBeats // which beats it marks (default: all)
   clickSound?: ClickSound
   ramp?: RampOptions
-  countInSound?: DrumName // default: the cross-stick
+  countInSound?: DrumName | 'key' // default: the cross-stick; 'key' plays the first note of the scale
   tempo?: number // the tempo it will be heard at; the band plays to it (default: the tune's own)
   countInApart?: boolean // the count-in on its own channel, so it is heard with the drums turned down
 }
@@ -158,6 +160,8 @@ export function arrange(
   // Without a drummer there is no one to answer: the band trades instead
   const timeline = buildTimeline(chart, transpose, choruses, hasDrummer ? practice : { ...practice, tradeWith: undefined })
   const { swing } = style
+  const keyNote = options.countInSound === 'key'
+  const countInApart = options.countInApart || keyNote
   const opening = practice.headInTwo ? (style.firstChorus ?? inTwo(style)) : style.firstChorus
   // With solos to come, the drummer keeps the ride for them
   const head = choruses > 1 && !opening?.drums ? headDrums(style, tempo) : undefined
@@ -169,7 +173,7 @@ export function arrange(
   const slots = bandSlots(timeline.slots, timeline.bars)
   const longChords = practice.longChords ?? false
   const turns = hasDrummer ? slots : timeline.slots
-  const compSlots = longChords ? joinHeldChords(turns) : turns
+  const compSlots = longChords ? joinHeldChords(turns) : holdOverBass(turns)
   // A style may change its feel outside the A sections (Latin on A, swing on the bridge): each feel
   // plays the bars that are its own
   const inContrast = otherFeel(chart, style, choruses, !!practice.loop)
@@ -214,7 +218,7 @@ export function arrange(
   const sections = new Set(chart.bars.flatMap((bar, i) => (bar.section ? [i] : [])))
   const drums = feels
     .flatMap((f, i) =>
-      generateDrums(timeline.bars.filter(f.own), f.drums, f.swing, i || options.countInApart ? [] : timeline.clicks, f.compound.drums, f.family, f.firstChorus?.drums, options.countInSound, fills, solos, outHead, sections),
+      generateDrums(timeline.bars.filter(f.own), f.drums, f.swing, i || countInApart ? [] : timeline.clicks, f.compound.drums, f.family, f.firstChorus?.drums, options.countInSound === 'key' ? undefined : options.countInSound, fills, solos, outHead, sections),
     )
     .sort((a, b) => a.tick - b.tick)
   // Nothing written sounds over the drummer's turns
@@ -293,15 +297,15 @@ export function arrange(
       events: withBreaks(generateClicks(timeline, options.clickBeats, options.clickSound), silences),
     })
   }
-  if (options.countInApart && timeline.clicks.length) {
+  if (countInApart && timeline.clicks.length) {
     tracks.push({
       name: 'Count-in',
       channel: CHANNELS.count,
-      program: style.drums.kit,
+      program: keyNote ? PIANO : style.drums.kit,
       pan: 64,
       reverb: PART_REVERB.count,
-      drums: true,
-      events: generateCountIn(timeline.clicks, options.countInSound).map((e) => ({ ...e, channel: CHANNELS.count })),
+      drums: !keyNote,
+      events: (keyNote ? countInOnKey(timeline.clicks, chart.key + transpose) : generateCountIn(timeline.clicks, options.countInSound as DrumName | undefined)).map((e) => ({ ...e, channel: CHANNELS.count })),
     })
   }
   const midi = writeMidi(bpm, tracks, buildTempoChanges(timeline, bpm, options.ramp), buildConductor(chart, timeline))

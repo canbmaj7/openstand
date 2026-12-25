@@ -31,8 +31,24 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 - A bossa guitar keeps to one figure and one shape for each chord, with the thumb on one and three. Practice has a switch to set it free.
 - The clave of a bossa no longer turns round in the middle of a tune, and straight drummers keep one beat for a whole section.
 - The piano no longer lets a held chord hang in silence for long, and bars of two beats share a phrase and a groove two by two.
+- Where only the bass moves (C-7 C-7/Bb), the band holds one chord over it instead of playing it again.
+- A tune that ends on N.C. ends with the drums alone, and "Break, 3x" is played as a break too.
 
 #### Added
+- A swipe across the chart opens the next or the previous tune of the setlist, or of the list in the library.
+- The ends of a loop can be dragged to make it longer or shorter.
+- Chords from a scale: pick a scale in the chord helper and see the chords it can be played over.
+- Files dropped on the page are imported, several at once too.
+- The count-in shows its number large over the chart.
+- A Bluetooth speaker can be woken up before the count-in, so the first beats are not lost (Settings, Sounds).
+- The band pauses when headphones are pulled out or a call comes in.
+- Setlists can be put in any order, a search says which setlists a tune is in, and Settings shows when the library was last backed up.
+- Saved audio and MIDI count in with the sound chosen in Settings, and "x3" over a repeat is read like "3x".
+- Play, pause and stop on the lock screen, on headphones and with the media keys of a keyboard; in a setlist the next and previous tune too.
+- A saved PDF can be searched, copied from and read by a screen reader: title, sections, chords and lyrics.
+- The count-in can sound the first note of the key, for singers (Settings, Count-in sound).
+- Adding tunes to a setlist can start from another setlist, and take all of it at once.
+- Japanese titles are found in hiragana or katakana, full or half width, with or without the dot between words.
 - The chords window has a new page, Band: a keyboard with every note of the chords, bar by bar, and the bass if you like. It follows the music, names the notes or their place in the chord, plays a chord you tap, and starts the band from any bar.
 - A right click on a tune in the list opens a menu: open, favorite, add to a setlist, copy a link, delete. Enter in the search opens the first tune found.
 - The chords window can show the notes the bass and the piano are playing, as they play them.

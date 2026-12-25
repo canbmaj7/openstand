@@ -1,6 +1,10 @@
 import type { DrumName } from '../styles/drums'
 
-export const COUNT_IN_SOUNDS = ['sidestick', 'hhPedal', 'claves', 'cowbell'] as const satisfies readonly DrumName[]
+const DRUMS = ['sidestick', 'hhPedal', 'claves', 'cowbell'] as const satisfies readonly DrumName[]
+
+/** What the click can use: 'key' only makes sense before the tune. */
+export const DRUM_CLICKS: readonly (typeof DRUMS)[number][] = DRUMS
+export const COUNT_IN_SOUNDS = [...DRUMS, 'key'] as const
 export type CountInSound = (typeof COUNT_IN_SOUNDS)[number]
 
 const KEY = 'openstand:count-in-sound'

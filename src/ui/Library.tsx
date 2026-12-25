@@ -24,6 +24,7 @@ export type LibraryTab = 'tunes' | 'setlists' | 'practice'
 const TABS: LibraryTab[] = ['tunes', 'setlists', 'practice']
 
 interface LibraryProps {
+  onListed: (tunes: Tune[]) => void // the list as it stands, for going to the next tune; stays the same function
   tunes: Tune[]
   selectedId: string
   styleOverrides: Record<string, string>
@@ -105,6 +106,7 @@ interface TuneListProps {
   styleNameOf: (tune: Tune) => string
   wide: boolean
   sort: TuneSort
+  setlistsOf: ReadonlyMap<string, string> | null // the setlists a found tune is in
   onSelect: (id: string) => void
   onMenu: (tune: Tune, at: { x: number; y: number }) => void
 }
@@ -134,7 +136,7 @@ function moveFocus(e: KeyboardEvent<HTMLElement>) {
 }
 
 // While the band plays the app draws every frame; hundreds of rows must not be drawn with it
-const TuneList = memo(function TuneList({ tunes, selectedId, progression, styleNameOf, wide, sort, onSelect, onMenu }: TuneListProps) {
+const TuneList = memo(function TuneList({ tunes, selectedId, progression, styleNameOf, wide, sort, setlistsOf, onSelect, onMenu }: TuneListProps) {
   const t = useT()
   return (
     <ul className="library-list" onKeyDown={wide ? moveFocus : undefined}>
@@ -142,6 +144,8 @@ const TuneList = memo(function TuneList({ tunes, selectedId, progression, styleN
         const styleName = styleNameOf(tune)
         const foundAt = progression ? findProgression(tune.chart, progression) : -1
         const found = foundAt >= 0 ? ` · ${t('library.foundAtBar', { n: foundAt + 1 })}` : ''
+        const lists = setlistsOf?.get(tune.id)
+        const inLists = lists && <span className="tune-in-setlist">{lists}</span>
         const keyText = `${noteName(tune.chart.key, keyPrefersFlats(tune.chart.key))}${tune.chart.minor ? '−' : ''}`
         return (
           <li key={tune.id}>
@@ -162,6 +166,7 @@ const TuneList = memo(function TuneList({ tunes, selectedId, progression, styleN
                 <span className="tune-line" title={[tune.chart.title, tune.chart.composer, styleName].filter(Boolean).join(' · ')}>
                   <span className="tune-title">{tune.chart.title}</span>
                   <span className="tune-meta">{foundAt >= 0 ? t('library.foundAtBar', { n: foundAt + 1 }) : sort === 'style' ? styleName : (tune.chart.composer ?? styleName)}</span>
+                  {inLists}
                   {sort === 'tempo' && <span className="tune-bpm">{tune.chart.bpm}</span>}
                   <span className="tune-key">{keyText}</span>
                 </span>
@@ -174,6 +179,7 @@ const TuneList = memo(function TuneList({ tunes, selectedId, progression, styleN
                       {styleName}
                       {found}
                     </span>
+                    {inLists}
                   </span>
                   <span className="phone-tune-right">
                     <span className="phone-tune-key">{keyText}</span>
@@ -216,6 +222,7 @@ export function Library({
   trash,
   onRestore,
   onEmptyTrash,
+  onListed,
 }: LibraryProps) {
   const t = useT()
   const [uncontrolledTab, setUncontrolledTab] = useState<LibraryTab>('tunes')
@@ -271,6 +278,13 @@ export function Library({
     [styleNames, styleOverrides],
   )
 
+  const setlistsOf = useMemo(() => {
+    if (!searching) return null
+    const names = new Map<string, string>()
+    for (const { name, tuneIds } of setlists.setlists) for (const id of tuneIds) names.set(id, names.has(id) ? `${names.get(id)}, ${name}` : name)
+    return names
+  }, [searching, setlists.setlists])
+
   const progression = useMemo(() => parseProgression(query), [query])
   const matches = useMemo(() => {
     const here = tunesIn(current === TRASH ? ALL : current, tunes, favorites, recents)
@@ -286,6 +300,11 @@ export function Library({
     const ranks = new Map(sorted.map((tune) => [tune, matchRank(tune, query, styleNameOf)]))
     return sorted.sort((a, b) => ranks.get(a)! - ranks.get(b)!)
   }, [tunes, query, progression, current, favorites, recents, sort, reversed, styleNameOf])
+
+  // The tunes a swipe on the chart leafs through
+  useEffect(() => {
+    onListed(matches)
+  }, [matches, onListed])
 
   // Another search, playlist or order starts from the top of the list again
   const view = `${current}|${sort}|${reversed}|${query}`
@@ -426,6 +445,7 @@ export function Library({
             openTab('setlists')
           }}
           onAddToSetlist={setlists.onAddTune}
+          onMoveSetlist={setlists.onMoveSetlist}
           onImport={onImport}
         />
       )}
@@ -539,6 +559,7 @@ export function Library({
             styleNameOf={styleNameOf}
             wide={wide}
             sort={sort}
+            setlistsOf={setlistsOf}
             onSelect={selectTune}
             onMenu={openMenu}
           />

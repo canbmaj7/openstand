@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { loadSetlists, removeSetlist, saveSetlist } from '../library/db'
-import { freeName, insertAt, addTune, addTunes, createSetlist, move, nextShuffledTuneId, nextTuneId, prevTuneId, removeAt, sorted, type Setlist, type SetlistSort } from '../music/setlist'
+import { arranged, freeName, insertAt, addTune, addTunes, createSetlist, move, nextShuffledTuneId, nextTuneId, prevTuneId, removeAt, sorted, type Setlist, type SetlistSort } from '../music/setlist'
 import type { Tune } from '../music/songs'
 
 const PLAY_THROUGH_KEY = 'openstand:play-through'
 const SHUFFLE_KEY = 'openstand:setlist-shuffle'
 const REPEAT_KEY = 'openstand:setlist-repeat'
+const ORDER_KEY = 'openstand:setlist-order'
 const PLAY_THROUGH_DELAY_MS = 1000
 
 function loadFlag(key: string): boolean {
@@ -13,6 +14,15 @@ function loadFlag(key: string): boolean {
     return localStorage.getItem(key) === 'true'
   } catch {
     return false
+  }
+}
+
+function loadOrder(): string[] {
+  try {
+    const saved: unknown = JSON.parse(localStorage.getItem(ORDER_KEY) ?? '[]')
+    return Array.isArray(saved) ? saved.filter((id) => typeof id === 'string') : []
+  } catch {
+    return []
   }
 }
 
@@ -46,6 +56,24 @@ export function useSetlists({ tunes, songId, showTune, startNext, onError }: Use
     setlistsRef.current = next
     setSetlistsState(next)
   }, [])
+  // Empty until the player moves a setlist: the ones changed last come first
+  const [order, setOrder] = useState(loadOrder)
+  const shownSetlists = useMemo(() => arranged(setlists, order), [setlists, order])
+  const moveSetlist = useCallback(
+    (id: string, toId: string) => {
+      const ids = shownSetlists.map((s) => s.id)
+      const [from, to] = [ids.indexOf(id), ids.indexOf(toId)]
+      if (from < 0 || to < 0 || from === to) return
+      ids.splice(to, 0, ...ids.splice(from, 1))
+      setOrder(ids)
+      try {
+        localStorage.setItem(ORDER_KEY, JSON.stringify(ids))
+      } catch {
+        // Storage may be disabled in private browsing
+      }
+    },
+    [shownSetlists],
+  )
   const [openSetlistId, setOpenSetlistId] = useState<string | null>(null)
   const [activeSetlistId, setActiveSetlistId] = useState<string | null>(null)
   const [playThrough, setPlayThrough] = useState<boolean>(() => loadFlag(PLAY_THROUGH_KEY))
@@ -306,7 +334,8 @@ export function useSetlists({ tunes, songId, showTune, startNext, onError }: Use
   )
 
   return {
-    setlists,
+    setlists: shownSetlists,
+    moveSetlist,
     openSetlistId,
     setOpenSetlistId,
     activeSetlistId,

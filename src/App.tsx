@@ -72,6 +72,8 @@ import { ChartLookContext, DEFAULT_LOOK, loadLook, saveLook } from './ui/chartLo
 import { TuneNote } from './ui/TuneNote'
 import { send } from './ui/sendTo'
 import { loadClickSound, saveClickSound } from './audio/clickSound'
+import { holdLockScreen, leaveLockScreen, onInterrupted } from './audio/lockScreen'
+import { loadWakeDelay, saveWakeDelay } from './audio/wakeDelay'
 import { loadClickBeats, saveClickBeats } from './audio/clickBeats'
 import { Library, type LibraryTab } from './ui/Library'
 import { PlayPanel, type PlayPanelProps } from './ui/PlayPanel'
@@ -81,6 +83,7 @@ import type { PhoneSheetTab } from './ui/PhoneSheet'
 import type { ModeOption, Readiness } from './ui/playbackTypes'
 import { SettingsDialog } from './ui/SettingsDialog'
 import { useKeepAwake } from './ui/useKeepAwake'
+import { useLockScreen } from './ui/useLockScreen'
 import { usePracticeLog } from './ui/usePracticeLog'
 import { useSetlists } from './ui/useSetlists'
 import './ui/phoneLayout.css'
@@ -115,6 +118,8 @@ import { SheetMusicPages } from './ui/SheetMusicPages'
 import { SheetMusicPanel } from './ui/SheetMusicPanel'
 import { TakesPanel } from './ui/TakesPanel'
 import { useDragLoop } from './ui/useDragLoop'
+import { useFileDrop } from './ui/useFileDrop'
+import { slideIn, useSwipe } from './ui/useSwipe'
 import { useSheetMusic } from './ui/useSheetMusic'
 import { useTakes } from './ui/useTakes'
 import { useFitScale } from './ui/useFitScale'
@@ -493,6 +498,11 @@ export default function App() {
   // Mixer settings: saved when they change, and applied to the player when it is ready.
   // Saving stays out of the effects that wait for the player, so the player becoming ready
   // never writes the settings again (over a newer value from another tab, for example).
+  const [wakeDelay, setWakeDelay] = useState(loadWakeDelay)
+  useEffect(() => {
+    playerRef.current?.setWakeDelay(wakeDelay)
+  }, [wakeDelay, readiness.kind])
+
   const store = (key: string, value: string) => {
     try {
       localStorage.setItem(key, value)
@@ -609,6 +619,7 @@ export default function App() {
     }
     cancelAutoPlayRef.current()
     userStoppedRef.current = false
+    holdLockScreen()
     setNotice(null)
     setPausedAt(null)
     setLastRound(last)
@@ -635,10 +646,14 @@ export default function App() {
     }
 
     try {
-      await player.play(midi, offsetSeconds)
+      if (!(await player.play(midi, offsetSeconds))) {
+        leaveLockScreen()
+        return
+      }
       player.setRate(liveBpm / BASE_BPM)
       setPlaying(true)
     } catch (err) {
+      leaveLockScreen()
       setPlaying(false)
       setPosition(null)
       setHelperPosition(null)
@@ -1026,6 +1041,36 @@ export default function App() {
     }
   })
 
+  const skipTune = (dir: 1 | -1) => {
+    const opened = setlists.openAdjacent(dir)
+    // The next tune is on the stand by then
+    if (opened && playing) window.setTimeout(() => startNextRef.current(), 300)
+  }
+  useLockScreen({
+    title: chart.title,
+    artist: chart.composer ?? '',
+    album: setlists.activePosition?.name ?? 'OpenStand',
+    state: playing ? 'playing' : pausedAt !== null ? 'paused' : 'stopped',
+    inSetlist: (setlists.activePosition?.total ?? 0) > 1,
+    actions: {
+      play: () => !playing && shortcuts.toggle(),
+      pause: () => playing && pause(),
+      stop,
+      nexttrack: () => skipTune(1),
+      previoustrack: () => skipTune(-1),
+    },
+  })
+
+  // The phone stopped the silent recording, so the band stops too. An iPhone does that as well when the
+  // microphone opens: then the recording just goes on.
+  useEffect(() => {
+    onInterrupted(() => {
+      if (!playing) return
+      if (takes.armed) holdLockScreen()
+      else pause()
+    })
+  })
+
   const { clearActive: clearSetlist, reload: reloadSetlists, addShared: addSharedSetlist } = setlists
 
   // What another tab saved, before this one saves over it
@@ -1067,6 +1112,26 @@ export default function App() {
       showTune(next)
     }
   }
+
+  // A swipe goes through the setlist that is open, or the library's list as it was last seen
+  const listedRef = useRef<Tune[]>([])
+  const keepListed = useCallback((list: Tune[]) => {
+    listedRef.current = list
+  }, [])
+  const swipe = (dir: 1 | -1) => {
+    if (setlists.activePosition) {
+      if (!setlists.openAdjacent(dir)) return
+    } else {
+      const list = listedRef.current
+      const at = list.findIndex((item) => item.id === tune.id)
+      const next = at < 0 ? undefined : list[at + dir]
+      if (!next) return
+      showTune(next)
+    }
+    stageRef.current?.scrollTo({ top: 0 })
+    slideIn(sheetRef.current, dir)
+  }
+  useSwipe(stageRef, !playing && !draft && !picking, swipe)
 
   // Load the saved library, then open a shared tune from the URL or the last tune played
   useEffect(() => {
@@ -1471,7 +1536,14 @@ export default function App() {
 
   const markedLoop: [number, number] | null =
     playing && loopStart !== null ? [loopStart, position && position.measure > loopStart ? position.measure : loopStart] : null
-  const dragged = useDragLoop(stageRef, !draft && !picking, (loop) => changePractice({ ...practice, loop }))
+  const dragged = useDragLoop(stageRef, !draft && !picking, (loop) => {
+    if (String(loop) !== String(practice.loop)) changePractice({ ...practice, loop })
+  })
+  const [dropped, setDropped] = useState<File[]>([])
+  const fileOver = useFileDrop(!editing && !modalOpen, (files) => {
+    setDropped(files)
+    setImportOpen(true)
+  })
 
   const loopLabel = practice.loop
     ? practice.loop[0] === practice.loop[1]
@@ -1569,6 +1641,8 @@ export default function App() {
     setSounds({ ...DEFAULT_SOUNDS })
     setTuning(DEFAULT_A4)
     setLatencyOffset(0)
+    setWakeDelay(0)
+    saveWakeDelay(0)
     setVolumes({ ...DEFAULT_VOLUMES })
     setMuted({ ...DEFAULT_MUTED })
     setMaster(100)
@@ -1814,6 +1888,7 @@ export default function App() {
             onCopyLink: ({ chart: picked }) => void copy(() => shareUrl(picked), (state) => state !== 'idle' && setNotice(t(state === 'failed' ? 'share.copyFailed' : 'tuneMenu.linkCopied'))),
             onDelete: (picked) => void deleteFromList(picked),
           }}
+          onListed={keepListed}
           onImport={() => setImportOpen(true)}
           onForumCharts={takeForumCharts}
           onRetryLibrary={libraryFailed ? retryLibrary : undefined}
@@ -1877,6 +1952,7 @@ export default function App() {
             onToggleRepeat: setlists.toggleRepeat,
             onAddTune: setlists.add,
             onAddTunes: setlists.addAll,
+            onMoveSetlist: setlists.moveSetlist,
             onPrint: (title, list) =>
               setPrinting({
                 title,
@@ -1887,9 +1963,14 @@ export default function App() {
 
         <main
           ref={stageRef}
-          className={['stage', editing && 'stage-editing', picking && 'stage-picking'].filter(Boolean).join(' ')}
+          className={['stage', editing && 'stage-editing', picking && 'stage-picking', dragged && 'stage-looping'].filter(Boolean).join(' ')}
           onClick={() => setLibraryOpen(false)}
         >
+          {position?.countIn ? (
+            <div className="count-in-big" aria-hidden="true">
+              <span>{position.countIn}</span>
+            </div>
+          ) : null}
           {sheetMusic.sheet && sheetMusic.shown && !editing && !picking ? (
             <SheetMusicPages sheet={sheetMusic.sheet} title={chart.title} />
           ) : (
@@ -1908,6 +1989,7 @@ export default function App() {
               bpm={liveBpm}
               barBeats={position?.barBeats ?? 4}
               range={picking && picking !== 'first' ? [picking.from, picking.from] : draft ? null : (dragged ?? markedLoop ?? practice.loop)}
+              loop={draft || picking || markedLoop ? null : practice.loop}
               selectedBar={draft ? editor.editBar : null}
               selectedRange={draft ? editor.selectionRange : null}
               plain={chordFont === 'Plain'}
@@ -2098,11 +2180,14 @@ export default function App() {
       </>
       )}
 
+      {fileOver && <div className="file-drop">{t('import.drop')}</div>}
       <ImportDialog
         open={importOpen}
         offered={offered}
+        dropped={dropped}
         onClose={() => {
           setImportOpen(false)
+          setDropped([])
           setOffered('')
         }}
         onImport={importText}
@@ -2202,6 +2287,11 @@ export default function App() {
           onTuning={setTuning}
           sync={latencyOffset}
           onSync={setLatencyOffset}
+          wakeDelay={wakeDelay}
+          onWakeDelay={(ms) => {
+            setWakeDelay(ms)
+            saveWakeDelay(ms)
+          }}
           lang={lang}
           onLang={setLangState}
           onBackup={() => downloadBackup(tunes, setlists.setlists, myStyles)}
