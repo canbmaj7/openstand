@@ -56,7 +56,7 @@ const FEW = 5 // tunes found; with fewer, the forum is offered too
 const PAGE = 250 // tunes listed at first; more on request
 const SORT_KEY = 'openstand:tune-sort'
 const MENU_KEY = 'openstand:library-menu'
-const ROOM_FOR_MENU = '(min-width: 1200px)'
+const ROOM_FOR_MENU = '(min-width: 1280px)'
 const SORTS: { sort: TuneSort; label: TranslationKey }[] = [
   { sort: 'title', label: 'library.sort.title' },
   { sort: 'composer', label: 'library.sort.composer' },

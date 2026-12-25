@@ -1071,6 +1071,47 @@ button:disabled {
   font-size: calc(var(--chord-nc-size) * var(--sheet-scale));
 }
 
+/* Next to a chord it shares the bar like one */
+.bar-pair .chord.chord-nc,
+.app .bar-pair .chord.chord-nc {
+  font-size: min(
+    calc(var(--chord-nc-size) * var(--sheet-scale)),
+    calc((100cqi + var(--bar-pad-x) * var(--sheet-scale)) / var(--symbol-width, 3))
+  );
+}
+
+/* Between the library and the play panel the chart can be as narrow as on a phone, whatever the width of the
+   window: everything written in it gets smaller together, and the margins with it */
+@media screen and (min-width: 960px) {
+  .workspace-has-panel > .stage {
+    container: stage / inline-size;
+  }
+
+  @container stage (max-width: 800px) {
+    .app:not([data-fullscreen='true']) .stage .sheet {
+      --chord-size: 36px;
+      --chord-pair-size: 34px;
+      --chord-dense-size: 25px;
+      --chord-nc-size: 22px;
+      padding: 36px 32px 48px;
+    }
+  }
+
+  @container stage (max-width: 600px) {
+    .app:not([data-fullscreen='true']) .stage .sheet {
+      --sheet-scale: calc(var(--chart-scale) * 0.84);
+      padding: 30px 24px 40px;
+    }
+  }
+
+  @container stage (max-width: 460px) {
+    .app:not([data-fullscreen='true']) .stage .sheet {
+      --sheet-scale: calc(var(--chart-scale) * 0.68);
+      padding: 24px 18px 32px;
+    }
+  }
+}
+
 .chord-unknown {
   color: var(--danger);
 }
