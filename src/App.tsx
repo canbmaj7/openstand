@@ -8,7 +8,7 @@ import { atTempo } from './engine/byTempo'
 import { arrange, BASE_BPM, CHANNELS, type Part } from './engine/arrange'
 import { auditionMidi } from './engine/audition'
 import { warmUpMidi } from './engine/warmup'
-import { fetchSounds, openingFiles } from './audio/soundBank'
+import { fetchSounds, openingFiles, throughLostConnections } from './audio/soundBank'
 import { canEndThisChorus, chorusKeyOffset, shouldUseSubstitution, type BarLength, type Timeline } from './engine/timeline'
 import { parseBackup } from './formats/backup'
 import { parseChartFile } from './formats/chartFile'
@@ -16,7 +16,7 @@ import { looksLikeChordPro, parseChordPro } from './formats/chordproRead'
 import { looksLikeMusicXml, parseMusicXml } from './formats/musicxmlRead'
 import { parseIrealLinks } from './formats/ireal'
 import { irealForumCode, irealLink } from './formats/irealWrite'
-import { loadLang, saveLang, setLang, useT, type Lang, type TranslationKey } from './i18n'
+import { loadLang, saveLang, setLang, t as say, useT, type Lang, type TranslationKey } from './i18n'
 import { reportError } from './errorReports'
 import { chartFromHash, labFromHash, sessionFromHash, setlistFromHash, shareUrl, styleShareUrl } from './formats/share'
 import { makeSession, type Session } from './formats/session'
@@ -147,6 +147,7 @@ const isKnownStyle = (id: string | undefined, mine: LabStyle[]): id is string =>
 
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a)
 
+const LOST_TOO_OFTEN = 5 // downloads cut off in a row
 const noteNameFor = (pc: number) => noteName(pc, keyPrefersFlats(pc)).replace('b', '♭').replace('#', '♯')
 
 // Two guitars, when the player gives the first part the sound of the second
@@ -426,7 +427,19 @@ export default function App() {
     // comping sound or kit is ready too), while the player itself is still on its way
     const first = getStyle(styleRef.current)
     const opening = warmUpMidi(withSounds(first, soundsRef.current))
-    const sounds = openingFiles(opening).then((names) => fetchSounds(names, { onProgress: (progress) => active && setReadiness({ kind: 'loading', progress }) }))
+    const stop = new AbortController()
+    const sounds = openingFiles(opening).then((names) =>
+      throughLostConnections(
+        () => fetchSounds(names, { signal: stop.signal, onProgress: (progress) => active && setReadiness({ kind: 'loading', progress }) }),
+        (times) => {
+          if (!active) return
+          setReadiness({ kind: 'error', message: say('audio.connectionLost') })
+          // Once is a phone being a phone; again and again, with the page on screen, is something to look into
+          if (times === LOST_TOO_OFTEN && document.visibilityState === 'visible' && navigator.onLine) reportError(new Error('Sounds cannot be downloaded'), 'sound bank')
+        },
+        stop.signal,
+      ),
+    )
     sounds.catch(() => {}) // reported below, where the player waits for them
 
     void (async () => {
@@ -465,6 +478,7 @@ export default function App() {
 
     return () => {
       active = false
+      stop.abort()
       if (player) {
         if (playerRef.current === player) playerRef.current = null
         void player.dispose()

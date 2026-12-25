@@ -736,6 +736,19 @@ button:disabled {
   stroke-linecap: round;
 }
 
+/* Two bars are repeated: the sign stands on the barline between them */
+.bar-same-two {
+  position: absolute;
+  /* measured from the bar itself, not from inside its padding */
+  grid-column: auto;
+  align-self: auto;
+  justify-self: auto;
+  top: 50%;
+  right: 0;
+  width: calc(36px * var(--sheet-scale));
+  transform: translate(50%, -50%);
+}
+
 .bar-same circle {
   stroke: none;
 }

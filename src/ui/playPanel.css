@@ -852,3 +852,58 @@ button.stepper-value.stat-value:hover {
 .prow-number:focus {
   background: var(--raised);
 }
+
+/* Earlier searches, under an empty field that has the focus */
+.topbar-search,
+.phone-lib-search {
+  position: relative;
+}
+
+.recent-searches {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 6px);
+  right: 0;
+  left: 0;
+  display: none;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+}
+
+label:focus-within > .recent-searches {
+  display: block;
+}
+
+.recent-searches-head {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.recent-searches button {
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.recent-searches .recent-search {
+  display: block;
+  width: 100%;
+  padding: 8px;
+  overflow: hidden;
+  border-radius: 5px;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recent-searches .recent-search:is(:hover, :focus-visible) {
+  background: var(--raised);
+}

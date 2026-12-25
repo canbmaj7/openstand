@@ -201,6 +201,12 @@ export function ShareMenu({
         </a>{' '}
         <a href={`https://open.spotify.com/search/${query}`} target="_blank" rel="noreferrer">
           Spotify
+        </a>{' '}
+        <a href={`https://music.apple.com/us/search?term=${query}`} target="_blank" rel="noreferrer">
+          Apple Music
+        </a>{' '}
+        <a href={`https://www.google.com/search?q=${query}%20lead%20sheet`} target="_blank" rel="noreferrer">
+          {t('share.leadSheet')}
         </a>
       </p>
       {reportLink && (

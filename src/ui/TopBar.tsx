@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { useT, type Lang } from '../i18n'
 import type { Setlist } from '../music/setlist'
 import type { Tune } from '../music/songs'
+import { RecentSearches } from './RecentSearches'
 import { FavoriteButton } from './FavoriteButton'
 import { AddToSetlist } from './AddToSetlist'
 import { LanguageSelect } from './LanguageSelect'
@@ -90,6 +91,7 @@ export function TopBar({
               if (e.key === 'Enter') first.click()
             }}
           />
+          {!searchQuery && <RecentSearches onPick={onSearchQuery} />}
         </label>
       )}
 

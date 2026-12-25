@@ -4,7 +4,7 @@ import { Sequencer, WorkletSynthesizer } from 'spessasynth_lib'
 import processorUrl from 'spessasynth_lib/dist/spessasynth_processor.min.js?url'
 import { masterGainFor } from './constants'
 import { applyReverb, DEFAULT_REVERB } from './reverb'
-import { coveredByOpening, fetchSounds, soundFilesFor, type LoadedSounds } from './soundBank'
+import { coveredByOpening, fetchSounds, soundFilesFor, throughLostConnections, type LoadedSounds } from './soundBank'
 import { OPENING, SOUND_FILES } from './soundFiles'
 import { startTake, type RunningTake } from './takeRecorder'
 import { applyTuning, centsForA4, clampA4, DEFAULT_A4 } from './tuning'
@@ -17,13 +17,18 @@ const UNLOCK_EVENTS = ['pointerdown', 'touchend', 'keydown'] as const
 // but it does match a plain download: take the code that way and hand it over.
 async function addProcessor(ctx: AudioContext): Promise<void> {
   let url: string | undefined
+  let lost: unknown
   try {
     const response = await fetch(processorUrl)
     if (!response.ok) throw new Error(`${response.status}`)
     url = URL.createObjectURL(new Blob([await response.arrayBuffer()], { type: 'text/javascript' }))
     await ctx.audioWorklet.addModule(url)
-  } catch {
-    await ctx.audioWorklet.addModule(processorUrl)
+  } catch (err) {
+    if (err instanceof TypeError) lost = err
+    // Whatever the second way says, a lost connection was the reason: that is worth another try
+    await ctx.audioWorklet.addModule(processorUrl).catch((second: unknown) => {
+      throw lost ?? second
+    })
   } finally {
     if (url) URL.revokeObjectURL(url)
   }
@@ -39,6 +44,7 @@ export class Player {
   // Loads go one at a time, so a warm-up load can't replace the song the user asked for
   private loading: Promise<void> = Promise.resolve()
   private playRequested = false
+  private gone = new AbortController() // stops what still waits when the player is given up
   private heldAt: { seconds: number; until: number } | null = null
   private latencyOffset = 0
   private removeUnlock: () => void = () => {}
@@ -138,7 +144,7 @@ export class Player {
   async init(sounds: Promise<LoadedSounds[]>): Promise<void> {
     const ctx = this.ctx
     if (!ctx || !ctx.audioWorklet) throw new Error("This browser can't play audio.")
-    const [first] = await Promise.all([sounds, addProcessor(ctx)])
+    const [first] = await Promise.all([sounds, throughLostConnections(() => addProcessor(ctx), () => {}, this.gone.signal)])
     const synth = new WorkletSynthesizer(ctx)
     synth.connect(this.master(ctx))
     this.synth = synth
@@ -265,6 +271,7 @@ export class Player {
   }
 
   async dispose(): Promise<void> {
+    this.gone.abort()
     this.removeUnlock()
     this.stop()
     if (this.ctx && this.ctx.state !== 'closed') {

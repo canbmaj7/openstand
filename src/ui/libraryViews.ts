@@ -85,11 +85,11 @@ export interface ViewGroups {
 
 export function groupViews(tunes: Tune[]): ViewGroups {
   const counts = new Map<string, number>([[ALL, tunes.length]])
-  const personal = new Set<string>()
+  const personal = new Map<string, number>() // when each list began
   for (const tune of tunes) {
     const name = playlistOf(tune)
     counts.set(name, (counts.get(name) ?? 0) + 1)
-    if (tune.source !== 'example') personal.add(name)
+    if (tune.source !== 'example') personal.set(name, Math.min(tune.addedAt, personal.get(name) ?? Infinity))
   }
   const names = [...counts.keys()].filter((name) => name !== ALL)
   const start = BUILT_IN_LISTS.filter((name) => counts.has(name))
@@ -99,7 +99,8 @@ export function groupViews(tunes: Tune[]): ViewGroups {
   }
   return {
     start,
-    playlists: names.filter((name) => personal.has(name)),
+    // The newest list first
+    playlists: names.filter((name) => personal.has(name)).sort((a, b) => personal.get(b)! - personal.get(a)!),
     collections: names.filter((name) => !personal.has(name) && !BUILT_IN_LISTS.includes(name)),
     counts,
   }

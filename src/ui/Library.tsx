@@ -2,6 +2,7 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProper
 import { useT, type TranslationKey } from '../i18n'
 import type { TrashedTune } from '../library/db'
 import type { PracticeLog } from '../library/practiceLog'
+import { addSearch } from '../library/recentSearches'
 import { keyPrefersFlats, noteName } from '../music/chords'
 import { findProgression, parseProgression } from '../music/findChords'
 import type { Tune } from '../music/songs'
@@ -12,6 +13,7 @@ import { ListEdge } from './ListEdge'
 import { loadListWidth } from './listWidth'
 import { ALL, emptyMessage, groupViews, isDated, SMART_VIEWS, TRASH, tunesIn, viewLabel } from './libraryViews'
 import { ForumResults } from './ForumResults'
+import { RecentSearches } from './RecentSearches'
 import { PracticeList } from './PracticeList'
 import { Setlists, type SetlistsProps } from './Setlists'
 import { TuneMenu, type TuneActions } from './TuneMenu'
@@ -297,7 +299,14 @@ export function Library({
   useEffect(() => {
     onSelectRef.current = onSelect
   }, [onSelect])
-  const selectTune = useCallback((id: string) => onSelectRef.current(id), [])
+  const queryRef = useRef(query)
+  useEffect(() => {
+    queryRef.current = query
+  }, [query])
+  const selectTune = useCallback((id: string) => {
+    addSearch(queryRef.current)
+    onSelectRef.current(id)
+  }, [])
 
   const canRemove = groups.playlists.includes(current)
 
@@ -379,6 +388,7 @@ export function Library({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
+            {!query && <RecentSearches onPick={setQuery} />}
           </label>
 
           <div className="phone-lib-tabs" role="tablist" aria-label={t('library.tabsAria')}>
