@@ -52,6 +52,7 @@ export function Setlists(props: SetlistsProps) {
     return (
       <SetlistDetail
         setlist={openSetlist}
+        others={setlists.filter((s) => s.id !== openSetlist.id && s.tuneIds.length > 0)}
         items={items}
         selectedId={props.selectedId}
         activeSetlistId={activeSetlistId}

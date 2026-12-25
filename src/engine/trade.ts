@@ -1,3 +1,4 @@
+import type { Chord } from '../music/chords'
 import type { Bar, Slot } from './timeline'
 
 /** Bars per turn when trading: the band plays that many, then leaves that many to the player. */
@@ -59,6 +60,30 @@ export function joinHeldChords(slots: Slot[]): Slot[] {
       slot.measure >= 0 &&
       prev.chorus === slot.chorus &&
       prev.chord === slot.chord &&
+      Math.abs(prev.start + prev.beats - slot.start) < 1e-6
+    if (held) out[out.length - 1] = { ...prev, beats: prev.beats + slot.beats }
+    else out.push(slot)
+  }
+  return out
+}
+
+const overSameChord = (a: Chord, b: Chord) =>
+  a.root === b.root && a.quality === b.quality && a.suffix === b.suffix && a.tensions.join() === b.tensions.join()
+
+/** For the chords of the band: where only the bass moves inside a bar (C-7 C-7/Bb), one chord held over it. */
+export function holdOverBass(slots: Slot[]): Slot[] {
+  const out: Slot[] = []
+  for (const slot of slots) {
+    const prev = out[out.length - 1]
+    const held =
+      prev &&
+      slot.measure >= 0 &&
+      !slot.groups &&
+      prev.measure === slot.measure &&
+      prev.chorus === slot.chorus &&
+      prev.barStart === slot.barStart &&
+      prev.chord.bass !== slot.chord.bass &&
+      overSameChord(prev.chord, slot.chord) &&
       Math.abs(prev.start + prev.beats - slot.start) < 1e-6
     if (held) out[out.length - 1] = { ...prev, beats: prev.beats + slot.beats }
     else out.push(slot)

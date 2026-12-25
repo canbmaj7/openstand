@@ -15,6 +15,7 @@ const COPY_LABELS = { openstand: 'setlist.copyLink', ireal: 'share.copyIreal', t
 
 export interface SetlistDetailProps {
   setlist: Setlist
+  others: Setlist[]
   items: { tune: Tune; rawIndex: number }[]
   selectedId: string
   activeSetlistId: string | null
@@ -254,7 +255,7 @@ export function SetlistDetail(props: SetlistDetailProps) {
       </div>
 
       {adding && (
-        <TunePicker name={setlist.name} tunes={props.tunes} taken={setlist.tuneIds} onAdd={(ids) => props.onAddTunes(setlist.id, ids)} onClose={() => setAdding(false)} />
+        <TunePicker name={setlist.name} tunes={props.tunes} taken={setlist.tuneIds} others={props.others} onAdd={(ids) => props.onAddTunes(setlist.id, ids)} onClose={() => setAdding(false)} />
       )}
 
       {removed && (

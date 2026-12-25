@@ -4,7 +4,8 @@ import type { Chart } from '../music/chart'
 import { toTicks, type NoteEvent } from './events'
 import type { Timeline } from './timeline'
 
-export const isBreak = (text: string | undefined) => /^\W*((drum|solo|band)\s+)?break\W*$/i.test(text ?? '')
+// It may stand next to another note: "Break, 3x"
+export const isBreak = (text: string | undefined) => (text ?? '').split(/[,;]/).some((part) => /^\W*((drum|solo|band)\s+)?break\W*$/i.test(part))
 
 export interface BreakSpan {
   hit: number // the last tick a note of the first beat may start on

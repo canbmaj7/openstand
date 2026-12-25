@@ -29,8 +29,13 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 - A bossa guitar keeps to one figure and one shape for each chord, with the thumb on one and three. Practice has a switch to set it free.
 - The clave of a bossa no longer turns round in the middle of a tune, and straight drummers keep one beat for a whole section.
 - The piano no longer lets a held chord hang in silence for long, and bars of two beats share a phrase and a groove two by two.
+- Where only the bass moves (C-7 C-7/Bb), the band holds one chord over it instead of playing it again.
+- A tune that ends on N.C. ends with the drums alone, and "Break, 3x" is played as a break too.
 
 #### Added
+- The count-in can sound the first note of the key, for singers (Settings, Count-in sound).
+- Adding tunes to a setlist can start from another setlist, and take all of it at once.
+- Japanese titles are found in hiragana or katakana, full or half width, with or without the dot between words.
 - The chords window has a new page, Band: a keyboard with every note of the chords, bar by bar, and the bass if you like. It follows the music, names the notes or their place in the chord, plays a chord you tap, and starts the band from any bar.
 - A right click on a tune in the list opens a menu: open, favorite, add to a setlist, copy a link, delete. Enter in the search opens the first tune found.
 - The chords window can show the notes the bass and the piano are playing, as they play them.

@@ -10,6 +10,7 @@ function soundsIn(midi: Uint8Array): { programs: Set<number>; kits: Set<number>;
   const programs = new Set<number>()
   const kits = new Set([0])
   const drumNotes = new Set<number>()
+  const percussion = new Set<number>() // channels turned into drums (see gsDrumSysEx)
   // Our own MIDI: plain program changes at the start of each track, no running status
   let at = 14
   const length = () => {
@@ -32,15 +33,17 @@ function soundsIn(midi: Uint8Array): { programs: Set<number>; kits: Set<number>;
         at += size
       } else if (status === 0xf0) {
         const size = length()
+        const part = midi[at + 5] - 0x10
+        if (midi[at + 6] === 0x15 && midi[at + 7]) percussion.add(part > 9 ? part : part - 1)
         at += size
       } else if (status >> 4 === 0xc) {
         const channel = status & 0xf
         const program = midi[at++]
         if (channel === CHANNELS.drums) kits.add(program)
-        else if (channel !== CHANNELS.click && channel !== CHANNELS.count) programs.add(program)
+        else if (channel !== CHANNELS.click && !(channel === CHANNELS.count && percussion.has(channel))) programs.add(program)
       } else {
         const channel = status & 0xf
-        if (status >> 4 === 9 && (channel === CHANNELS.drums || channel === CHANNELS.click || channel === CHANNELS.count)) drumNotes.add(midi[at])
+        if (status >> 4 === 9 && (channel === CHANNELS.drums || percussion.has(channel))) drumNotes.add(midi[at])
         at += status >> 4 === 0xd ? 1 : 2
       }
     }

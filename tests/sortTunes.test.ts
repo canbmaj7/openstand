@@ -196,3 +196,14 @@ describe('search by words', () => {
     expect(near('xyzzy')).toEqual([])
   })
 })
+
+describe('other alphabets', () => {
+  test('Japanese is found however it is typed', () => {
+    const tune = makeTune('1', 'ドミノ・ワルツ')
+    for (const query of ['ドミノ', 'どみの', 'ﾄﾞﾐﾉ', 'どみのわるつ', 'ドミノ・ワルツ']) expect(tuneMatchesQuery(tune, query, () => ''), query).toBe(true)
+    expect(tuneMatchesQuery(tune, 'トミノ', () => '')).toBe(false)
+  })
+  test('Korean is found before the last syllable is finished', () => {
+    expect(tuneMatchesQuery(makeTune('1', '사랑'), '사라', () => '')).toBe(true)
+  })
+})
