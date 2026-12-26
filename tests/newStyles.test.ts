@@ -22,7 +22,7 @@ const hasMidiProgram = (midi: Uint8Array, channel: number, program: number) =>
 
 describe('new styles (gypsy-jazz, bolero, tango)', () => {
   test('all styles are registered with expected comp programs and arrange cleanly', () => {
-    expect(STYLES).toHaveLength(60)
+    expect(STYLES).toHaveLength(68)
     expect(getStyle('aksak').id).toBe('medium-swing') // switched off
     const expectedPrograms: Record<string, number> = {
       'gypsy-jazz': 25,

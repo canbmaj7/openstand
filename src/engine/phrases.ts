@@ -54,6 +54,9 @@ function inPairs(run: PhraseBar[]): PhraseBar[] {
   return out
 }
 
+// The two hands of a montuno never stop: a push and the beat after it are both played
+export const isMontuno = (part: CompPart): boolean => !!part.phrases?.['4']?.some((phrase) => phrase.some((bar) => bar.some((hit) => hit[3])))
+
 const phrasesFor = (part: CompPart, beats: number): CompPhrase[] | undefined => {
   const list = beats === 4 ? part.phrases?.['4'] : beats === 3 ? part.phrases?.['3'] : undefined
   return list?.length ? list : undefined
@@ -89,7 +92,8 @@ export function planPhrases(slots: Slot[], partOf: (slot: Slot) => CompPart): Ma
         const fresh = options.filter((p) => p !== last && !(quiet && !p[0].length))
         phrase = pick(fresh.length ? fresh : options)
         last = phrase
-        bar = 0
+        // A single figure keeps its place in the pairs of bars, as the clave does
+        bar = options.length === 1 ? i % phrase.length : 0
       }
       const hits = phrase[bar++]
       for (const chord of chords) if (!plan.has(chord)) plan.set(chord, [])
@@ -97,19 +101,19 @@ export function planPhrases(slots: Slot[], partOf: (slot: Slot) => CompPart): Ma
       const start = chords[0].start
       const next = phrased[i + 1] ? run[i + 1].slots[0] : undefined
       const owners = next ? [...chords, next] : chords
-      for (const [at, dur, vel] of hits) {
+      for (const [at, dur, vel, voice] of hits) {
         let owner = chords.findLast((s) => start + at >= s.start - EPS)!
         const coming = owners[owners.indexOf(owner) + 1]
         if (coming && Math.abs(coming.start - PUSH - (start + at)) < EPS) {
           // ... unless the phrase also states the new chord right on its beat
           const from = coming === next ? 0 : coming.start - start
           const own = coming === next ? (phrase[bar] ?? []) : hits
-          if (!own.some(([p]) => p >= from - EPS && p < from + PUSH - EPS)) owner = coming
+          if (voice || !own.some(([p]) => p >= from - EPS && p < from + PUSH - EPS)) owner = coming
         }
         // A chord never rings into the next one
         const rel = start + at - owner.start
         const mine = plan.get(owner) ?? []
-        mine.push([rel, Math.min(dur, owner.beats - rel - 0.05), vel])
+        mine.push([rel, Math.min(dur, owner.beats - rel - 0.05), vel, voice])
         plan.set(owner, mine)
       }
       // With two chords in the bar both are heard, whatever the phrase does
@@ -120,7 +124,7 @@ export function planPhrases(slots: Slot[], partOf: (slot: Slot) => CompPart): Ma
   }
   // A chord that was pushed is not struck again right on its beat
   for (const [slot, hits] of plan) {
-    if (hits.some(([at]) => at < -EPS)) plan.set(slot, hits.filter(([at]) => at < -EPS || at >= PUSH - EPS))
+    if (hits.some(([at, , , voice]) => at < -EPS && !voice)) plan.set(slot, hits.filter(([at]) => at < -EPS || at >= PUSH - EPS))
   }
   return plan
 }

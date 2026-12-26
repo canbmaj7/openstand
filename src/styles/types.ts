@@ -12,8 +12,8 @@ export type StyleFamily = 'jazz' | 'latin' | 'pop' | 'funk' | 'world'
 
 // Degrees used in bass patterns, relative to the chord's bass note
 // R: root, 8: root an octave up, 3/5/7: chord tones above, 6: major sixth above,
-// 5-: fifth below, app: half-step approach to the next chord's root
-export type BassTone = 'R' | '8' | '3' | '5' | '6' | '5-' | '7' | 'app'
+// 5-: fifth below, app: half-step approach to the next chord's root, next: that root itself, ahead of its chord
+export type BassTone = 'R' | '8' | '3' | '5' | '6' | '5-' | '7' | 'app' | 'next'
 
 export interface BassNote {
   at: Position
@@ -30,8 +30,11 @@ export type BassPart =
   | { mode: 'walking'; program: number; range?: [number, number] }
   | { mode: 'pattern'; program: number; range?: [number, number]; patterns: ByChordLength<BassNote[]> }
 
-// [position, duration] or [position, duration, velocity]
-export type CompHit = [at: Position, dur: number, vel?: number]
+// What a hand plays of a chord in a montuno: the lead note in octaves, or two notes between them
+export type Voice = 'outer' | 'inner'
+
+// [position, duration], and optionally the velocity and the part of the chord that is played (none: all of it)
+export type CompHit = [at: Position, dur: number, vel?: number, voice?: Voice]
 
 // A comping idea that runs over several bars, each with its own hits (none: the bar rests).
 // A hit on the last off-beat (3.5 in 4/4) plays the chord of the bar that follows.

@@ -38,6 +38,7 @@ import { bossaSwing, electricBossa, latinJazz, latinSwing, sonMontuno23, sonMont
 import { balladDoubleTime, balladEven, evenSixteenths, house, rnb, rock, slowRock } from './library/more-straight'
 import { mediumUpSwing, newOrleansSwing, slowSwing, tradJazz } from './library/more-swing'
 import { balladMelodic, cool, evenOpen, glamFunk, guitarTrio, longNotes, soulJazz, virtualFunk } from './library/more-feels'
+import { danzon, guaguanco, guajira, mambo, salsa23, salsa32, songo, timba } from './library/salsa'
 import { SECOND } from './second'
 import type { StyleDefinition } from './types'
 
@@ -75,6 +76,14 @@ const LIBRARY: StyleDefinition[] = [
   afroCuban,
   sonMontuno23,
   sonMontuno32,
+  salsa23,
+  salsa32,
+  mambo,
+  guaguanco,
+  guajira,
+  danzon,
+  songo,
+  timba,
   bolero,
   tango,
   chaCha,

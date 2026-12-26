@@ -52,20 +52,20 @@ export const chaCha: StyleDefinition = {
       '4': [
         [
           { at: 1.5, dur: 1.4, tone: '5', vel: 90 },
-          { at: 3, dur: 1.4, tone: 'app', vel: 94 },
+          { at: 3, dur: 1.4, tone: 'next', vel: 94 },
         ],
         [
           { at: 1.5, dur: 1.4, tone: 'R', vel: 90 },
-          { at: 3, dur: 1.4, tone: 'app', vel: 94 },
+          { at: 3, dur: 1.4, tone: 'next', vel: 94 },
         ],
         [
           { at: 1.5, dur: 1.4, tone: '5-', vel: 90 },
-          { at: 3, dur: 1.4, tone: 'R', vel: 94 },
+          { at: 3, dur: 1.4, tone: 'next', vel: 94 },
         ],
         [
           { at: 0, dur: 0.85, tone: 'R', vel: 68 },
           { at: 1.5, dur: 1.4, tone: '5', vel: 90 },
-          { at: 3, dur: 1.4, tone: 'app', vel: 94 },
+          { at: 3, dur: 1.4, tone: 'next', vel: 94 },
         ],
       ],
       '3': [

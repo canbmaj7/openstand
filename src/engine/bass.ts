@@ -134,6 +134,8 @@ function resolveTone(reg: Register, note: BassNote, root: number, chord: Chord, 
       return fit(root + fifth - 12)
     case '7':
       return fit(root + chordTones(chord)[3])
+    case 'next':
+      return reg.nearest(next.bass, root)
     case 'app': {
       const target = reg.nearest(next.bass, root)
       return fit(target + (target > root ? -1 : 1))
