@@ -1,12 +1,13 @@
 // Puts recorded instruments in place of the sound bank's own, for the parts heard most: a plucked double
 // bass (GM program 32), the drum kit (GS kits 0 and 32: kick, snare, hi-hat, toms, ride, crash), a concert
 // grand (program 0), a nylon-string, a steel-string and an archtop guitar (programs 24, 25 and 26), a Rhodes
-// (program 4) and brushes on a snare drum (GS kit 40).
+// (program 4), a vibraphone (program 11) and brushes on a snare drum (GS kit 40). The drawbar organ (program 16)
+// is recorded from setBfree, a model of a tonewheel organ and its rotating speaker, not from the real thing.
 // Everything else in those presets, and every other preset, stays as it was.
 //
 // The recordings are public domain (CC0): Meatbass by Karoryfer Samples, Virtuosity Drums by Versilian
-// Studios and Karoryfer Samples, Shinyguitar and Big Rusty Drums by Karoryfer Samples, and Meta Nylon and Steel
-// Guitar; the piano is the Salamander Grand by Alexander Holm (CC BY 3.0) and the Rhodes jRhodes3d by Jeff Learman
+// Studios and Karoryfer Samples, Shinyguitar and Big Rusty Drums by Karoryfer Samples, Meta Nylon and Steel
+// Guitar, the vibraphone of the Versilian Community Sample Library, and the organ of the FreePats project; the piano is the Salamander Grand by Alexander Holm (CC BY 3.0) and the Rhodes jRhodes3d by Jeff Learman
 // (CC BY 4.0), both credited in the README. Their addresses are in soundbank-src/recordings.txt, with a name of our
 // own where theirs is taken; missing files are downloaded.
 
@@ -25,6 +26,8 @@ const RELEASE = 38
 const CHOKE_GROUP = 57
 const ROOT_KEY = 58
 const SCALE_TUNING = 56
+const SAMPLE_MODES = 54
+const LOOPED = 1
 
 const timecents = (seconds) => Math.round(1200 * Math.log2(seconds))
 
@@ -93,6 +96,23 @@ const RHODES_KEYS = [35, 40, 45, 50, 55, 59, 62, 65, 71, 76, 81, 86]
 const rhodesFiles = (key) =>
   (key < 71 ? [5, 4, 3, 2] : [5, 4, 4, 2]).map((layer) => `A_${String(key).padStart(3, '0')}__${encodeURIComponent(NAMES[key % 12])}${octaveOf(key)}_${layer}.flac`)
 
+// ---- The vibraphone: soft mallets, then hard ones. The files are named an octave below what sounds ----
+
+const VIBES = { A2: 57, C3: 60, E3: 64, G3: 67, B3: 71, D4: 74, F4: 77, A4: 81, C5: 84, E5: 88 }
+const vibesFiles = (key) => {
+  const [name] = Object.entries(VIBES).find(([, sounds]) => sounds === key)
+  return ['soft_v2', 'hard_v2', 'hard_v3'].map((layer) => `Vibes_${layer.replace('_', `_${name}_`)}_rr1_Main.wav`)
+}
+
+// ---- The organ: every fourth semitone, held for some turns of the speaker and then looped. The rock organ of
+// the same project was tried and left out: its speaker turns so fast that the notes lose their pitch ----
+
+const ORGAN_RANGE = [36, 84]
+const ORGAN_FOLDER = 'DrawbarOrganEmulation'
+const ORGAN_VERSION = '20190712'
+const ORGAN = `${ORGAN_FOLDER}-SFZ-${ORGAN_VERSION}`
+const ORGAN_URL = `https://freepats.zenvoid.org/Organ/${ORGAN_FOLDER}/${ORGAN}.tar.xz`
+
 // ---- The brushes: taps from soft to hard, and the wires going round on the head ----
 
 const BRUSH_KIT = 40
@@ -123,6 +143,10 @@ function download() {
   }
   downloadGuitar('nylon-guitar', GUITAR_ZIP, guitarFile, GUITAR_LAYERS)
   downloadGuitar('steel-guitar', STEEL_ZIP, steelFile, STEEL_LAYERS)
+  if (!existsSync(`${DIR}/${ORGAN}`)) {
+    execFileSync('curl', ['-sfL', '--retry', '3', '-o', `${DIR}/${ORGAN}.tar.xz`, ORGAN_URL])
+    execFileSync('tar', ['xf', `${DIR}/${ORGAN}.tar.xz`, '-C', DIR])
+  }
 }
 
 function decode(files, seconds, tone = 'anull') {
@@ -310,6 +334,48 @@ const buildRhodes = (bank, gain) =>
     gain,
   })
 
+const buildVibes = (bank, gain) =>
+  buildStrings(bank, 'Recorded Vibes', {
+    keys: Object.values(VIBES),
+    files: vibesFiles,
+    bounds: [64, 96],
+    seconds: (key) => (key > 80 ? 3 : 4.5),
+    release: 0.3,
+    gain,
+  })
+
+// The notes of the organ and where each one loops, from the map that comes with them
+function organNotes() {
+  const map = readFileSync(`${DIR}/${ORGAN}/${ORGAN_FOLDER}-${ORGAN_VERSION}.sfz`, 'utf8')
+  return map
+    .split('<region>')
+    .slice(1)
+    .map((region) => {
+      const read = (name) => region.match(new RegExp(`${name}=(\\S+)`))[1]
+      return { file: read('sample'), key: Number(read('pitch_keycenter')), from: Number(read('loop_start')), to: Number(read('loop_end')) }
+    })
+    .filter(({ key }) => key >= ORGAN_RANGE[0] && key <= ORGAN_RANGE[1])
+}
+
+function buildOrgan(bank, gain) {
+  const instrument = new BasicInstrument()
+  instrument.name = 'Recorded Organ'
+  bank.instruments.push(instrument)
+  const notes = organNotes()
+  notes.forEach(({ file, key, from, to }, i) => {
+    const raw = execFileSync('ffmpeg', ['-v', 'error', '-i', `${DIR}/${ORGAN}/${file}`, '-f', 'f32le', '-ac', '1', '-ar', String(RATE), '-'], { maxBuffer: 1 << 28 })
+    const data = new Float32Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength))
+    // Level over whole turns of the speaker, not over the moment it happens to face the microphone
+    const sample = addSample(bank, `Organ ${key}`, scale(data, (0.09 / rms(data.subarray(from, to), 0, 60)) * gain), key)
+    sample.loopStart = from
+    sample.loopEnd = to + 1 // the map names the last sample of the loop, a sound bank the one after it
+    const low = i === 0 ? 0 : Math.floor((notes[i - 1].key + key) / 2) + 1
+    const high = i === notes.length - 1 ? 127 : Math.floor((key + notes[i + 1].key) / 2)
+    zone(instrument, sample, [low, high], { min: 1, max: 127 }, [[SAMPLE_MODES, LOOPED], [RELEASE, timecents(0.08)]])
+  })
+  return instrument
+}
+
 function buildBrushes(bank, gains) {
   const instrument = new BasicInstrument()
   instrument.name = 'Recorded Brushes'
@@ -432,7 +498,7 @@ function silenceKeys(preset, keys) {
 }
 
 const isKit = (p) => p.isGMGSDrum && (p.program === 0 || p.program === 32)
-const MELODIC = [0, 4, 24, 25, 26, 32]
+const MELODIC = [0, 4, 11, 16, 24, 25, 26, 32]
 const isProgram = (program) => (p) => !p.isGMGSDrum && p.bankMSB === 0 && p.bankLSB === 0 && p.program === program
 
 function install(bank, gains) {
@@ -453,6 +519,8 @@ function install(bank, gains) {
     32: buildBass(bank, () => gains?.[32] ?? 1),
     0: buildPiano(bank, gains?.[0] ?? 1),
     4: buildRhodes(bank, gains?.[4] ?? 1),
+    11: buildVibes(bank, gains?.[11] ?? 1),
+    16: buildOrgan(bank, gains?.[16] ?? 1),
     24: buildGuitar(bank, gains?.[24] ?? 1),
     25: buildSteel(bank, gains?.[25] ?? 1),
     26: buildArchtop(bank, gains?.[26] ?? 1),
@@ -492,7 +560,7 @@ async function loudness(buffer) {
     return Math.exp(keys.reduce((sum, key) => sum + Math.log(play(0, key, velocity)), 0) / keys.length)
   }
   const levels = { 32: level(32, [31, 34, 38, 41, 45, 48], 90), 0: level(0, [52, 57, 62, 67, 72], 70) }
-  for (const program of [4, 24, 25, 26]) levels[program] = level(program, [50, 55, 60, 65, 70], 80)
+  for (const program of [4, 11, 16, 24, 25, 26]) levels[program] = level(program, [50, 55, 60, 65, 70], 80)
   synth.programChange(9, BRUSH_KIT)
   levels.tap = play(9, TAP, 56)
   synth.destroy?.()
@@ -507,9 +575,9 @@ export async function addRecordedSounds(bank, source) {
   install(trial, null)
   const after = await loudness(trial.writeSF2())
   const gains = { kit: {} }
-  // Struck short, as they are in the styles, these two come out softer than one held note says
-  const short = { 25: 1.38, 26: 1.12 }
-  for (const program of MELODIC) gains[program] = (before[program] / after[program]) * (short[program] ?? 1)
+  // Played as they are in the styles, these come out softer than one note says
+  const inStyles = { 16: 1.29, 25: 1.38, 26: 1.12 }
+  for (const program of MELODIC) gains[program] = (before[program] / after[program]) * (inStyles[program] ?? 1)
   for (const key of Object.keys(before.kit)) gains.kit[key] = before.kit[key] / after.kit[key]
   gains.brushes = { tap: before.tap / after.tap, swirl: before.tap / after.tap }
   console.log('gains', gains.brushes.tap.toFixed(2), ...MELODIC.map((p) => `${p}:${gains[p].toFixed(2)}`), Object.entries(gains.kit).map(([k, g]) => `${k}:${g.toFixed(2)}`).join(' '))
