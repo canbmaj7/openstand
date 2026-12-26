@@ -116,7 +116,7 @@ describe('bluegrass, calypso, and ska styles', () => {
     expect(mapStyle('Soca')).toBe('calypso')
     expect(mapStyle('Ska')).toBe('ska')
     expect(mapStyle('Reggae')).toBe('reggae')
-    expect(mapStyle('Latin-Salsa')).toBe('afro-cuban')
+    expect(mapStyle('Latin-Salsa')).toBe('salsa-2-3')
     expect(mapStyle('Basket')).toBe('medium-swing')
     expect(mapStyle('Medium Swing')).toBe('medium-swing')
   })

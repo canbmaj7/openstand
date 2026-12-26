@@ -46,9 +46,17 @@ export function mapStyle(name: string, time: TimeSignature = [4, 4]): string {
   if (/merengue/.test(s)) return 'merengue'
   if (/cumbia|vallenato/.test(s)) return 'cumbia'
   if (/calypso|soca/.test(s)) return 'calypso'
-  if (/montuno|\bson\b/.test(s)) return /3.?2/.test(s) ? 'son-montuno-3-2' : 'son-montuno-2-3'
-  if (/latin/.test(s) && !/afro|salsa|mambo|rumba|pop|rock/.test(s)) return 'latin-jazz'
-  if (/afro|mambo|\bcha\b|salsa|rumba|latin/.test(s)) return 'afro-cuban'
+  const clave = /3.?2/.test(s) ? '3-2' : '2-3'
+  if (/guaguanc/.test(s) || (/rumba/.test(s) && !/flamenc/.test(s))) return 'guaguanco'
+  if (/guajira/.test(s)) return 'guajira'
+  if (/danz[oó]n/.test(s)) return 'danzon'
+  if (/songo/.test(s)) return 'songo'
+  if (/timba/.test(s)) return 'timba'
+  if (/mambo/.test(s)) return 'mambo'
+  if (/montuno|\bson\b/.test(s)) return `son-montuno-${clave}`
+  if (/salsa/.test(s)) return `salsa-${clave}`
+  if (/latin/.test(s) && !/afro|rumba|pop|rock/.test(s)) return 'latin-jazz'
+  if (/afro|\bcha\b|rumba|latin/.test(s)) return 'afro-cuban'
   if (/fiddle|old.?time|\breel\b|\bjig\b|hornpipe|new.?grass/.test(s)) return 'bluegrass'
   if (/bluegrass/.test(s) && !/ballad|swing/.test(s)) return 'bluegrass'
   // Country ballads keep the slower sustain-pedal pop-rock feel and Western Swing stays a swing; 3/4 country and country waltzes use country's 3/4 boom-chick patterns.

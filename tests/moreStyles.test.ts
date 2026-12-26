@@ -16,6 +16,7 @@ const NEW = [
   'slow-swing', 'medium-up-swing', 'trad-jazz', 'new-orleans-swing', 'ballad-even', 'ballad-double-time', 'even-16ths', 'latin-jazz', 'latin-swing',
   'electric-bossa', 'bossa-swing', 'son-montuno-2-3', 'son-montuno-3-2', 'rock', 'slow-rock', 'rnb', 'house',
   'guitar-trio', 'cool-cats', 'soul-jazz', 'even-8ths-open', 'long-notes', 'ballad-melodic', 'glam-funk', 'virtual-funk',
+  'salsa-2-3', 'salsa-3-2', 'mambo', 'guaguanco', 'guajira', 'danzon', 'songo', 'timba',
 ]
 const read = (text: string) => textToChart(text, emptyChart()).chart
 const form = read('[A] C^7 | A-7 | D-7 | G7 |\n[B] F-7 | Bb7 | Eb^7 | . |\n[A] D-7 | G7 | C6 | . |]')

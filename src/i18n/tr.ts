@@ -1032,6 +1032,7 @@ export const tr: Record<keyof typeof en, string> = {
   'styleLab.bass.R': 'Kök',
   'styleLab.bass.5-': 'Alt 5’li',
   'styleLab.bass.app': 'Yaklaşma',
+  'styleLab.bass.next': 'Sonraki kök',
 
   'settings.title': 'Ayarlar',
   'settings.group.appearance': 'Görünüm',

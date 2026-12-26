@@ -1030,6 +1030,7 @@ export const en = {
   'styleLab.bass.R': 'Root',
   'styleLab.bass.5-': '5th below',
   'styleLab.bass.app': 'Lead-in',
+  'styleLab.bass.next': 'Next root',
 
   'settings.title': 'Settings',
   'settings.group.appearance': 'Appearance',

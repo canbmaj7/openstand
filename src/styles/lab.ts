@@ -71,7 +71,7 @@ export const DRUM_ROWS: DrumName[] = [
 ]
 
 // Bass tones, high to low, as rows of the bass grid
-export const BASS_ROWS: BassTone[] = ['8', '7', '6', '5', '3', 'R', '5-', 'app']
+export const BASS_ROWS: BassTone[] = ['8', '7', '6', '5', '3', 'R', '5-', 'app', 'next']
 
 const empty = <T>(n: number): (T | null)[] => Array.from({ length: n }, () => null)
 const stepOf = (at: number) => Math.round(at * STEPS_PER_BEAT)

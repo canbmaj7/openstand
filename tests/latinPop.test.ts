@@ -111,7 +111,7 @@ describe('bachata, merengue, and cumbia styles', () => {
     expect(mapStyle('Latin-Dominican: Merengue')).toBe('merengue')
     expect(mapStyle('Cumbia')).toBe('cumbia')
     expect(mapStyle('Vallenato')).toBe('cumbia')
-    expect(mapStyle('Salsa')).toBe('afro-cuban')
+    expect(mapStyle('Salsa')).toBe('salsa-2-3')
     expect(mapStyle('Cha Cha Cha')).toBe('cha-cha')
   })
 })

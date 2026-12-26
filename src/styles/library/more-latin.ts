@@ -7,6 +7,7 @@ import { COUNT, crashOnOne, ENDING, hits, later, note } from '../write'
 import { bossaNova } from './bossa-nova'
 import { mediumSwing } from './medium-swing'
 import { mediumUpSwing } from './more-swing'
+import { montuno, TUMBAO } from './salsa'
 
 // A drum set doing the work of three percussionists: bell, cross-stick for the clave, toms for the congas
 const bell: DrumHit[] = [
@@ -138,13 +139,8 @@ const everyBar: DrumHit[] = [
   ...hits('congaLow', 78, [3.5]),
 ]
 
-// The piano answers the clave: on the beat where it has two strokes, across it where it has three
-const ON_TWO: [number, number][] = [[0, 0.45], [1, 0.45], [1.5, 0.45], [2.5, 0.45], [3.5, 0.8]]
-const ON_THREE: [number, number][] = [[0.5, 0.45], [1.5, 0.45], [2.5, 0.45], [3.5, 0.8]]
-
 function sonMontuno(id: string, name: string, twoFirst: boolean): StyleDefinition {
   const [a, b] = twoFirst ? [TWO, THREE] : [THREE, TWO]
-  const [p, q] = twoFirst ? [ON_TWO, ON_THREE] : [ON_THREE, ON_TWO]
   const pair: DrumHit[] = [...a, ...later(b), ...everyBar, ...later(everyBar)]
   return {
     id,
@@ -152,30 +148,8 @@ function sonMontuno(id: string, name: string, twoFirst: boolean): StyleDefinitio
     family: 'latin',
     swing: 0.5,
     tempo: { default: 160, min: 100, max: 220 },
-    bass: {
-      mode: 'pattern',
-      program: 32,
-      range: [28, 52],
-      patterns: {
-        '4': [
-          [note(1.5, 1.4, '5', 92), note(3, 1.4, 'app', 96)],
-          [note(1.5, 1.4, 'R', 92), note(3, 1.4, 'app', 96)],
-          [note(0, 1.4, 'R', 90), note(1.5, 1.4, '5', 92), note(3, 1.4, 'app', 96)],
-          [note(1.5, 0.45, '3', 88), note(2, 0.9, '3', 90), note(3, 1.4, 'app', 96)],
-        ],
-        '3': [[note(0, 1.4, 'R', 90), note(1.5, 1.4, '5', 92)]],
-        '2': [[note(0, 1.4, 'R', 92), note(1.5, 0.45, '5', 86)], [note(0, 1.4, 'R', 92), note(1.5, 0.45, 'app', 86)]],
-        '1': [[note(0, 0.9, 'R')]],
-      },
-    },
-    comp: {
-      program: 1,
-      voicing: 'close',
-      velocity: [62, 82],
-      // Written as phrases so the two sides stay with the clave
-      phrases: { '4': [[p, q]] },
-      rhythms: { '4': [ON_THREE], '3': [[[0, 0.45], [1.5, 0.45], [2.5, 0.45]]], '2': [[[0, 0.45], [1.5, 0.45]], [[0.5, 0.45], [1.5, 0.45]]], '1': [[[0, 0.45]]] },
-    },
+    bass: TUMBAO,
+    comp: montuno(twoFirst),
     drums: {
       kit: 0,
       countIn: hits('claves', 84, [0, 1, 2, 3]),

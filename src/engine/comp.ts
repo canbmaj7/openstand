@@ -7,7 +7,8 @@ import { catchAccents, type Accent } from './accents'
 import { chance, clampVelocity, humanize, pick, place, rand, toTicks, type NoteEvent } from './events'
 import { guideTones } from './guideTones'
 import { patternFor } from './meter'
-import { planPhrases } from './phrases'
+import { montunoVoices, nextLead } from './montuno'
+import { isMontuno, planPhrases } from './phrases'
 import { ring, Touch, voiceLine, type Stroke } from './pianist'
 import type { CompingAmount, Slot } from './timeline'
 
@@ -175,13 +176,14 @@ export function generateComp(
 ): NoteEvent[] {
   const events: NoteEvent[] = []
   let prev: number[] = []
+  let lead: number | undefined // the top of a montuno
   let activeTwoBar: CompHit[] | null = null
   const still = !longChords && !guide && !amount && playsBossaGuitar(part)
   const main = still ? steadyPart(part) : part
   const grips = still ? steadyGrips(slots) : undefined
   const partOf = (slot: Slot) => (slot.compound ? compound : slot.chorus === 0 && firstChorus ? firstChorus : main)
   const phrased = longChords ? undefined : planPhrases(slots, partOf)
-  if (phrased && !still) catchAccents(phrased, accents, (slot) => partOf(slot).velocity[1])
+  if (phrased && !still && !isMontuno(part)) catchAccents(phrased, accents, (slot) => partOf(slot).velocity[1])
   const played: { slot: Slot; hit: CompHit; velocity: number; feel: number; stroke: Stroke }[] = []
   // Jazz piano is voiced once all its strokes are known, as one line (see pianist.ts)
   const lined = (slot: Slot, p: CompPart) => family === 'jazz' && p.voicing === 'rootless' && !guide && !slot.groups && !slot.compound
@@ -241,7 +243,8 @@ export function generateComp(
       playGrip(events, grip, slot, hits, activePart.velocity)
       return
     }
-    if (amount && !longChords) hits = (amount === 'sparse' ? thinOut : fillIn)(hits, slot, strummed)
+    const hands = !strummed && !guide && planned?.some((hit) => hit[3]) ? montunoVoices(slot.chord, (lead = nextLead(slot.chord, lead))) : undefined
+    if (amount && !longChords && !hands) hits = (amount === 'sparse' ? thinOut : fillIn)(hits, slot, strummed)
     // A rest is part of comping, a long silence is not
     if (Math.abs(slot.start - end) > 0.01) heard = slot.start // the band was out
     end = slot.start + slot.beats
@@ -255,9 +258,9 @@ export function generateComp(
       hits[0] = [-0.5, hits[0][1] + (1 - feel), hits[0][2]]
     }
 
-    for (const [i, [at, written, vel]] of hits.entries()) {
+    for (const [i, [at, written, vel, voice]] of hits.entries()) {
       // The phrases say where the chords fall; a stab rings as long as there is room for it
-      const duration = planned && !strummed && !line ? ring(written, (hits[i + 1]?.[0] ?? slot.beats) - at, bpm) : written
+      const duration = planned && !strummed && !line && !hands ? ring(written, (hits[i + 1]?.[0] ?? slot.beats) - at, bpm) : written
       const velocity = vel ?? rand(activePart.velocity[0], activePart.velocity[1])
       if (line) {
         const start = slot.start + place(at, feel)
@@ -279,7 +282,7 @@ export function generateComp(
         }
         continue
       }
-      for (const note of voicing) {
+      for (const note of (voice && hands?.[voice]) || voicing) {
         events.push(
           humanize(
             {

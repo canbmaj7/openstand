@@ -59,6 +59,7 @@ const BASS_LABEL_KEYS: Record<BassTone, TranslationKey> = {
   R: 'styleLab.bass.R',
   '5-': 'styleLab.bass.5-',
   app: 'styleLab.bass.app',
+  next: 'styleLab.bass.next',
 }
 
 // A click goes from nothing to a normal hit, an accent, a soft (ghost) hit and back to nothing
