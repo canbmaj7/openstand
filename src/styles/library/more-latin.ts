@@ -135,8 +135,7 @@ const everyBar: DrumHit[] = [
   ...hits('bongoHigh', 40, [0.5, 1.5, 2.5]),
   ...hits('bongoLow', 70, [3]),
   ...hits('congaMute', 72, [1]),
-  ...hits('congaHigh', 70, [3]),
-  ...hits('congaLow', 78, [3.5]),
+  ...hits('congaHigh', 74, [3, 3.5]),
 ]
 
 function sonMontuno(id: string, name: string, twoFirst: boolean): StyleDefinition {

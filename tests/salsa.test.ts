@@ -63,6 +63,17 @@ describe('salsa', () => {
     }
   })
 
+  test('the sticks and the bell are the ones in the books', () => {
+    const played = (id: string, drum: 'sidestick' | 'cowbell', first: boolean) => {
+      const { drums, firstChorus } = getStyle(id)
+      const groove = (first ? firstChorus!.drums! : drums).grooves.middle[0]
+      return groove.hits.filter(([, d]) => d === drum).map(([at]) => at).sort((a, b) => a - b)
+    }
+    expect(played('salsa-2-3', 'sidestick', true)).toEqual([0, 1, 2, 2.5, 3.5, 4, 5, 5.5, 6.5, 7.5])
+    expect(played('salsa-3-2', 'sidestick', true)).toEqual([0, 1, 1.5, 2.5, 3.5, 4, 5, 6, 6.5, 7.5])
+    expect(played('salsa-3-2', 'cowbell', false)).toEqual([0, 1, 1.5, 2, 3, 3.5, 4, 5, 6, 7, 7.5])
+  })
+
   test('names lead to them', () => {
     const names: Record<string, string> = { Salsa: 'salsa-2-3', 'Latin-Salsa': 'salsa-2-3', 'Salsa 3-2': 'salsa-3-2', Mambo: 'mambo', Rumba: 'guaguanco', 'Danzón': 'danzon', Danzon: 'danzon', 'Salsa-Cuba: Bolero': 'bolero', Afro: 'afro-cuban' }
     for (const [name, id] of Object.entries(names)) expect(mapStyle(name), name).toBe(id)

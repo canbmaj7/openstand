@@ -4,12 +4,12 @@ import type { DrumHit, StyleDefinition } from '../types'
 // 3-2 clave is not offered separately; this style is always anchored in 2-3.
 const clave: DrumHit[] = [1, 2, 4, 5.5, 7].map((at): DrumHit => [at, 'claves', 82])
 
-// Conga tumbao: slap/mute on 2, open high and low tones on 4 and 4&
+// Conga tumbao: slap/mute on 2, two open tones on 4 and 4&
 function conga(offset: number): DrumHit[] {
   return [
     [offset + 1, 'congaMute', 84],
     [offset + 3, 'congaHigh', 76],
-    [offset + 3.5, 'congaLow', 84],
+    [offset + 3.5, 'congaHigh', 80],
   ]
 }
 
@@ -34,7 +34,7 @@ function bell(offset: number): DrumHit[] {
 
 // 2-3 cáscara on the cross-stick with light ride bell accents
 const cascara: DrumHit[] = [
-  ...[0, 0.5, 1.5, 2.5, 3, 3.5, 4, 5, 5.5, 6.5, 7].map((at): DrumHit => [at, 'sidestick', 68]),
+  ...[0, 1, 2, 2.5, 3.5, 4, 5, 5.5, 6.5, 7.5].map((at): DrumHit => [at, 'sidestick', 68]),
   ...[0, 2, 4, 6].map((at): DrumHit => [at, 'rideBell', 64, 0.6]),
 ]
 
