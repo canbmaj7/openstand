@@ -27,6 +27,7 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 - Drop 3 guitar chords have their ninth, plain or altered, and minor elevenths their eleventh.
 
 - Recordings of a Rhodes, an archtop, a steel-string guitar and brushes take the place of the old electric piano, jazz guitar, steel guitar and brush kit.
+- A recorded vibraphone takes the place of the old one, struck softly or hard as the music asks. The organ now has the slowly turning speaker of a tonewheel organ.
 - With brushes, one hand goes round on the snare while the other taps the time.
 - A bossa guitar keeps to one figure and one shape for each chord, with the thumb on one and three. Practice has a switch to set it free.
 - The clave of a bossa no longer turns round in the middle of a tune, and straight drummers keep one beat for a whole section.

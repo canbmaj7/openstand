@@ -11,7 +11,9 @@ export const SOUND_FILES: SoundFile[] = [
   { name: 'piano', programs: [0], kits: [] },
   { name: 'double-bass', programs: [32], kits: [] },
   { name: 'drums', programs: [], kits: [0, 32, 40] },
-  { name: 'keys', programs: [1, 2, 3, 4, 5, 6, 7, 11, 16, 17, 18, 19, 21], kits: [] },
+  { name: 'electric-pianos', programs: [1, 2, 3, 4, 5, 6, 7, 21], kits: [] },
+  { name: 'vibraphone', programs: [11], kits: [] },
+  { name: 'organs', programs: [16, 17, 18, 19], kits: [] },
   { name: 'nylon-guitar', programs: [24], kits: [] },
   { name: 'steel-guitar', programs: [25], kits: [] },
   { name: 'jazz-guitar', programs: [26], kits: [] },
@@ -30,6 +32,6 @@ export const OPENING_KITS = [0, 32]
 // Kick, cross-stick, snare, hi-hat, toms, crash, ride, and the metronome's two pitches
 export const OPENING_DRUM_NOTES = [33, 34, 36, 37, 38, 42, 44, 45, 46, 47, 49, 50, 51]
 
-// Not used here: openstand.sf3, guitars.sf3 and more-drums.sf3 in public/soundfonts, from earlier versions.
+// Not used here: openstand.sf3, guitars.sf3, more-drums.sf3 and keys.sf3 in public/soundfonts, from earlier versions.
 // Browsers that kept such a version still ask for them, so no published file is ever removed, and a file that
 // loses an instrument gets a new name.

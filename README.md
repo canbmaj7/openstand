@@ -195,6 +195,8 @@ Copies of OpenStand that others run from this code send us nothing; on your own 
 - [jRhodes3d](https://github.com/sfzinstruments/jlearman.jRhodes3d) by Jeff Learman — the recorded electric piano, a 1977 Rhodes Mark I, shortened, level-matched and compressed for OpenStand ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))
 - [Meta Nylon Guitar and Meta Steel Guitar](https://github.com/facebookincubator/Meta-open-sound) — the recorded nylon-string and steel-string guitars (CC0)
 - [Shinyguitar](https://github.com/sfzinstruments/karoryfer.shinyguitar) and [Big Rusty Drums](https://github.com/sfzinstruments/karoryfer.big-rusty-drums) by Karoryfer Samples — the recorded archtop guitar and brushes (CC0)
+- [Versilian Community Sample Library](https://github.com/sgossner/VCSL) by Versilian Studios — the recorded vibraphone (CC0)
+- [FreePats](https://freepats.zenvoid.org/Organ/electric-organ.html) — the drawbar organ, recorded from the [setBfree](http://setbfree.org/) tonewheel organ (CC0)
 - The iReal Pro format notes in [ireal-musicxml](https://github.com/infojunkie/ireal-musicxml) and [ireal-reader](https://github.com/pianosnake/ireal-reader) helped with the link reader, which is written from scratch
 
 iReal Pro is a trademark of its owner. OpenStand is not affiliated with it; it reads the share links users already have so they can practice with their own charts.
