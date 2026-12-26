@@ -1016,6 +1016,8 @@ export const tr: Record<keyof typeof en, string> = {
   'styleLab.drum.congaLow': 'Konga pes',
   'styleLab.drum.timbaleHigh': 'Timbal tiz',
   'styleLab.drum.timbaleLow': 'Timbal pes',
+  'styleLab.drum.agogoHigh': 'Agogô tiz',
+  'styleLab.drum.agogoLow': 'Agogô pes',
   'styleLab.drum.cabasa': 'Kabasa',
   'styleLab.drum.shaker': 'Shaker',
   'styleLab.drum.guiroShort': 'Güiro kısa',

@@ -1,7 +1,7 @@
 import type { DrumHit, StyleDefinition } from '../types'
+import { hits, later, note } from '../write'
 
-// Partido Alto: 16th-note syncopated nylon guitar over a two-bar cycle,
-// pandeiro sixteenths, and surdo answering on beats 2 and 4.
+// Partido Alto: one syncopated phrase shared by the drums, the bass and the guitar, over pandeiro sixteenths.
 
 // Pandeiro: 16th-note tambourine jingles with low thumb on 1 & 3 and muted slap on 2 & 4
 function pandeiro(offset: number): DrumHit[] {
@@ -18,22 +18,11 @@ function pandeiro(offset: number): DrumHit[] {
   ]
 }
 
-// Surdo: light on 1 & 3, strong answer on 2 & 4, subtle 16th pickups
-function surdo(offset: number): DrumHit[] {
-  return [
-    [offset, 'kick', 54],
-    [offset + 0.75, 'kick', 42],
-    [offset + 1, 'kick', 84],
-    [offset + 2, 'kick', 54],
-    [offset + 2.75, 'kick', 42],
-    [offset + 3, 'kick', 84],
-  ]
-}
-
-// Two-bar partido alto tamborim/rim phrasing on the cross-stick
-const partidoRim: DrumHit[] = [0, 0.75, 1.5, 2.25, 3, 3.75, 4.25, 5, 5.75, 6.5, 7.25].map(
-  (at): DrumHit => [at, 'sidestick', 60],
-)
+// The partido alto phrase, one bar of 4/4: M. Lima (UNIRIO) sums up three Brazilian methods to it, and T. Bishop's
+// drum kit version is the same line. The low strokes are the thumb, the high ones the slap.
+const LOW = [1, 1.5, 2, 3.25, 3.75]
+const HIGH = [0.25, 2.5]
+const phrase = (offset: number): DrumHit[] => later([...hits('kick', 84, LOW), ...hits('sidestick', 74, HIGH)], offset)
 
 export const partidoAlto: StyleDefinition = {
   id: 'partido-alto',
@@ -42,97 +31,32 @@ export const partidoAlto: StyleDefinition = {
   swing: 0.5,
   tempo: { default: 104, min: 90, max: 120 },
 
-  // Bass: root on 1, fifth on 2 (locked with the surdo), with 16th-note pickups
+  // The bass has the same phrase, and leaves out beat one
   bass: {
     mode: 'pattern',
-    program: 32,
+    program: 33,
     range: [28, 52],
     patterns: {
       '4': [
-        [
-          { at: 0, dur: 0.7, tone: 'R', vel: 92 },
-          { at: 0.75, dur: 0.2, tone: '5-', vel: 78 },
-          { at: 1, dur: 0.7, tone: '5-', vel: 98 },
-          { at: 1.75, dur: 0.2, tone: 'R', vel: 78 },
-          { at: 2, dur: 0.7, tone: 'R', vel: 92 },
-          { at: 2.75, dur: 0.2, tone: '5-', vel: 78 },
-          { at: 3, dur: 0.9, tone: '5-', vel: 98 },
-        ],
-        [
-          { at: 0, dur: 0.7, tone: 'R', vel: 92 },
-          { at: 0.75, dur: 0.2, tone: '3', vel: 78 },
-          { at: 1, dur: 0.9, tone: '5-', vel: 98 },
-          { at: 2, dur: 0.7, tone: 'R', vel: 92 },
-          { at: 2.75, dur: 0.2, tone: '5', vel: 78 },
-          { at: 3, dur: 0.7, tone: '5-', vel: 96 },
-          { at: 3.75, dur: 0.2, tone: 'app', vel: 80 },
-        ],
+        [note(0.25, 0.6, '8', 96), note(1, 0.4, 'R', 90), note(1.5, 0.4, 'R', 90), note(2, 0.4, 'R', 92), note(2.5, 0.6, '8', 96), note(3.25, 0.4, 'R', 90), note(3.75, 0.22, 'R', 88)],
+        [note(0.25, 0.6, '8', 96), note(1, 0.4, '5-', 90), note(1.5, 0.4, 'R', 90), note(2, 0.4, 'R', 92), note(2.5, 0.6, '7', 96), note(3.25, 0.4, '5-', 90), note(3.75, 0.22, 'R', 88)],
       ],
       '2': [
-        [
-          { at: 0, dur: 0.7, tone: 'R', vel: 92 },
-          { at: 0.75, dur: 0.2, tone: '5-', vel: 78 },
-          { at: 1, dur: 0.9, tone: '5-', vel: 98 },
-        ],
-        [
-          { at: 0, dur: 0.7, tone: 'R', vel: 92 },
-          { at: 1, dur: 0.7, tone: '5-', vel: 96 },
-          { at: 1.75, dur: 0.2, tone: 'app', vel: 80 },
-        ],
+        [note(0.25, 0.6, '8', 96), note(1, 0.4, 'R', 90), note(1.5, 0.4, 'R', 90)],
+        [note(0, 0.4, 'R', 92), note(0.5, 0.6, '8', 96), note(1.25, 0.4, 'R', 90), note(1.75, 0.22, 'R', 88)],
       ],
-      '1': [
-        [
-          { at: 0, dur: 0.7, tone: 'R', vel: 92 },
-          { at: 0.75, dur: 0.2, tone: '5-', vel: 78 },
-        ],
-      ],
+      '1': [[note(0, 0.7, 'R', 92)]],
     },
   },
 
-  // Nylon-string guitar (GM 24): two-bar syncopated partido alto figures on the 16th grid
   comp: {
-    program: 24,
+    program: 24, // nylon-string guitar
     voicing: 'guitar',
-    velocity: [48, 66],
-    anticipation: 0.25,
-    twoBar: [
-      [
-        [0, 0.24, 56],
-        [0.75, 0.4, 62],
-        [1.5, 0.35, 58],
-        [2.25, 0.4, 62],
-        [3, 0.35, 56],
-        [3.75, 0.22, 60],
-        [4.25, 0.4, 60],
-        [5, 0.35, 58],
-        [5.75, 0.4, 64],
-        [6.5, 0.4, 58],
-        [7.25, 0.4, 62],
-      ],
-      [
-        [0.25, 0.4, 60],
-        [1, 0.35, 56],
-        [1.75, 0.4, 64],
-        [2.5, 0.4, 58],
-        [3.25, 0.4, 62],
-        [4, 0.25, 56],
-        [4.75, 0.4, 62],
-        [5.5, 0.35, 58],
-        [6.25, 0.4, 62],
-        [7, 0.35, 56],
-        [7.75, 0.22, 60],
-      ],
-    ],
+    velocity: [52, 68],
     rhythms: {
-      '4': [
-        [[0, 0.24, 56], [0.75, 0.4, 62], [1.5, 0.35, 58], [2.25, 0.4, 62], [3, 0.35, 56], [3.75, 0.22, 60]],
-        [[0.25, 0.4, 60], [1, 0.35, 56], [1.75, 0.4, 64], [2.5, 0.4, 58], [3.25, 0.4, 62]],
-      ],
-      '2': [
-        [[0, 0.24, 56], [0.75, 0.4, 62], [1.5, 0.35, 58]],
-        [[0.25, 0.4, 60], [1, 0.35, 56], [1.75, 0.22, 62]],
-      ],
-      '1': [[[0, 0.24, 56], [0.75, 0.22, 62]]],
+      '4': [[[0.25, 0.4, 66], [1, 0.3], [1.5, 0.3], [2, 0.3], [2.5, 0.4, 66], [3.25, 0.3], [3.75, 0.22]]],
+      '2': [[[0.25, 0.4, 66], [1, 0.3], [1.5, 0.3]], [[0, 0.3], [0.5, 0.4, 66], [1.25, 0.3], [1.75, 0.22]]],
+      '1': [[[0, 0.4]]],
     },
   },
 
@@ -146,15 +70,13 @@ export const partidoAlto: StyleDefinition = {
     ],
     grooves: {
       middle: [
-        { bars: 2, hits: [...pandeiro(0), ...pandeiro(4), ...surdo(0), ...surdo(4), ...partidoRim] },
+        { bars: 2, hits: [...pandeiro(0), ...pandeiro(4), ...phrase(0), ...phrase(4)] },
         {
           bars: 2,
           hits: [
             ...pandeiro(0),
             ...pandeiro(4),
-            ...surdo(0),
-            ...surdo(4),
-            ...partidoRim,
+            ...phrase(0), ...phrase(4),
             [1.75, 'congaHigh', 66, 0.6],
             [5.75, 'congaHigh', 68, 0.6],
           ],
@@ -163,7 +85,7 @@ export const partidoAlto: StyleDefinition = {
       first: [
         {
           bars: 1,
-          hits: [...pandeiro(0), ...surdo(0), ...partidoRim.filter(([at]) => at < 4), [0, 'crash', 88, 1, 2]],
+          hits: [...pandeiro(0), ...phrase(0), [0, 'crash', 88, 1, 2]],
         },
       ],
       last: [
@@ -171,7 +93,7 @@ export const partidoAlto: StyleDefinition = {
           bars: 1,
           hits: [
             ...pandeiro(0).filter(([at]) => at < 3),
-            ...surdo(0).slice(0, 3),
+            ...phrase(0).filter(([at]) => at < 2.5),
             [2.5, 'snare', 72],
             [2.75, 'snare', 68],
             [3, 'tomHigh', 82],

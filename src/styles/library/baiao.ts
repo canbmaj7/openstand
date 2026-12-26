@@ -1,30 +1,24 @@
 import type { DrumHit, StyleDefinition } from '../types'
+import { later } from '../write'
+import { TRIANGLE, twice } from './brazil'
 
 // Baião (Northeast Brazil): zabumba drum, open/muted triangle sixteenths, and accordion.
 // Each 4/4 bar holds two 2/4 baião cells (beats 1-2 and 3-4).
 
-// Triangle 16ths: open on the eighths, muted on the sixteenths in between
-function triangle(offset: number): DrumHit[] {
-  return Array.from({ length: 16 }, (_, i): DrumHit => {
-    const open = i % 2 === 0
-    const vel = open ? (i % 4 === 2 ? 66 : 54) : 40
-    return [offset + i / 4, open ? 'triangleOpen' : 'triangleMute', vel]
-  })
-}
-
-// Zabumba: low head on 1, 16th before 2 (0.75) and 2; bacalhau stick on the "and" of 2 (1.5)
+// Zabumba: the low head damped on 1 and ringing a sixteenth before 2, nothing on 2 itself;
+// the bacalhau stick on the off-beats. Same in Gomes, Rocha and Galvão (Per Musi 2023).
 function zabumba(offset: number): DrumHit[] {
-  return [
-    [offset, 'kick', 88],
-    [offset + 0.75, 'tomLow', 76],
-    [offset + 1, 'kick', 82],
-    [offset + 1.5, 'sidestick', 72],
-    [offset + 2, 'kick', 88],
-    [offset + 2.75, 'tomLow', 76],
-    [offset + 3, 'kick', 82],
-    [offset + 3.5, 'sidestick', 72],
-  ]
+  return later(
+    twice([
+      [0, 'kick', 74],
+      [0.75, 'kick', 94],
+      [0.5, 'sidestick', 52],
+      [1.5, 'sidestick', 74],
+    ]),
+    offset,
+  )
 }
+const triangle = (offset: number): DrumHit[] => later(TRIANGLE, offset)
 
 export const baiao: StyleDefinition = {
   id: 'baiao',
@@ -33,7 +27,7 @@ export const baiao: StyleDefinition = {
   swing: 0.5,
   tempo: { default: 120, min: 100, max: 140 },
 
-  // Baião bass: dotted eighth on 1 (0 -> 0.75), 16th pickup to beat 2, and octave/root motion
+  // The bass doubles the zabumba: 1, and a sixteenth before 2 held over it
   bass: {
     mode: 'pattern',
     program: 32,
@@ -42,40 +36,33 @@ export const baiao: StyleDefinition = {
       '4': [
         [
           { at: 0, dur: 0.7, tone: 'R', vel: 96 },
-          { at: 0.75, dur: 0.22, tone: '5', vel: 84 },
-          { at: 1, dur: 0.85, tone: '8', vel: 90 },
+          { at: 0.75, dur: 1.1, tone: '5', vel: 90 },
           { at: 2, dur: 0.7, tone: 'R', vel: 94 },
-          { at: 2.75, dur: 0.22, tone: '5', vel: 84 },
-          { at: 3, dur: 0.85, tone: '8', vel: 90 },
+          { at: 2.75, dur: 1.1, tone: '5', vel: 90 },
         ],
         [
           { at: 0, dur: 0.7, tone: 'R', vel: 96 },
-          { at: 0.75, dur: 0.22, tone: '5-', vel: 84 },
-          { at: 1, dur: 0.85, tone: '8', vel: 90 },
+          { at: 0.75, dur: 1.1, tone: '5-', vel: 90 },
           { at: 2, dur: 0.7, tone: 'R', vel: 94 },
-          { at: 2.75, dur: 0.22, tone: '5', vel: 84 },
-          { at: 3, dur: 0.65, tone: '5-', vel: 88 },
+          { at: 2.75, dur: 0.95, tone: '5', vel: 90 },
           { at: 3.75, dur: 0.2, tone: 'app', vel: 82 },
         ],
       ],
       '3': [
         [
           { at: 0, dur: 0.7, tone: 'R', vel: 96 },
-          { at: 0.75, dur: 0.22, tone: '5', vel: 84 },
-          { at: 1, dur: 0.85, tone: '8', vel: 90 },
+          { at: 0.75, dur: 1.1, tone: '5', vel: 90 },
           { at: 2, dur: 0.85, tone: '5-', vel: 88 },
         ],
       ],
       '2': [
         [
           { at: 0, dur: 0.7, tone: 'R', vel: 96 },
-          { at: 0.75, dur: 0.22, tone: '5', vel: 84 },
-          { at: 1, dur: 0.85, tone: '8', vel: 90 },
+          { at: 0.75, dur: 1.1, tone: '5', vel: 90 },
         ],
         [
           { at: 0, dur: 0.7, tone: 'R', vel: 96 },
-          { at: 0.75, dur: 0.22, tone: '5-', vel: 84 },
-          { at: 1, dur: 0.65, tone: '8', vel: 88 },
+          { at: 0.75, dur: 0.95, tone: '5-', vel: 90 },
           { at: 1.75, dur: 0.2, tone: 'app', vel: 82 },
         ],
       ],

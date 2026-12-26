@@ -19,10 +19,11 @@ function surdo(offset: number): DrumHit[] {
   ]
 }
 
-// Tamborim-style syncopation on the cross-stick, over two bars
-const teleco: DrumHit[] = [0, 0.5, 1, 1.25, 1.75, 2.25, 2.5, 3, 3.5, 4, 4.5, 5.25, 5.75, 6.25, 6.75, 7.5].map(
-  (at): DrumHit => [at, 'sidestick', 64],
-)
+// The tamborim's "telecoteco" on the cross-stick: nine strokes in the bar, as in C. Sandroni's "Feitiço decente"
+// and most Brazilian drum methods. INVERTED starts from its second half.
+const TELECOTECO = [0, 0.5, 1, 1.25, 1.75, 2.25, 2.75, 3.25, 3.5]
+const INVERTED = [0.25, 0.75, 1.25, 1.5, 2, 2.5, 3, 3.25, 3.75]
+const teleco = (offset: number): DrumHit[] => TELECOTECO.map((at): DrumHit => [offset + at, 'sidestick', 64])
 
 export const samba: StyleDefinition = {
   id: 'samba',
@@ -82,11 +83,11 @@ export const samba: StyleDefinition = {
     velocity: [48, 64],
     anticipation: 0.3,
     rhythms: {
-      // Syncopated guitar figures on the sixteenths
+      // The guitar plays the tamborim's line, or parts of it
       '4': [
-        [[0, 0.2], [0.75, 0.2], [1.5, 0.3], [2.25, 0.2], [3, 0.2], [3.5, 0.3]],
-        [[0.5, 0.2], [1, 0.2], [1.75, 0.3], [2.5, 0.2], [3.25, 0.2], [3.75, 0.2]],
-        [[0, 0.2], [0.5, 0.2], [1.25, 0.2], [2, 0.2], [2.75, 0.2], [3.5, 0.3]],
+        TELECOTECO.map((at) => [at, 0.2]),
+        [[0, 0.2], [0.5, 0.2], [1.25, 0.3], [2.25, 0.2], [2.75, 0.2], [3.5, 0.3]],
+        INVERTED.map((at) => [at, 0.2]),
       ],
       '2': [[[0, 0.2], [0.75, 0.2], [1.5, 0.3]], [[0.5, 0.2], [1, 0.2], [1.75, 0.2]]],
       '1': [[[0, 0.2], [0.75, 0.2]]],
@@ -102,8 +103,8 @@ export const samba: StyleDefinition = {
       [3, 'sidestick', 70],
     ],
     grooves: {
-      middle: [{ bars: 2, hits: [...shaker(0), ...shaker(4), ...surdo(0), ...surdo(4), ...teleco] }],
-      first: [{ bars: 1, hits: [...shaker(0), ...surdo(0), ...teleco.slice(0, 9), [0, 'crash', 90, 1, 2]] }],
+      middle: [{ bars: 2, hits: [...shaker(0), ...shaker(4), ...surdo(0), ...surdo(4), ...teleco(0), ...teleco(4)] }],
+      first: [{ bars: 1, hits: [...shaker(0), ...surdo(0), ...teleco(0), [0, 'crash', 90, 1, 2]] }],
       last: [
         {
           bars: 1,

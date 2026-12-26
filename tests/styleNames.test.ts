@@ -13,7 +13,7 @@ describe('iReal Pro style names', () => {
     expect(mapStyle('MPB')).toBe('bossa-nova')
     expect(mapStyle('Forro')).toBe('baiao')
     expect(mapStyle('Forró')).toBe('baiao')
-    expect(mapStyle('Xote')).toBe('baiao')
+    expect(mapStyle('Xote')).toBe('xote')
     expect(mapStyle('Marchinha')).toBe('samba')
   })
 

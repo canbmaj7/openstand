@@ -66,6 +66,8 @@ export const DRUM_ROWS: DrumName[] = [
   'congaLow',
   'timbaleHigh',
   'timbaleLow',
+  'agogoHigh',
+  'agogoLow',
   'guiroShort',
   'guiroLong',
 ]

@@ -1014,6 +1014,8 @@ export const en = {
   'styleLab.drum.congaLow': 'Conga low',
   'styleLab.drum.timbaleHigh': 'Timbale high',
   'styleLab.drum.timbaleLow': 'Timbale low',
+  'styleLab.drum.agogoHigh': 'Agogô high',
+  'styleLab.drum.agogoLow': 'Agogô low',
   'styleLab.drum.cabasa': 'Cabasa',
   'styleLab.drum.shaker': 'Shaker',
   'styleLab.drum.guiroShort': 'Guiro short',
