@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { TakeMix } from '../audio/takeMix'
-import { closeMicrophone, openMicrophone, type RunningTake } from '../audio/takeRecorder'
+import { closeMicrophone, type RunningTake } from '../audio/takeRecorder'
+import type { Heard } from '../audio/headphoneCheck'
+import { listMicrophones, openChosenMicrophone, saveMicrophone, type Microphone } from '../audio/microphones'
 import type { Player } from '../audio/player'
 import { loadTakes, removeTake, saveTake, type Take } from '../library/takes'
 
@@ -20,7 +22,12 @@ export interface Takes {
   armed: boolean // records whenever the band plays
   recording: boolean
   headphones: boolean // the band can't be heard by the microphone, so it is mixed in
-  problem: 'microphone' | 'storage' | null
+  microphones: Microphone[] // to choose from; empty until the browser names them
+  microphone: string // the one that is open
+  check: 'running' | Heard | null // what the headphone check found
+  problem: 'microphone' | 'unplugged' | 'storage' | null
+  chooseMicrophone: (id: string) => void
+  checkHeadphones: () => void
   arm: (on: boolean) => void
   setHeadphones: (on: boolean) => void
   remove: (id: string) => void
@@ -42,6 +49,9 @@ export function useTakes(now: TakesNow): Takes {
   const [recording, setRecording] = useState(false)
   const [headphones, setHeadphonesState] = useState(loadHeadphones)
   const [problem, setProblem] = useState<Takes['problem']>(null)
+  const [microphones, setMicrophones] = useState<Microphone[]>([])
+  const [check, setCheck] = useState<Takes['check']>(null)
+  const asked = useRef(0) // the last request for a microphone; an earlier one that answers late is let go
   const latest = useRef({ ...now, headphones })
   useEffect(() => {
     latest.current = { ...now, headphones }
@@ -61,6 +71,26 @@ export function useTakes(now: TakesNow): Takes {
   useEffect(() => {
     if (!mic) return
     return () => closeMicrophone(mic)
+  }, [mic])
+
+  useEffect(() => {
+    if (!mic) return
+    let live = true
+    const refresh = () => void listMicrophones().then((list) => live && setMicrophones(list), () => {})
+    const track = mic.getAudioTracks()[0]
+    const unplugged = () => {
+      setMic(null)
+      setCheck(null)
+      setProblem('unplugged')
+    }
+    refresh()
+    navigator.mediaDevices.addEventListener('devicechange', refresh)
+    track?.addEventListener('ended', unplugged)
+    return () => {
+      live = false
+      navigator.mediaDevices.removeEventListener('devicechange', refresh)
+      track?.removeEventListener('ended', unplugged)
+    }
   }, [mic])
 
   useEffect(() => {
@@ -91,13 +121,40 @@ export function useTakes(now: TakesNow): Takes {
     }
   }, [mic, playing, tuneId, reload])
 
+  const open = () => {
+    const request = ++asked.current
+    openChosenMicrophone().then(
+      (opened) => (request === asked.current ? setMic(opened) : closeMicrophone(opened)),
+      () => request === asked.current && setProblem('microphone'),
+    )
+  }
+
   const arm = (on: boolean) => {
     setProblem(null)
-    if (!on) {
-      setMic(null)
-      return
-    }
-    openMicrophone().then(setMic, () => setProblem('microphone'))
+    setCheck(null)
+    if (on) return open()
+    asked.current++
+    setMic(null)
+  }
+
+  const chooseMicrophone = (id: string) => {
+    saveMicrophone(microphones.find((m) => m.id === id) ?? null)
+    setProblem(null)
+    setCheck(null)
+    open()
+  }
+
+  const checkNow = async () => {
+    const player = latest.current.player()
+    if (!mic || !player || check === 'running') return
+    const request = asked.current
+    setCheck('running')
+    const heard = await player.hears(mic).catch(() => null)
+    if (request !== asked.current) return // another microphone since
+    // Once the band plays, it is the band that was heard
+    if (!heard || latest.current.playing) return setCheck(null)
+    setCheck(heard)
+    if (heard !== 'silent') setHeadphones(heard === 'clear')
   }
 
   const setHeadphones = (on: boolean) => {
@@ -120,9 +177,17 @@ export function useTakes(now: TakesNow): Takes {
     armed: mic !== null,
     recording,
     headphones,
+    microphones,
+    microphone: mic?.getAudioTracks()[0]?.getSettings().deviceId ?? '',
+    check,
     problem,
     arm,
-    setHeadphones,
+    chooseMicrophone,
+    checkHeadphones: () => void checkNow(),
+    setHeadphones: (on) => {
+      setCheck(null)
+      setHeadphones(on)
+    },
     remove,
     mix: (take, mix) => void saveTake({ ...take, mix }).catch(() => setProblem('storage')),
   }

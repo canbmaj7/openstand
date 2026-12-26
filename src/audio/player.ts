@@ -6,6 +6,7 @@ import { masterGainFor } from './constants'
 import { applyReverb, DEFAULT_REVERB } from './reverb'
 import { coveredByOpening, fetchSounds, soundFilesFor, throughLostConnections, type LoadedSounds } from './soundBank'
 import { OPENING, SOUND_FILES } from './soundFiles'
+import { checkHeadphones, type Heard } from './headphoneCheck'
 import { startTake, type RunningTake } from './takeRecorder'
 import { applyTuning, centsForA4, clampA4, DEFAULT_A4 } from './tuning'
 import { wakeSpeaker } from './wakeDelay'
@@ -129,6 +130,11 @@ export class Player {
     if (!this.ctx || !this.output) return null
     const latency = (this.ctx.outputLatency || 0) + (this.ctx.baseLatency || 0) + this.latencyOffset
     return startTake(this.ctx, mic, withBand ? { output: this.output, latency } : null)
+  }
+
+  /** Whether the microphone hears what the band plays through, at the volume it plays now. */
+  async hears(mic: MediaStream): Promise<Heard | null> {
+    return this.ctx && this.masterGain ? checkHeadphones(this.ctx, mic, this.masterGain) : null
   }
 
   // Output level now, in dBFS: the peak and the average (RMS) of the last 23 ms

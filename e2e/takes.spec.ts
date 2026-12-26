@@ -14,6 +14,60 @@ async function decode(page: Page, path: string) {
   }, bytes)
 }
 
+test('chooses a microphone and checks whether it hears the band', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('button', { name: 'Play', exact: true }).first()).toBeEnabled({ timeout: 30_000 })
+  await page.getByRole('switch', { name: 'Record yourself' }).click()
+
+  const microphone = page.getByRole('combobox', { name: 'Microphone' })
+  const chosen = microphone.locator('option:checked')
+  await microphone.selectOption({ label: 'Fake Audio Input 2' })
+  await expect(chosen).toHaveText('Fake Audio Input 2')
+
+  // The fake microphone beeps by itself and never hears the page
+  const headphones = page.getByRole('switch', { name: 'I am on headphones' })
+  await expect(headphones).not.toBeChecked()
+  await page.getByRole('button', { name: 'Check', exact: true }).click()
+  await expect(page.getByText('Listening, keep quiet')).toBeVisible()
+  await expect(page.getByText('doesn’t hear the band')).toBeVisible()
+  await expect(headphones).toBeChecked()
+
+  // The choice is remembered, though this browser gives the microphones new ids
+  await page.reload()
+  await page.getByRole('switch', { name: 'Record yourself' }).click()
+  await expect(chosen).toHaveText('Fake Audio Input 2')
+})
+
+test('a microphone that hears the speaker turns the headphones switch off', async ({ page }) => {
+  // A room: what the page plays as a tone comes back quietly through the microphone
+  await page.addInitScript(() => {
+    let room: { ctx: AudioContext; mic: MediaStreamAudioDestinationNode } | null = null
+    navigator.mediaDevices.getUserMedia = async () => {
+      const ctx = new AudioContext()
+      room = { ctx, mic: new MediaStreamAudioDestinationNode(ctx) }
+      return room.mic.stream
+    }
+    const start = OscillatorNode.prototype.start
+    OscillatorNode.prototype.start = function (when) {
+      start.call(this, when)
+      if (!room) return
+      const echo = new OscillatorNode(room.ctx, { frequency: this.frequency.value })
+      echo.connect(new GainNode(room.ctx, { gain: 0.005 })).connect(room.mic)
+      start.call(echo, room.ctx.currentTime + 0.2)
+      echo.stop(room.ctx.currentTime + 1.8)
+    }
+    localStorage.setItem('openstand:headphones', 'on')
+  })
+  await page.goto('/')
+  await expect(page.getByRole('button', { name: 'Play', exact: true }).first()).toBeEnabled({ timeout: 30_000 })
+  await page.getByRole('switch', { name: 'Record yourself' }).click()
+  const headphones = page.getByRole('switch', { name: 'I am on headphones' })
+  await expect(headphones).toBeChecked()
+  await page.getByRole('button', { name: 'Check', exact: true }).click()
+  await expect(page.getByText('The microphone hears the band')).toBeVisible()
+  await expect(headphones).not.toBeChecked()
+})
+
 test('records a take with the band, keeps it with the tune, saves and deletes it', async ({ page }) => {
   await page.goto('/')
   const play = page.getByRole('button', { name: 'Play', exact: true }).first()
