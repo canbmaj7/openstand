@@ -35,11 +35,13 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 - A tune that ends on N.C. ends with the drums alone, and "Break, 3x" is played as a break too.
 - The piano of a son montuno plays a real montuno: a lead in octaves that moves by step, with the chord's other notes between.
 - The sticks, bells and congas of the Cuban styles follow published transcriptions.
+- Samba, Partido Alto and Baião too: the tamborim line, the partido alto phrase, and the zabumba and triangle were not the traditional ones.
 - In the Cuban styles the bass has the root of the coming chord on four, not a note next to it.
 
 #### Added
 - Eight salsa styles: Salsa 2-3 and 3-2, Mambo, Guaguancó, Guajira, Danzón, Songo and Timba. Tunes from iReal Pro that ask for them by name find them.
 - The style editor has the root of the next chord as a bass note.
+- Five Brazilian styles: Xote, Xaxado, Maracatu, Frevo and Ijexá, with an agogô.
 - Five blues styles: Chicago Shuffle, Texas Shuffle, Flat Tire Shuffle, Jump Blues and Rhumba Blues.
 - A swipe across the chart opens the next or the previous tune of the setlist, or of the list in the library.
 - The ends of a loop can be dragged to make it longer or shorter.

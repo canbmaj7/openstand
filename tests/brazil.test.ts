@@ -1,7 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { arrange } from '../src/engine/arrange'
 import { BASS_CHANNEL, generateBass } from '../src/engine/bass'
-import { generateComp } from '../src/engine/comp'
 import { DRUM_CHANNEL, generateDrums } from '../src/engine/drums'
 import { PPQ } from '../src/engine/events'
 import { buildTimeline } from '../src/engine/timeline'
@@ -19,6 +18,10 @@ const chart = chartFromMeasures({ title: 'Brazil Check', style: 'partido-alto', 
 
 const hasMidiProgram = (midi: Uint8Array, channel: number, program: number) =>
   midi.some((b, i) => b === (0xc0 | channel) && midi[i + 1] === program)
+
+// Where a style's first groove plays these drums
+const at = (id: string, ...drums: string[]) =>
+  getStyle(id).drums.grooves.middle[0].hits.filter(([, d]) => drums.includes(d)).map(([b]) => b).sort((a, b) => a - b)
 
 describe('partido-alto, baiao, and choro styles', () => {
   test('registers all three styles with expected metadata and comp programs', () => {
@@ -38,12 +41,12 @@ describe('partido-alto, baiao, and choro styles', () => {
     }
   })
 
-  test('plays the chord root on beat 1 of the first chord in bass for all three styles', () => {
+  test('plays the chord root on beat 1 of the first chord in the bass of baião and choro', () => {
     const timeline = buildTimeline(chart, 0, 1)
     const firstSlot = timeline.slots.find((s) => s.measure >= 0)!
     expect(firstSlot).toBeDefined()
 
-    for (const id of ['partido-alto', 'baiao', 'choro']) {
+    for (const id of ['baiao', 'choro']) {
       const style = getStyle(id)
       const bass = generateBass(timeline.slots, style.bass, style.swing)
       expect(bass.every((e) => e.channel === BASS_CHANNEL), id).toBe(true)
@@ -53,23 +56,25 @@ describe('partido-alto, baiao, and choro styles', () => {
     }
   })
 
-  test('partido-alto comp plays a 2-bar cycle with syncopated 16th-note hits (x.25 or x.75)', () => {
+  test('partido alto shares one phrase and leaves out beat one', () => {
     const style = getStyle('partido-alto')
-    expect(style.comp.voicing).toBe('guitar')
-    expect(style.comp.twoBar?.length).toBeGreaterThan(0)
+    const phrase = [0.25, 1, 1.5, 2, 2.5, 3.25, 3.75]
+    expect(style.comp.rhythms['4']!.map((bar) => bar.map(([at]) => at))).toEqual([phrase])
+    expect(at('partido-alto', 'kick', 'sidestick').filter((b) => b < 4)).toEqual(phrase)
+    expect(style.bass.mode === 'pattern' && style.bass.patterns['4']!.map((bar) => bar.map((n) => n.at))).toEqual([phrase, phrase])
+  })
 
-    const timeline = buildTimeline(chart, 0, 1)
-    const slots = timeline.slots.filter((s) => s.measure >= 0)
-    const events = generateComp(slots, style.comp, style.swing, timeline.countIn)
-    const playedBars = timeline.bars.filter((b) => b.measure >= 0)
-
-    const sixteenthsInBar = (barStart: number) =>
-      events
-        .map((e) => Math.round((e.tick / PPQ - barStart) * 4) / 4)
-        .filter((pos) => pos >= 0 && pos < 4 && (Math.abs((pos % 1) - 0.25) < 0.05 || Math.abs((pos % 1) - 0.75) < 0.05))
-
-    expect(sixteenthsInBar(playedBars[0].start).length).toBeGreaterThan(0)
-    expect(sixteenthsInBar(playedBars[1].start).length).toBeGreaterThan(0)
+  test('the percussion is the one in the transcriptions', () => {
+    expect(at('samba', 'sidestick')).toEqual([0, 0.5, 1, 1.25, 1.75, 2.25, 2.75, 3.25, 3.5, 4, 4.5, 5, 5.25, 5.75, 6.25, 6.75, 7.25, 7.5])
+    expect(at('baiao', 'kick')).toEqual([0, 0.75, 2, 2.75, 4, 4.75, 6, 6.75])
+    expect(at('xote', 'kick')).toEqual([0, 2, 3])
+    expect(at('xaxado', 'kick')).toEqual([0, 0.75, 1.5, 2, 2.75, 3.5])
+    expect(at('maracatu', 'kick')).toEqual([0, 1.25, 2.25, 3.25])
+    expect(at('maracatu', 'agogoHigh', 'agogoLow')).toEqual([0, 0.5, 1, 1.5, 2, 2.25, 2.75, 3, 3.5])
+    expect(at('ijexa', 'agogoHigh')).toEqual([0, 0.25, 2, 2.5])
+    expect(at('ijexa', 'agogoLow')).toEqual([0.75, 1.25, 1.5, 3, 3.5])
+    const loud = getStyle('frevo').drums.grooves.middle[0].hits.filter(([, d, vel]) => d === 'snare' && vel > 80)
+    expect(loud.map(([b]) => b)).toEqual([0, 0.75, 1.5, 2.25, 3])
   })
 
   test('baiao drums play open and muted triangle 16th notes across middle bars', () => {
@@ -83,7 +88,7 @@ describe('partido-alto, baiao, and choro styles', () => {
     for (const bar of middleBars) {
       for (let i = 0; i < 16; i++) {
         const beat = bar.start + i * 0.25
-        const expectedNote = i % 2 === 0 ? DRUM_NOTES.triangleOpen : DRUM_NOTES.triangleMute
+        const expectedNote = i % 4 === 1 || i % 4 === 2 ? DRUM_NOTES.triangleOpen : DRUM_NOTES.triangleMute
         const hit = grooveHits.find((e) => e.note === expectedNote && Math.abs(e.tick / PPQ - beat) < 0.08)
         expect(hit, `baiao triangle at bar ${bar.start} step ${i}`).toBeDefined()
       }
@@ -111,6 +116,8 @@ describe('partido-alto, baiao, and choro styles', () => {
     expect(mapStyle('Baiao')).toBe('baiao')
     expect(mapStyle('Baião')).toBe('baiao')
     expect(mapStyle('Choro')).toBe('choro')
+    for (const id of ['xote', 'xaxado', 'maracatu', 'frevo', 'ijexa']) expect(mapStyle(getStyle(id).name)).toBe(id)
+    expect(mapStyle('Afoxé')).toBe('ijexa')
     expect(mapStyle('Samba')).toBe('samba')
     expect(mapStyle('Samba Funk')).toBe('samba')
     expect(mapStyle('Bossa Nova')).toBe('bossa-nova')

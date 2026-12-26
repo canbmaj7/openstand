@@ -41,6 +41,8 @@ const DRUM_LABEL_KEYS: Record<DrumName, TranslationKey> = {
   congaLow: 'styleLab.drum.congaLow',
   timbaleHigh: 'styleLab.drum.timbaleHigh',
   timbaleLow: 'styleLab.drum.timbaleLow',
+  agogoHigh: 'styleLab.drum.agogoHigh',
+  agogoLow: 'styleLab.drum.agogoLow',
   cabasa: 'styleLab.drum.cabasa',
   shaker: 'styleLab.drum.shaker',
   guiroShort: 'styleLab.drum.guiroShort',

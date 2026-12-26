@@ -27,6 +27,8 @@ export const DRUM_NOTES = {
   congaLow: 64,
   timbaleHigh: 65,
   timbaleLow: 66,
+  agogoHigh: 67,
+  agogoLow: 68,
   cabasa: 69,
   shaker: 70,
   guiroShort: 73,

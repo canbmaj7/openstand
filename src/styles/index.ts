@@ -1,6 +1,7 @@
 import { BALANCE } from './balance'
 import { afroCuban } from './library/afro-cuban'
 import { bachata } from './library/bachata'
+import { frevo, ijexa, maracatu, xaxado, xote } from './library/brazil'
 import { baiao } from './library/baiao'
 import { ballad } from './library/ballad'
 import { bluegrass } from './library/bluegrass'
@@ -73,6 +74,11 @@ const LIBRARY: StyleDefinition[] = [
   samba,
   partidoAlto,
   baiao,
+  xote,
+  xaxado,
+  maracatu,
+  frevo,
+  ijexa,
   choro,
   afroCuban,
   sonMontuno23,
