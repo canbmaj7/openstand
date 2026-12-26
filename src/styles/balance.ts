@@ -23,10 +23,10 @@ export const BALANCE: Record<string, StyleBalance> = {
   gospel: { comp: -1.5 },
   // The chords were lost behind the bass
   bachata: { comp: 2.5 },
-  'chicago-shuffle': { comp: 3 },
+  'chicago-shuffle': { comp: 1.5 },
   'texas-shuffle': { comp: 5 },
   'flat-tire': { comp: 3 },
-  'jump-blues': { comp: 3 },
+  'jump-blues': { comp: 1.5 },
   'rhumba-blues': { comp: 5 },
   ballad: { comp: 2, drums: 4 },
   'ballad-even': { comp: 2, drums: 3 },
