@@ -4,6 +4,7 @@ import { bachata } from './library/bachata'
 import { baiao } from './library/baiao'
 import { ballad } from './library/ballad'
 import { bluegrass } from './library/bluegrass'
+import { chicagoShuffle, flatTire, jumpBlues, rhumbaBlues, texasShuffle } from './library/blues'
 import { bolero } from './library/bolero'
 import { bossaNova } from './library/bossa-nova'
 import { calypso } from './library/calypso'
@@ -105,6 +106,11 @@ const LIBRARY: StyleDefinition[] = [
   hipHop,
   gospel,
   shuffle,
+  chicagoShuffle,
+  texasShuffle,
+  flatTire,
+  jumpBlues,
+  rhumbaBlues,
   slowBlues,
   rock128,
   reggae,
