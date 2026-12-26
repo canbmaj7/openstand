@@ -106,3 +106,16 @@
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
+
+.takes-check {
+  flex: 1 1 130px;
+}
+
+.takes-microphone {
+  max-width: 170px;
+  text-overflow: ellipsis;
+}
+
+.take-action:disabled {
+  opacity: 0.45;
+}

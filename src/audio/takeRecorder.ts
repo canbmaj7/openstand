@@ -17,25 +17,36 @@ export const fileExtension = (type: string): string => (type.includes('mp4') ? '
 type AudioSession = { type: string }
 const audioSession = () => (navigator as Navigator & { audioSession?: AudioSession }).audioSession
 
+// While one microphone takes over from another, both are open for a moment
+const opened = new Set<MediaStream>()
+
 /** Opens the microphone for an instrument: none of the clean-up meant for calls. */
-export async function openMicrophone(): Promise<MediaStream> {
+export async function openMicrophone(id = ''): Promise<MediaStream> {
   const session = audioSession()
   if (session) session.type = 'play-and-record'
+  const open = (device: MediaTrackConstraints) =>
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, ...device } })
   try {
-    return await navigator.mediaDevices.getUserMedia({
-      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+    // The chosen one may not be plugged in today
+    const chosen = id ? open({ deviceId: { exact: id } }) : open({})
+    const mic = await chosen.catch((e: DOMException) => {
+      if (!id || e.name === 'NotAllowedError') throw e
+      return open({})
     })
+    opened.add(mic)
+    return mic
   } catch (e) {
-    if (session) session.type = 'playback'
+    if (session && !opened.size) session.type = 'playback'
     throw e
   }
 }
 
 export function closeMicrophone(mic: MediaStream): void {
   for (const track of mic.getTracks()) track.stop()
+  opened.delete(mic)
   const session = audioSession()
   // On iPhone "playback" is what keeps the band audible with the silent switch on
-  if (session) session.type = 'playback'
+  if (session && !opened.size) session.type = 'playback'
 }
 
 /** How late the microphone hears a note played along with the band, in seconds. */

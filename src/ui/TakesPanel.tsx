@@ -4,6 +4,16 @@ import { TakeRow } from './TakeRow'
 import type { Takes } from './useTakes'
 import './takes.css'
 
+const CHECK_NOTES = {
+  none: 'takes.check.none',
+  running: 'takes.check.running',
+  clear: 'takes.check.clear',
+  leaks: 'takes.check.leaks',
+  silent: 'takes.check.silent',
+} as const
+
+const PROBLEMS = { microphone: 'takes.noMicrophone', unplugged: 'takes.unplugged', storage: 'takes.noStorage' } as const
+
 export function TakesPanel({ takes, bandPlaying }: { takes: Takes; bandPlaying: boolean }) {
   const t = useT()
   if (!takesSupported()) return null
@@ -17,6 +27,25 @@ export function TakesPanel({ takes, bandPlaying }: { takes: Takes; bandPlaying: 
       </div>
       {takes.armed && (
         <>
+          {takes.microphones.length > 1 && (
+            <div className="prow prow-sub">
+              <span className="prow-label">{t('takes.microphone')}</span>
+              <select
+                className="prow-select takes-microphone"
+                aria-label={t('takes.microphone')}
+                value={takes.microphones.some((m) => m.id === takes.microphone) ? takes.microphone : ''}
+                disabled={takes.recording || takes.check === 'running'}
+                onChange={(e) => takes.chooseMicrophone(e.target.value)}
+              >
+                <option value="">{t('settings.outputDefault')}</option>
+                {takes.microphones.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
           <div className="prow prow-sub">
             <span className="prow-label">{t('takes.headphones')}</span>
             <button
@@ -29,6 +58,14 @@ export function TakesPanel({ takes, bandPlaying }: { takes: Takes; bandPlaying: 
               onClick={() => takes.setHeadphones(!takes.headphones)}
             >
               <span className="panel-switch-knob" />
+            </button>
+          </div>
+          <div className="prow prow-sub">
+            <span className="takes-note takes-check" role="status">
+              {t(CHECK_NOTES[takes.check ?? 'none'])}
+            </span>
+            <button type="button" className="take-action" disabled={bandPlaying || takes.check === 'running'} onClick={takes.checkHeadphones}>
+              {t('takes.check')}
             </button>
           </div>
           <p className="takes-note" role="status">
@@ -44,7 +81,7 @@ export function TakesPanel({ takes, bandPlaying }: { takes: Takes; bandPlaying: 
       )}
       {takes.problem && (
         <p className="takes-note" role="alert">
-          {t(takes.problem === 'microphone' ? 'takes.noMicrophone' : 'takes.noStorage')}
+          {t(PROBLEMS[takes.problem])}
         </p>
       )}
       {takes.takes.length > 0 && (
