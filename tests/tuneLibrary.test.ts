@@ -3,6 +3,8 @@ import { describe, expect, test } from 'vitest'
 import { arrange } from '../src/engine/arrange'
 import { unknownChords } from '../src/formats/ireal'
 import { OPENING_TUNE } from '../src/library/openingTune'
+import { FIRST_FOUR, startTunes } from '../src/library/startTunes'
+import { firstTunes } from '../src/library/startingLists'
 import { readLibrary, withoutImported } from '../src/library/tuneLibrary'
 import { getStyle } from '../src/styles'
 
@@ -24,6 +26,17 @@ describe('the tune library', () => {
 
   test('the tune a first visit opens on is the one in the library', () => {
     expect(library.find((t) => t.id === OPENING_TUNE.id)).toEqual(OPENING_TUNE)
+  })
+
+  test('the start page has the same tunes before and after the library is in', () => {
+    expect(FIRST_FOUR).toEqual(firstTunes(library, 4))
+    expect(startTunes(FIRST_FOUR, {}, false)).toEqual(FIRST_FOUR)
+    const played = (last: number) => ({ last, bpm: 120, keys: [0], seconds: 60, choruses: 1, days: {} })
+    const [a, b] = [library[1000], FIRST_FOUR[1]]
+    const log = { [a.id]: played(1), [b.id]: played(2), 'import-gone': played(3) }
+    expect(startTunes(FIRST_FOUR, log, false)).toBeNull() // one of them is still to come
+    expect(startTunes([a, ...FIRST_FOUR], log, false)).toEqual([b, a])
+    expect(startTunes(FIRST_FOUR, log, true)).toEqual([b])
   })
 
   test('every chord is understood and the band can play every tune', () => {

@@ -16,11 +16,34 @@ test('a visit begins on the start page, and the list comes all at once', async (
   await expect(page.locator('.status-count')).toHaveText('Loading tunes…')
   await expect(page.locator('.library-list .tune')).toHaveCount(0)
   await expect(page.locator('.play-panel')).toHaveCount(0)
+  const first = ['Autumn Leaves', 'Blue Bossa', 'Blue Monk', "Now's The Time"]
+  await expect(start.locator('.start-title')).toHaveText(first) // these don't wait for the list
 
   give()
   await expect(page.locator('.status-count')).toHaveText(/^5,4\d\d tunes$/)
   await expect(page.locator('.library-list .tune')).toHaveCount(250)
-  await expect(start.locator('.start-title')).toHaveText(['Autumn Leaves', 'Blue Bossa', 'Blue Monk', "Now's The Time"])
+  await expect(start.locator('.start-title')).toHaveText(first)
+})
+
+test('what was played last can be played again before the library is in', async ({ page }) => {
+  await page.goto('/')
+  await page.locator('.list-search input').fill('Solar')
+  await page.locator('.library-list .tune').first().click()
+  const title = await page.locator('.sheet-title').innerText()
+  // As if it had been played for a minute
+  await page.evaluate(() => {
+    const id = localStorage.getItem('openstand:last-tune')!
+    localStorage.setItem('openstand:practice-log', JSON.stringify({ [id]: { last: Date.now(), bpm: 120, keys: [0], seconds: 60, choruses: 1, days: {} } }))
+    sessionStorage.clear()
+  })
+  await page.reload()
+  await expect(page.locator('.start-title')).toHaveText([title])
+
+  await page.route('**/library/tunes.txt', () => {}) // never answers
+  await page.reload()
+  await expect(page.locator('.start-title')).toHaveText([title])
+  await page.locator('.start-open').click()
+  await expect(page.locator('.sheet-title')).toHaveText(title)
 })
 
 test('a tune opened from the start page stays after a reload, and the name in the menu leads back', async ({ page }) => {

@@ -1,16 +1,13 @@
 import { useState } from 'react'
 import { useT, type TranslationKey } from '../i18n'
 import { daysAgo, type PracticeLog } from '../library/practiceLog'
-import { firstTunes } from '../library/startingLists'
 import { keyPrefersFlats, noteName } from '../music/chords'
 import type { Tune } from '../music/songs'
 import { Logo } from './Logo'
 import './startPage.css'
 
-const ROWS = 4
-
 interface StartPageProps {
-  tunes: Tune[] | null // null while they are being loaded
+  rows: Tune[] | null // null while they are being loaded
   log: PracticeLog
   styleNameOf: (tune: Tune) => string
   canPlay: boolean
@@ -24,14 +21,10 @@ interface StartPageProps {
 const when = (days: number): TranslationKey => (days === 0 ? 'log.today' : days === 1 ? 'log.yesterday' : 'log.daysAgo')
 
 /** What a visit opens on: the tunes played last, each a click away from playing again. */
-export function StartPage({ tunes, log, styleNameOf, canPlay, onOpen, onPlay, onInstrument, onFindByChords, onStyleLab }: StartPageProps) {
+export function StartPage({ rows, log, styleNameOf, canPlay, onOpen, onPlay, onInstrument, onFindByChords, onStyleLab }: StartPageProps) {
   const t = useT()
   const [opened] = useState(() => Date.now())
-  const played = (tunes ?? [])
-    .filter((tune) => log[tune.id])
-    .sort((a, b) => log[b.id].last - log[a.id].last)
-    .slice(0, ROWS)
-  const rows = played.length ? played : firstTunes(tunes ?? [], ROWS)
+  const played = rows?.some((tune) => log[tune.id])
 
   return (
     <section className="start-page" aria-label={t('start.aria')}>
@@ -61,10 +54,10 @@ export function StartPage({ tunes, log, styleNameOf, canPlay, onOpen, onPlay, on
           </button>
         </div>
 
-        {!tunes && <div className="start-waiting" />}
-        {rows.length > 0 && (
+        {!rows && <div className="start-waiting" />}
+        {rows && rows.length > 0 && (
           <>
-            <h2 className="start-heading">{t(played.length ? 'start.played' : 'library.firstTunes')}</h2>
+            <h2 className="start-heading">{t(played ? 'start.played' : 'library.firstTunes')}</h2>
             <ul className="start-list">
               {rows.map((tune) => {
                 const entry = log[tune.id]

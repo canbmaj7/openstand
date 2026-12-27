@@ -41,6 +41,7 @@ import { EXERCISES } from './music/exercises'
 import type { Tune } from './music/songs'
 import { OPENING_TUNE } from './library/openingTune'
 import { FAVORITES_KEY, loadFavorites, saveFavorites, toggleFavorite } from './library/favorites'
+import { recallStartTunes, rememberStartTunes, startTunes } from './library/startTunes'
 import { isLibraryTune, loadTuneLibrary, recallLibraryTune, rememberLibraryTune, withoutImported } from './library/tuneLibrary'
 
 const BUILTIN_TUNES: Tune[] = EXERCISES
@@ -215,7 +216,12 @@ export default function App() {
     const last = recallLibraryTune()
     return last.length ? last : [OPENING_TUNE]
   })
-  const tunes = useMemo(() => [...ownTunes, ...tuneLibrary], [ownTunes, tuneLibrary])
+  const [startOnes] = useState(recallStartTunes) // those of the start page, until the library brings them
+  const tunes = useMemo(() => {
+    const known = [...ownTunes, ...tuneLibrary]
+    const ids = new Set(known.map((t) => t.id))
+    return [...known, ...startOnes.filter((t) => !ids.has(t.id))]
+  }, [ownTunes, tuneLibrary, startOnes])
   // Only the list leaves doubles out: a setlist may still hold the library's copy
   const listedTunes = useMemo(() => [...ownTunes, ...withoutImported(tuneLibrary, ownTunes)], [ownTunes, tuneLibrary])
   const [myStyles, setMyStylesState] = useState<LabStyle[]>(loadMyStyles)
@@ -1291,6 +1297,10 @@ export default function App() {
   const [libraryTries, setLibraryTries] = useState(0)
   const [libraryFailed, setLibraryFailed] = useState(false)
   const listReady = ownRead && (tuneLibrary.length > 1 || libraryFailed)
+  const startRows = useMemo(() => (ownRead ? startTunes(tunes, practiceLog, listReady) : null), [ownRead, tunes, practiceLog, listReady])
+  useEffect(() => {
+    if (startRows) rememberStartTunes(startRows)
+  }, [startRows])
   const retryLibrary = useCallback(() => {
     setLibraryFailed(false)
     setLibraryTries((n) => n + 1)
@@ -2167,7 +2177,7 @@ export default function App() {
 
         {atStart && (
           <StartPage
-            tunes={listReady ? listedTunes : null}
+            rows={startRows}
             log={practiceLog}
             styleNameOf={(item) => styleNames[styleOverrides[item.id]] ?? item.chart.sourceStyle ?? getStyle(item.chart.style).name}
             canPlay={readiness.kind !== 'error'}
