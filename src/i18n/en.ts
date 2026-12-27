@@ -96,6 +96,8 @@ export const en = {
   'transport.stop': 'Stop',
   'transport.loadingSoundsAria': 'Loading sounds',
   'transport.playTitle': 'Play / stop (Space)',
+  'transport.startsWhenLoaded': 'Starts when its sounds are in, {percent}%',
+  'transport.loadingSoundsTitle': 'Press and the band starts as soon as the sounds are in',
   'transport.loadingSounds': 'Loading sounds {percent}%',
   'transport.style': 'Style',
   'transport.key': 'Key',

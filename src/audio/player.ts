@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { applyOutput, loadOutput } from './audioOutput'
 import { MIDIControllers } from 'spessasynth_core'
 import { Sequencer, WorkletSynthesizer } from 'spessasynth_lib'
@@ -55,6 +56,13 @@ export class Player {
   private added = new Set<string>() // sound files the synthesizer has
   private here = new Map<string, LoadedSounds>() // downloaded, not given to the synthesizer yet
   private coming = new Map<string, Promise<LoadedSounds[]>>() // on their way, or waiting for the band to stop
+  private arrived = new Map<string, number>() // how much of each file is in, 0 to 1
+  private wanted: string[] = [] // what the tune on the stand can't play without
+  private next: string[] = [] // all of its files: the first of the rest to come
+  private pursued = new Set<string>()
+  private trouble: string | null = null
+  private stops = 0
+  onSounds: () => void = () => {} // something changed in what `awaited` tells
   private wakeDelay = 0
   private lastSound = -Infinity
   private asked = 0 // counts plays and stops: a play that waited checks that it is still wanted
@@ -186,10 +194,16 @@ export class Player {
     if (name !== OPENING && this.added.has(OPENING)) banks.priorityOrder = [...[...this.added].filter((n) => n !== OPENING), OPENING]
   }
 
-  private fetch(name: string): Promise<LoadedSounds[]> {
+  private fetch(name: string, priority: RequestPriority = 'high'): Promise<LoadedSounds[]> {
     let job = this.coming.get(name)
     if (!job) {
-      job = fetchSounds([name])
+      job = fetchSounds([name], {
+        priority,
+        onProgress: (ratio) => {
+          this.arrived.set(name, ratio)
+          if (this.wanted.includes(name)) this.onSounds()
+        },
+      })
       this.coming.set(name, job)
       job.then(
         (files) => files.forEach((file) => this.here.set(file.name, file)),
@@ -200,11 +214,64 @@ export class Player {
     return job
   }
 
+  /** The tune on the stand plays this: its sounds come before all others. */
+  want(midi: Uint8Array): void {
+    const standIn = this.added.has(OPENING) ? coveredByOpening(midi) : []
+    this.next = soundFilesFor(midi)
+    this.wanted = this.next.filter((name) => !standIn.includes(name))
+    this.trouble = null
+    for (const name of this.missing()) this.pursue(name)
+    this.onSounds()
+  }
+
+  /** The sounds the tune still waits for, how far they are, and what is in the way; null when it can play. */
+  get awaited(): { progress: number; trouble: string | null } | null {
+    if (!this.missing().length) return null
+    const progress = this.wanted.reduce((sum, name) => sum + (this.has(name) ? 1 : (this.arrived.get(name) ?? 0)), 0) / this.wanted.length
+    return { progress, trouble: this.trouble }
+  }
+
+  private has(name: string): boolean {
+    return this.added.has(name) || this.here.has(name)
+  }
+
+  private missing(): string[] {
+    return this.wanted.filter((name) => !this.has(name))
+  }
+
+  // Keeps at a file until it is in, also through a lost connection
+  private pursue(name: string): void {
+    if (this.pursued.has(name)) return
+    this.pursued.add(name)
+    const lost = () => {
+      this.trouble = t('audio.connectionLost')
+      this.onSounds()
+    }
+    throughLostConnections(() => this.fetch(name), lost, this.gone.signal)
+      .then(
+        () => {
+          this.trouble = null
+        },
+        (err: unknown) => {
+          this.trouble = err instanceof Error ? err.message : String(err)
+        },
+      )
+      .finally(() => {
+        this.pursued.delete(name)
+        this.onSounds()
+      })
+  }
+
   /** Brings the instruments the first tune didn't need, one file at a time, for the next styles and for playing offline. */
   async loadRest(): Promise<void> {
-    for (const { name } of SOUND_FILES) {
+    const left = new Set(SOUND_FILES.map((f) => f.name))
+    while (left.size) {
+      // On a slow connection two downloads take turns: the tune on the stand goes first
+      await Promise.allSettled(this.missing().map((name) => this.coming.get(name)))
+      const name = this.next.find((n) => left.has(n)) ?? [...left][0]
+      left.delete(name)
       if (this.added.has(name)) continue
-      const files = await this.fetch(name)
+      const files = await this.fetch(name, 'low')
       this.loading = this.loading.then(async () => {
         if (!this.isPlaying) for (const file of files) await this.add(file)
       })
@@ -218,7 +285,7 @@ export class Player {
   }
 
   // Loads the MIDI and starts playing from the given time (seconds of MIDI time).
-  // False when it was stopped, or something else was started, while the speaker woke up.
+  // False when it was stopped while its sounds came, or something else was started while the speaker woke up.
   async play(midi: Uint8Array, fromSeconds = 0): Promise<boolean> {
     const seq = this.requireSeq()
     const ctx = this.ctx
@@ -227,6 +294,7 @@ export class Player {
     }
     this.playRequested = true
     const asked = ++this.asked
+    const stops = this.stops
     const asleep = this.wakeDelay > 0 && !this.isPlaying && performance.now() - this.lastSound > STAYS_AWAKE
     const resumed = ctx.state === 'running' ? Promise.resolve() : ctx.resume()
     resumed.catch(() => {})
@@ -236,6 +304,7 @@ export class Player {
     }
     hold()
     await this.load(midi, 'arrangement.mid')
+    if (stops !== this.stops) return false
     this.startedAt = fromSeconds
     try {
       await resumed
@@ -298,6 +367,7 @@ export class Player {
 
   stop(): void {
     this.asked++
+    this.stops++
     if (!this.seq || !this.synth) return
     if (this.isPlaying) this.lastSound = performance.now()
     this.heldAt = null

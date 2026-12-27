@@ -144,14 +144,14 @@ export async function throughLostConnections<T>(attempt: () => Promise<T>, onLos
 
 export async function fetchSounds(
   names: string[],
-  { onProgress, signal }: { onProgress?: (ratio: number) => void; signal?: AbortSignal } = {},
+  { onProgress, signal, priority }: { onProgress?: (ratio: number) => void; signal?: AbortSignal; priority?: RequestPriority } = {},
 ): Promise<LoadedSounds[]> {
   const total = new Map<string, number>()
   const loaded = new Map<string, number>()
   const sum = (m: Map<string, number>) => [...m.values()].reduce((a, b) => a + b, 0)
   return Promise.all(
     names.map((name) => withRetries(async () => {
-      const res = await fetch(addressOf(name), { signal })
+      const res = await fetch(addressOf(name), { signal, priority })
       if (!res.ok || !res.body) throw new Error(t('audio.soundBankDownloadError', { status: res.status }))
       total.set(name, Number(res.headers.get('content-length')) || 0)
       const chunks: Uint8Array<ArrayBuffer>[] = []

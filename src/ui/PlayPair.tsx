@@ -33,9 +33,10 @@ export function PlayPair({ readiness, playing, paused, onToggle, onStop, onPause
       <button
         type="button"
         className={phone ? 'panel-play phone-play-btn' : 'panel-play'}
-        disabled={readiness.kind !== 'ready'}
+        disabled={readiness.kind === 'error'}
+        aria-pressed={loading ? Boolean(readiness.queued) : undefined}
         aria-label={label}
-        title={readiness.kind === 'ready' && !playing ? t('transport.playTitle') : undefined}
+        title={loading ? t('transport.loadingSoundsTitle') : readiness.kind === 'ready' && !playing ? t('transport.playTitle') : undefined}
         onClick={playing ? onPause : onToggle}
       >
         {loading ? (

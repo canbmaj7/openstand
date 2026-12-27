@@ -40,7 +40,7 @@ export function FullscreenBar({
         <PlayPair readiness={readiness} playing={playing} paused={paused} onToggle={onToggle} onStop={onStop} onPause={onPause} />
 
         <div className="readout fullscreen-readout">
-          {loading && <span>{t('transport.loadingSounds', { percent: Math.round(readiness.progress * 100) })}</span>}
+          {loading && <span>{t(readiness.queued ? 'transport.startsWhenLoaded' : 'transport.loadingSounds', { percent: Math.round(readiness.progress * 100) })}</span>}
           {readiness.kind === 'error' ? (
             <span className="readout-error">{readiness.message}</span>
           ) : notice ? (

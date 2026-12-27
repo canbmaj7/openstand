@@ -49,7 +49,8 @@ export function PhoneNowPlaying({
       <button
         type="button"
         className={playing ? 'phone-now-btn phone-now-stop' : 'phone-now-btn'}
-        disabled={readiness.kind !== 'ready'}
+        disabled={readiness.kind === 'error'}
+        aria-pressed={loading ? Boolean(readiness.queued) : undefined}
         aria-label={loading ? t('transport.loadingSoundsAria') : playing ? t('transport.stop') : t('transport.play')}
         onClick={onTogglePlay}
       >
