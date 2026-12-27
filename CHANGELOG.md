@@ -41,6 +41,7 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 - In the Cuban styles the bass has the root of the coming chord on four, not a note next to it.
 
 #### Added
+- Bars per line in the editor: 2, 4 or 8 bars of the same width to a line, with a new line at each section, for charts whose lines came out uneven.
 - Before you record yourself: choose the microphone, and check with a short sound whether it hears the band. The headphones switch follows what the check finds.
 - Eight salsa styles: Salsa 2-3 and 3-2, Mambo, Guaguancó, Guajira, Danzón, Songo and Timba. Tunes from iReal Pro that ask for them by name find them.
 - The style editor has the root of the next chord as a bass note.

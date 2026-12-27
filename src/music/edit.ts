@@ -1,6 +1,6 @@
 // Chart edits used by the editor. Every function returns a new chart.
 
-import { beatsPerBar, evenSplit, isCompound, type Chart, type ChartBar, type TimeSignature } from './chart'
+import { beatsPerBar, evenSplit, isCompound, playbackOrder, ROW_CELLS, type Chart, type ChartBar, type TimeSignature } from './chart'
 import { groupsFor, isValidGroups, sameGroups } from './meter'
 
 export function emptyChart(): Chart {
@@ -303,4 +303,41 @@ export function clearBars(chart: Chart, from: number, to: number): Chart {
       : tidy({ chords: [], cells: bar.cells, rowStart: bar.rowStart, barline: i === chart.bars.length - 1 && bar.barline === 'final' ? 'final' : undefined }),
   )
   return { ...chart, bars }
+}
+
+/** Bars to a line that divide the row evenly. */
+export const LINE_LENGTHS = [2, 4, 8] as const
+
+/**
+ * The same bars laid out evenly: every bar equally wide, `perLine` to a line, a new line at each section.
+ * Blank room left on a line by an imported chart goes, unless the tune would then be played differently.
+ */
+export function evenLines(chart: Chart, perLine: number): Chart {
+  const lay = (from: ChartBar[]) => {
+    let onLine = 0
+    return from.map((bar, i) => {
+      const rowStart = i === 0 || onLine === perLine || Boolean(bar.section)
+      onLine = rowStart ? 1 : onLine + 1
+      return tidy({ ...bar, cells: ROW_CELLS / perLine, rowStart })
+    })
+  }
+  const kept = chart.bars.flatMap((bar, i) => (bar.spacer ? [] : [i]))
+  const packed = { ...chart, bars: kept.map((i) => chart.bars[i]) }
+  const sameOrder = kept.length > 0 && playbackOrder(packed).map((i) => kept[i]).join() === playbackOrder(chart).join()
+  return { ...chart, bars: lay(sameOrder ? packed.bars : chart.bars) }
+}
+
+/** How many bars every line holds when the chart is laid out evenly, or null when it is not. */
+export function lineLength(chart: Chart): number | null {
+  // Charts without line starts get four bars to a line
+  const hasRows = chart.bars.some((bar) => bar.rowStart)
+  return (
+    LINE_LENGTHS.find((n) => {
+      const even = evenLines(chart, n).bars
+      return (
+        even.length === chart.bars.length &&
+        even.every((bar, i) => bar.cells === chart.bars[i].cells && (i === 0 || Boolean(bar.rowStart) === (hasRows ? Boolean(chart.bars[i].rowStart) : i % 4 === 0)))
+      )
+    }) ?? null
+  )
 }
