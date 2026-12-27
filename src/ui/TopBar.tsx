@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useT } from '../i18n'
 import { parseHideChords, type HideChords } from '../music/hideChords'
 import type { Setlist } from '../music/setlist'
@@ -19,12 +19,36 @@ interface TopBarProps {
   shareMenu: (close: () => void) => ReactNode
   listOpen: boolean
   onToggleList: () => void
+  onCloseTune: () => void
   onEnterFullscreen: () => void
   hideChords: HideChords
   onHideChords: (mode: HideChords) => void
   chordsHelper: ReactNode
   panelOpen: boolean
   onTogglePanel: () => void
+}
+
+/** Whether the words beside the pictures must go for everything to fit. */
+function useTight() {
+  const ref = useRef<HTMLElement>(null)
+  const needed = useRef(0) // the width at which the words fit again
+  const [tight, setTight] = useState(false)
+  useLayoutEffect(() => {
+    const bar = ref.current
+    if (!bar) return
+    const measure = () => {
+      if (tight) return setTight(bar.clientWidth < needed.current)
+      const over = (bar.lastElementChild?.getBoundingClientRect().right ?? 0) + 8 - bar.getBoundingClientRect().right
+      if (over <= 0) return
+      needed.current = Math.ceil(bar.clientWidth + over)
+      setTight(true)
+    }
+    measure()
+    const watch = new ResizeObserver(measure)
+    watch.observe(bar)
+    return () => watch.disconnect()
+  })
+  return { ref, tight }
 }
 
 /** Above the chart on a wide screen: what can be done with the tune that is open. */
@@ -40,6 +64,7 @@ export function TopBar({
   shareMenu,
   listOpen,
   onToggleList,
+  onCloseTune,
   onEnterFullscreen,
   hideChords,
   onHideChords,
@@ -48,13 +73,20 @@ export function TopBar({
   onTogglePanel,
 }: TopBarProps) {
   const t = useT()
+  const { ref, tight } = useTight()
 
   return (
-    <header className="topbar">
+    <header ref={ref} className={tight ? 'topbar topbar-tight' : 'topbar'}>
       <button type="button" className="topbar-button topbar-icon" aria-label={t('topbar.list')} title={t('topbar.list')} aria-pressed={listOpen} onClick={onToggleList}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M3.5 5h17v14h-17zM9.5 5v14" />
+          <path d="M4 6h16M4 11h9M4 16h7M19.5 10.5V17a2 2 0 1 1-1.5-1.9M19.5 10.5l-3 1" />
         </svg>
+      </button>
+      <button type="button" className="topbar-button topbar-close" title={t('topbar.closeTitle')} onClick={onCloseTune}>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" />
+        </svg>
+        <span className="topbar-hide-label">{t('topbar.closeTune')}</span>
       </button>
 
       <span className="topbar-spacer" />
@@ -92,7 +124,7 @@ export function TopBar({
       </button>
       <button type="button" className="topbar-button topbar-icon" aria-label={t('panel.toggle')} title={t('panel.toggle')} aria-pressed={panelOpen} onClick={onTogglePanel}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M3.5 5h17v14h-17zM14.5 5v14" />
+          <path d="M6 4v5M6 13v7M12 4v9M12 17v3M18 4v3M18 11v9M4 11h4M10 15h4M16 9h4" />
         </svg>
       </button>
     </header>

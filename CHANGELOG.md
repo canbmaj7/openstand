@@ -2,8 +2,33 @@
 
 All notable changes to OpenStand. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Dates are when the change reached `main`. Numbers in brackets are pull requests or issues on GitHub.
+The app shows this file under What's new, so a new entry goes under its date, written for players, the most useful first.
 
 ## Unreleased
+
+### 2026-12-28
+
+#### Added
+- What's new opens in the app, with every earlier day. It is this same file.
+- Close a tune with the button above its chart or with Escape, and be back at the start page.
+- My instrument: say what you play and who plays with you, such as only a bass, or a click on 2 and 4.
+- Find by chords has a window of its own. It shows how many tunes have the chords as you type them.
+- The panel beside the chart can be made wider or narrower by its edge.
+- The tune list is sorted from its heading too, also from last to first.
+
+#### Changed
+- Write to us opens an issue on GitHub that is already begun, with your browser and the tune filled in.
+- Import is above the tune list again.
+- The buttons for the menu, the list and the band panel have pictures of their own.
+
+#### Fixed
+- Settings no longer close on a click on the window's own margin.
+- After a reload, Autumn Leaves is not seen for a moment before the tune that was open.
+
+### 2026-12-27
+
+#### Added
+- Bars per line in the editor: 2, 4 or 8 bars of the same width to a line, with a new line at each section, for charts whose lines came out uneven.
 
 #### Changed
 - A new layout for wide screens. A visit begins on a start page with the tunes you played last. The menu, the list and the chart stand side by side, what belongs to a tune is above its chart, and the rest is in a bar along the bottom.
@@ -11,47 +36,27 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 - Beside the chart, everything about how the band plays is in named groups, and on a full HD screen it is seen whole. The count-in, the metronome and the instruments are there too. Closed, the panel leaves a bar under the chart with play, record, tempo, choruses and key.
 - Hiding the chords, and the window with chords and scales, are above the chart.
 - The interface is set in Noto Sans.
-- The cymbals of the jazz kit are a little warmer.
-- The band plays to the tempo: the swing gets straighter as it goes up, and the piano connects its chords in slow tunes.
-- Swing drummers start a slow tune on brushes, and bring the tune back after the solos with a cymbal.
-- The bass sits lower in the styles that play a pattern, and the chords and drums of some twenty styles are better balanced.
-- A first visit plays sooner: a small set of the same sounds comes first, and the full recordings take over while you play.
-- Drummers end phrases with fills, bigger ones as the tune builds.
-- The band builds through the solos by default. It can be switched off under Practice.
-- The example tunes are gone, and the Turkish playlist and the Aksak style are switched off for now. A first visit opens on Autumn Leaves.
-- A recorded concert grand and a recorded nylon-string guitar take the place of the old ones.
-- The jazz pianist plans a phrase ahead: the top notes make a line, chords ring where there is room, stay clear of the bass and sit a little behind the beat.
-- The walking bass breathes: its touch varies, it repeats a note now and then and kicks quietly into a chord. Up-tempo swing walks too, and the waltz and ballad bass play lower.
-- Swing drummers play the first chorus on the hi-hat and move to the ride for the solos.
-- The band is ready sooner: a tune waits only for its own instruments, and the rest arrive while you play.
-- Playing takes about half the processor time it did.
-
-- Styles with two feels (Latin / Swing, Bossa / Swing, Swing Two/Four) follow the section letters on the first and last chorus and stay in swing behind the solos. Ballad Double Time is a ballad under the tune and doubles up for the solos.
-- The piano keeps every altered note a chord is written with, and stays clear of a slash bass a half step away.
-- Bass patterns come down to the nearer note instead of leaping, and the trad jazz banjo stays above the bass.
-- Drop 3 guitar chords have their ninth, plain or altered, and minor elevenths their eleventh.
-
-- Recordings of a Rhodes, an archtop, a steel-string guitar and brushes take the place of the old electric piano, jazz guitar, steel guitar and brush kit.
-- A recorded vibraphone takes the place of the old one, struck softly or hard as the music asks. The organ now has the slowly turning speaker of a tonewheel organ.
-- With brushes, one hand goes round on the snare while the other taps the time.
-- A bossa guitar keeps to one figure and one shape for each chord, with the thumb on one and three. Practice has a switch to set it free.
-- The clave of a bossa no longer turns round in the middle of a tune, and straight drummers keep one beat for a whole section.
-- The piano no longer lets a held chord hang in silence for long, and bars of two beats share a phrase and a groove two by two.
-- Where only the bass moves (C-7 C-7/Bb), the band holds one chord over it instead of playing it again.
-- A tune that ends on N.C. ends with the drums alone, and "Break, 3x" is played as a break too.
-- The piano of a son montuno plays a real montuno: a lead in octaves that moves by step, with the chord's other notes between.
-- The sticks, bells and congas of the Cuban styles follow published transcriptions.
 - Choro after transcriptions of recordings: pandeiro and cavaquinho lean on the second sixteenth of the beat, and the guitar's thumb plays on the beat and just before the next. New choro tunes start at 80 instead of 100.
-- Samba, Partido Alto and Baião too: the tamborim line, the partido alto phrase, and the zabumba and triangle were not the traditional ones.
-- In the Cuban styles the bass has the root of the coming chord on four, not a note next to it.
+
+### 2026-12-26
 
 #### Added
-- Bars per line in the editor: 2, 4 or 8 bars of the same width to a line, with a new line at each section, for charts whose lines came out uneven.
 - Before you record yourself: choose the microphone, and check with a short sound whether it hears the band. The headphones switch follows what the check finds.
 - Eight salsa styles: Salsa 2-3 and 3-2, Mambo, Guaguancó, Guajira, Danzón, Songo and Timba. Tunes from iReal Pro that ask for them by name find them.
 - The style editor has the root of the next chord as a bass note.
 - Five Brazilian styles: Xote, Xaxado, Maracatu, Frevo and Ijexá, with an agogô.
 - Five blues styles: Chicago Shuffle, Texas Shuffle, Flat Tire Shuffle, Jump Blues and Rhumba Blues.
+
+#### Changed
+- A recorded vibraphone takes the place of the old one, struck softly or hard as the music asks. The organ now has the slowly turning speaker of a tonewheel organ.
+- The piano of a son montuno plays a real montuno: a lead in octaves that moves by step, with the chord's other notes between.
+- The sticks, bells and congas of the Cuban styles follow published transcriptions.
+- Samba, Partido Alto and Baião too: the tamborim line, the partido alto phrase, and the zabumba and triangle were not the traditional ones.
+- In the Cuban styles the bass has the root of the coming chord on four, not a note next to it.
+
+### 2026-12-25
+
+#### Added
 - A swipe across the chart opens the next or the previous tune of the setlist, or of the list in the library.
 - The ends of a loop can be dragged to make it longer or shorter.
 - Chords from a scale: pick a scale in the chord helper and see the chords it can be played over.
@@ -82,9 +87,82 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 - Add many tunes to a setlist at once: search, tick and add.
 - On an iPhone or iPad with the app on the Home Screen, files go to the share sheet, where they can be saved or sent.
 - In tunes with a written melody, the piano often lands with the melody's accents.
+- **196 more jazz tunes** in the library: Blue Train, Charade, Cool Blues, Dahomey Dance, The Way We Were and others.
+- **Eight new styles**: Guitar Trio, Cool Cats Swing, Soul Jazz, Even 8ths Open, Long Notes, Ballad Melodic, Glam Funk and Virtual Funk.
+- Sort tunes and setlists by tempo.
+- An empty search field offers your recent searches.
+- Repeat signs (Settings) also stand for bars, and pairs of bars, that repeat the ones before.
+- Share also looks a tune up on Apple Music, and looks for its lead sheet.
+- Save a setlist as an iReal Pro file, and copy a tune as a link for a post on the iReal Pro forum.
+- `/G` after a chord in the editor keeps the chord and moves the bass: `Am /G /F#`.
+- **5,300+ tunes ready to play**: jazz standards, modern, gypsy and trad jazz, Brazilian, choro, tango, Latin, blues, bluegrass, fiddle tunes, country, pop, The Beatles, Stevie Wonder, Steely Dan, French chansons, film music and Christmas chord charts come with the app, with no import needed. They load after the app opens and work offline. Tunes you imported yourself are not listed twice.
+
+#### Changed
+- The cymbals of the jazz kit are a little warmer.
+- The band plays to the tempo: the swing gets straighter as it goes up, and the piano connects its chords in slow tunes.
+- Swing drummers start a slow tune on brushes, and bring the tune back after the solos with a cymbal.
+- The bass sits lower in the styles that play a pattern, and the chords and drums of some twenty styles are better balanced.
+- Styles with two feels (Latin / Swing, Bossa / Swing, Swing Two/Four) follow the section letters on the first and last chorus and stay in swing behind the solos. Ballad Double Time is a ballad under the tune and doubles up for the solos.
+- The piano keeps every altered note a chord is written with, and stays clear of a slash bass a half step away.
+- Bass patterns come down to the nearer note instead of leaping, and the trad jazz banjo stays above the bass.
+- Drop 3 guitar chords have their ninth, plain or altered, and minor elevenths their eleventh.
+- Recordings of a Rhodes, an archtop, a steel-string guitar and brushes take the place of the old electric piano, jazz guitar, steel guitar and brush kit.
+- With brushes, one hand goes round on the snare while the other taps the time.
+- A bossa guitar keeps to one figure and one shape for each chord, with the thumb on one and three. Practice has a switch to set it free.
+- The clave of a bossa no longer turns round in the middle of a tune, and straight drummers keep one beat for a whole section.
+- The piano no longer lets a held chord hang in silence for long, and bars of two beats share a phrase and a groove two by two.
+- Where only the bass moves (C-7 C-7/Bb), the band holds one chord over it instead of playing it again.
+- A tune that ends on N.C. ends with the drums alone, and "Break, 3x" is played as a break too.
+
+#### Fixed
+- On tablets and small laptops the chart is sized by the room it has, instead of squeezing full-size signs and tiny chords into it.
+- Chords no longer run into the next bar where a row has eight bars, or a bar a time signature.
+- iReal Pro links with an apostrophe in the title (You'll Never Know) are read, also from the forum.
+- iReal Pro links that were cut off, escaped twice or put inside another address are read.
+- C7sus2 has a second, not a fourth.
+- Bebop, Up and Mo-Slo find their styles.
+- The bar shown no longer jumps back for a moment when the band changes its arrangement while playing.
+- Fewer choruses than have been played makes the chorus being played the last one, instead of cutting the band off.
+- The band ends on the home chord of the key, also in tunes whose last bar turns around.
+- Chords split a bar of 5/4, 7/8 or 9/8 on whole beats, and more ways of writing chords are read (∆, 7-9, m7-5).
+- Two setlists no longer get the same name.
+- Tunes are played through in the right order more often: a D.C. or D.S. goes back at the end of its phrase, third endings are played, and blank room in a chart no longer counts as a bar. Cherokee has its 64 bars again.
+- A coda without a D.C. or D.S. is played after the last chorus only, and a written intro only once, as in iReal Pro.
+- With the app open in two tabs, one no longer writes over the favorites, tune settings, styles and setlists saved in the other.
+- Every row starts with its bar number, also in tunes you write yourself, in bars you add and next to a section name.
+- A connection that drops while the sounds download is tried again for as long as it takes, also when a phone puts the page away, instead of leaving the player without sound.
+- The newest playlist comes first in the library.
+- Coming back after a while could leave the player without sound until the next visit.
+
+### 2026-12-24
+
+#### Added
 - Section names: Intro, Verse, Pre-Chorus, Chorus, Bridge, Solo, Interlude and Outro, numbered if you like (Verse 2, A1). They survive export and import in every format.
 - Trade with the drummer: the band plays under your turn and the drummer answers with a solo.
 - Ready for a new address: when the site moves, one click on the old address takes tunes, setlists, recordings, sheet music and settings to the new one, straight from tab to tab.
+
+#### Changed
+- A first visit plays sooner: a small set of the same sounds comes first, and the full recordings take over while you play.
+- Drummers end phrases with fills, bigger ones as the tune builds.
+- The band builds through the solos by default. It can be switched off under Practice.
+
+#### Fixed
+- The recorded piano and nylon guitar were out of tune in the upper half, by up to 60 cents; every note is in tune now.
+
+### 2026-12-23
+
+#### Changed
+- The example tunes are gone, and the Turkish playlist and the Aksak style are switched off for now. A first visit opens on Autumn Leaves.
+- A recorded concert grand and a recorded nylon-string guitar take the place of the old ones.
+- The jazz pianist plans a phrase ahead: the top notes make a line, chords ring where there is room, stay clear of the bass and sit a little behind the beat.
+- The walking bass breathes: its touch varies, it repeats a note now and then and kicks quietly into a chord. Up-tempo swing walks too, and the waltz and ballad bass play lower.
+- Swing drummers play the first chorus on the hi-hat and move to the ride for the solos.
+- The band is ready sooner: a tune waits only for its own instruments, and the rest arrive while you play.
+- Playing takes about half the processor time it did.
+
+### 2026-12-22
+
+#### Added
 - Silent bars: the whole band stops for some bars, so you can test your time.
 - Trade twos or whole choruses with the band, not only fours and eights.
 - The tempo can also slow down each chorus, and it can stop at a tempo you choose.
@@ -102,14 +180,6 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 - The count-in has its own volume in Settings, and is heard when the drums are turned down or off.
 - Better search: the words can be in any order and without apostrophes ("jobim wave", "dont get around"), the tune you mean comes first, and a mistyped letter is forgiven.
 - A recording made with headphones can be mixed again: how loud you are next to the band, and a few milliseconds earlier or later.
-- **196 more jazz tunes** in the library: Blue Train, Charade, Cool Blues, Dahomey Dance, The Way We Were and others.
-- **Eight new styles**: Guitar Trio, Cool Cats Swing, Soul Jazz, Even 8ths Open, Long Notes, Ballad Melodic, Glam Funk and Virtual Funk.
-- Sort tunes and setlists by tempo.
-- An empty search field offers your recent searches.
-- Repeat signs (Settings) also stand for bars, and pairs of bars, that repeat the ones before.
-- Share also looks a tune up on Apple Music, and looks for its lead sheet.
-- Save a setlist as an iReal Pro file, and copy a tune as a link for a post on the iReal Pro forum.
-- `/G` after a chord in the editor keeps the chord and moves the bass: `Am /G /F#`.
 - The chords window can stay open while the band plays, and be dragged out of the way.
 - **Chord diagrams in the chart**: guitar, ukulele or piano, under every chord, on screen and in print (Settings).
 - Look up any chord in Chords, whether it is in the tune or not. The tempo goes up to 360.
@@ -172,17 +242,11 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 - Practice > **Record yourself**: your microphone is recorded while the band plays, and each take stays with its tune to listen to, save as a file or delete. On headphones the band is mixed in, in time with you. Recordings never leave your device.
 - Library backups include favorites and the practice log.
 - Library > **Practice**: what you played with the band, kept in your browser. The last seven days in time, choruses and tunes, a **Continue** button for the last tune, and for each tune when you played it, for how long, at what tempo and in which keys.
-- **5,300+ tunes ready to play**: jazz standards, modern, gypsy and trad jazz, Brazilian, choro, tango, Latin, blues, bluegrass, fiddle tunes, country, pop, The Beatles, Stevie Wonder, Steely Dan, French chansons, film music and Christmas chord charts come with the app, with no import needed. They load after the app opens and work offline. Tunes you imported yourself are not listed twice.
 - Practice > **Trade with the band**: trade fours or eights. The band plays, then bass and chords drop out for your turn while the drums keep time, and the stand says "Your turn".
 - Practice > **Comping > Long chords**: each chord once, held until the next one, with no rhythm to follow.
 - Practice > Speed up > **Then back down**: the tempo climbs to the middle chorus and returns to where it started.
 - Library search finds tunes by their chords: `ii V I` (or `ii-V-i`, `I VI7 ii V`) in any key, or `Dm7 G7 Cmaj7` as written; each result shows the bar.
 - The screen stays on while the band plays, where the browser allows it.
-- **Bar length** (Half / Normal / Double) in the play panel (and Practice on phones): play each written bar half or twice as long without changing the tempo, remembered per tune.
-- `@openstand/engine` 0.1.0 is on npm: `npm install @openstand/engine`.
-- Practice > Substitutions: while playing, every substitution for the current chorus shows up front before its chord comes (the written chord fades), so you can see them coming. Random picks a new set each time you press Play or a setlist moves on. Thanks @zerotraceme. [#183, #184, #185]
-- Interface languages: English (the default) and Turkish (Türkçe), chosen from the language menu (globe) in the top bar, or in the Aa menu on phones, and remembered. The app always opens in English until you pick another language. Chord symbols, style names and tune titles stay as they are. New languages are one file each (see CONTRIBUTING).
-- `@openstand/engine` also reads and writes ChordPro and MusicXML (`parseChordPro`, `chartToMusicXml`, `parseMusicXml`, `mxlToXml`); its README lists the styles from `STYLES`.
 
 #### Changed
 - **Comping in phrases** in Medium Swing, Swing Two/Four, Up-Tempo Swing, Jazz Waltz, Ballad and Bossa Nova: the piano or guitar plays ideas of two or four bars with answers and pauses, instead of an unrelated rhythm in each bar, and pushes into the next chord. Style authors can write their own (`comp.phrases`).
@@ -191,25 +255,6 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 - New look on phones and narrow screens (`< 960 px`): compact top bar with an overflow menu (Edit, Share, Add to setlist, Style lab, Full screen, Settings, language), stand playback area with an expandable Tune / Mixer / Practice / Chords sheet, bottom navigation, and a library screen with a now-playing mini bar.
 
 #### Fixed
-- On tablets and small laptops the chart is sized by the room it has, instead of squeezing full-size signs and tiny chords into it.
-- Chords no longer run into the next bar where a row has eight bars, or a bar a time signature.
-- iReal Pro links with an apostrophe in the title (You'll Never Know) are read, also from the forum.
-- iReal Pro links that were cut off, escaped twice or put inside another address are read.
-- C7sus2 has a second, not a fourth.
-- Bebop, Up and Mo-Slo find their styles.
-- The bar shown no longer jumps back for a moment when the band changes its arrangement while playing.
-- Fewer choruses than have been played makes the chorus being played the last one, instead of cutting the band off.
-- The band ends on the home chord of the key, also in tunes whose last bar turns around.
-- Chords split a bar of 5/4, 7/8 or 9/8 on whole beats, and more ways of writing chords are read (∆, 7-9, m7-5).
-- Two setlists no longer get the same name.
-- Tunes are played through in the right order more often: a D.C. or D.S. goes back at the end of its phrase, third endings are played, and blank room in a chart no longer counts as a bar. Cherokee has its 64 bars again.
-- A coda without a D.C. or D.S. is played after the last chorus only, and a written intro only once, as in iReal Pro.
-- With the app open in two tabs, one no longer writes over the favorites, tune settings, styles and setlists saved in the other.
-- Every row starts with its bar number, also in tunes you write yourself, in bars you add and next to a section name.
-- A connection that drops while the sounds download is tried again for as long as it takes, also when a phone puts the page away, instead of leaving the player without sound.
-- The newest playlist comes first in the library.
-- Coming back after a while could leave the player without sound until the next visit.
-- The recorded piano and nylon guitar were out of tune in the upper half, by up to 60 cents; every note is in tune now.
 - Playing takes about a third of the processor time it took on a phone: the app is drawn four times a beat, and the browser moves the highlighter in between.
 - Notes of chords and scales are spelled from their root: C7 is C E G Bb, not A#.
 - C-b6 plays its flat sixth, and C13#11 its sharp eleventh.
@@ -224,6 +269,21 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 - Imported tunes marked Dixieland, fiddle tune, old-time, reel, milonga, maxixe, hymn, fusion or with a Turkish makam get a fitting style, and a "Chanson" or "Charleston" is no longer played as Afro-Cuban.
 - The band plays the notes the symbol asks for in `C^7b5`, `C^7#11`, `C^13`, `C-#5`, `C-7#5`, `C-11`, `C+`, `C7b5`, `C11` and `C7susb9`; `7b9` and `7#9` no longer get a natural 13 unless it is written. Pop and rock styles play `Co` as a triad.
 - Two or more chords in a bar no longer run over the barline when the play panel narrows the chart.
+
+### 2026-12-06
+
+#### Added
+- **Bar length** (Half / Normal / Double) in the play panel (and Practice on phones): play each written bar half or twice as long without changing the tempo, remembered per tune.
+
+### 2026-12-03
+
+#### Added
+- `@openstand/engine` 0.1.0 is on npm: `npm install @openstand/engine`.
+- Practice > Substitutions: while playing, every substitution for the current chorus shows up front before its chord comes (the written chord fades), so you can see them coming. Random picks a new set each time you press Play or a setlist moves on. Thanks @zerotraceme. [#183, #184, #185]
+- Interface languages: English (the default) and Turkish (Türkçe), chosen from the language menu (globe) in the top bar, or in the Aa menu on phones, and remembered. The app always opens in English until you pick another language. Chord symbols, style names and tune titles stay as they are. New languages are one file each (see CONTRIBUTING).
+- `@openstand/engine` also reads and writes ChordPro and MusicXML (`parseChordPro`, `chartToMusicXml`, `parseMusicXml`, `mxlToXml`); its README lists the styles from `STYLES`.
+
+#### Fixed
 - Practice > Substitutions is remembered after a reload, like Count-in. Thanks @zerotraceme. [#180, #181]
 - The mixer saves a setting only when it changes. Before, the sound engine becoming ready saved them all again, which could put back an older value over one changed in another tab.
 

@@ -19,9 +19,15 @@
 
 /* ---------- Workspace with right play panel ---------- */
 
+/* As wide as the player made it, while the chart keeps the larger part */
+.workspace {
+  --panel: min(var(--panel-w, 300px), max(min(360px, 33vw), 66vw - 600px));
+}
+
 @media (min-width: 960px) {
   .workspace-has-panel {
-    grid-template-columns: auto minmax(0, 1fr) 300px;
+    position: relative;
+    grid-template-columns: auto minmax(0, 1fr) var(--panel);
   }
 
   .app[data-fullscreen='true'] .workspace-has-panel {
@@ -1214,7 +1220,8 @@ button.stepper-value.stat-value:hover {
   cursor: pointer;
 }
 
-.topbar-hide svg {
+.topbar-hide svg,
+.topbar-close svg {
   width: 16px;
   height: 16px;
   fill: none;
@@ -1261,16 +1268,35 @@ button.stepper-value.stat-value:hover {
   stroke-width: 1.6;
 }
 
-/* With the list and the panel open there is only room for the pictures */
-@media (max-width: 1500px) {
-  .topbar-hide-label,
-  .chords-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+/* With the list and the panel open there may only be room for the pictures */
+.topbar-tight .topbar-hide-label,
+.topbar-tight .chords-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.topbar-tight .topbar-line {
+  display: none;
+}
+
+@media (max-width: 1300px) {
+  .topbar.topbar-tight {
+    gap: 0;
+    padding: 0 8px;
+  }
+
+  .topbar.topbar-tight .topbar-button,
+  .topbar.topbar-tight .band-toggle {
+    padding: 0 5px;
+  }
+
+  .topbar.topbar-tight .topbar-icon {
+    width: 28px;
+    padding: 0;
   }
 }
 
@@ -1296,7 +1322,7 @@ button.stepper-value.stat-value:hover {
 
 .chords-right-panel .popover-panel {
   position: fixed;
-  right: 316px;
+  right: calc(var(--panel) + 16px);
   bottom: 46px;
   top: auto;
   z-index: 40;

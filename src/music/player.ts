@@ -45,3 +45,33 @@ export function savePlayer(player: PlayerInstrument): void {
     // Storage may be disabled in private browsing
   }
 }
+
+/** Who plays with the player: the band without their part, or only some of it. */
+export const BACKINGS = ['band', 'rhythm', 'bass', 'chords', 'click'] as const
+export type Backing = (typeof BACKINGS)[number]
+type BandParts = Record<'bass' | 'comp' | 'pad' | 'second' | 'drums', boolean>
+
+export function backingMuted(backing: Backing, player: PlayerInstrument | null): BandParts {
+  const without = (bass: boolean, chords: boolean, drums: boolean): BandParts => ({ bass, comp: chords, pad: chords, second: chords, drums })
+  switch (backing) {
+    case 'rhythm':
+      return without(false, true, false)
+    case 'bass':
+      return without(false, true, true)
+    case 'chords':
+      return without(true, false, true)
+    case 'click':
+      return without(true, true, true)
+    default:
+      return { ...without(false, false, false), ...(player && playerSetup(player).muted) }
+  }
+}
+
+/** The choice that sounds as the mixer is now, or the whole band. */
+export function backingOf(muted: Pick<BandParts, 'bass' | 'comp' | 'drums'>): Backing {
+  const only = (['rhythm', 'bass', 'chords', 'click'] as const).find((b) => {
+    const m = backingMuted(b, null)
+    return m.bass === muted.bass && m.comp === muted.comp && m.drums === muted.drums
+  })
+  return only ?? 'band'
+}

@@ -1,0 +1,155 @@
+/* ---------- A window with a name and a close button ---------- */
+
+.modal {
+  max-height: min(780px, calc(100dvh - 32px));
+  padding: 0;
+  overflow: hidden;
+}
+
+.modal[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 10px 10px 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.modal-head h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.modal-body {
+  min-height: 0;
+  padding: 18px 20px 20px;
+  overflow-y: auto;
+}
+
+.modal-body h3 {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.modal-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 20px;
+}
+
+.modal-choices .chip {
+  border-radius: 4px;
+}
+
+.modal-text {
+  margin: 0 0 16px;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.modal-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* ---------- Find by chords ---------- */
+
+.find-label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.find-dialog .text-input {
+  width: 100%;
+  height: 38px;
+  box-sizing: border-box;
+  font-size: 15px;
+}
+
+.find-shown {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-height: 72px;
+  overflow: hidden;
+  font: 32px/1 var(--script);
+  white-space: nowrap;
+}
+
+.app .find-shown .chord {
+  font-size: 34px;
+}
+
+.find-count {
+  flex: 1;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- What's new ---------- */
+
+.news-dialog {
+  width: min(680px, calc(100vw - 24px));
+}
+
+.news-day {
+  margin-bottom: 26px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--line);
+}
+
+.modal-body .news-day h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 15px;
+}
+
+.news-day h3 span {
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.news-day h4 {
+  margin: 14px 0 4px;
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.news-day ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.news-day li {
+  margin: 6px 0;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.news-day code {
+  font: 500 12.5px var(--mono);
+}
+
+.news-links a {
+  margin-left: 4px;
+  color: var(--ink-2);
+  font-size: 12px;
+}

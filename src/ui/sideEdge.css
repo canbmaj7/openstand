@@ -1,0 +1,31 @@
+/* The edge between the chart and a side of the page. Wider to the hand than to the eye. */
+.side-edge {
+  position: absolute;
+  z-index: 15;
+  top: 0;
+  right: -5px;
+  bottom: 0;
+  width: 9px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.side-edge-right {
+  right: calc(var(--panel) - 5px);
+}
+
+.side-edge::after {
+  position: absolute;
+  top: 0;
+  right: 4px;
+  bottom: 0;
+  width: 2px;
+  background: transparent;
+  content: '';
+}
+
+.side-edge:hover::after,
+.side-edge:focus-visible::after,
+.side-edge-held::after {
+  background: var(--accent);
+}

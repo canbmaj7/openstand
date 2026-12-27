@@ -418,7 +418,7 @@ button:disabled {
 .library-actions {
   display: flex;
   margin-left: auto;
-  gap: 6px;
+  gap: 2px;
   white-space: nowrap; /* longer labels (Turkish "İçe aktar") stay on one line */
 }
 
@@ -3064,4 +3064,9 @@ input.fader::-moz-range-thumb {
   font-size: 12.5px;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* The tune left open is being read: the opening tune is not shown in its place */
+.stage-waiting > * {
+  visibility: hidden;
 }

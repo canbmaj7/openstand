@@ -9,8 +9,9 @@ import type { Tune } from '../music/songs'
 import { parseTuneSort, sortTunes, matchRank, tuneMatchesQuery, tuneNearlyMatches, type TuneSort } from '../music/sortTunes'
 import { getStyle } from '../styles'
 import { LibraryMenu, TUNE_DRAG } from './LibraryMenu'
-import { ListEdge } from './ListEdge'
-import { loadListWidth, usualListWidth } from './listWidth'
+import { FindDialog } from './FindDialog'
+import { SideEdge } from './SideEdge'
+import { LIST_WIDTH, usualListWidth } from './sideWidth'
 import { ALL, emptyMessage, groupViews, isDated, SMART_VIEWS, TRASH, tunesIn, viewLabel } from './libraryViews'
 import { ForumResults } from './ForumResults'
 import { RecentSearches } from './RecentSearches'
@@ -54,6 +55,8 @@ interface LibraryProps {
   trash: TrashedTune[]
   onRestore: (ids: string[]) => void
   onEmptyTrash: () => void
+  finding?: boolean // the window that finds tunes by their chords
+  onFinding?: (open: boolean) => void
 }
 
 const FEW = 5 // tunes found; with fewer, the forum is offered too
@@ -61,6 +64,7 @@ const PAGE = 250 // tunes listed at first; more on request
 const SORT_KEY = 'openstand:tune-sort'
 const MENU_KEY = 'openstand:library-menu'
 const ROOM_FOR_MENU = '(min-width: 1280px)'
+const TURN = 'turn' // the last line of the sort menu
 const SORTS: { sort: TuneSort; label: TranslationKey }[] = [
   { sort: 'title', label: 'library.sort.title' },
   { sort: 'composer', label: 'library.sort.composer' },
@@ -230,6 +234,8 @@ export function Library({
   onRestore,
   onEmptyTrash,
   onListed,
+  finding = false,
+  onFinding,
 }: LibraryProps) {
   const t = useT()
   const [uncontrolledTab, setUncontrolledTab] = useState<LibraryTab>('tunes')
@@ -249,7 +255,7 @@ export function Library({
   const roomy = useMedia(ROOM_FOR_MENU)
   const [menuKept, setMenuKept] = useState(loadMenuOpen)
   const [menuOver, setMenuOver] = useState(false) // over the list, where there is no room beside it
-  const [chosenWidth, setChosenWidth] = useState(loadListWidth)
+  const [chosenWidth, setChosenWidth] = useState(LIST_WIDTH.load)
   const listWidth = chosenWidth ?? usualListWidth(window.innerWidth)
   const menuOpen = wide && (roomy ? menuKept : menuOver)
 
@@ -383,7 +389,18 @@ export function Library({
 
   return (
     <nav className={['library', !wide && 'library-phone', menuOpen && (roomy ? 'library-with-menu' : 'library-menu-over'), !listOpen && 'library-no-list'].filter(Boolean).join(' ')} aria-label={t('library.navAria')} inert={disabled} style={wide && chosenWidth !== null ? ({ '--list-w': `${chosenWidth}px` } as CSSProperties) : undefined}>
-      {wide && listOpen && <ListEdge width={listWidth} onWidth={setChosenWidth} />}
+      {wide && listOpen && <SideEdge of={LIST_WIDTH} label={t('library.widthAria')} width={listWidth} onWidth={setChosenWidth} />}
+      {finding && (
+        <FindDialog
+          tunes={tunes}
+          onClose={() => onFinding?.(false)}
+          onSearch={(chords) => {
+            onFinding?.(false)
+            openView(ALL)
+            setQuery(chords)
+          }}
+        />
+      )}
       {!wide && (
         <div className="phone-lib-header">
           <div className="phone-lib-brand">
@@ -470,9 +487,8 @@ export function Library({
       {wide && (
         <div className="library-head">
           <button type="button" className="library-menu-toggle" aria-label={t('library.menuToggle')} title={t('library.menuToggle')} aria-expanded={menuOpen} onClick={toggleMenu}>
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-              <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
-              <path d="M9.5 4.5v15" />
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M4 5v14M8.5 5v14M13 5v14M16.2 5.6l4 13" />
             </svg>
           </button>
           <h2 className="library-title">
@@ -480,7 +496,27 @@ export function Library({
           </h2>
           {pane === 'tunes' && !inTrash && !loading && (current !== ALL || searching) && <span className="library-count">{matches.length.toLocaleString(document.documentElement.lang || undefined)}</span>}
           <span className="library-actions">
+            {pane === 'tunes' && !inTrash && !isDated(current) && (
+              <label className="library-any" title={t('library.sort')}>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M7.5 5v14m-3.5-3.5L7.5 19l3.5-3.5M14 6h7M14 12h5M14 18h3" />
+                </svg>
+                <select aria-label={t('library.sort')} value={sort} onChange={(e) => (e.target.value === TURN ? setReversed(!reversed) : sortBy(e.target.value as TuneSort))}>
+                  {SORTS.map(({ sort: by, label }) => (
+                    <option key={by} value={by}>
+                      {t(label)}
+                    </option>
+                  ))}
+                  <option value={TURN}>{t(reversed ? 'library.sort.forward' : 'library.sort.backward')}</option>
+                </select>
+              </label>
+            )}
             {pane === 'tunes' && !inTrash && anyTune}
+            <button type="button" className="library-any" aria-label={t('library.import')} title={t('library.importTitle')} onClick={onImport}>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M4 19.5h16" />
+              </svg>
+            </button>
             <button type="button" className="library-new" aria-label={t('library.new')} title={t('phone.newTuneAria')} onClick={onNew}>
               +
             </button>
@@ -508,6 +544,13 @@ export function Library({
               if (e.key === 'Enter') first.click()
             }}
           />
+          {!query && (
+            <button type="button" className="library-any" aria-label={t('start.byChords')} title={t('start.byChords')} onClick={() => onFinding?.(true)}>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <path d="M5 5h14v14H5zM5 9.7h14M5 14.3h14M9.7 5v14M14.3 5v14" />
+              </svg>
+            </button>
+          )}
           {!query && <kbd aria-hidden="true">/</kbd>}
           {!query && <RecentSearches onPick={setQuery} />}
         </label>
