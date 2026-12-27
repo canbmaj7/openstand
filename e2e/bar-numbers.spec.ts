@@ -4,7 +4,6 @@ test('every row starts with its bar number, also after adding bars and next to a
   await page.goto('/')
   await page.getByRole('button', { name: 'New', exact: true }).click()
   await page.getByRole('textbox', { name: 'Title' }).fill('Numbers')
-  await page.getByRole('button', { name: 'Write the chords' }).click()
   await expect(page.locator('[data-measure]').first()).toBeVisible()
   const firsts = () =>
     page.evaluate(() => {

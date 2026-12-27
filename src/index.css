@@ -1861,30 +1861,6 @@ input[type='range']::-moz-range-thumb {
   accent-color: var(--ink);
 }
 
-.sheet-input {
-  min-width: 0;
-  padding: 0;
-  border: 0;
-  border-bottom: 1px dashed var(--line);
-  border-radius: 0;
-  background: none;
-  font-family: var(--script);
-}
-
-.sheet-input:focus-visible {
-  outline: none;
-  border-bottom-color: var(--ink);
-}
-
-input.sheet-title {
-  width: 100%;
-  text-decoration: none;
-}
-
-.sheet-head-edit {
-  grid-template-columns: 1fr minmax(0, 2fr) 1fr;
-}
-
 .strip {
   display: grid;
   justify-items: center;
@@ -2324,10 +2300,6 @@ input.fader::-moz-range-thumb {
   .editor-buttons {
     margin: 0 0 0 auto;
     align-self: center;
-  }
-
-  .sheet-head-edit {
-    grid-template-columns: 1fr 1fr;
   }
 
   .editor-hint {

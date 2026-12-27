@@ -1,6 +1,7 @@
-import type { RefObject } from 'react'
+import { useState, type RefObject } from 'react'
 import { useT, type TranslationKey } from '../i18n'
-import type { TimeSignature } from '../music/chart'
+import type { Chart, TimeSignature } from '../music/chart'
+import { chordsOfKey, chordsOfTune } from '../music/quickChords'
 import { changeLength, toggleSmall, type FieldEdit } from '../music/chordField'
 
 const ROOTS = ['C', 'D', 'E', 'F', 'G', 'A', 'B']
@@ -29,6 +30,24 @@ const MARKS: { text: string; label: TranslationKey }[] = [
   { text: '"Fine"', label: 'editor.jump' },
 ]
 
+const ONE_EACH_KEY = 'openstand:one-chord-a-bar'
+
+function loadOneEach(): boolean {
+  try {
+    return localStorage.getItem(ONE_EACH_KEY) === 'on'
+  } catch {
+    return false
+  }
+}
+
+function saveOneEach(on: boolean): void {
+  try {
+    localStorage.setItem(ONE_EACH_KEY, on ? 'on' : 'off')
+  } catch {
+    // Storage may be disabled in private browsing
+  }
+}
+
 type Field = HTMLInputElement | HTMLTextAreaElement
 
 // Goes through the browser's own typing, so Ctrl+Z takes it back like a typed letter
@@ -45,11 +64,13 @@ interface ChordKeypadProps {
   wholeChart?: boolean // writing the whole chart as text: barlines, sections and jumps as well
   time?: TimeSignature // of the bar being written; chords can then be made longer and shorter
   onNextBar?: () => void
+  chart: Chart
 }
 
 /** Chords by tapping, for a tablet or phone: the root, then what kind of chord it is. */
-export function ChordKeypad({ field, wholeChart, time, onNextBar }: ChordKeypadProps) {
+export function ChordKeypad({ field, wholeChart, time, onNextBar, chart }: ChordKeypadProps) {
   const t = useT()
+  const [oneEach, setOneEach] = useState(loadOneEach)
   const before = () => field.current?.value.slice(0, field.current.selectionStart ?? undefined) ?? ''
   const put = (text: string) => field.current && type(field.current, text)
   const word = (text: string) => put((/(^|\s)$/.test(before()) ? '' : ' ') + text)
@@ -72,8 +93,47 @@ export function ChordKeypad({ field, wholeChart, time, onNextBar }: ChordKeypadP
     </button>
   )
 
+  const quick = (label: string, chords: string[]) =>
+    chords.length > 0 && (
+      <div className="keypad-row" role="group" aria-label={label}>
+        <span className="label keypad-label">{label}</span>
+        {chords.map((chord) => (
+          <button
+            key={chord}
+            type="button"
+            className="keypad-key keypad-chord"
+            aria-label={t('keypad.write', { chord })}
+            onPointerDown={(e) => e.preventDefault()}
+            onClick={() => {
+              word(chord)
+              if (onNextBar && oneEach) onNextBar()
+            }}
+          >
+            {chord}
+          </button>
+        ))}
+      </div>
+    )
+
   return (
     <div className="keypad" role="group" aria-label={t('keypad.aria')}>
+      <div className="keypad-quick">
+        {quick(t('keypad.ofKey'), chordsOfKey(chart))}
+        {quick(t('keypad.ofTune'), chordsOfTune(chart))}
+        {onNextBar && (
+          <label className="check" title={t('keypad.oneEachTitle')}>
+            <input
+              type="checkbox"
+              checked={oneEach}
+              onChange={(e) => {
+                setOneEach(e.target.checked)
+                saveOneEach(e.target.checked)
+              }}
+            />
+            {t('keypad.oneEach')}
+          </label>
+        )}
+      </div>
       <div className="keypad-roots">
         {ROOTS.map((r) => key(r, () => root(r), undefined, 'keypad-root'))}
         {key('♭', () => put('b'), t('keypad.flat'), 'keypad-root')}

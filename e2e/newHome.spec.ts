@@ -53,7 +53,6 @@ test('one click takes tunes, recordings and settings to the new address, and kee
   await page.goto(`${OLD_HOME}/`)
   await page.getByRole('button', { name: 'New', exact: true }).click()
   await page.getByRole('textbox', { name: 'Title' }).fill('Moving Waltz')
-  await page.getByRole('button', { name: 'Write the chords' }).click()
   await page.getByRole('button', { name: 'Save to My tunes' }).click()
   await expect(page.locator('[aria-label="Moving Waltz chord chart"]')).toBeVisible()
   await takes(page, 'sound')

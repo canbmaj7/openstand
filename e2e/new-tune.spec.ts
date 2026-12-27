@@ -7,11 +7,10 @@ test.beforeEach(async ({ page }) => {
 
 test('a new blues comes with chords in the chosen key, plays before it is saved, and can be copied', async ({ page }) => {
   await page.getByRole('button', { name: 'New', exact: true }).click()
-  const dialog = page.getByRole('dialog', { name: 'New tune' })
-  await dialog.getByLabel('Title').fill('Kitchen Blues')
-  await dialog.getByLabel('Key', { exact: true }).selectOption({ label: 'Bb' })
-  await dialog.getByLabel('Jazz blues').check()
-  await dialog.getByRole('button', { name: 'Write the chords' }).click()
+  await expect(page.getByLabel('Title', { exact: true })).toBeFocused()
+  await page.keyboard.type('Kitchen Blues')
+  await page.getByLabel('Key', { exact: true }).selectOption({ label: 'Bb' })
+  await page.getByRole('button', { name: 'Jazz blues' }).click()
   await expect(page.locator('.bar[data-measure]')).toHaveCount(12)
   await expect(page.locator('[data-measure="0"] .sr-only').first()).toHaveText('Bb7')
 
@@ -30,7 +29,6 @@ test('a new blues comes with chords in the chosen key, plays before it is saved,
 
 test('a chart written as text shows on the sheet as it is typed', async ({ page }) => {
   await page.getByRole('button', { name: 'New', exact: true }).click()
-  await page.getByRole('button', { name: 'Write the chords' }).click()
   await page.getByRole('button', { name: 'As text' }).click()
   const text = page.getByLabel('Chart as text')
   await text.fill('[A] 3/4 Dm7 | G7 | Cmaj7 | % |]')
@@ -54,8 +52,6 @@ test('a chart written as text shows on the sheet as it is typed', async ({ page 
 
 test('the keypad types chords bar by bar', async ({ page }) => {
   await page.getByRole('button', { name: 'New', exact: true }).click()
-  await page.getByRole('button', { name: 'Write the chords' }).click()
-  await page.getByRole('button', { name: 'Keypad', exact: true }).click()
   const keypad = page.getByRole('group', { name: 'Chord keypad' })
   const tap = (name: string) => keypad.getByRole('button', { name, exact: true }).click()
   for (const key of ['E', 'Flat', 'maj7', 'C', '7', 'Next bar']) await tap(key)
@@ -79,10 +75,28 @@ test('the keypad types chords bar by bar', async ({ page }) => {
 test('two tunes begun from the same form are kept apart', async ({ page }) => {
   for (let i = 0; i < 2; i++) {
     await page.getByRole('button', { name: 'New', exact: true }).click()
-    await page.getByRole('button', { name: 'Write the chords' }).click()
     await page.getByRole('button', { name: 'Save to My tunes' }).click()
     await expect(page.locator('.editor')).toHaveCount(0)
   }
   await page.locator('.menu-item', { hasText: 'My tunes' }).first().click()
   await expect(page.locator('.tune .tune-title')).toHaveText(['Untitled', 'Untitled'])
+})
+
+test('a tune is written with one tap for a bar', async ({ page }) => {
+  await page.getByRole('button', { name: 'New', exact: true }).click()
+  await expect(page.locator('.library')).toBeHidden()
+  const keypad = page.getByRole('group', { name: 'Chord keypad' })
+  await keypad.getByLabel('One chord a bar').check()
+  for (const chord of ['D-7', 'G7', 'Cmaj7']) await keypad.getByRole('button', { name: `Write ${chord}`, exact: true }).click()
+  await expect(page.getByLabel('Chords in bar 4')).toHaveValue('')
+  await expect(page.locator('[data-measure="2"] .sr-only').first()).toHaveText(/^C/)
+
+  // Another key takes its own chords along, and a chord from outside it is offered again
+  await page.getByLabel('Chords in bar 4').fill('Ab7')
+  await expect(keypad.getByRole('group', { name: 'In the tune' }).getByRole('button')).toHaveText(['Ab7'])
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(keypad.getByRole('group', { name: 'In the tune' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Save to My tunes' }).click()
+  await expect(page.locator('.sheet-title')).toHaveText('Untitled')
+  await expect(page.locator('.library')).toBeVisible()
 })

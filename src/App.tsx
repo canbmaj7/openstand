@@ -71,8 +71,7 @@ import { ChordHelper } from './ui/ChordHelper'
 import { downloadBackup } from './ui/download'
 import { useAudioExport } from './ui/useAudioExport'
 import { ShareMenu } from './ui/ShareMenu'
-import { Editor, EditorHeader } from './ui/Editor'
-import { NewTuneDialog } from './ui/NewTuneDialog'
+import { Editor } from './ui/Editor'
 import { useEditorHistory } from './ui/useEditorHistory'
 import { FullscreenBar } from './ui/FullscreenBar'
 import { ImportDialog, type ImportResult } from './ui/ImportDialog'
@@ -375,7 +374,6 @@ export default function App() {
   const [theme, setTheme] = useState<ThemeMode>(loadTheme)
   const [accent, setAccent] = useState<AccentColor>(loadAccent)
   const [settingsOpen, setSettingsOpen] = useState<boolean | 'player'>(false)
-  const [newTuneOpen, setNewTuneOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [libraryTab, setLibraryTab] = useState<LibraryTab>('tunes')
   const [phoneSheet, setPhoneSheet] = useState<PhoneSheetTab | null>(null)
@@ -989,7 +987,7 @@ export default function App() {
   useEffect(() => {
     editingRef.current = editing
   }, [editing])
-  const modalOpen = Boolean(settingsOpen) || importOpen || newTuneOpen || welcome || asked !== null
+  const modalOpen = Boolean(settingsOpen) || importOpen || welcome || asked !== null
   const pedal = useMidiPedal((action) => {
     if (editing || modalOpen || atStart) return
     if (action === 'toggle') shortcuts.toggle()
@@ -1565,7 +1563,7 @@ export default function App() {
 
   // ---- Editing ----
 
-  const startEditing = (from: Tune | null, initial = emptyChart()) => {
+  const startEditing = (from: Tune | null, initial: Tune['chart'] = { ...emptyChart(), title: '' }) => {
     const start = () => {
       stop()
       setPicking(null)
@@ -2034,10 +2032,11 @@ export default function App() {
     <ChartLookContext value={look}>
     <div
       className="app"
+      data-editing={editing || undefined}
       data-chord-font={chordFont === 'Plain' ? 'plain' : undefined}
       data-fullscreen={fullscreen ? 'true' : undefined}
     >
-      {!wide && !libraryOpen && !fullscreen && (
+      {!wide && !libraryOpen && !fullscreen && !editing && (
         <PhoneTopBar
           title={chart.title}
           subtitle={chart.composer || style.name}
@@ -2082,7 +2081,7 @@ export default function App() {
           onImport={() => setImportOpen(true)}
           onForumCharts={takeForumCharts}
           onRetryLibrary={libraryFailed ? retryLibrary : undefined}
-          onNew={() => setNewTuneOpen(true)}
+          onNew={() => startEditing(null)}
           disabled={editing}
           query={searchQuery}
           onQueryChange={setSearchQuery}
@@ -2230,7 +2229,7 @@ export default function App() {
             <SheetMusicPages sheet={sheetMusic.sheet} title={chart.title} />
           ) : (
             <Chart
-              chart={chart}
+              chart={draft && !chart.title.trim() ? { ...chart, title: t('editor.untitled') } : chart}
               style={style}
               transpose={draft ? 0 : viewTranspose}
               activeMeasure={position && position.measure >= 0 ? position.measure : null}
@@ -2277,7 +2276,6 @@ export default function App() {
                     }
                   : undefined
               }
-              header={draftChart ? <EditorHeader chart={draftChart} onChange={editor.commit} /> : undefined}
             />
           )}
         </main>
@@ -2307,6 +2305,12 @@ export default function App() {
           playing={playing}
           canPlay={readiness.kind === 'ready'}
           onListen={listenToDraft}
+          isNew={!draft.from}
+          onImport={() => {
+            stop()
+            editor.close()
+            setImportOpen(true)
+          }}
           tuneId={draft.from?.id}
           onSaveCopy={draft.from && draft.from.source !== 'example' ? () => void saveDraft(true) : null}
           onRegisterUncommitted={editor.registerUncommittedCheck}
@@ -2424,7 +2428,7 @@ export default function App() {
       </>
       )}
 
-      {wide && !fullscreen && (
+      {wide && !fullscreen && !editing && (
         <StatusBar
           count={listReady ? listedTunes.length : null}
           notice={atStart ? notice : null}
@@ -2452,18 +2456,6 @@ export default function App() {
         onBackup={() => downloadBackup(tunes, setlists.setlists, myStyles)}
       />
 
-      <NewTuneDialog
-        open={newTuneOpen}
-        onClose={() => setNewTuneOpen(false)}
-        onCreate={(chart) => {
-          setNewTuneOpen(false)
-          startEditing(null, chart)
-        }}
-        onImport={() => {
-          setNewTuneOpen(false)
-          setImportOpen(true)
-        }}
-      />
       {welcome && (
         <WelcomeDialog
           lang={lang}

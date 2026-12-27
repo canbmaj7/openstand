@@ -4,7 +4,6 @@ test('the chart is written the way the settings say, and stays so', async ({ pag
   await page.goto('/')
   await expect(page.locator('.sheet .bar').first()).toBeVisible()
   await page.getByRole('button', { name: 'New', exact: true }).click()
-  await page.getByRole('button', { name: 'Write the chords' }).click()
   await page.getByRole('button', { name: 'As text' }).click()
   await page.getByLabel('Chart as text').fill('[A] Dm7 | G7 | Cmaj7 | % |]')
   await page.getByRole('button', { name: 'Save to My tunes' }).click()
