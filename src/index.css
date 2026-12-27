@@ -2927,6 +2927,17 @@ input.fader::-moz-range-thumb {
   box-shadow: 0 6px 24px rgb(0 0 0 / 0.18);
 }
 
+/* On a wide screen the buttons of the list and the tune are along the top: over the foot of the chart instead */
+@media (min-width: 960px) {
+  .update-banner {
+    top: auto;
+    right: 316px;
+    bottom: 44px;
+    left: auto;
+    transform: none;
+  }
+}
+
 .update-banner button {
   flex: none;
   padding: 6px 12px;
@@ -3040,4 +3051,8 @@ input.fader::-moz-range-thumb {
   font-size: 12.5px;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.topbar-lab-short {
+  text-transform: capitalize;
 }

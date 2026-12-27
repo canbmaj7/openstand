@@ -56,10 +56,11 @@ test('backs up library and restores tunes and setlists into a clean browser cont
 
   // Restore into a brand-new browser context (empty IndexedDB & localStorage)
   const freshContext = await browser.newContext()
+  await freshContext.route('**/library/tunes.txt', (route) => route.fulfill({ body: '' }))
   const freshPage = await freshContext.newPage()
   try {
     await freshPage.goto('/')
-    await expect(freshPage.locator('[aria-label$="chord chart"]').first()).toBeVisible()
+    await expect(freshPage.locator('.library-list .tune').first()).toBeVisible()
     await expect(freshPage.locator('.library-list .tune-title', { hasText: 'Backup Waltz' })).toHaveCount(0)
 
     await freshPage.getByRole('button', { name: 'Import', exact: true }).click()

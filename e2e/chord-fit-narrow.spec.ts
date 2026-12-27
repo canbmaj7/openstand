@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures'
+import { expect, testWithLibrary as test } from './fixtures'
 
 // With the library, not the tests' own tunes
 test.use({ storageState: { cookies: [], origins: [] } })
