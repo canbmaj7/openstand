@@ -240,7 +240,6 @@
   white-space: nowrap;
 }
 
-/* The composer gives way to a long title */
 .tune-line .tune-meta {
   flex: 1 8 0;
   min-width: 0;
@@ -274,20 +273,31 @@
   text-align: right;
 }
 
-/* A narrow list has room for two columns and the one it is sorted by */
-.tune-line[data-sort='tempo'] .tune-bpm {
-  display: block;
-}
+/* A narrow list has room for the title and the key; sorted by something else, that takes the key's place */
+@container tune-list (max-width: 379.98px) {
+  .library-columns button:not([aria-pressed='true'], :first-child, :last-child),
+  .library-columns:has(button[aria-pressed='true']:not(:first-child, :last-child)) button:last-child,
+  .tune-line .tune-meta,
+  .tune-line:is([data-sort='composer'], [data-sort='style'], [data-sort='tempo']) .tune-key {
+    display: none;
+  }
 
-.tune-line[data-sort='style'] .tune-meta {
-  display: none;
-}
+  .library-columns button:not(:first-child) {
+    margin-left: auto;
+  }
 
-.tune-line[data-sort='style'] .tune-style {
-  display: block;
-  flex: 1 8 0;
-  min-width: 0;
-  font-size: 12px;
+  .tune-line .tune-title {
+    flex: 1 1 0;
+  }
+
+  .tune-line[data-sort='composer'] .tune-meta,
+  .tune-line[data-sort='style'] .tune-style,
+  .tune-line[data-sort='tempo'] .tune-bpm {
+    display: block;
+    flex: 0 1 auto;
+    max-width: 45%;
+    text-align: right;
+  }
 }
 
 @container tune-list (min-width: 380px) {

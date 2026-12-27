@@ -318,7 +318,7 @@ export const en = {
   'topbar.list': 'Tune list',
   'status.aria': 'Status',
   'status.tunes': '{count} tunes',
-  'status.write': 'Write to us',
+  'status.write': 'Feedback',
   'status.shortcutsTitle': 'Keyboard shortcuts (?)',
   'start.aria': 'Start',
   'start.instrument': 'My instrument',

@@ -78,3 +78,14 @@ test('the list can be put away to make room for the chart, and a search brings i
   await page.keyboard.press('/')
   await expect(page.locator('.list-search input')).toBeFocused()
 })
+
+test('a narrow list has the title and the key, and the column it is sorted by', async ({ page }) => {
+  await page.setViewportSize({ width: 1300, height: 800 })
+  await page.goto('/')
+  const heads = page.locator('.library-columns button:visible')
+  await expect(heads).toHaveText([/^Title/, 'Key'])
+  await expect(page.locator('.library-list .tune-meta:visible')).toHaveCount(0)
+  await page.evaluate(() => localStorage.setItem('openstand:tune-sort', 'composer'))
+  await page.reload()
+  await expect(heads).toHaveText([/^Title/, /^Composer/])
+})

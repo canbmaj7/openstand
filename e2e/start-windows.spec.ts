@@ -41,7 +41,7 @@ test('the changelog opens in the app, with the older days', async ({ page }) => 
 
 test('writing to us begins an issue that tells the browser and the tune', async ({ page }) => {
   await page.goto('/')
-  const link = new URL((await page.getByRole('link', { name: 'Write to us' }).getAttribute('href'))!)
+  const link = new URL((await page.getByRole('link', { name: 'Feedback' }).getAttribute('href'))!)
   expect(link.pathname).toBe('/canbmaj7/openstand/issues/new')
   expect(link.searchParams.get('body')).toMatch(/What I was trying to do:[^]*Chrome \d+[^]*Tune: Jazz Blues/)
 })
