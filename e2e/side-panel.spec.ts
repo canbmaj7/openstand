@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures'
+import { expect, openSettings, showSettings, test } from './fixtures'
 
 test('closed, the panel leaves a bar under the chart that plays, and it stays closed', async ({ page }) => {
   await page.goto('/')
@@ -33,10 +33,11 @@ test('the metronome, the count-in and an instrument are chosen beside the chart'
   await panel.getByLabel('Bass sound').selectOption({ label: 'Fretless' })
 
   // The settings tell the same
-  await page.getByRole('button', { name: 'Settings' }).click()
+  await openSettings(page, 'Playback')
   const dialog = page.getByRole('dialog', { name: 'Settings' })
   await expect(dialog.getByLabel('Count-in', { exact: true })).toHaveValue('2')
   await expect(dialog.getByRole('switch', { name: 'Click' })).toHaveAttribute('aria-checked', 'true')
+  await showSettings(dialog, 'Sounds')
   await expect(dialog.getByLabel('Bass sound')).toHaveValue('35')
 })
 

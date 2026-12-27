@@ -1,14 +1,13 @@
-import { expect, test } from './fixtures'
+import { expect, openSettings, test } from './fixtures'
 
 test('choosing an instrument sets the key to read in and takes the part out of the band', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('button', { name: 'Settings' }).first().click()
+  await openSettings(page, 'Playback')
   const dialog = page.getByRole('dialog')
   await dialog.getByLabel('I play').selectOption('tenor')
   await expect(dialog.getByLabel('Reads in')).toHaveValue('Bb')
   await dialog.getByLabel('I play').selectOption('piano')
   await expect(dialog.getByLabel('Reads in')).toHaveValue('C')
-  await expect(dialog.getByText('Tap tempo')).toBeVisible()
   expect(await page.evaluate(() => JSON.stringify(localStorage))).toMatch(/comp\\*":true/)
 })
 

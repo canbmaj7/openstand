@@ -69,9 +69,9 @@ export function SettingsAppearanceSection({
   const t = useT()
 
   return (
-    <section className="settings-section">
-      <h2 className="settings-group-title">{t('settings.group.appearance')}</h2>
-      <div className="settings-card">
+    <>
+      <section className="settings-section" data-section="appearance">
+        <h3 className="settings-group-title">{t('settings.group.appearance')}</h3>
         <div className="settings-row">
           <div className="settings-row-text">
             <div className="settings-row-label">{t('settings.theme')}</div>
@@ -138,45 +138,61 @@ export function SettingsAppearanceSection({
 
         <div className="settings-row">
           <div className="settings-row-text">
-            <div className="settings-row-label">{t('display.chordFont')}</div>
-            <div className="settings-row-hint">{t('settings.chordFontHint')}</div>
+            <div className="settings-row-label">{t('look.playMark')}</div>
+            <div className="settings-row-hint">{t('look.playMarkHint')}</div>
           </div>
-          <div className="settings-seg" role="group" aria-label={t('display.chordFont')}>
-            {FONT_OPTIONS.map((opt) => (
-              <button key={opt.value} type="button" className="settings-seg-btn" aria-pressed={chordFont === opt.value} onClick={() => onChordFont(opt.value)}>
-                {t(opt.labelKey)}
-              </button>
-            ))}
-          </div>
+          <button type="button" role="switch" className="settings-switch" aria-label={t('look.playMark')} aria-checked={look.playMark} onClick={() => onLook({ ...look, playMark: !look.playMark })} />
         </div>
 
         <div className="settings-row">
+          <div className="settings-row-text">
+            <div className="settings-row-label">{t('look.sections')}</div>
+            <div className="settings-row-hint">{t('look.sectionsHint')}</div>
+          </div>
+          <button type="button" role="switch" className="settings-switch" aria-label={t('look.sections')} aria-checked={look.sections === 'filled'} onClick={() => onLook({ ...look, sections: look.sections === 'filled' ? 'framed' : 'filled' })} />
+        </div>
+      </section>
+
+      <section className="settings-section" data-section="chart">
+        <h3 className="settings-group-title">{t('settings.group.chart')}</h3>
+        <label className="settings-row">
+          <div className="settings-row-text">
+            <div className="settings-row-label">{t('display.chordFont')}</div>
+            <div className="settings-row-hint">{t('settings.chordFontHint')}</div>
+          </div>
+          <select className="settings-select" aria-label={t('display.chordFont')} value={chordFont} onChange={(e) => onChordFont(e.target.value as ChordFont)}>
+            {FONT_OPTIONS.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {t(opt.labelKey)}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label className="settings-row">
           <div className="settings-row-text">
             <div className="settings-row-label">{t('display.chordNames')}</div>
             <div className="settings-row-hint">{t('settings.chordNamesHint')}</div>
           </div>
-          <div className="settings-seg" role="group" aria-label={t('display.chordNames')}>
+          <select className="settings-select" aria-label={t('display.chordNames')} value={chordNames} onChange={(e) => onChordNames(e.target.value as ChordNames)}>
             {NAME_OPTIONS.map((opt) => (
-              <button key={opt.value} type="button" className="settings-seg-btn" aria-pressed={chordNames === opt.value} onClick={() => onChordNames(opt.value)}>
+              <option key={opt.value} value={opt.value}>
                 {t(opt.labelKey)}
-              </button>
+              </option>
             ))}
-          </div>
-        </div>
+          </select>
+        </label>
 
-        <div className="settings-row">
+        <label className="settings-row">
           <div className="settings-row-text">
             <div className="settings-row-label">{t('look.symbols')}</div>
             <div className="settings-row-hint">{t('look.symbolsHint')}</div>
           </div>
-          <div className="settings-seg" role="group" aria-label={t('look.symbols')}>
-            {(['signs', 'letters'] as const).map((symbols) => (
-              <button key={symbols} type="button" className="settings-seg-btn" aria-pressed={look.symbols === symbols} onClick={() => onLook({ ...look, symbols })}>
-                {symbols === 'signs' ? '−7  Δ' : 'm7  maj7'}
-              </button>
-            ))}
-          </div>
-        </div>
+          <select className="settings-select" aria-label={t('look.symbols')} value={look.symbols} onChange={(e) => onLook({ ...look, symbols: e.target.value === 'letters' ? 'letters' : 'signs' })}>
+            <option value="signs">C−7, C△7</option>
+            <option value="letters">Cm7, Cmaj7</option>
+          </select>
+        </label>
 
         <label className="settings-row">
           <div className="settings-row-text">
@@ -206,32 +222,12 @@ export function SettingsAppearanceSection({
           </select>
         </label>
 
-        {(
-          [
-            ['look.sections', look.sections === 'filled', { sections: look.sections === 'filled' ? 'framed' : 'filled' }],
-            ['look.repeatSign', look.repeatSign, { repeatSign: !look.repeatSign }],
-            ['look.playMark', look.playMark, { playMark: !look.playMark }],
-          ] as [('look.sections' | 'look.repeatSign' | 'look.playMark'), boolean, Partial<ChartLook>][]
-        ).map(([key, on, patch]) => (
-          <div key={key} className="settings-row">
-            <div className="settings-row-text">
-              <div className="settings-row-label">{t(key)}</div>
-              <div className="settings-row-hint">{t(`${key}Hint`)}</div>
-            </div>
-            <button type="button" role="switch" className="settings-switch" aria-label={t(key)} aria-checked={on} onClick={() => onLook({ ...look, ...patch })}>
-              <span className="settings-switch-knob" />
-            </button>
-          </div>
-        ))}
-
         <div className="settings-row">
           <div className="settings-row-text">
             <div className="settings-row-label">{t('display.lyrics')}</div>
             <div className="settings-row-hint">{t('settings.lyricsHint')}</div>
           </div>
-          <button type="button" role="switch" className="settings-switch" aria-label={t('display.lyrics')} aria-checked={showLyrics} onClick={() => onShowLyrics(!showLyrics)}>
-            <span className="settings-switch-knob" />
-          </button>
+          <button type="button" role="switch" className="settings-switch" aria-label={t('display.lyrics')} aria-checked={showLyrics} onClick={() => onShowLyrics(!showLyrics)} />
         </div>
 
         <div className="settings-row">
@@ -239,11 +235,17 @@ export function SettingsAppearanceSection({
             <div className="settings-row-label">{t('display.melody')}</div>
             <div className="settings-row-hint">{t('settings.melodyHint')}</div>
           </div>
-          <button type="button" role="switch" className="settings-switch" aria-label={t('display.melody')} aria-checked={showMelody} onClick={() => onShowMelody(!showMelody)}>
-            <span className="settings-switch-knob" />
-          </button>
+          <button type="button" role="switch" className="settings-switch" aria-label={t('display.melody')} aria-checked={showMelody} onClick={() => onShowMelody(!showMelody)} />
         </div>
-      </div>
-    </section>
+
+        <div className="settings-row">
+          <div className="settings-row-text">
+            <div className="settings-row-label">{t('look.repeatSign')}</div>
+            <div className="settings-row-hint">{t('look.repeatSignHint')}</div>
+          </div>
+          <button type="button" role="switch" className="settings-switch" aria-label={t('look.repeatSign')} aria-checked={look.repeatSign} onClick={() => onLook({ ...look, repeatSign: !look.repeatSign })} />
+        </div>
+      </section>
+    </>
   )
 }

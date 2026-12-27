@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures'
+import { expect, showSettings, test } from './fixtures'
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
@@ -108,7 +108,9 @@ test('Reset settings resets global preferences without changing current tune set
   await page.getByLabel('Change key', { exact: true }).selectOption('5')
   await page.getByRole('button', { name: 'Settings' }).click()
   const dialog = page.getByRole('dialog', { name: 'Settings' })
+  await showSettings(dialog, 'Playback')
   await dialog.getByLabel('Swing').selectOption('heavy')
+  await showSettings(dialog, 'Appearance')
   await dialog.getByRole('group', { name: 'Theme' }).getByRole('button', { name: 'Stage' }).click()
   await page.keyboard.press('Escape')
 
@@ -116,6 +118,7 @@ test('Reset settings resets global preferences without changing current tune set
 
   // Reset all settings
   await page.getByRole('button', { name: 'Settings' }).click()
+  await showSettings(dialog, 'Library and language')
   await dialog.getByRole('button', { name: 'Reset' }).click()
   await dialog.getByRole('button', { name: 'Yes' }).click()
   await page.keyboard.press('Escape')
@@ -128,5 +131,6 @@ test('Reset settings resets global preferences without changing current tune set
   await expect(page.locator('.control-tempo .stepper-value')).toHaveText('145')
   await expect(page.getByLabel('Change key', { exact: true })).toHaveValue('5')
   await page.getByRole('button', { name: 'Settings' }).click()
+  await showSettings(dialog, 'Playback')
   await expect(dialog.getByLabel('Swing')).toHaveValue('heavy')
 })

@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures'
+import { expect, openSettings, test } from './fixtures'
 
 test('pause keeps the place, stop gives it up', async ({ page }) => {
   test.setTimeout(60_000)
@@ -29,7 +29,13 @@ test('keys for the library, the choruses and the list of keys', async ({ page })
   await page.keyboard.press('[')
   await expect(page.locator('.readout').first()).toContainText('× 3')
   await page.keyboard.press('?')
-  await expect(page.locator('.settings-shortcuts')).toBeInViewport()
+  await expect(page.getByRole('dialog', { name: 'Keyboard shortcuts' }).getByText('Tap tempo')).toBeVisible()
+  await page.keyboard.press('Escape')
+  const settings = await openSettings(page, 'Library and language')
+  await settings.getByRole('button', { name: 'Close' }).click()
+  await expect(settings).toHaveCount(0)
+  await page.keyboard.press('?') // the button that opened the settings has the focus again
+  await expect(page.getByRole('dialog', { name: 'Keyboard shortcuts' })).toBeVisible()
   await page.keyboard.press('Escape')
   await page.keyboard.press('/')
   await expect(page.locator('.list-search input')).toBeFocused()

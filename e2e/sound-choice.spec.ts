@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures'
+import { expect, openSettings, test } from './fixtures'
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
@@ -12,7 +12,7 @@ test('selecting comping sound updates mixer label, persists across reloads, and 
     if (msg.type() === 'error') errors.push(msg.text())
   })
 
-  await page.getByRole('button', { name: 'Settings' }).click()
+  await openSettings(page, 'Sounds')
   const compSelect = page.getByRole('dialog').getByLabel('Comping sound')
   await compSelect.selectOption({ label: 'Nylon guitar' })
   await page.keyboard.press('Escape')
@@ -24,7 +24,7 @@ test('selecting comping sound updates mixer label, persists across reloads, and 
   await expect(page.getByRole('img', { name: /chord chart$/ }).or(page.locator('[aria-label$="chord chart"]')).first()).toBeVisible()
 
   await expect(page.locator('.play-panel .hstrip').nth(1).locator('.hstrip-label')).toHaveText('Guitar')
-  await page.getByRole('button', { name: 'Settings' }).click()
+  await openSettings(page, 'Sounds')
   await expect(page.getByRole('dialog').getByLabel('Comping sound')).toHaveValue('24')
   await page.keyboard.press('Escape')
 
@@ -39,7 +39,7 @@ test('selecting comping sound updates mixer label, persists across reloads, and 
 
 test('sound selectors in Settings fit within 390px phone viewport without horizontal overflow', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.getByRole('button', { name: 'Settings' }).click()
+  await openSettings(page, 'Sounds')
   await expect(page.getByLabel('Bass sound')).toBeVisible()
 
   const overflow = await page.evaluate(() => {

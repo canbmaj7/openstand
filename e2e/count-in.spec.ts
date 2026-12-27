@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures'
+import { expect, openSettings, test } from './fixtures'
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
@@ -6,7 +6,7 @@ test.beforeEach(async ({ page }) => {
 })
 
 test('setting Count-in to Off skips count-in and starts immediately at Bar 1', async ({ page }) => {
-  await page.getByRole('button', { name: 'Settings' }).click()
+  await openSettings(page, 'Playback')
   const countInSelect = page.getByRole('dialog').getByLabel('Count-in', { exact: true })
   await countInSelect.selectOption('off')
   await expect(countInSelect).toHaveValue('off')
@@ -25,7 +25,7 @@ test('setting Count-in to Off skips count-in and starts immediately at Bar 1', a
   // Preference persists across reload
   await page.reload()
   await expect(page.getByRole('img', { name: /chord chart$/ }).or(page.locator('[aria-label$="chord chart"]')).first()).toBeVisible()
-  await page.getByRole('button', { name: 'Settings' }).click()
+  await openSettings(page, 'Playback')
   await expect(page.getByRole('dialog').getByLabel('Count-in', { exact: true })).toHaveValue('off')
 })
 

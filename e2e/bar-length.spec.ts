@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './fixtures'
+import { expect, openSettings, test, type Page } from './fixtures'
 
 const resetButton = (page: Page) =>
   page.getByRole('button', { name: "Reset to the tune's own tempo, key and repeats" })
@@ -44,7 +44,7 @@ test('Bar length Double is remembered per tune across reload, resets to Normal, 
   await expect(resetButton(page)).toBeVisible()
 
   // Turn off count-in and speed up tempo so playback advances cleanly through Bar 1 -> Bar 2 in Double mode
-  await page.getByRole('button', { name: 'Settings' }).click()
+  await openSettings(page, 'Playback')
   await page.getByRole('dialog').getByLabel('Count-in', { exact: true }).selectOption('off')
   await page.keyboard.press('Escape')
   for (let i = 0; i < 8; i++) {

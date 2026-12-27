@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures'
+import { expect, openSettings, test } from './fixtures'
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
@@ -12,8 +12,7 @@ test('Settings has Click switch that defaults to off, adjusts Click volume, and 
     if (msg.type() === 'error') errors.push(msg.text())
   })
 
-  const settingsButton = page.getByRole('button', { name: 'Settings' })
-  await settingsButton.click()
+  await openSettings(page, 'Playback')
 
   const clickSwitch = page.getByRole('switch', { name: 'Click' })
   const clickSlider = page.getByRole('slider', { name: 'Click volume' })
@@ -31,7 +30,7 @@ test('Settings has Click switch that defaults to off, adjusts Click volume, and 
   await page.reload()
   await expect(page.getByRole('img', { name: /chord chart$/ }).or(page.locator('[aria-label$="chord chart"]')).first()).toBeVisible()
 
-  await settingsButton.click()
+  await openSettings(page, 'Playback')
   await expect(page.getByRole('switch', { name: 'Click' })).toHaveAttribute('aria-checked', 'true')
   await expect(page.getByRole('slider', { name: 'Click volume' })).toHaveValue('80')
   await page.keyboard.press('Escape')
@@ -42,7 +41,7 @@ test('Settings has Click switch that defaults to off, adjusts Click volume, and 
   })
   await page.reload()
   await expect(page.getByRole('img', { name: /chord chart$/ }).or(page.locator('[aria-label$="chord chart"]')).first()).toBeVisible()
-  await settingsButton.click()
+  await openSettings(page, 'Playback')
   await expect(page.getByRole('switch', { name: 'Click' })).toHaveAttribute('aria-checked', 'false')
 
   expect(errors).toEqual([])

@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures'
+import { expect, openSettings, test } from './fixtures'
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
@@ -14,8 +14,7 @@ test('tuning defaults to 440 Hz in Settings, updates live, persists across reloa
     if (msg.type() === 'error') errors.push(msg.text())
   })
 
-  const settingsButton = page.getByRole('button', { name: 'Settings' })
-  await settingsButton.click()
+  await openSettings(page, 'Sounds')
 
   const tuningGroup = page.getByRole('group', { name: 'Tuning' })
   await expect(tuningGroup).toContainText('A4 = 440 Hz')
@@ -28,7 +27,7 @@ test('tuning defaults to 440 Hz in Settings, updates live, persists across reloa
 
   await page.getByRole('button', { name: 'Play' }).click()
   await expect(page.getByRole('button', { name: 'Stop' })).toBeVisible()
-  await settingsButton.click()
+  await openSettings(page, 'Sounds')
   await page.getByRole('button', { name: 'Raise tuning' }).click()
   await expect(tuningGroup).toContainText('A4 = 442 Hz')
   await page.keyboard.press('Escape')
@@ -38,7 +37,7 @@ test('tuning defaults to 440 Hz in Settings, updates live, persists across reloa
   await page.reload()
   await expect(page.getByRole('img', { name: /chord chart$/ }).or(page.locator('[aria-label$="chord chart"]')).first()).toBeVisible()
 
-  await settingsButton.click()
+  await openSettings(page, 'Sounds')
   await expect(page.getByRole('group', { name: 'Tuning' })).toContainText('A4 = 442 Hz')
 
   await page.getByRole('button', { name: 'Reset tuning to 440 Hz' }).click()
@@ -49,7 +48,7 @@ test('tuning defaults to 440 Hz in Settings, updates live, persists across reloa
   await page.evaluate(() => localStorage.setItem('openstand:tuning', 'not-a-number'))
   await page.reload()
   await expect(page.getByRole('img', { name: /chord chart$/ }).or(page.locator('[aria-label$="chord chart"]')).first()).toBeVisible()
-  await settingsButton.click()
+  await openSettings(page, 'Sounds')
   await expect(page.getByRole('group', { name: 'Tuning' })).toContainText('A4 = 440 Hz')
 
   expect(errors).toEqual([])
@@ -57,7 +56,7 @@ test('tuning defaults to 440 Hz in Settings, updates live, persists across reloa
 
 test('tuning in Settings fits within 390px phone viewport without horizontal overflow', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.getByRole('button', { name: 'Settings' }).click()
+  await openSettings(page, 'Sounds')
   await page.getByRole('button', { name: 'Raise tuning' }).click()
   await expect(page.getByRole('button', { name: 'Reset tuning to 440 Hz' })).toBeVisible()
 

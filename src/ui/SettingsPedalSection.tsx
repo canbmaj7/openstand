@@ -22,9 +22,8 @@ export function SettingsPedalSection({ pedal }: { pedal: MidiPedal }) {
         : t('pedal.noDevice')
 
   return (
-    <section className="settings-section">
-      <h2 className="settings-group-title">{t('settings.group.pedal')}</h2>
-      <div className="settings-card">
+    <section className="settings-section" data-section="pedal">
+      <h3 className="settings-group-title">{t('settings.group.pedal')}</h3>
         <div className="settings-row">
           <div className="settings-row-text">
             <div className="settings-row-label">{t('pedal.label')}</div>
@@ -32,9 +31,7 @@ export function SettingsPedalSection({ pedal }: { pedal: MidiPedal }) {
               {status}
             </div>
           </div>
-          <button type="button" role="switch" className="settings-switch" aria-label={t('pedal.label')} aria-checked={pedal.on} onClick={() => pedal.setOn(!pedal.on)}>
-            <span className="settings-switch-knob" />
-          </button>
+          <button type="button" role="switch" className="settings-switch" aria-label={t('pedal.label')} aria-checked={pedal.on} onClick={() => pedal.setOn(!pedal.on)} />
         </div>
         {pedal.on &&
           !pedal.refused &&
@@ -58,7 +55,6 @@ export function SettingsPedalSection({ pedal }: { pedal: MidiPedal }) {
               </div>
             )
           })}
-      </div>
     </section>
   )
 }

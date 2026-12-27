@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures'
+import { expect, openSettings, test } from './fixtures'
 
 // A Turkish browser still opens in English; the language menu in the settings switches it
 test.use({ locale: 'tr-TR' })
@@ -11,7 +11,7 @@ test('opens in English and switches language in the settings, remembered across 
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible()
 
-  await page.getByRole('button', { name: 'Settings', exact: true }).click()
+  await openSettings(page, 'Library and language')
   const menu = page.getByRole('combobox', { name: 'Language' })
   await expect(menu).toHaveValue('en')
   await expect(menu.locator('option')).toHaveText(['English', 'Türkçe'])
@@ -26,6 +26,7 @@ test('opens in English and switches language in the settings, remembered across 
   await expect(page.getByRole('button', { name: 'Çal', exact: true })).toBeVisible()
 
   await page.getByRole('button', { name: 'Ayarlar', exact: true }).click()
+  await page.locator('.settings-nav').getByRole('button', { name: 'Kütüphane ve dil' }).click()
   const menuTr = page.getByRole('combobox', { name: 'Dil' })
   await expect(menuTr).toHaveValue('tr')
   await menuTr.selectOption('en')

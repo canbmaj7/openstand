@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures'
+import { expect, openSettings, showSettings, test } from './fixtures'
 
 test('the chords window shows the notes the band is playing, and black keys can always be sharps', async ({ page }) => {
   await page.goto('/')
@@ -15,11 +15,12 @@ test('the chords window shows the notes the band is playing, and black keys can 
   await page.getByRole('button', { name: 'Stop', exact: true }).click()
   await expect(notes.locator('b').first()).toHaveText('·')
 
-  await page.getByRole('button', { name: 'Settings' }).first().click()
+  await openSettings(page, 'Chart')
   await page.getByLabel('Flats or sharps').selectOption('sharps')
+  await showSettings(page.getByRole('dialog'), 'Library and language')
   await expect(page.getByRole('link', { name: 'Read' })).toHaveAttribute('href', '/privacy/index.html')
   await page.reload()
-  await page.getByRole('button', { name: 'Settings' }).first().click()
+  await openSettings(page, 'Chart')
   await expect(page.getByLabel('Flats or sharps')).toHaveValue('sharps')
 })
 

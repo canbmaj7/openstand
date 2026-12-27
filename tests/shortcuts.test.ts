@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from 'vitest'
-import { handleEditorShortcut, handlePracticeShortcut, PRACTICE_SHORTCUTS, type EditorShortcuts } from '../src/ui/shortcuts'
+import { handleEditorShortcut, handlePracticeShortcut, SHORTCUT_GROUPS, type EditorShortcuts } from '../src/ui/shortcuts'
 
 function keyEvent(code: string, patch: Partial<KeyboardEvent> = {}) {
   return {
@@ -163,10 +163,9 @@ describe('practice keyboard shortcuts', () => {
     expect(handlers.tapTempo).toHaveBeenCalledOnce()
   })
 
-  test('PRACTICE_SHORTCUTS lists T for tap tempo, F for full screen, and Page Down / Page Up', () => {
-    expect(PRACTICE_SHORTCUTS.map((s) => s.keys)).toContain('T')
-    expect(PRACTICE_SHORTCUTS.map((s) => s.keys)).toContain('F')
-    expect(PRACTICE_SHORTCUTS.map((s) => s.keys)).toContain('Page Down / Page Up')
+  test('the list of keys has T for tap tempo, F for full screen, and the page keys', () => {
+    const keys = SHORTCUT_GROUPS.flatMap((g) => g.shortcuts.flatMap((s) => s.keys))
+    for (const key of ['T', 'F', 'PgUp', 'PgDn']) expect(keys).toContain(key)
   })
 
   test('KeyF handles Shift+F and ignores OS key repeat', () => {
