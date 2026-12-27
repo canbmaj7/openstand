@@ -17,7 +17,7 @@ test('renders the chord chart before the lazy audio engine finishes loading', as
   await expect(chart).toBeVisible({ timeout: 1500 })
   expect(Date.now() - startedAt).toBeLessThan(1500)
 
-  await expect(page.getByRole('button', { name: 'Loading sounds' })).toBeDisabled()
+  await expect(page.getByRole('button', { name: 'Loading sounds' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeEnabled({ timeout: 20_000 })
   expect(delayedUrls.length).toBeGreaterThan(0)
 })

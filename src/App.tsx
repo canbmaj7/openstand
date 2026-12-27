@@ -203,6 +203,11 @@ export default function App() {
   const startNextRef = useRef<() => void>(() => {})
 
   const [readiness, setReadiness] = useState<Readiness>({ kind: 'loading', progress: 0 })
+  const [awaited, setAwaited] = useState<Player['awaited']>(null) // the sounds the tune on the stand still waits for
+  const [queued, setQueued] = useState(false) // play was pressed before they were in
+  const queueRef = useRef<() => void>(() => {})
+  const toggleRef = useRef<() => void>(() => {})
+  const startRef = useRef<(opts: ArrangeOptions, fromSeconds?: number, chartToUse?: Tune['chart'], startAt?: string | null, last?: number | null) => Promise<void>>(async () => {})
   const [ownRead, setOwnRead] = useState(false)
   const [returning] = useState(opensAnotherTune) // until it is read, the opening tune is not shown in its place
   const [ownTunes, setTunes] = useState<Tune[]>(BUILTIN_TUNES) // exercises and everything saved in this browser
@@ -497,6 +502,11 @@ export default function App() {
         if (!active || !module) return
         player = new module.Player()
         playerRef.current = player
+        player.onSounds = () => {
+          const now = player?.awaited ?? null
+          const next = now && { ...now, progress: Math.round(now.progress * 100) / 100 }
+          if (active) setAwaited((before) => (before && next && before.progress === next.progress && before.trouble === next.trouble ? before : next))
+        }
         player.onEnded = () => {
           if (previewingRef.current) {
             previewingRef.current = false
@@ -648,9 +658,40 @@ export default function App() {
     playerRef.current?.setRate(liveBpm / BASE_BPM)
   }, [liveBpm])
 
+  // The sounds of the tune on the stand come before those of the other styles
+  const draftStyle = draftChart?.style
+  useEffect(() => {
+    if (readiness.kind === 'ready') playerRef.current?.want(warmUpMidi(style))
+    // The style itself is made anew with every render
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [readiness.kind, styleId, draftStyle, lab, myStyles, sounds])
+
+  // Play was pressed too early: the band starts by itself once the sounds are in
+  useEffect(() => {
+    if (!queued || readiness.kind !== 'ready' || awaited) return
+    const timer = window.setTimeout(() => {
+      if (playerRef.current?.awaited) return
+      setQueued(false)
+      queueRef.current()
+    }, 0)
+    return () => window.clearTimeout(timer)
+  }, [queued, readiness.kind, awaited])
+
+  const shownReadiness: Readiness =
+    readiness.kind === 'loading' ? { ...readiness, queued }
+    : readiness.kind === 'error' || playing || !awaited ? readiness
+    : awaited.trouble ? { kind: 'error', message: awaited.trouble }
+    : { kind: 'loading', progress: awaited.progress, queued }
+
   const start = async (opts: ArrangeOptions, fromSeconds = 0, chartToUse = chart, startAt: string | null = null, last: number | null = null) => {
+    // Asked again when it can be, with the settings as they are by then
+    const queue = () => {
+      queueRef.current = draft ? () => void startRef.current(opts, fromSeconds, chartToUse, startAt, last) : () => toggleRef.current()
+      setQueued(true)
+    }
+    if (readiness.kind === 'loading') return queue()
     const player = playerRef.current
-    if (!player) return
+    if (!player || readiness.kind === 'error') return
     auditionSeqRef.current += 1
     if (previewingRef.current) {
       previewingRef.current = false
@@ -675,6 +716,16 @@ export default function App() {
     timelineRef.current = timeline
     bandRef.current = band
     setTimelineBarCount(timeline.bars.length)
+
+    if (!playing) {
+      // This arrangement may ask for more than the style does, such as strings
+      player.want(midi)
+      if (player.awaited) {
+        leaveLockScreen()
+        if (fromSeconds) setPausedAt(fromSeconds)
+        return queue()
+      }
+    }
 
     let offsetSeconds = fromSeconds
     if (startAt && !opts.practice.loop) {
@@ -707,6 +758,7 @@ export default function App() {
     userStoppedRef.current = true
     playerRef.current?.stop()
     setPlaying(false)
+    setQueued(false)
     setPausedAt(null)
     setPosition(null)
     setHelperPosition(null)
@@ -826,6 +878,10 @@ export default function App() {
       stop()
       return
     }
+    if (queued && shownReadiness.kind === 'loading') {
+      setQueued(false)
+      return
+    }
     const options = { styleId, transpose, choruses, practice, swing, barLength }
     // A chord picked while the band waits says where to go on instead
     if (pausedAt !== null && !selectedChordAt) {
@@ -835,6 +891,10 @@ export default function App() {
     substitutionSeedRef.current = newSubstitutionSeed()
     void start(options, 0, chart, selectedChordAt)
   }
+  useEffect(() => {
+    toggleRef.current = toggle
+    startRef.current = start
+  })
   // Playing until stopped: this chorus becomes the last one, and the band ends it together
   const playLastChorus = () => {
     const player = playerRef.current
@@ -844,7 +904,7 @@ export default function App() {
 
   const shortcuts: PracticeShortcuts = {
     toggle: () => {
-      if (readiness.kind === 'ready') toggle()
+      if (shownReadiness.kind !== 'error') toggle()
     },
     pause: () => {
       if (playing) pause()
@@ -986,6 +1046,7 @@ export default function App() {
     userStoppedRef.current = true
     playerRef.current?.stop()
     setPlaying(false)
+    setQueued(false)
     setPausedAt(null)
     setPosition(null)
     setHelperPosition(null)
@@ -1150,7 +1211,7 @@ export default function App() {
   )
   const goHome = () => {
     const leave = () => {
-      if (playing) stop()
+      if (playing || queued) stop()
       setHome(true)
     }
     if (labRef.current) requestCloseLab(leave)
@@ -1822,7 +1883,7 @@ export default function App() {
         <TuneNote key={tune.id} tuneId={tune.id} />
       </>
     ),
-    readiness,
+    readiness: shownReadiness,
     playing,
     paused: pausedAt !== null,
     onToggle: toggle,
@@ -2026,7 +2087,7 @@ export default function App() {
               chorusNum={playProps.chorusNum}
               totalChoruses={rounds === Infinity ? '∞' : rounds}
               barNum={playProps.barNum}
-              readiness={readiness}
+              readiness={shownReadiness}
               onOpenStand={() => setLibraryOpen(false)}
               onTogglePlay={toggle}
             />
@@ -2109,7 +2170,7 @@ export default function App() {
             tunes={listReady ? listedTunes : null}
             log={practiceLog}
             styleNameOf={(item) => styleNames[styleOverrides[item.id]] ?? item.chart.sourceStyle ?? getStyle(item.chart.style).name}
-            canPlay={readiness.kind === 'ready'}
+            canPlay={readiness.kind !== 'error'}
             onOpen={selectSong}
             onPlay={(id) => {
               selectSong(id)
@@ -2292,7 +2353,7 @@ export default function App() {
       )}
       {fullscreen && (
         <FullscreenBar
-          readiness={readiness}
+          readiness={shownReadiness}
           playing={playing}
           paused={pausedAt !== null}
           onToggle={toggle}

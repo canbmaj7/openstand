@@ -9,6 +9,7 @@ The app shows this file under What's new, so a new entry goes under its date, wr
 ### 2026-12-28
 
 #### Added
+- On a slow connection a tune starts when all of its instruments are in, not before. The play button shows how far they are, and pressed early, it starts the band by itself.
 - What's new opens in the app, with every earlier day. It is this same file.
 - Close a tune with the button above its chart or with Escape, and be back at the start page.
 - My instrument: say what you play and who plays with you, such as only a bass, or a click on 2 and 4.
@@ -17,6 +18,7 @@ The app shows this file under What's new, so a new entry goes under its date, wr
 - The tune list is sorted from its heading too, also from last to first.
 
 #### Changed
+- The instruments of the tune you open are downloaded before all others.
 - Write to us opens an issue on GitHub that is already begun, with your browser and the tune filled in.
 - Import is above the tune list again.
 - The buttons for the menu, the list and the band panel have pictures of their own.

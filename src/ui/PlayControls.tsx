@@ -39,7 +39,7 @@ export function PlayProgress(props: PlayPanelProps) {
         <div className="panel-progress-fill" style={{ width: `${Math.round((loading ? readiness.progress : props.progress) * 100)}%` }} />
       </div>
       <div className="readout panel-readout">
-        {loading && <span>{t('transport.loadingSounds', { percent: Math.round(readiness.progress * 100) })}</span>}
+        {loading && <span>{t(readiness.queued ? 'transport.startsWhenLoaded' : 'transport.loadingSounds', { percent: Math.round(readiness.progress * 100) })}</span>}
         {readiness.kind === 'error' ? (
           <span className="readout-error">{readiness.message}</span>
         ) : props.notice ? (

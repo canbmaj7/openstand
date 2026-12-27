@@ -98,6 +98,8 @@ export const tr: Record<keyof typeof en, string> = {
   'transport.stop': 'Durdur',
   'transport.loadingSoundsAria': 'Sesler yükleniyor',
   'transport.playTitle': 'Çal / durdur (Space)',
+  'transport.startsWhenLoaded': 'Sesler inince başlayacak, %{percent}',
+  'transport.loadingSoundsTitle': 'Basarsan sesler iner inmez grup başlar',
   'transport.loadingSounds': 'Sesler yükleniyor %{percent}',
   'transport.style': 'Stil',
   'transport.key': 'Ton',
