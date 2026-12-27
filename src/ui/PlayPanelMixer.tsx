@@ -1,10 +1,11 @@
 import type { CSSProperties } from 'react'
-import { DEFAULT_VOLUMES } from '../audio/mixerState'
-import { DEFAULT_REVERB } from '../audio/reverb'
 import type { Part } from '../engine/arrange'
 import type { SubMode } from '../engine/timeline'
 import { useT } from '../i18n'
+import type { SoundChoice, SoundPart } from '../styles/sounds'
+import { isMixerChanged } from './mixerChanged'
 import { Meter } from './Meter'
+import { SoundSelect } from './SoundSelect'
 
 export interface PlayPanelMixerProps {
   labels: Record<Part, string>
@@ -26,7 +27,15 @@ export interface PlayPanelMixerProps {
   hasSubs: boolean
   subs: SubMode
   onSubsChange: (next: SubMode) => void
+  sound?: SoundMenu // beside the chart an instrument is chosen right here, and the footer is elsewhere
 }
+
+export interface SoundMenu {
+  sounds: SoundChoice
+  onSound: (part: SoundPart, program: number | null) => void
+}
+
+const hasSounds = (part: Part): part is SoundPart => part === 'comp' || part === 'bass' || part === 'drums'
 
 const BAND_PARTS: Part[] = ['comp', 'bass', 'drums']
 
@@ -62,14 +71,11 @@ export function PlayPanelMixer({
   hasSubs,
   subs,
   onSubsChange,
+  sound,
 }: PlayPanelMixerProps) {
   const t = useT()
   const parts: Part[] = [...(hasMelody ? (['melody'] as const) : []), ...BAND_PARTS, ...(hasSecond ? (['second'] as const) : []), ...(hasPad ? (['pad'] as const) : [])]
-  const mixerChanged =
-    parts.some((p) => muted[p] || volumes[p] !== DEFAULT_VOLUMES[p]) ||
-    masterMuted ||
-    master !== 100 ||
-    reverb !== DEFAULT_REVERB
+  const mixerChanged = isMixerChanged(parts, { muted, volumes, master, masterMuted, reverb })
 
   return (
     <div className="panel-mixer">
@@ -106,7 +112,14 @@ export function PlayPanelMixer({
       {parts.map((part) => (
         <div key={part} className={muted[part] ? 'hstrip hstrip-muted' : 'hstrip'}>
           <div className="hstrip-head">
-            <span className="hstrip-label">{labels[part]}</span>
+            {sound && hasSounds(part) ? (
+              <span className="hstrip-sound">
+                <span className="hstrip-label">{labels[part]}</span>
+                <SoundSelect part={part} {...sound} />
+              </span>
+            ) : (
+              <span className="hstrip-label">{labels[part]}</span>
+            )}
             <span className="hstrip-val">{volumes[part]}</span>
           </div>
           <div className="hstrip-row">
@@ -158,6 +171,8 @@ export function PlayPanelMixer({
         </div>
       </div>
 
+      {!sound && (
+      <>
       <div className="panel-mixer-footer">
         <button type="button" className="panel-text-btn" disabled={!mixerChanged} onClick={onReset}>
           {t('mixer.reset')}
@@ -191,6 +206,8 @@ export function PlayPanelMixer({
             <option value="random">{t('practice.subs.random')}</option>
           </select>
         </div>
+      )}
+      </>
       )}
     </div>
   )

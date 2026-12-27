@@ -56,7 +56,7 @@ test('R marks a loop while the band plays: start, end, off', async ({ page }) =>
   await expect(page.locator('.bar-in-range').first()).toBeVisible()
   await expect(page.locator('[data-measure="2"] .bar-highlight')).toBeVisible({ timeout: 10_000 })
   await page.keyboard.press('r')
-  await expect(page.getByText('Bars 2–3').first()).toBeVisible()
+  await expect(page.locator('.play-panel').getByLabel('Loop').locator('option:checked')).toHaveText('Bars 2–3')
   await expect(page.locator('.bar-in-range')).toHaveCount(2)
   await page.keyboard.press('r')
   await expect(page.locator('.bar-in-range')).toHaveCount(0)

@@ -1,7 +1,7 @@
 /* ---------- Library: the menu down the side and the list next to it ---------- */
 
 @media (min-width: 960px) {
-  /* The same sum as usualListWidth (listWidth.ts), until the player drags the edge */
+  /* The same sum as usualListWidth (sideWidth.ts), until the player drags the edge */
   .library {
     --list: min(var(--list-w, clamp(272px, 38.75vw - 224px, 520px)), 34vw);
     width: var(--list);
@@ -18,34 +18,6 @@
 
   .library-pane {
     container: tune-list / inline-size;
-  }
-
-  /* Wider to the hand than to the eye */
-  .list-edge {
-    position: absolute;
-    z-index: 15;
-    top: 0;
-    right: -5px;
-    bottom: 0;
-    width: 9px;
-    cursor: col-resize;
-    touch-action: none;
-  }
-
-  .list-edge::after {
-    position: absolute;
-    top: 0;
-    right: 4px;
-    bottom: 0;
-    width: 2px;
-    background: transparent;
-    content: '';
-  }
-
-  .list-edge:hover::after,
-  .list-edge:focus-visible::after,
-  .list-edge-held::after {
-    background: var(--accent);
   }
 
   .library .library-scroll {
@@ -462,6 +434,7 @@
 }
 
 .library-any {
+  position: relative;
   display: inline-grid;
   flex: none;
   width: 30px;
@@ -472,6 +445,25 @@
   background: none;
   color: var(--ink-2);
   place-items: center;
+}
+
+.library-any select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.library-any:has(select:focus-visible) {
+  outline: 2px solid var(--accent);
+}
+
+/* In the search field, between it and its key */
+.list-search .library-any {
+  width: 24px;
+  height: 24px;
+  margin-right: -4px;
 }
 
 .library-any:hover:not(:disabled) {

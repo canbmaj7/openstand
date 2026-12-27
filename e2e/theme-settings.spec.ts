@@ -59,9 +59,9 @@ test('Right play panel does not overflow horizontally at desktop and compact wid
   const panel = page.locator('.play-panel')
 
   // Activate practice controls so longer option combinations are exercised
-  await page.getByRole('button', { name: 'More', exact: true }).click()
+  await page.getByLabel('Change tempo').selectOption('2')
   await page.getByLabel('Speed up interval').selectOption('4')
-  await page.getByLabel('Keys', { exact: true }).selectOption('3')
+  await page.getByLabel('Change key', { exact: true }).selectOption('3')
   await page.getByLabel('Key change interval').selectOption('4')
   await page.getByLabel('Hide chords').selectOption('gradual')
 
@@ -105,7 +105,7 @@ test('Overflow menu shows Add to setlist and switches language at 820px in en an
 test('Reset settings resets global preferences without changing current tune settings', async ({ page }) => {
   // Change tune-specific settings (tempo, key, swing, practice)
   await page.getByRole('button', { name: 'Faster' }).click()
-  await page.getByLabel('Keys', { exact: true }).selectOption('5')
+  await page.getByLabel('Change key', { exact: true }).selectOption('5')
   await page.getByRole('button', { name: 'Settings' }).click()
   const dialog = page.getByRole('dialog', { name: 'Settings' })
   await dialog.getByLabel('Swing').selectOption('heavy')
@@ -126,7 +126,7 @@ test('Reset settings resets global preferences without changing current tune set
 
   // Tune-specific settings remain untouched
   await expect(page.locator('.control-tempo .stepper-value')).toHaveText('145')
-  await expect(page.getByLabel('Keys', { exact: true })).toHaveValue('5')
+  await expect(page.getByLabel('Change key', { exact: true })).toHaveValue('5')
   await page.getByRole('button', { name: 'Settings' }).click()
   await expect(dialog.getByLabel('Swing')).toHaveValue('heavy')
 })

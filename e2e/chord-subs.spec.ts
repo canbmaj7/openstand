@@ -26,7 +26,7 @@ test('chord substitutions render above the chord, enable in Practice, and play c
   await expect(page.locator('[aria-label$="chord chart"]').first()).toHaveAttribute('aria-label', /Bossa Workout/)
   const subsSwitch = page.getByRole('switch', { name: 'Substitutions' })
   await expect(subsSwitch).toBeDisabled()
-  await expect(page.getByText('Add one in the editor: C7(Gb7)')).toBeVisible()
+  await expect(page.getByTitle('Add one in the editor: C7(Gb7)')).toBeVisible()
 
   // Select the example tune with substitutions from the Library
   await page.getByText('Jazz Blues', { exact: true }).click()

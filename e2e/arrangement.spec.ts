@@ -8,7 +8,7 @@ test('an intro leads in, the band plays on until the last chorus is asked for, a
   await panel.getByRole('switch', { name: 'Play until stopped' }).click()
   await panel.getByLabel('Intro').selectOption('4')
   await panel.getByRole('switch', { name: 'First chorus in two' }).click()
-  await panel.getByLabel('Comping').selectOption('busy')
+  await panel.getByLabel('Comping', { exact: true }).selectOption('busy')
   await expect(panel.locator('.stat-value', { hasText: '∞' })).toBeVisible()
   for (let i = 0; i < 32; i++) await panel.getByRole('button', { name: 'Faster' }).click()
 

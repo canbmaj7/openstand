@@ -4,6 +4,7 @@ test('silent bars, notes on a tune, and any tune from the list', async ({ page }
   await page.goto('/')
   await expect(page.getByRole('button', { name: 'Play', exact: true }).first()).toBeEnabled({ timeout: 30_000 })
 
+  await page.locator('.panel-more summary').click()
   await page.locator('.tune-note').getByRole('button').click()
   await page.getByLabel('My notes').fill('Bridge in fourths')
   const title = await page.locator('.sheet-title').textContent()
@@ -15,7 +16,7 @@ test('silent bars, notes on a tune, and any tune from the list', async ({ page }
   await expect(page.getByLabel('My notes')).toHaveValue('Bridge in fourths')
 
   await page.getByLabel('Silent bars').selectOption('2')
-  await page.getByRole('group', { name: 'Speed up' }).getByRole('button', { name: 'More' }).click()
+  await page.getByLabel('Change tempo').selectOption('5')
   const top = page.getByLabel('Up to')
   await top.fill('9999')
   await top.press('Enter')
@@ -33,8 +34,7 @@ test('a reset can be taken back, the tempo can go down, and a link pasted in the
   await page.getByRole('button', { name: 'Bring back what you had set' }).click()
   await expect(reset).toBeVisible()
 
-  await page.getByRole('group', { name: 'Speed up' }).getByRole('button', { name: 'Less' }).click()
-  await expect(page.getByRole('group', { name: 'Slow down' })).toContainText('−2')
+  await page.getByLabel('Change tempo').selectOption({ label: 'Slow down −2 bpm' })
   await expect(page.getByLabel('Down to')).toBeVisible()
 
   await page.getByRole('searchbox').first().focus()

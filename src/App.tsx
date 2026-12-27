@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { setUpdateBusyCheck } from './appUpdates'
 import { DEFAULT_MUTED, DEFAULT_VOLUMES, loadMuted, loadVolumes, saveMuted, saveVolumes } from './audio/mixerState'
 import type { Player } from './audio/player'
@@ -34,7 +34,7 @@ import { withSwing } from './music/swingFeel'
 import { emptyChart } from './music/edit'
 import { CHORD_FONT_KEY, loadChordFont, type ChordFont } from './music/chordText'
 import { loadChordNames, saveChordNames, type ChordNames } from './music/degrees'
-import { loadPlayer, playerSetup, savePlayer } from './music/player'
+import { backingMuted, backingOf, loadPlayer, playerSetup, savePlayer } from './music/player'
 import { isInstrumentId, viewOffset, type InstrumentId } from './music/instrument'
 import { stepAt, tuneSteps } from './music/guitarPath'
 import { EXERCISES } from './music/exercises'
@@ -48,14 +48,18 @@ import { playsBossaGuitar } from './engine/bossaGuitar'
 import { inTwo } from './styles/inTwo'
 import { getStyle, STYLES, type StyleDefinition } from './styles'
 import { labFromStyle, styleFromLab, styleSource, labId, STEPS_PER_BEAT, type LabStyle } from './styles/lab'
-import { DEFAULT_SOUNDS, loadSounds, saveSounds, withSounds, type SoundChoice } from './styles/sounds'
+import { DEFAULT_SOUNDS, loadSounds, saveSounds, withSounds, type SoundChoice, type SoundPart } from './styles/sounds'
 import { Chart } from './ui/Chart'
 import { loadShowMelody, saveShowMelody } from './ui/melodySetting'
 import { loadShowLyrics, saveShowLyrics } from './ui/lyricsSetting'
-import { loadListOpen, saveListOpen } from './ui/listOpen'
+import { loadOpen, saveOpen } from './ui/listOpen'
 import { PhoneTopBar } from './ui/PhoneTopBar'
 import { StartPage } from './ui/StartPage'
 import { beginsAtStart, savePlace } from './ui/startPlace'
+import { InstrumentDialog } from './ui/InstrumentDialog'
+import { SideEdge } from './ui/SideEdge'
+import { PANEL_WIDTH, USUAL_PANEL_WIDTH } from './ui/sideWidth'
+import { WhatsNewDialog } from './ui/WhatsNewDialog'
 import { StatusBar } from './ui/StatusBar'
 import { TopBar } from './ui/TopBar'
 import { loadChordsPinned } from './ui/chordsPin'
@@ -68,7 +72,7 @@ import { NewTuneDialog } from './ui/NewTuneDialog'
 import { useEditorHistory } from './ui/useEditorHistory'
 import { FullscreenBar } from './ui/FullscreenBar'
 import { ImportDialog, type ImportResult } from './ui/ImportDialog'
-import type { ClickBeats } from './engine/click'
+import type { ClickBeats, ClickSound } from './engine/click'
 import { loadCountInSound, saveCountInSound } from './audio/countInSound'
 import type { NoteEvent } from './engine/events'
 import { heardAt } from './ui/bandHeard'
@@ -76,12 +80,13 @@ import { bandRoll, type BandRoll } from './ui/bandRoll'
 import { ChartLookContext, DEFAULT_LOOK, loadLook, saveLook } from './ui/chartLook'
 import { TuneNote } from './ui/TuneNote'
 import { send } from './ui/sendTo'
+import { loadTuneNotes } from './library/tuneNotes'
 import { loadClickSound, saveClickSound } from './audio/clickSound'
 import { holdLockScreen, leaveLockScreen, onInterrupted } from './audio/lockScreen'
 import { loadWakeDelay, saveWakeDelay } from './audio/wakeDelay'
 import { loadClickBeats, saveClickBeats } from './audio/clickBeats'
 import { Library, type LibraryTab } from './ui/Library'
-import { PlayPanel, type PlayPanelProps } from './ui/PlayPanel'
+import { PlayBar, PlayPanel, type DeskProps, type PlayPanelProps } from './ui/PlayPanel'
 import { PhoneChrome } from './ui/PhoneChrome'
 import { PhoneNowPlaying } from './ui/PhoneNowPlaying'
 import type { PhoneSheetTab } from './ui/PhoneSheet'
@@ -149,6 +154,16 @@ const offsetToKey = (from: number, to: number) => ((to - from + 17) % 12) - 5
 // The comp instrument is named after the style's General MIDI program
 const LAST_TUNE = 'openstand:last-tune'
 
+/** Whether another tune than the opening one is about to be opened: from a link, or the one played last. */
+function opensAnotherTune(): boolean {
+  try {
+    const last = localStorage.getItem(LAST_TUNE)
+    return Boolean(window.location.hash) || (last !== null && last !== OPENING_TUNE.id)
+  } catch {
+    return false
+  }
+}
+
 const MASTER_KEY = 'openstand:master-volume'
 const LATENCY_KEY = 'openstand:latency-offset'
 const INSTRUMENT_KEY = 'openstand:instrument'
@@ -189,6 +204,7 @@ export default function App() {
 
   const [readiness, setReadiness] = useState<Readiness>({ kind: 'loading', progress: 0 })
   const [ownRead, setOwnRead] = useState(false)
+  const [returning] = useState(opensAnotherTune) // until it is read, the opening tune is not shown in its place
   const [ownTunes, setTunes] = useState<Tune[]>(BUILTIN_TUNES) // exercises and everything saved in this browser
   const [tuneLibrary, setTuneLibrary] = useState<Tune[]>(() => {
     const last = recallLibraryTune()
@@ -256,6 +272,8 @@ export default function App() {
     bpmRef.current = bpm
   }, [bpm])
   const [importOpen, setImportOpen] = useState(false)
+  const [asked, setAsked] = useState<'instrument' | 'find' | 'news' | null>(null)
+  const [panelWidth, setPanelWidth] = useState(PANEL_WIDTH.load)
   const [offered, setOffered] = useState('') // charts from the forum, to choose from
   const [printing, setPrinting] = useState<{ title: string; items: PrintItem[] } | null>(null)
   const [shareState, setShareState] = useState<'idle' | 'copied' | 'failed'>('idle')
@@ -346,10 +364,15 @@ export default function App() {
   const [libraryTab, setLibraryTab] = useState<LibraryTab>('tunes')
   const [phoneSheet, setPhoneSheet] = useState<PhoneSheetTab | null>(null)
   const wide = useWideLayout()
-  const [listOpen, setListOpen] = useState(loadListOpen)
+  const [listOpen, setListOpen] = useState(() => loadOpen('tune-list'))
+  const [panelOpen, setPanelOpen] = useState(() => loadOpen('play-panel'))
+  const showPanel = (open: boolean) => {
+    setPanelOpen(open)
+    saveOpen('play-panel', open)
+  }
   const showList = (open: boolean) => {
     setListOpen(open)
-    saveListOpen(open)
+    saveOpen('tune-list', open)
   }
   // The start page is for a wide screen; whatever puts a tune on the stand leaves it
   const [home, setHome] = useState(() => beginsAtStart() && !window.location.hash)
@@ -895,7 +918,7 @@ export default function App() {
   useEffect(() => {
     editingRef.current = editing
   }, [editing])
-  const modalOpen = Boolean(settingsOpen) || importOpen || newTuneOpen
+  const modalOpen = Boolean(settingsOpen) || importOpen || newTuneOpen || asked !== null
   const pedal = useMidiPedal((action) => {
     if (editing || modalOpen || atStart) return
     if (action === 'toggle') shortcuts.toggle()
@@ -1609,7 +1632,25 @@ export default function App() {
     return `${base}${extras ? `  ${extras}` : ''}`
   })()
 
-  const showRightPanel = wide && !fullscreen && !draft && !atStart
+  const playsHere = wide && !fullscreen && !draft && !atStart
+  const showRightPanel = playsHere && panelOpen
+  const showPlayBar = playsHere && !panelOpen
+  // Escape closes the tune when nothing else is there for it to close
+  const escapeRef = useRef<() => void>(() => {})
+  useEffect(() => {
+    escapeRef.current = playsHere && !playing && !picking && !modalOpen && !lab && !printing ? goHome : () => {}
+  })
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.isComposing) return
+      if ((e.target as Element | null)?.closest?.('input, textarea, select, [contenteditable]')) return
+      if (document.querySelector('dialog[open], .popover-panel, .chords-window, [role="menu"]')) return
+      escapeRef.current()
+    }
+    // Before the menus hear it, while they can still be seen to be open
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  }, [])
   const totalTimelineBars = timelineBarCount || chart.bars.length * choruses
   const progressRatio = !playing || !position
     ? 0
@@ -1773,7 +1814,7 @@ export default function App() {
     />
   )
 
-  const playProps: Omit<PlayPanelProps, 'chordsHelper'> = {
+  const playProps: PlayPanelProps = {
     takes: (
       <>
         <TakesPanel takes={takes} bandPlaying={playing} />
@@ -1864,6 +1905,41 @@ export default function App() {
     hasSecond: Boolean(style.second),
   }
 
+  const chooseClickBeats = (beats: ClickBeats) => {
+    clickBeatsRef.current = beats
+    setClickBeats(beats)
+    saveClickBeats(beats)
+    changeArrangement({})
+  }
+  const chooseClickSound = (sound: ClickSound) => {
+    clickSoundRef.current = sound
+    setClickSound(sound)
+    saveClickSound(sound)
+    changeArrangement({})
+  }
+  const chooseSound = (part: SoundPart, program: number | null) => {
+    setSounds({ ...soundsRef.current, [part]: program })
+    changeArrangement({})
+  }
+
+  const desk: DeskProps = {
+    recorder: takes,
+    sound: { sounds, onSound: chooseSound },
+    labOpen: !!lab,
+    onLab: () => (lab ? requestCloseLab() : openLab()),
+    click: muted.click ? 'off' : clickBeats,
+    onClick: (mode) => {
+      setMuted((all) => ({ ...all, click: mode === 'off' }))
+      if (mode !== 'off' && mode !== clickBeats) chooseClickBeats(mode)
+    },
+    clickSound,
+    onClickSound: chooseClickSound,
+    tuneId: tune.id,
+    sheetMusic: <SheetMusicPanel music={sheetMusic} />,
+    note: <TuneNote key={tune.id} tuneId={tune.id} />,
+    hasNote: () => Boolean(loadTuneNotes()[tune.id]),
+  }
+
   return (
     <ChartLookContext value={look}>
     <div
@@ -1889,13 +1965,14 @@ export default function App() {
           onBackToLibrary={() => setLibraryOpen(true)}
           onEnterFullscreen={enterFullscreen}
           onOpenSettings={() => setSettingsOpen(true)}
+          onWhatsNew={() => setAsked('news')}
           lang={lang}
           onLang={setLangState}
           shareMenu={renderShareMenu}
         />
       )}
 
-      <div className={['workspace', libraryOpen && 'library-open', showRightPanel && 'workspace-has-panel'].filter(Boolean).join(' ')}>
+      <div className={['workspace', libraryOpen && 'library-open', showRightPanel && 'workspace-has-panel', showPlayBar && 'workspace-has-bar'].filter(Boolean).join(' ')} style={panelWidth === null ? undefined : ({ '--panel-w': `${panelWidth}px` } as CSSProperties)}>
         <Library
           tunes={listedTunes}
           selectedId={atStart ? '' : tune.id}
@@ -1919,6 +1996,8 @@ export default function App() {
           disabled={editing}
           query={searchQuery}
           onQueryChange={setSearchQuery}
+          finding={asked === 'find'}
+          onFinding={(open) => setAsked(open ? 'find' : null)}
           loading={!listReady}
           listOpen={listOpen || atStart || !wide}
           onShowList={() => showList(true)}
@@ -1989,8 +2068,6 @@ export default function App() {
 
         {wide && !fullscreen && !editing && !atStart && (
           <TopBar
-            labOpen={!!lab}
-            onToggleLab={() => (lab ? requestCloseLab() : openLab())}
             onEdit={() => startEditing(tune)}
             favorite={favorites.includes(tune.id)}
             onToggleFavorite={() => switchFavorite(tune.id)}
@@ -2002,7 +2079,28 @@ export default function App() {
             shareMenu={renderShareMenu}
             listOpen={listOpen}
             onToggleList={() => showList(!listOpen)}
+            onCloseTune={goHome}
             onEnterFullscreen={enterFullscreen}
+            hideChords={hideChords}
+            onHideChords={setHideChords}
+            chordsHelper={
+              <ChordHelper
+                {...chordPanelProps}
+                open={chordsOpen}
+                onOpenChange={setChordsOpen}
+                className="chords-right-panel"
+                buttonLabel={
+                  <>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M5 4h14v16H5zM5 9.3h14M5 14.6h14M9.7 4v16M14.3 4v16" />
+                    </svg>
+                    <span className="chords-label">{t('chords.diagramsAndScales')}</span>
+                  </>
+                }
+              />
+            }
+            panelOpen={panelOpen}
+            onTogglePanel={() => showPanel(!panelOpen)}
           />
         )}
 
@@ -2018,11 +2116,8 @@ export default function App() {
               // The tune is on the stand by then
               window.setTimeout(() => startNextRef.current(), 300)
             }}
-            onInstrument={() => setSettingsOpen('player')}
-            onFindByChords={() => {
-              setSearchQuery('ii V I')
-              window.setTimeout(() => document.querySelector<HTMLInputElement>('.list-search input')?.select(), 0)
-            }}
+            onInstrument={() => setAsked('instrument')}
+            onFindByChords={() => setAsked('find')}
             onStyleLab={() => {
               setHome(false)
               openLab()
@@ -2033,7 +2128,7 @@ export default function App() {
         <main
           ref={stageRef}
           hidden={atStart}
-          className={['stage', editing && 'stage-editing', picking && 'stage-picking', dragged && 'stage-looping'].filter(Boolean).join(' ')}
+          className={['stage', returning && !ownRead && 'stage-waiting', editing && 'stage-editing', picking && 'stage-picking', dragged && 'stage-looping'].filter(Boolean).join(' ')}
           onClick={() => setLibraryOpen(false)}
         >
           {position?.countIn ? (
@@ -2097,20 +2192,9 @@ export default function App() {
           )}
         </main>
 
-        {showRightPanel && (
-          <PlayPanel
-            {...playProps}
-            chordsHelper={
-              <ChordHelper
-                {...chordPanelProps}
-                open={chordsOpen}
-                onOpenChange={setChordsOpen}
-                className="chords-right-panel"
-                buttonLabel={t('chords.diagramsAndScales')}
-              />
-            }
-          />
-        )}
+        {showRightPanel && <PlayPanel {...playProps} desk={desk} />}
+        {showRightPanel && <SideEdge of={PANEL_WIDTH} label={t('panel.widthAria')} width={panelWidth ?? USUAL_PANEL_WIDTH} onWidth={setPanelWidth} />}
+        {showPlayBar && <PlayBar {...playProps} recorder={takes} onOpenPanel={() => showPanel(true)} />}
       </div>
 
       {draft && draftChart ? (
@@ -2256,8 +2340,8 @@ export default function App() {
           notice={atStart ? notice : null}
           lang={lang}
           onLang={atStart && !recents.length ? setLangState : undefined}
-          busy={editing}
-          onImport={() => setImportOpen(true)}
+          tuneTitle={atStart ? null : chart.title}
+          onWhatsNew={() => setAsked('news')}
           onShortcuts={() => setSettingsOpen('shortcuts')}
           onSettings={() => setSettingsOpen(true)}
         />
@@ -2290,6 +2374,25 @@ export default function App() {
           setImportOpen(true)
         }}
       />
+      {asked === 'instrument' && (
+        <InstrumentDialog
+          player={iPlay}
+          backing={backingOf(muted)}
+          onClose={() => setAsked(null)}
+          onApply={(player, backing) => {
+            setAsked(null)
+            if (player) {
+              setIPlay(player)
+              savePlayer(player)
+              setInstrument(playerSetup(player).instrument)
+            }
+            const hadClickOnly = backingOf(muted) === 'click'
+            setMuted((all) => ({ ...all, ...backingMuted(backing, player), click: backing === 'click' ? false : hadClickOnly || all.click }))
+            if (backing === 'click') chooseClickBeats('backbeat')
+          }}
+        />
+      )}
+      {asked === 'news' && <WhatsNewDialog lang={lang} onClose={() => setAsked(null)} />}
       {settingsOpen && (
         <SettingsDialog
           at={settingsOpen === true ? undefined : settingsOpen}
@@ -2344,28 +2447,15 @@ export default function App() {
           onCountIn={(countIn) => changePractice({ ...practice, countIn })}
           pedal={pedal}
           clickBeats={clickBeats}
-          onClickBeats={(beats) => {
-            clickBeatsRef.current = beats
-            setClickBeats(beats)
-            saveClickBeats(beats)
-            changeArrangement({})
-          }}
+          onClickBeats={chooseClickBeats}
           clickSound={clickSound}
-          onClickSound={(sound) => {
-            clickSoundRef.current = sound
-            setClickSound(sound)
-            saveClickSound(sound)
-            changeArrangement({})
-          }}
+          onClickSound={chooseClickSound}
           clickMuted={muted.click}
           clickVolume={volumes.click}
           onToggleClick={() => setMuted((all) => ({ ...all, click: !all.click }))}
           onClickVolume={(v) => setVolumes((all) => ({ ...all, click: v }))}
           sounds={sounds}
-          onSound={(part, program) => {
-            setSounds({ ...soundsRef.current, [part]: program })
-            changeArrangement({})
-          }}
+          onSound={chooseSound}
           tuning={tuning}
           onTuning={setTuning}
           sync={latencyOffset}

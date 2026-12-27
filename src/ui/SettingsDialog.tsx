@@ -17,6 +17,7 @@ import { InstallRow } from './InstallRow'
 import { COUNT_IN_SOUNDS, parseCountInSound, type CountInSound } from '../audio/countInSound'
 import type { ChartLook } from './chartLook'
 import type { ChartScale } from './chartScale'
+import { useBackdropClose } from './backdropClose'
 import { INSTRUMENT_KEYS, SWING_FEEL_KEYS } from './practiceLabels'
 import { SettingsAppearanceSection } from './SettingsAppearanceSection'
 import { loadLastBackup } from './lastBackup'
@@ -98,6 +99,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
     if (at === 'player') dialog.querySelector<HTMLElement>('.settings-player')?.focus()
   }, [at])
 
+  const backdrop = useBackdropClose(ref, props.onClose)
   const concertKey = noteName(props.keyPc, keyPrefersFlats(props.keyPc))
   const styleSwingText = props.styleSwing === 0.5 ? t('practice.swing.straightLower') : `${Math.round(props.styleSwing * 100)}%`
 
@@ -107,9 +109,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
       className="dialog settings-dialog"
       aria-labelledby="settings-title"
       onClose={props.onClose}
-      onClick={(e) => {
-        if (e.target === ref.current) props.onClose()
-      }}
+      {...backdrop}
     >
       <div className="settings-head">
         <h1 id="settings-title" className="settings-title">

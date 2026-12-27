@@ -88,7 +88,7 @@ function Item({ icon, label, count, current, onClick, onDropTune, setlistId, onD
       >
         <Icon name={icon} />
         <span className="menu-label">{label}</span>
-        {count !== undefined && <span className="menu-count">{count.toLocaleString()}</span>}
+        {count !== undefined && <span className="menu-count">{count.toLocaleString(document.documentElement.lang || undefined)}</span>}
       </button>
     </li>
   )

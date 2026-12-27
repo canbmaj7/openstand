@@ -17,7 +17,7 @@ test('speed up offers the way back down only when the tempo climbs', async ({ pa
   await page.goto('/')
   const back = page.getByRole('switch', { name: 'Then back down' })
   await expect(back).toHaveCount(0)
-  await page.getByRole('button', { name: 'More', exact: true }).click()
+  await page.getByLabel('Change tempo').selectOption('2')
   await back.click()
   await expect(back).toHaveAttribute('aria-checked', 'true')
 })

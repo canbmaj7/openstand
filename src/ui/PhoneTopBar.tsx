@@ -3,6 +3,7 @@ import { LANGUAGES, useT, type Lang } from '../i18n'
 import type { Setlist } from '../music/setlist'
 import type { Tune } from '../music/songs'
 import { FavoriteButton } from './FavoriteButton'
+import { feedbackUrl } from './repo'
 import { AddToSetlistPanel } from './AddToSetlist'
 
 interface PhoneTopBarProps {
@@ -17,6 +18,7 @@ interface PhoneTopBarProps {
   onToggleLab: () => void
   onEnterFullscreen: () => void
   onOpenSettings: () => void
+  onWhatsNew: () => void
   tuneId: string
   tunes: Tune[]
   setlists: Setlist[]
@@ -41,6 +43,7 @@ export function PhoneTopBar({
   onToggleLab,
   onEnterFullscreen,
   onOpenSettings,
+  onWhatsNew,
   tuneId,
   tunes,
   setlists,
@@ -154,14 +157,11 @@ export function PhoneTopBar({
                 <button type="button" className="phone-menu-item" onClick={() => { close(); onOpenSettings() }}>
                   <span>{t('topbar.settings')}</span>
                 </button>
-                <a
-                  className="phone-menu-item"
-                  href="https://github.com/canbmaj7/openstand/blob/main/CHANGELOG.md"
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={close}
-                >
+                <button type="button" className="phone-menu-item" onClick={() => { close(); onWhatsNew() }}>
                   <span>{t('topbar.whatsNew')}</span>
+                </button>
+                <a className="phone-menu-item" href={feedbackUrl(t, title)} target="_blank" rel="noreferrer" onClick={close}>
+                  <span>{t('status.write')}</span>
                 </a>
                 <a
                   className="phone-menu-item"

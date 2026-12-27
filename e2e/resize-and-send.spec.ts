@@ -14,7 +14,7 @@ test('the tune list is made wider by its edge, and stays so', async ({ page }) =
   await expect(page.locator('.sheet .bar').first()).toBeVisible()
   const width = async () => Math.round((await page.locator('.library').boundingBox())!.width)
   const usual = await width()
-  await drag(page, '.list-edge', 80, 0)
+  await drag(page, '.side-edge-left', 80, 0)
   expect(await width()).toBe(usual + 80)
   await page.reload()
   await expect(page.locator('.sheet .bar').first()).toBeVisible()
@@ -22,11 +22,11 @@ test('the tune list is made wider by its edge, and stays so', async ({ page }) =
 
   // By keyboard, without transposing the tune
   const meta = await page.locator('.sheet-meta-right').first().textContent()
-  await page.locator('.list-edge').focus()
+  await page.locator('.side-edge-left').focus()
   await page.keyboard.press('ArrowLeft')
   expect(await width()).toBe(usual + 64)
   expect(await page.locator('.sheet-meta-right').first().textContent()).toBe(meta)
-  await page.locator('.list-edge').dblclick({ position: { x: 4, y: 100 } })
+  await page.locator('.side-edge-left').dblclick({ position: { x: 4, y: 100 } })
   expect(await width()).toBe(usual)
 })
 

@@ -28,8 +28,7 @@
   stroke-linejoin: round;
 }
 
-.status-item,
-.status-import {
+.status-item {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -43,23 +42,8 @@
   text-decoration: none;
 }
 
-.status-import {
-  margin-left: 12px;
-  border: 1px solid var(--knob-ring);
-  background: var(--card);
-}
-
-:root[data-theme='stage'] .status-import {
-  border-color: var(--off);
-}
-
-.status-item:hover,
-.status-import:hover:not(:disabled) {
+.status-item:hover {
   background: var(--raised);
-}
-
-.status-import:disabled {
-  opacity: 0.5;
 }
 
 .status-notice {

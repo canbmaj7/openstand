@@ -12,6 +12,7 @@ test('a PDF and a picture stay with the tune and are read in place of the chart 
   await page.goto('/')
   const chart = page.locator('[aria-label$="chord chart"]').first()
   await expect(chart).toBeVisible()
+  await page.locator('.panel-more summary').click()
   const input = page.getByLabel('Add PDF or photo').and(page.locator('input'))
 
   await input.setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('x') })

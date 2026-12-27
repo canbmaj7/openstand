@@ -7,7 +7,7 @@ import { STYLES } from '../styles'
 import type { PlayPanelProps } from './PlayPanel'
 import type { PhoneSheetTab } from './PhoneSheet'
 
-interface PhonePlayAreaProps extends Omit<PlayPanelProps, 'chordsHelper'> {
+interface PhonePlayAreaProps extends PlayPanelProps {
   labOpen: boolean
   activeSheet: PhoneSheetTab | null
   chordsFollowing: boolean

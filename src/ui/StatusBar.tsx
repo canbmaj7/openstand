@@ -1,42 +1,36 @@
 import { useT, type Lang } from '../i18n'
 import { LanguageSelect } from './LanguageSelect'
+import { REPO, feedbackUrl } from './repo'
 import './statusBar.css'
 
-const REPO = 'https://github.com/canbmaj7/openstand'
 
 interface StatusBarProps {
   count: number | null // null while the tunes are being loaded
   notice: string | null // shown here when there is no play panel to show it
   lang: Lang
   onLang?: (lang: Lang) => void // given on a first visit, before the player has found the settings
-  busy: boolean // while a chart is being edited
-  onImport: () => void
+  tuneTitle: string | null // the tune that is open, told when the player writes to us
+  onWhatsNew: () => void
   onShortcuts: () => void
   onSettings: () => void
 }
 
 /** Along the bottom of a wide screen: how many tunes there are, and what is seldom needed. */
-export function StatusBar({ count, notice, lang, onLang, busy, onImport, onShortcuts, onSettings }: StatusBarProps) {
+export function StatusBar({ count, notice, lang, onLang, tuneTitle, onWhatsNew, onShortcuts, onSettings }: StatusBarProps) {
   const t = useT()
   return (
     <footer className="status-bar" aria-label={t('status.aria')}>
       <span className="status-count">{count === null ? t('library.loading') : t('status.tunes', { count: count.toLocaleString(lang) })}</span>
-      <button type="button" className="status-import" disabled={busy} onClick={onImport}>
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M12 4v11m-4.5-4.500L12 15l4.5-4.500M4 19.500h16" />
-        </svg>
-        {t('library.import')}
-      </button>
       <span className="status-notice" role="status">
         {notice}
       </span>
       {onLang && <LanguageSelect lang={lang} onLang={onLang} />}
-      <a className="status-item" href={`${REPO}/issues/new`} target="_blank" rel="noreferrer">
+      <a className="status-item" href={feedbackUrl(t, tuneTitle)} title={t('status.writeTitle')} target="_blank" rel="noreferrer">
         {t('status.write')}
       </a>
-      <a className="status-item" href={`${REPO}/blob/main/CHANGELOG.md`} target="_blank" rel="noreferrer">
+      <button type="button" className="status-item" onClick={onWhatsNew}>
         {t('topbar.whatsNew')}
-      </a>
+      </button>
       <button type="button" className="status-item" title={t('status.shortcutsTitle')} onClick={onShortcuts}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M3 6.500h18v11H3zM6.5 10h.01M10 10h.01M13.5 10h.01M17 10h.01M8 14h8" />

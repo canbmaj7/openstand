@@ -4,7 +4,7 @@ test('a hidden bar is shown when it is tapped', async ({ page }) => {
   await page.goto('/')
   const panel = page.locator('.play-panel')
   await expect(panel.getByRole('button', { name: 'Play', exact: true })).toBeEnabled({ timeout: 20_000 })
-  await panel.getByLabel('Hide chords').selectOption({ label: 'All' })
+  await page.getByLabel('Hide chords').selectOption({ label: 'All' })
   await panel.getByRole('button', { name: 'Play', exact: true }).click()
   const bar = page.locator('[data-measure="6"]')
   await expect(bar.locator('.chord-hidden')).toHaveCount(1)

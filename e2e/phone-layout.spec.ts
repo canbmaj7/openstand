@@ -48,7 +48,7 @@ for (const viewport of [
     await expect(menu.getByRole('button', { name: 'Style lab' })).toBeVisible()
     await expect(menu.getByRole('button', { name: 'Full screen' })).toBeVisible()
     await expect(menu.getByRole('button', { name: 'Settings' })).toBeVisible()
-    await expect(menu.getByRole('link', { name: "What's new" })).toBeVisible()
+    await expect(menu.getByRole('button', { name: "What's new" })).toBeVisible()
     await expect(menu.getByRole('link', { name: 'GitHub' })).toBeVisible()
     await expect(menu.getByLabel('Language')).toBeVisible()
     await assertNoOverflow(page)
