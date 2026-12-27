@@ -3,7 +3,7 @@ import { StyleOptions } from './StyleOptions'
 import { useT } from '../i18n'
 import type { Chart, TimeSignature } from '../music/chart'
 import { keyPrefersFlats, noteName } from '../music/chords'
-import { setGroups, setTime } from '../music/edit'
+import { evenLines, LINE_LENGTHS, lineLength, setGroups, setTime } from '../music/edit'
 import { transposeChart } from '../music/transposeChart'
 import { GroupingField } from './GroupingField'
 
@@ -112,6 +112,19 @@ export function EditorTune({
           value={chart.bpm}
           onChange={(e) => onChange({ ...chart, bpm: Math.max(40, Math.min(300, Number(e.target.value) || 120)) })}
         />
+      </label>
+      <label className="field" title={t('editor.lineLengthTitle')}>
+        <span className="label">{t('editor.lineLength')}</span>
+        <select className="select" value={lineLength(chart) ?? ''} onChange={(e) => onChange(evenLines(chart, Number(e.target.value)))}>
+          <option value="" disabled>
+            {t('editor.lineLength.mixed')}
+          </option>
+          {LINE_LENGTHS.map((n) => (
+            <option key={n} value={n}>
+              {n}
+            </option>
+          ))}
+        </select>
       </label>
 
       <span className="editor-spacer" />
