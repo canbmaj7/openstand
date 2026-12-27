@@ -98,7 +98,7 @@ test('F toggles full screen, Esc exits window-fill mode when requestFullscreen i
   // Disabled while editing
   await page.getByRole('button', { name: 'Edit', exact: true }).click()
   await expect(page.getByRole('region', { name: 'Chart editor' })).toBeVisible()
-  await expect(enterButton(page)).toBeDisabled()
+  await expect(enterButton(page)).toHaveCount(0)
   await page.keyboard.press('f')
   await expect(app(page)).not.toHaveAttribute('data-fullscreen', 'true')
   await page.getByRole('button', { name: 'Cancel' }).click()

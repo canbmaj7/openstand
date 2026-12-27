@@ -2,7 +2,7 @@ import { expect, test } from './fixtures'
 
 test('a right click on a tune adds it to the favorites and to a setlist, and Enter in the search opens the first match', async ({ page }) => {
   await page.goto('/')
-  await page.locator('.topbar-search input').fill('pop waltz')
+  await page.locator('.list-search input').fill('pop waltz')
   const rows = page.locator('.library-list .tune')
   const title = 'Pop Waltz (3/4)'
   const row = rows.filter({ hasText: title })
@@ -22,7 +22,7 @@ test('a right click on a tune adds it to the favorites and to a setlist, and Ent
   await page.keyboard.press('Escape')
   await expect(page.locator('.tune-menu')).toHaveCount(0)
 
-  const search = page.locator('.topbar-search input')
+  const search = page.locator('.list-search input')
   await search.fill(title)
   await expect(rows.first().locator('.tune-title')).toHaveText(title)
   await search.press('Enter')

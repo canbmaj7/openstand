@@ -1,43 +1,5 @@
 /* ---------- Top bar additions ---------- */
 
-.topbar-search {
-  flex: 0 1 300px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 34px;
-  padding: 0 10px;
-  border-radius: 6px;
-  background: var(--raised);
-  color: var(--muted);
-}
-
-.topbar-search:focus-within {
-  outline: 2px solid var(--ink);
-  outline-offset: 1px;
-}
-
-.topbar-search input {
-  flex: 1;
-  min-width: 0;
-  border: 0;
-  background: transparent;
-  color: var(--ink);
-  font: inherit;
-  outline: none;
-}
-
-.topbar-search input::placeholder {
-  color: var(--muted);
-}
-
-.topbar-divider {
-  width: 1px;
-  height: 20px;
-  margin: 0 4px;
-  background: var(--line);
-}
-
 .topbar-icon {
   width: 36px;
   height: 34px;
@@ -59,7 +21,7 @@
 
 @media (min-width: 960px) {
   .workspace-has-panel {
-    grid-template-columns: auto minmax(0, 1fr) 290px;
+    grid-template-columns: auto minmax(0, 1fr) 300px;
   }
 
   .app[data-fullscreen='true'] .play-panel {
@@ -797,17 +759,7 @@ button.stepper-value.stat-value:hover {
   z-index: 40;
 }
 
-@media (max-width: 1100px) {
-  .topbar-search {
-    flex: 0 1 200px;
-  }
-}
-
 @media (max-width: 500px) {
-  .topbar-divider {
-    display: none;
-  }
-
   .topbar-icon {
     width: 30px;
     height: 30px;
@@ -854,7 +806,6 @@ button.stepper-value.stat-value:hover {
 }
 
 /* Earlier searches, under an empty field that has the focus */
-.topbar-search,
 .phone-lib-search {
   position: relative;
 }

@@ -43,8 +43,8 @@
   --knob-ring: #b9b2a4;
   --danger: #a3322a;
 
-  --sans: 'IBM Plex Sans Variable', system-ui, sans-serif;
-  --mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --sans: 'Noto Sans Variable', system-ui, sans-serif;
+  --mono: 'Noto Sans Mono', ui-monospace, monospace;
   --script: 'Petaluma Script', 'Petaluma Text', 'Comic Sans MS', cursive;
 
   --transport-h: 76px;
@@ -181,23 +181,61 @@ button:disabled {
   padding: 32px 40px 48px;
 }
 
+/* Three columns side by side: the library, the tune with its buttons above it, and the play panel */
+@media screen and (min-width: 960px) {
+  .app {
+    grid-template-rows: minmax(0, 1fr) auto auto;
+  }
+
+  .workspace {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .library,
+  .play-panel,
+  .start-page {
+    grid-row: 1 / -1;
+  }
+
+  .topbar {
+    grid-column: 2;
+    font-size: 13px;
+  }
+
+  .topbar-short {
+    display: none;
+  }
+
+  .stage {
+    grid-row: 2;
+    grid-column: 2;
+    padding: 0 16px 16px;
+  }
+
+  .stage-editing {
+    padding-top: 16px;
+  }
+
+  .play-panel {
+    grid-column: 3;
+  }
+}
+
 /* ---------- Top bar ---------- */
 
 .topbar {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 2px;
   height: 52px;
+  min-width: 0;
   padding: 0 16px;
-  border-bottom: 1px solid var(--line);
-  background: var(--surface);
 }
 
 .wordmark {
   display: flex;
   align-items: center;
   gap: 9px;
-  margin-right: 6px;
   color: var(--ink);
   font-weight: 700;
   font-size: 16px;
@@ -215,22 +253,10 @@ button:disabled {
   stroke-linejoin: round;
 }
 
-.topbar-tag {
-  min-width: 0;
-  overflow: hidden;
-  color: var(--muted);
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
 /* Top-bar buttons keep their label on one line; the short label is for narrow screens */
 .topbar > * {
   flex-shrink: 0;
   white-space: nowrap;
-}
-
-.topbar > .topbar-tag {
-  flex-shrink: 1;
 }
 
 .topbar-short {
@@ -241,9 +267,7 @@ button:disabled {
   flex: 1;
 }
 
-.topbar-link,
-.topbar-button,
-.tunes-toggle {
+.topbar-button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -256,9 +280,7 @@ button:disabled {
   text-decoration: none;
 }
 
-.topbar-link:hover,
-.topbar-button:hover:not(:disabled),
-.tunes-toggle:hover {
+.topbar-button:hover:not(:disabled) {
   background: var(--raised);
 }
 
@@ -346,16 +368,6 @@ button:disabled {
   display: none;
 }
 
-.topbar-link svg {
-  width: 15px;
-  height: 15px;
-  fill: currentColor;
-}
-
-.tunes-toggle {
-  display: none;
-}
-
 /* ---------- Library ---------- */
 
 .library {
@@ -363,10 +375,14 @@ button:disabled {
   display: flex;
   min-height: 0;
   border-right: 1px solid var(--line);
-  background: var(--bg);
+  background: var(--surface);
 }
 
-.library-pane {
+.library-pane[hidden] {
+  display: none;
+}
+
+.library-pane:not([hidden]) {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -379,7 +395,7 @@ button:disabled {
   align-items: center;
   gap: 8px;
   flex: none;
-  height: 48px;
+  height: 52px;
   padding: 0 10px;
 }
 
@@ -487,7 +503,7 @@ button:disabled {
 }
 
 .tune:hover {
-  background: var(--surface);
+  background: var(--raised);
 }
 
 .tune[aria-current='true'] {
@@ -2193,12 +2209,26 @@ input.fader::-moz-range-thumb {
   }
 }
 
-@media (max-width: 1100px) {
-  .topbar-tag,
-  .topbar-whatsnew {
+@media (min-width: 960px) and (max-width: 1160px) {
+  .topbar {
+    padding: 0 8px;
+  }
+
+  .topbar .topbar-long {
     display: none;
   }
 
+  .topbar .topbar-short {
+    display: inline;
+  }
+
+  .topbar .topbar-button,
+  .topbar .band-toggle {
+    padding: 0 7px;
+  }
+}
+
+@media (max-width: 1100px) {
   .transport,
   .controls {
     gap: 12px;
@@ -2417,6 +2447,11 @@ input.fader::-moz-range-thumb {
     grid-template-rows: minmax(0, 1fr) auto;
   }
 
+  .app[data-fullscreen='true'] .stage {
+    grid-row: 1 / -1;
+    grid-column: 1;
+  }
+
   .app[data-fullscreen='true'] .topbar,
   .app[data-fullscreen='true'] .library,
   .app[data-fullscreen='true'] .lab,
@@ -2546,6 +2581,8 @@ input.fader::-moz-range-thumb {
   }
 
   .topbar,
+  .status-bar,
+  .start-page,
   .library,
   .transport,
   .play-panel,
@@ -2890,6 +2927,17 @@ input.fader::-moz-range-thumb {
   box-shadow: 0 6px 24px rgb(0 0 0 / 0.18);
 }
 
+/* On a wide screen the buttons of the list and the tune are along the top: over the foot of the chart instead */
+@media (min-width: 960px) {
+  .update-banner {
+    top: auto;
+    right: 316px;
+    bottom: 44px;
+    left: auto;
+    transform: none;
+  }
+}
+
 .update-banner button {
   flex: none;
   padding: 6px 12px;
@@ -2905,12 +2953,6 @@ input.fader::-moz-range-thumb {
   color: inherit;
 }
 
-/* Turkish labels are longer: on the narrowest phones the GitHub link gives way */
-@media (max-width: 420px) {
-  html:lang(tr) .topbar-github {
-    display: none;
-  }
-}
 
 .library-show-more {
   width: 100%;
@@ -3009,4 +3051,8 @@ input.fader::-moz-range-thumb {
   font-size: 12.5px;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.topbar-lab-short {
+  text-transform: capitalize;
 }

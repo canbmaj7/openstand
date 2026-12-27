@@ -1,0 +1,90 @@
+/* ---------- The bar along the bottom ---------- */
+
+.status-bar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 30px;
+  padding: 0 8px 0 20px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.status-count {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.status-bar svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.status-item,
+.status-import {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.status-import {
+  margin-left: 12px;
+  border: 1px solid var(--knob-ring);
+  background: var(--card);
+}
+
+:root[data-theme='stage'] .status-import {
+  border-color: var(--off);
+}
+
+.status-item:hover,
+.status-import:hover:not(:disabled) {
+  background: var(--raised);
+}
+
+.status-import:disabled {
+  opacity: 0.5;
+}
+
+.status-notice {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0 14px;
+  text-overflow: ellipsis;
+}
+
+.status-github svg {
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+  stroke: none;
+}
+
+.status-bar .topbar-language {
+  height: 22px;
+}
+
+.status-bar .topbar-language svg {
+  stroke-width: 1.2;
+}
+
+.status-bar .topbar-language select {
+  font-size: 12px;
+}

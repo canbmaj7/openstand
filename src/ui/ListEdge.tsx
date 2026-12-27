@@ -3,7 +3,7 @@ import { useT } from '../i18n'
 import { LIST_WIDTH, saveListWidth, within } from './listWidth'
 
 /** The right edge of the tune list: dragged, or moved with the arrow keys, to make it wider. A double click puts it back. */
-export function ListEdge({ width, onWidth }: { width: number; onWidth: (width: number) => void }) {
+export function ListEdge({ width, onWidth }: { width: number; onWidth: (width: number | null) => void }) {
   const t = useT()
   const [grab, setGrab] = useState<{ x: number; width: number } | null>(null)
 
@@ -39,7 +39,10 @@ export function ListEdge({ width, onWidth }: { width: number; onWidth: (width: n
       onPointerMove={(e) => grab && onWidth(within(grab.width + e.clientX - grab.x))}
       onPointerUp={drop}
       onPointerCancel={drop}
-      onDoubleClick={() => set(LIST_WIDTH.usual)}
+      onDoubleClick={() => {
+        onWidth(null)
+        saveListWidth(null)
+      }}
       onKeyDown={onKeyDown}
     />
   )

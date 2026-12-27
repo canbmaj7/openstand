@@ -33,7 +33,6 @@ export function readSong(song: string, playlist: string): Tune | null {
 export async function readLibrary(
   text: string,
   pause: () => Promise<void> = () => Promise.resolve(),
-  onFirst?: (tunes: Tune[]) => void, // the first playlist, while the rest is still being read
 ): Promise<Tune[]> {
   const tunes: Tune[] = []
   const seen = new Map<string, number>()
@@ -53,20 +52,16 @@ export async function readLibrary(
         since = performance.now()
       }
     }
-    if (onFirst && tunes.length) {
-      onFirst([...tunes])
-      onFirst = undefined
-    }
   }
   return tunes
 }
 
 /** Downloads and reads the library; an empty list when offline and not cached yet. */
-export async function loadTuneLibrary(onFirst?: (tunes: Tune[]) => void): Promise<Tune[]> {
+export async function loadTuneLibrary(): Promise<Tune[]> {
   try {
     const res = await fetch(LIBRARY_URL)
     if (!res.ok) return []
-    return await readLibrary(await res.text(), () => new Promise((resolve) => setTimeout(resolve)), onFirst)
+    return await readLibrary(await res.text(), () => new Promise((resolve) => setTimeout(resolve)))
   } catch {
     return []
   }

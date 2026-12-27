@@ -188,6 +188,13 @@ export const FIRST_TUNES = [
   'Manha De Carnaval (Black Orpheus)',
 ]
 
+/** The first of the tunes to learn that are in the library, in the order of the list. */
+export function firstTunes(tunes: Tune[], count: number): Tune[] {
+  const ids = listedIds(tunes, FIRST_TUNES)
+  const listed = new Map(tunes.filter((tune) => ids.has(tune.id)).map((tune) => [tune.chart.title.toLowerCase(), tune]))
+  return FIRST_TUNES.flatMap((title) => listed.get(title.toLowerCase()) ?? []).slice(0, count)
+}
+
 /** The ids of the listed tunes; where the library has a title twice, its first version. */
 export function listedIds(tunes: Tune[], titles: string[]): Set<string> {
   const wanted = new Set(titles.map((title) => title.toLowerCase()))

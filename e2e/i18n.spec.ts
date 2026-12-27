@@ -1,9 +1,9 @@
 import { expect, test } from './fixtures'
 
-// A Turkish browser still opens in English; the language menu in the top bar switches it
+// A Turkish browser still opens in English; the language menu in the settings switches it
 test.use({ locale: 'tr-TR' })
 
-test('opens in English and switches language from the top bar, remembered across reloads', async ({ page }) => {
+test('opens in English and switches language in the settings, remembered across reloads', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(String(e)))
 
@@ -11,10 +11,12 @@ test('opens in English and switches language from the top bar, remembered across
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible()
 
+  await page.getByRole('button', { name: 'Settings', exact: true }).click()
   const menu = page.getByRole('combobox', { name: 'Language' })
   await expect(menu).toHaveValue('en')
   await expect(menu.locator('option')).toHaveText(['English', 'Türkçe'])
   await menu.selectOption('tr')
+  await page.keyboard.press('Escape')
 
   await expect(page.locator('html')).toHaveAttribute('lang', 'tr')
   await expect(page.getByRole('button', { name: 'Çal', exact: true })).toBeVisible()
@@ -23,9 +25,11 @@ test('opens in English and switches language from the top bar, remembered across
   await expect(page.locator('html')).toHaveAttribute('lang', 'tr')
   await expect(page.getByRole('button', { name: 'Çal', exact: true })).toBeVisible()
 
+  await page.getByRole('button', { name: 'Ayarlar', exact: true }).click()
   const menuTr = page.getByRole('combobox', { name: 'Dil' })
   await expect(menuTr).toHaveValue('tr')
   await menuTr.selectOption('en')
+  await page.keyboard.press('Escape')
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible()
 
