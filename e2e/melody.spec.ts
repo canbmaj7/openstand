@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures'
+import { expect, openSettings, test } from './fixtures'
 
 test('a MusicXML melody is shown, mixed with the band and can be hidden', async ({ page }) => {
   await page.goto('/')
@@ -10,7 +10,7 @@ test('a MusicXML melody is shown, mixed with the band and can be hidden', async 
   await expect(page.getByRole('slider', { name: 'Melody volume' })).toHaveValue('100')
   await page.getByRole('combobox', { name: 'Melody' }).selectOption('First and last chorus')
 
-  await page.getByRole('button', { name: 'Settings' }).click()
+  await openSettings(page, 'Chart')
   await page.getByRole('switch', { name: 'Melody' }).click()
   await page.keyboard.press('Escape')
   await expect(page.locator('.melody')).toHaveCount(0)

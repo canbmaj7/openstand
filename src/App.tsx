@@ -60,6 +60,7 @@ import { beginsAtStart, savePlace } from './ui/startPlace'
 import { InstrumentDialog } from './ui/InstrumentDialog'
 import { SideEdge } from './ui/SideEdge'
 import { PANEL_WIDTH, USUAL_PANEL_WIDTH } from './ui/sideWidth'
+import { ShortcutsDialog } from './ui/ShortcutsDialog'
 import { WhatsNewDialog } from './ui/WhatsNewDialog'
 import { StatusBar } from './ui/StatusBar'
 import { TopBar } from './ui/TopBar'
@@ -283,7 +284,7 @@ export default function App() {
     bpmRef.current = bpm
   }, [bpm])
   const [importOpen, setImportOpen] = useState(false)
-  const [asked, setAsked] = useState<'instrument' | 'find' | 'news' | null>(null)
+  const [asked, setAsked] = useState<'instrument' | 'find' | 'news' | 'keys' | null>(null)
   const [panelWidth, setPanelWidth] = useState(PANEL_WIDTH.load)
   const [offered, setOffered] = useState('') // charts from the forum, to choose from
   const [printing, setPrinting] = useState<{ title: string; items: PrintItem[] } | null>(null)
@@ -369,7 +370,7 @@ export default function App() {
   const [chartScale, setChartScale] = useState<ChartScale>(loadChartScale)
   const [theme, setTheme] = useState<ThemeMode>(loadTheme)
   const [accent, setAccent] = useState<AccentColor>(loadAccent)
-  const [settingsOpen, setSettingsOpen] = useState<boolean | 'shortcuts' | 'player'>(false)
+  const [settingsOpen, setSettingsOpen] = useState<boolean | 'player'>(false)
   const [newTuneOpen, setNewTuneOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [libraryTab, setLibraryTab] = useState<LibraryTab>('tunes')
@@ -926,7 +927,7 @@ export default function App() {
       // On a phone the library has to be on screen first
       window.setTimeout(() => document.querySelector<HTMLInputElement>('.list-search input, .library input[type="search"]')?.focus(), 0)
     },
-    help: () => setSettingsOpen('shortcuts'),
+    help: () => setAsked('keys'),
     edit: () => startEditing(tune),
     memorize: () => setHideChords((mode) => (mode === 'off' ? 'all' : 'off')),
     tempo: (delta) => changeBpm(bpmRef.current + delta),
@@ -2413,7 +2414,7 @@ export default function App() {
           onLang={atStart && !recents.length ? setLangState : undefined}
           tuneTitle={atStart ? null : chart.title}
           onWhatsNew={() => setAsked('news')}
-          onShortcuts={() => setSettingsOpen('shortcuts')}
+          onShortcuts={() => setAsked('keys')}
           onSettings={() => setSettingsOpen(true)}
         />
       )}
@@ -2464,6 +2465,7 @@ export default function App() {
         />
       )}
       {asked === 'news' && <WhatsNewDialog lang={lang} onClose={() => setAsked(null)} />}
+      {asked === 'keys' && <ShortcutsDialog onClose={() => setAsked(null)} />}
       {settingsOpen && (
         <SettingsDialog
           at={settingsOpen === true ? undefined : settingsOpen}
@@ -2539,6 +2541,14 @@ export default function App() {
           lang={lang}
           onLang={setLangState}
           onBackup={() => downloadBackup(tunes, setlists.setlists, myStyles)}
+          onRestore={() => {
+            setSettingsOpen(false)
+            setImportOpen(true)
+          }}
+          onShortcuts={() => {
+            setSettingsOpen(false)
+            setAsked('keys')
+          }}
           onResetAll={resetAllSettings}
         />
       )}

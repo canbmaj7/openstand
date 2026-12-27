@@ -17,18 +17,21 @@ import { InstallRow } from './InstallRow'
 import { COUNT_IN_SOUNDS, parseCountInSound, type CountInSound } from '../audio/countInSound'
 import type { ChartLook } from './chartLook'
 import type { ChartScale } from './chartScale'
-import { useBackdropClose } from './backdropClose'
 import { INSTRUMENT_KEYS, SWING_FEEL_KEYS } from './practiceLabels'
 import { SettingsAppearanceSection } from './SettingsAppearanceSection'
 import { loadLastBackup } from './lastBackup'
 import { SettingsSoundsSection } from './SettingsSoundsSection'
-import { EDITOR_SHORTCUTS, PRACTICE_SHORTCUTS } from './shortcuts'
+import { midiSupported } from './midiPedal'
+import { Modal } from './Modal'
 import type { AccentColor, ThemeMode } from './themeSetting'
 import './settings.css'
 
+const SECTIONS = ['appearance', 'chart', 'playback', 'sounds', 'library', 'pedal'] as const
+type Section = (typeof SECTIONS)[number]
+
 export interface SettingsDialogProps {
   onClose: () => void
-  at?: 'shortcuts' | 'player' // opened to look one thing up
+  at?: 'player' // opened to look one thing up
   theme: ThemeMode
   onTheme: (t: ThemeMode) => void
   accent: AccentColor
@@ -81,47 +84,36 @@ export interface SettingsDialogProps {
   lang: Lang
   onLang: (lang: Lang) => void
   onBackup: () => void
+  onRestore: () => void
+  onShortcuts: () => void
   onResetAll: () => void
 }
 
 export function SettingsDialog(props: SettingsDialogProps) {
   const t = useT()
   const { at } = props
-  const ref = useRef<HTMLDialogElement>(null)
+  const ref = useRef<HTMLDivElement>(null)
+  const [section, setSection] = useState<Section>(at === 'player' ? 'playback' : 'appearance')
   const [lastBackup, setLastBackup] = useState(loadLastBackup)
   const [confirmReset, setConfirmReset] = useState(false)
 
   useEffect(() => {
-    const dialog = ref.current
-    if (!dialog || dialog.open) return
-    dialog.showModal()
-    if (at === 'shortcuts') dialog.querySelector('.settings-shortcuts')?.scrollIntoView()
-    if (at === 'player') dialog.querySelector<HTMLElement>('.settings-player')?.focus()
+    if (at === 'player') ref.current?.querySelector<HTMLElement>('.settings-player')?.focus()
   }, [at])
 
-  const backdrop = useBackdropClose(ref, props.onClose)
   const concertKey = noteName(props.keyPc, keyPrefersFlats(props.keyPc))
   const styleSwingText = props.styleSwing === 0.5 ? t('practice.swing.straightLower') : `${Math.round(props.styleSwing * 100)}%`
 
   return (
-    <dialog
-      ref={ref}
-      className="dialog settings-dialog"
-      aria-labelledby="settings-title"
-      onClose={props.onClose}
-      {...backdrop}
-    >
-      <div className="settings-head">
-        <h1 id="settings-title" className="settings-title">
-          {t('settings.title')}
-        </h1>
-        <button type="button" className="settings-close" aria-label={t('common.close')} onClick={props.onClose}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-            <path d="M6 6l12 12M18 6 6 18" />
-          </svg>
-        </button>
-      </div>
-
+    <Modal title={t('settings.title')} className="settings-dialog" onClose={props.onClose}>
+      <nav className="settings-nav" aria-label={t('settings.title')}>
+        {SECTIONS.filter((s) => s !== 'pedal' || midiSupported()).map((s) => (
+          <button key={s} type="button" aria-current={s === section || undefined} onClick={() => setSection(s)}>
+            {t(`settings.group.${s}`)}
+          </button>
+        ))}
+      </nav>
+      <div ref={ref} className="settings-sections" data-shown={section}>
       <SettingsAppearanceSection
         theme={props.theme}
         onTheme={props.onTheme}
@@ -141,9 +133,8 @@ export function SettingsDialog(props: SettingsDialogProps) {
         onShowMelody={props.onShowMelody}
       />
 
-      <section className="settings-section">
-        <h2 className="settings-group-title">{t('settings.group.playback')}</h2>
-        <div className="settings-card">
+      <section className="settings-section" data-section="playback">
+        <h3 className="settings-group-title">{t('settings.group.playback')}</h3>
           <label className="settings-row">
             <div className="settings-row-text">
               <div className="settings-row-label">{t('settings.iPlay')}</div>
@@ -259,9 +250,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                 aria-label={t('mixer.partVolumeAria', { part: t('mixer.part.click') })}
                 onChange={(e) => props.onClickVolume(Number(e.target.value))}
               />
-              <button type="button" role="switch" className="settings-switch" aria-label={t('settings.click')} aria-checked={!props.clickMuted} onClick={props.onToggleClick}>
-                <span className="settings-switch-knob" />
-              </button>
+              <button type="button" role="switch" className="settings-switch" aria-label={t('settings.click')} aria-checked={!props.clickMuted} onClick={props.onToggleClick} />
             </div>
           </div>
 
@@ -289,7 +278,6 @@ export function SettingsDialog(props: SettingsDialogProps) {
               ))}
             </select>
           </label>
-        </div>
       </section>
 
       <SettingsSoundsSection
@@ -304,11 +292,8 @@ export function SettingsDialog(props: SettingsDialogProps) {
         onOutput={props.onOutput}
       />
 
-      <SettingsPedalSection pedal={props.pedal} />
-
-      <section className="settings-section">
-        <h2 className="settings-group-title">{t('settings.group.library')}</h2>
-        <div className="settings-card">
+      <section className="settings-section" data-section="library">
+        <h3 className="settings-group-title">{t('settings.group.library')}</h3>
           <InstallRow />
           <label className="settings-row">
             <div className="settings-row-text">
@@ -331,6 +316,26 @@ export function SettingsDialog(props: SettingsDialogProps) {
             </div>
             <button type="button" className="settings-action" onClick={() => { props.onBackup(); setLastBackup(loadLastBackup()) }}>
               {t('settings.backupAction')}
+            </button>
+          </div>
+
+          <div className="settings-row">
+            <div className="settings-row-text">
+              <div className="settings-row-label">{t('settings.restore')}</div>
+              <div className="settings-row-hint">{t('settings.restoreHint')}</div>
+            </div>
+            <button type="button" className="settings-action" onClick={props.onRestore}>
+              {t('settings.restoreAction')}
+            </button>
+          </div>
+
+          <div className="settings-row settings-shortcuts">
+            <div className="settings-row-text">
+              <div className="settings-row-label">{t('settings.shortcuts')}</div>
+              <div className="settings-row-hint">{t('settings.shortcutsHint')}</div>
+            </div>
+            <button type="button" className="settings-action" onClick={props.onShortcuts}>
+              {t('settings.shortcutsAction')}
             </button>
           </div>
 
@@ -364,22 +369,10 @@ export function SettingsDialog(props: SettingsDialogProps) {
               {t('settings.privacyAction')}
             </a>
           </div>
-        </div>
       </section>
 
-      <section className="settings-section settings-shortcuts">
-        <h2 className="settings-group-title">{t('settings.shortcuts')}</h2>
-        <dl className="settings-card">
-          {[...PRACTICE_SHORTCUTS, ...EDITOR_SHORTCUTS].map((s) => (
-            <div key={s.label} className="settings-row">
-              <dt className="settings-row-label">{t(s.label)}</dt>
-              <dd>
-                <kbd>{s.keys}</kbd>
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </section>
-    </dialog>
+      <SettingsPedalSection pedal={props.pedal} />
+      </div>
+    </Modal>
   )
 }

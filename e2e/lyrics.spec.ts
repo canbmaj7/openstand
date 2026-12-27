@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures'
+import { expect, openSettings, test } from './fixtures'
 
 test('lyrics typed in the editor show under the bar and can be hidden from the Aa menu', async ({ page }) => {
   const errors: string[] = []
@@ -25,7 +25,7 @@ test('lyrics typed in the editor show under the bar and can be hidden from the A
   await expect(lyric).toHaveText('Practice the guide tones')
 
   // Hide from Settings; the choice is kept after a reload
-  await page.getByRole('button', { name: 'Settings' }).click()
+  await openSettings(page, 'Chart')
   const dialog = page.getByRole('dialog', { name: 'Settings' })
   const lyricsSwitch = dialog.getByRole('switch', { name: 'Lyrics' })
   await expect(lyricsSwitch).toHaveAttribute('aria-checked', 'true')
@@ -38,7 +38,7 @@ test('lyrics typed in the editor show under the bar and can be hidden from the A
   await page.reload()
   await expect(sheet).toBeVisible()
   await expect(page.locator('.bar-lyrics')).toHaveCount(0)
-  await page.getByRole('button', { name: 'Settings' }).click()
+  await openSettings(page, 'Chart')
   await expect(dialog.getByRole('switch', { name: 'Lyrics' })).toHaveAttribute('aria-checked', 'false')
   await dialog.getByRole('switch', { name: 'Lyrics' }).click()
   await page.keyboard.press('Escape')

@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures'
+import { expect, openSettings, test } from './fixtures'
 
 test('a MIDI pedal is assigned by pressing it, then starts the band', async ({ page }) => {
   await page.addInitScript(() => {
@@ -13,7 +13,7 @@ test('a MIDI pedal is assigned by pressing it, then starts the band', async ({ p
   })
   const stomp = () => page.evaluate(() => (window as unknown as { stomp: () => void }).stomp())
   await page.goto('/')
-  await page.getByRole('button', { name: 'Settings' }).click()
+  await openSettings(page, 'Foot controller')
   await page.getByRole('switch', { name: 'MIDI pedal' }).click()
   await expect(page.getByText('Test Pedal')).toBeVisible()
 

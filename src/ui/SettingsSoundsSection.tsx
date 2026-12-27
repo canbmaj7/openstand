@@ -39,9 +39,8 @@ export function SettingsSoundsSection({
   const t = useT()
 
   return (
-    <section className="settings-section">
-      <h2 className="settings-group-title">{t('settings.group.sounds')}</h2>
-      <div className="settings-card">
+    <section className="settings-section" data-section="sounds">
+      <h3 className="settings-group-title">{t('settings.group.sounds')}</h3>
         {SOUND_PARTS.map((part) => (
           <label key={part} className="settings-row">
             <div className="settings-row-text">
@@ -136,7 +135,6 @@ export function SettingsSoundsSection({
           </select>
         </label>
         <AudioOutputRow onOutput={onOutput} />
-      </div>
     </section>
   )
 }

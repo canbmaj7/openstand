@@ -18,6 +18,7 @@ The app shows this file under What's new, so a new entry goes under its date, wr
 - The tune list is sorted from its heading too, also from last to first.
 
 #### Changed
+- Settings are in sections, with the names beside them. The keyboard shortcuts have a window of their own, opened with <kbd>?</kbd>, and a backup can be restored from the settings.
 - The start page has its tunes at once. Only the list waits for the whole library.
 - The instruments of the tune you open are downloaded before all others.
 - Write to us opens an issue on GitHub that is already begun, with your browser and the tune filled in.

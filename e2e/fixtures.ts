@@ -1,4 +1,4 @@
-import { test as base } from '@playwright/test'
+import { test as base, type Locator, type Page } from '@playwright/test'
 
 export * from '@playwright/test'
 
@@ -21,3 +21,19 @@ export const test = testWithLibrary.extend({
     await provide(page)
   },
 })
+
+type SettingsSection = 'Appearance' | 'Chart' | 'Playback' | 'Sounds' | 'Library and language' | 'Foot controller'
+
+/** Opens the settings at a section; a phone has them all in one column. */
+export async function openSettings(page: Page, section: SettingsSection): Promise<Locator> {
+  await page.getByRole('button', { name: 'Settings' }).first().click()
+  const dialog = page.getByRole('dialog', { name: 'Settings' })
+  await dialog.waitFor()
+  await showSettings(dialog, section)
+  return dialog
+}
+
+export async function showSettings(dialog: Locator, section: SettingsSection): Promise<void> {
+  const name = dialog.locator('.settings-nav').getByRole('button', { name: section, exact: true })
+  if (await name.isVisible()) await name.click()
+}

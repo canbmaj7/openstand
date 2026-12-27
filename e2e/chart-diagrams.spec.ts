@@ -1,10 +1,10 @@
-import { expect, test } from './fixtures'
+import { expect, openSettings, test } from './fixtures'
 
 test('diagrams stand under the chords once they are chosen, and stay after a reload', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('.sheet .bar').first()).toBeVisible()
   await expect(page.locator('.chart-diagram')).toHaveCount(0)
-  await page.getByRole('button', { name: 'Settings' }).click()
+  await openSettings(page, 'Chart')
   await page.getByLabel('Chord diagrams in the chart').selectOption('guitar')
   await page.keyboard.press('Escape')
   const chords = await page.locator('.sheet .chord').count()

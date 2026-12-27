@@ -29,38 +29,58 @@ export interface EditorShortcuts {
   hasUncommittedInput?: () => boolean
 }
 
-export interface ShortcutInfo {
-  keys: string
+interface ShortcutInfo {
+  keys: string[]
   label: TranslationKey
 }
 
-export const PRACTICE_SHORTCUTS: ShortcutInfo[] = [
-  { keys: 'Space', label: 'shortcut.playStop' },
-  { keys: 'E', label: 'shortcut.edit' },
-  { keys: 'P', label: 'shortcut.pause' },
-  { keys: '/ or Ctrl/Cmd+K', label: 'shortcut.search' },
-  { keys: 'M', label: 'shortcut.memorize' },
-  { keys: '[ / ]', label: 'shortcut.choruses' },
-  { keys: 'Up / Down', label: 'shortcut.tempoBpm' },
-  { keys: 'T', label: 'shortcut.tapTempo' },
-  { keys: 'Right / Left', label: 'shortcut.transposeSemitone' },
-  { keys: 'R', label: 'pedal.loop' },
-  { keys: 'L', label: 'shortcut.clearLoop' },
-  { keys: '- / +', label: 'shortcut.chartSize' },
-  { keys: 'F', label: 'shortcut.fullScreen' },
-  { keys: '?', label: 'shortcut.help' },
-  { keys: 'Page Down / Page Up', label: 'shortcut.turnThePagePedalNextprevious' },
-]
-
-export const EDITOR_SHORTCUTS: ShortcutInfo[] = [
-  { keys: 'Ctrl/Cmd+S', label: 'shortcut.save' },
-  { keys: 'Ctrl/Cmd+Z', label: 'shortcut.undo' },
-  { keys: 'Ctrl/Cmd+Shift+Z / Ctrl+Y', label: 'shortcut.redo' },
-  { keys: 'Ctrl/Cmd+C', label: 'shortcut.copySelectedBars' },
-  { keys: 'Ctrl/Cmd+X', label: 'shortcut.cutSelectedBars' },
-  { keys: 'Ctrl/Cmd+V', label: 'shortcut.pasteBars' },
-  { keys: 'Delete / Backspace', label: 'shortcut.clearSelectedBars' },
-  { keys: 'Shift+Click / Shift+Arrow', label: 'shortcut.selectBarRange' },
+export const SHORTCUT_GROUPS: { name: TranslationKey; shortcuts: ShortcutInfo[] }[] = [
+  {
+    name: 'settings.group.playback',
+    shortcuts: [
+      { keys: ['Space'], label: 'shortcut.playStop' },
+      { keys: ['P'], label: 'shortcut.pause' },
+      { keys: ['↑', '↓'], label: 'shortcut.tempoBpm' },
+      { keys: ['T'], label: 'shortcut.tapTempo' },
+      { keys: ['←', '→'], label: 'shortcut.transposeSemitone' },
+      { keys: ['[', ']'], label: 'shortcut.choruses' },
+      { keys: ['R'], label: 'pedal.loop' },
+      { keys: ['L'], label: 'shortcut.clearLoop' },
+    ],
+  },
+  {
+    name: 'shortcut.group.list',
+    shortcuts: [
+      { keys: ['/', 'Ctrl K'], label: 'shortcut.search' },
+      { keys: ['↑', '↓'], label: 'shortcut.rows' },
+      { keys: ['Home', 'End'], label: 'shortcut.listEnds' },
+      { keys: ['Alt ↑', 'Alt ↓'], label: 'shortcut.move' },
+    ],
+  },
+  {
+    name: 'settings.group.chart',
+    shortcuts: [
+      { keys: ['M'], label: 'shortcut.memorize' },
+      { keys: ['E'], label: 'shortcut.edit' },
+      { keys: ['−', '+'], label: 'shortcut.chartSize' },
+      { keys: ['PgUp', 'PgDn'], label: 'shortcut.turnThePagePedalNextprevious' },
+      { keys: ['F'], label: 'shortcut.fullScreen' },
+      { keys: ['?'], label: 'shortcut.help' },
+    ],
+  },
+  {
+    name: 'shortcut.group.editor',
+    shortcuts: [
+      { keys: ['Ctrl S'], label: 'shortcut.save' },
+      { keys: ['Ctrl Z'], label: 'shortcut.undo' },
+      { keys: ['Ctrl Shift Z', 'Ctrl Y'], label: 'shortcut.redo' },
+      { keys: ['Ctrl C'], label: 'shortcut.copySelectedBars' },
+      { keys: ['Ctrl X'], label: 'shortcut.cutSelectedBars' },
+      { keys: ['Ctrl V'], label: 'shortcut.pasteBars' },
+      { keys: ['Delete'], label: 'shortcut.clearSelectedBars' },
+      { keys: ['Shift ←', 'Shift →'], label: 'shortcut.selectBarRange' },
+    ],
+  },
 ]
 
 const NON_TEXT_INPUT_TYPES = new Set(['checkbox', 'radio', 'button', 'submit', 'reset', 'file', 'range', 'color'])
@@ -116,23 +136,17 @@ export function handlePracticeShortcut(
     !event.code?.startsWith('Arrow') &&
     pointerFocusedButton !== null &&
     target?.closest?.('button, [role="button"]') === pointerFocusedButton
-  if (
-    editing ||
-    event.defaultPrevented ||
-    event.isComposing ||
-    event.altKey ||
-    event.ctrlKey ||
-    event.metaKey ||
-    (control && !buttonAfterPointerClick)
-  ) return
+  if (editing || event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return
 
-  // These two are where the keyboard's layout puts them
-  if (event.key === '/' || event.key === '?') {
+  // These two are where the keyboard's layout puts them. A button has no use for them, so they work
+  // from one too, such as the one that opened a window just closed.
+  if ((event.key === '/' || event.key === '?') && !(control && !control.matches('button, [role="button"]'))) {
     event.preventDefault()
     if (event.key === '/') actions.search()
     else actions.help()
     return
   }
+  if (control && !buttonAfterPointerClick) return
 
   // Leave all other keys and browser shortcuts to their normal handlers.
   switch (event.code) {

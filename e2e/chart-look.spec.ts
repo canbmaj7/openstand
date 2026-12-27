@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures'
+import { expect, openSettings, showSettings, test } from './fixtures'
 
 test('the chart is written the way the settings say, and stays so', async ({ page }) => {
   await page.goto('/')
@@ -8,11 +8,13 @@ test('the chart is written the way the settings say, and stays so', async ({ pag
   await page.getByRole('button', { name: 'As text' }).click()
   await page.getByLabel('Chart as text').fill('[A] Dm7 | G7 | Cmaj7 | % |]')
   await page.getByRole('button', { name: 'Save to My tunes' }).click()
-  await page.getByRole('button', { name: 'Settings' }).first().click()
+  await openSettings(page, 'Chart')
   const dialog = page.getByRole('dialog', { name: 'Settings' })
-  await dialog.getByRole('button', { name: 'm7 maj7' }).click()
+  await dialog.getByLabel('Chord symbols').selectOption('letters')
+  await showSettings(dialog, 'Appearance')
   await dialog.getByRole('switch', { name: 'Filled section letters' }).click()
   await dialog.getByRole('switch', { name: 'Mark the playing bar' }).click()
+  await showSettings(dialog, 'Playback')
   await dialog.getByLabel('Reads in').selectOption('F')
   await dialog.getByLabel('Count-in sound').selectOption('claves')
   await dialog.getByRole('button', { name: 'Close' }).click()

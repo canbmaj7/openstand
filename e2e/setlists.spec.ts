@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures'
+import { expect, openSettings, test } from './fixtures'
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
@@ -99,7 +99,7 @@ test('play-through persists and advances to the next tune when the first finishe
   await page.locator('.setlist-row').nth(0).locator('.setlist-tune').click()
   await expect(page.locator('[aria-label$="chord chart"]').first()).toHaveAttribute('aria-label', /Rhythm Changes/)
 
-  await page.getByRole('button', { name: 'Settings' }).click()
+  await openSettings(page, 'Playback')
   await page.getByRole('dialog').getByLabel('Count-in', { exact: true }).selectOption('off')
   await page.keyboard.press('Escape')
 
