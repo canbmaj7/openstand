@@ -1,31 +1,33 @@
-import type { DrumHit, StyleDefinition } from '../types'
+import type { CompHit, DrumHit, StyleDefinition } from '../types'
 
-// Choro: pandeiro 16ths without surdo, 7-string nylon guitar baixaria runs,
-// and high close-voiced steel-string cavaquinho syncopations.
+// Choro: a pandeiro in sixteenths, the cavaquinho's strum and a seven-string guitar with its runs.
+// Everything leans on the second sixteenth of the beat. A 4/4 bar holds two of the 2/4 bars it is written in.
 
-// Pandeiro: continuous 16th-note tambourine jingles with low thumb on 1 & 3 and muted slap on 2 & 4
-function pandeiro(offset: number): DrumHit[] {
-  const jingles = Array.from({ length: 16 }, (_, i): DrumHit => {
-    const vel = i % 4 === 3 ? 62 : i % 4 === 2 ? 52 : i % 4 === 0 ? 44 : 30
-    return [offset + i / 4, 'tambourine', vel]
-  })
-  return [
-    ...jingles,
-    [offset, 'congaLow', 72],
-    [offset + 1, 'congaMute', 54],
-    [offset + 2, 'congaLow', 72],
-    [offset + 3, 'congaMute', 54],
-  ]
-}
+const BEATS = [0, 1, 2, 3]
+
+// Pandeiro: thumb, fingertips, heel, fingertips; the thumb lets the skin ring, the accent comes right after it
+const pandeiro = (offset: number): DrumHit[] =>
+  BEATS.flatMap((beat): DrumHit[] => [
+    [offset + beat, 'congaLow', beat % 2 ? 60 : 70],
+    [offset + beat, 'tambourine', 44],
+    [offset + beat + 0.25, 'tambourine', 66],
+    [offset + beat + 0.5, 'tambourine', 48],
+    [offset + beat + 0.75, 'tambourine', 34],
+  ])
+
+// Cavaquinho: every sixteenth, or the figure short-long-short; `open` leaves out the strum on the beat
+const strum = (from: number): CompHit[] => [[from, 0.18, 54], [from + 0.25, 0.22, 74], [from + 0.5, 0.18, 54], [from + 0.75, 0.18, 52]]
+const figure = (from: number, open = false): CompHit[] => [...(open ? [] : [[from, 0.18, 56] as CompHit]), [from + 0.25, 0.42, 74], [from + 0.75, 0.2, 58]]
 
 export const choro: StyleDefinition = {
   id: 'choro',
   name: 'Choro',
   family: 'latin',
   swing: 0.5,
-  tempo: { default: 100, min: 80, max: 130 },
+  tempo: { default: 80, min: 60, max: 130 },
 
-  // 7-string nylon guitar (GM 24, low register): root on 1, fifth on 2, and short 8th/16th baixaria pickups
+  // Seven-string guitar: the thumb on the beat and again a sixteenth before the next, and at the end of a
+  // phrase a run of three or four sixteenths into the coming bar
   bass: {
     mode: 'pattern',
     program: 24,
@@ -33,51 +35,63 @@ export const choro: StyleDefinition = {
     patterns: {
       '4': [
         [
-          { at: 0, dur: 0.9, tone: 'R', vel: 114 },
-          { at: 1, dur: 0.9, tone: '5-', vel: 104 },
-          { at: 2, dur: 0.9, tone: 'R', vel: 110 },
-          { at: 3, dur: 0.45, tone: '3', vel: 102 },
-          { at: 3.5, dur: 0.22, tone: '5', vel: 100 },
+          { at: 0, dur: 0.7, tone: 'R', vel: 114 },
+          { at: 0.75, dur: 0.22, tone: '5-', vel: 96 },
+          { at: 1, dur: 0.7, tone: '3', vel: 104 },
+          { at: 1.75, dur: 0.22, tone: '5-', vel: 94 },
+          { at: 2, dur: 0.7, tone: 'R', vel: 110 },
+          { at: 2.75, dur: 0.22, tone: '5-', vel: 96 },
+          { at: 3, dur: 0.7, tone: '3', vel: 102 },
+          { at: 3.75, dur: 0.22, tone: 'app', vel: 100 },
+        ],
+        [
+          { at: 0, dur: 0.7, tone: 'R', vel: 114 },
+          { at: 0.75, dur: 0.22, tone: '5-', vel: 96 },
+          { at: 1, dur: 0.9, tone: '5-', vel: 102 },
+          { at: 2, dur: 0.7, tone: 'R', vel: 110 },
+          { at: 2.75, dur: 0.22, tone: '5-', vel: 96 },
+          { at: 3, dur: 0.24, tone: 'R', vel: 100 },
+          { at: 3.25, dur: 0.24, tone: '3', vel: 100 },
+          { at: 3.5, dur: 0.24, tone: '5', vel: 100 },
           { at: 3.75, dur: 0.22, tone: 'app', vel: 104 },
         ],
         [
-          { at: 0, dur: 0.9, tone: 'R', vel: 114 },
-          { at: 1, dur: 0.45, tone: '5', vel: 104 },
-          { at: 1.5, dur: 0.45, tone: '3', vel: 100 },
-          { at: 2, dur: 0.9, tone: 'R', vel: 110 },
-          { at: 3, dur: 0.24, tone: '6', vel: 102 },
+          { at: 0, dur: 0.7, tone: 'R', vel: 114 },
+          { at: 0.75, dur: 0.22, tone: '5-', vel: 96 },
+          { at: 1, dur: 0.7, tone: '3', vel: 104 },
+          { at: 1.75, dur: 0.22, tone: '5-', vel: 94 },
+          { at: 2, dur: 0.7, tone: 'R', vel: 110 },
+          { at: 2.75, dur: 0.22, tone: '5-', vel: 96 },
           { at: 3.25, dur: 0.24, tone: '5', vel: 100 },
           { at: 3.5, dur: 0.24, tone: '3', vel: 100 },
           { at: 3.75, dur: 0.22, tone: 'app', vel: 104 },
         ],
-        [
-          { at: 0, dur: 0.9, tone: 'R', vel: 114 },
-          { at: 1, dur: 0.9, tone: '5-', vel: 104 },
-          { at: 2, dur: 0.7, tone: '3', vel: 106 },
-          { at: 2.75, dur: 0.22, tone: '5', vel: 100 },
-          { at: 3, dur: 0.45, tone: '7', vel: 102 },
-          { at: 3.5, dur: 0.45, tone: 'app', vel: 104 },
-        ],
       ],
       '3': [
         [
-          { at: 0, dur: 0.9, tone: 'R', vel: 114 },
-          { at: 1, dur: 0.9, tone: '5-', vel: 104 },
-          { at: 2, dur: 0.45, tone: '3', vel: 102 },
-          { at: 2.5, dur: 0.45, tone: 'app', vel: 102 },
+          { at: 0, dur: 0.7, tone: 'R', vel: 114 },
+          { at: 0.75, dur: 0.22, tone: '5-', vel: 96 },
+          { at: 1, dur: 0.7, tone: '3', vel: 104 },
+          { at: 1.75, dur: 0.22, tone: '5-', vel: 94 },
+          { at: 2, dur: 0.24, tone: 'R', vel: 100 },
+          { at: 2.25, dur: 0.24, tone: '3', vel: 100 },
+          { at: 2.5, dur: 0.24, tone: '5', vel: 100 },
+          { at: 2.75, dur: 0.22, tone: 'app', vel: 104 },
         ],
       ],
       '2': [
         [
-          { at: 0, dur: 0.9, tone: 'R', vel: 114 },
-          { at: 1, dur: 0.45, tone: '5-', vel: 104 },
-          { at: 1.5, dur: 0.22, tone: '3', vel: 100 },
-          { at: 1.75, dur: 0.22, tone: 'app', vel: 104 },
+          { at: 0, dur: 0.7, tone: 'R', vel: 114 },
+          { at: 0.75, dur: 0.22, tone: '5-', vel: 96 },
+          { at: 1, dur: 0.7, tone: '3', vel: 104 },
+          { at: 1.75, dur: 0.22, tone: 'app', vel: 100 },
         ],
         [
-          { at: 0, dur: 0.9, tone: 'R', vel: 114 },
-          { at: 1, dur: 0.45, tone: '5', vel: 104 },
-          { at: 1.5, dur: 0.45, tone: 'app', vel: 102 },
+          { at: 0, dur: 0.7, tone: 'R', vel: 114 },
+          { at: 0.75, dur: 0.22, tone: '5-', vel: 96 },
+          { at: 1.25, dur: 0.24, tone: '5', vel: 100 },
+          { at: 1.5, dur: 0.24, tone: '3', vel: 100 },
+          { at: 1.75, dur: 0.22, tone: 'app', vel: 104 },
         ],
       ],
       '1': [
@@ -89,26 +103,20 @@ export const choro: StyleDefinition = {
     },
   },
 
-  // Cavaquinho feel: steel-string guitar (GM 25) in high close voicings with short 16th-note syncopations
   comp: {
     program: 25,
     voicing: 'close',
-    velocity: [52, 70],
-    anticipation: 0.2,
+    velocity: [50, 74],
+    anticipation: 0,
     rhythms: {
       '4': [
-        [[0, 0.2, 60], [0.75, 0.22, 66], [1.5, 0.22, 62], [2.25, 0.22, 66], [3, 0.2, 60], [3.75, 0.2, 64]],
-        [[0.25, 0.22, 64], [1, 0.2, 58], [1.75, 0.22, 68], [2.5, 0.22, 62], [3.25, 0.22, 66]],
-        [[0, 0.2, 60], [0.5, 0.2, 56], [1.25, 0.22, 66], [2, 0.2, 60], [2.75, 0.22, 66], [3.5, 0.22, 62]],
+        [...figure(0, true), ...figure(1, true), ...figure(2), ...figure(3)],
+        BEATS.flatMap(strum),
+        [...figure(0), ...strum(1), ...figure(2), ...strum(3)],
       ],
-      '3': [
-        [[0, 0.2, 60], [0.75, 0.22, 66], [1.5, 0.22, 62], [2.25, 0.22, 66]],
-      ],
-      '2': [
-        [[0, 0.2, 60], [0.75, 0.22, 66], [1.5, 0.22, 62]],
-        [[0.25, 0.22, 64], [1, 0.2, 58], [1.75, 0.2, 66]],
-      ],
-      '1': [[[0, 0.2, 60], [0.75, 0.2, 66]]],
+      '3': [[...figure(0), ...figure(1), ...strum(2)]],
+      '2': [[...figure(0, true), ...figure(1, true)], [...figure(0), ...strum(1)]],
+      '1': [figure(0)],
     },
   },
 
@@ -122,16 +130,7 @@ export const choro: StyleDefinition = {
     ],
     grooves: {
       middle: [
-        { bars: 2, hits: [...pandeiro(0), ...pandeiro(4)] },
-        {
-          bars: 2,
-          hits: [
-            ...pandeiro(0),
-            ...pandeiro(4),
-            [1.75, 'congaHigh', 62, 0.6],
-            [5.75, 'congaHigh', 64, 0.6],
-          ],
-        },
+        { bars: 1, hits: pandeiro(0) },
       ],
       first: [
         {
