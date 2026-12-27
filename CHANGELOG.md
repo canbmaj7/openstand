@@ -24,6 +24,7 @@ The app shows this file under What's new, so a new entry goes under its date, wr
 - The instruments of the tune you open are downloaded before all others.
 - Every button has a thin edge, and the rows of the band panel have a little more room between them.
 - A narrow tune list shows the title and the key, and no headings for what has no room.
+- The tune library is downloaded once and kept in the browser. It is checked each time, and downloaded again only when it has changed or was damaged.
 - Feedback opens an issue on GitHub that is already begun, with your browser and the tune filled in.
 - Import is above the tune list again.
 - The buttons for the menu, the list and the band panel have pictures of their own.

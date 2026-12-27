@@ -4,8 +4,8 @@
 import { parseSong } from '../formats/ireal'
 import type { Chart } from '../music/chart'
 import type { Tune } from '../music/songs'
+import { loadLibraryFile } from './libraryFile'
 
-const LIBRARY_URL = '/library/tunes.txt'
 const LAST_LIBRARY_TUNE = 'openstand:last-library-tune'
 const SLICE_MS = 12 // reading pauses after this long, to leave the page responsive
 
@@ -56,15 +56,10 @@ export async function readLibrary(
   return tunes
 }
 
-/** Downloads and reads the library; an empty list when offline and not cached yet. */
+/** Reads the library, downloaded or kept; an empty list when offline and not kept yet. */
 export async function loadTuneLibrary(): Promise<Tune[]> {
-  try {
-    const res = await fetch(LIBRARY_URL)
-    if (!res.ok) return []
-    return await readLibrary(await res.text(), () => new Promise((resolve) => setTimeout(resolve)))
-  } catch {
-    return []
-  }
+  const text = await loadLibraryFile()
+  return text ? readLibrary(text, () => new Promise((resolve) => setTimeout(resolve))) : []
 }
 
 const sameTune = (chart: Chart) => `${chart.title}|${chart.composer ?? ''}`.toLowerCase()

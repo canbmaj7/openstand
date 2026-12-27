@@ -9,6 +9,7 @@ import { mapStyle } from '../formats/ireal'
 import type { Chart } from '../music/chart'
 import type { Setlist } from '../music/setlist'
 import type { Tune } from '../music/songs'
+import { isLibraryTune } from './tuneLibrary'
 import type { SheetMusic } from './sheetMusic'
 import type { Take } from './takes'
 import { mergeMyStyles } from './myStyles'
@@ -151,7 +152,9 @@ export async function emptyTrash(): Promise<void> {
   }
 }
 
+/** Saves a tune of the player. The library's own are never written over: a change to one is saved as a copy. */
 export async function saveTune(tune: Tune, onError?: (message: string) => void): Promise<boolean> {
+  if (isLibraryTune(tune.id)) throw new Error('Library tunes are saved as a copy')
   try {
     await db.tunes.put(tune)
     tellOtherTabs('tunes')

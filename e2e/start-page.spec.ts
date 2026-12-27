@@ -7,7 +7,7 @@ test.beforeEach(({ page }) => page.addInitScript(() => localStorage.setItem('ope
 test('a visit begins on the start page, and the list comes all at once', async ({ page }) => {
   let give = () => {}
   const asked = new Promise<void>((resolve) => (give = resolve))
-  await page.route('**/library/tunes.txt', async (route) => {
+  await page.route('**/library/tunes.txt*', async (route) => {
     await asked
     await route.continue()
   })
@@ -40,7 +40,7 @@ test('what was played last can be played again before the library is in', async 
   await page.reload()
   await expect(page.locator('.start-title')).toHaveText([title])
 
-  await page.route('**/library/tunes.txt', () => {}) // never answers
+  await page.route('**/library/tunes.txt*', () => {}) // never answers
   await page.reload()
   await expect(page.locator('.start-title')).toHaveText([title])
   await page.locator('.start-open').click()

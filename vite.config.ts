@@ -40,6 +40,7 @@ function preloadPlayer(): Plugin {
 // https://vite.dev/config/
 export default defineConfig({
   define: {
+    __LIBRARY_VERSION__: JSON.stringify(createHash('sha256').update(readFileSync(new URL('./public/library/tunes.txt', import.meta.url))).digest('hex')),
     __APP_VERSION__: JSON.stringify(pkg.version),
     __SOUNDBANK_VERSIONS__: JSON.stringify(soundbankVersions),
   },
@@ -76,12 +77,6 @@ export default defineConfig({
         clientsClaim: true,
         // The sound files are cached the first time the app downloads them, so they are not fetched twice
         runtimeCaching: [
-          // The tune library: from the cache at once, refreshed in the background
-          {
-            urlPattern: ({ url }) => url.pathname.startsWith('/library/'),
-            handler: 'StaleWhileRevalidate',
-            options: { cacheName: 'tune-library' },
-          },
           {
             urlPattern: ({ url }) => /^\/assets\/pdf[-.]/.test(url.pathname),
             handler: 'CacheFirst',
