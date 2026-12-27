@@ -45,12 +45,21 @@
 }
 
 /* On the accent and on ink the edge is a shade of the button itself */
-:root :is(.panel-play, .start-play, .play) {
+:root :is(.panel-play, .start-play, .play, .button-primary, .chip-primary, .modal-choices .chip[aria-pressed='true']) {
   box-sizing: border-box;
   border: 1px solid color-mix(in srgb, var(--accent) 72%, #3a2a08);
 }
 
-:root :is(.button-primary, .chip-primary, .keypad-next) {
+:root :is(.button-primary, .chip-primary, .modal-choices .chip[aria-pressed='true']):not(:disabled) {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+:root .modal-choices .chip:not([aria-pressed='true']) {
+  background: var(--card);
+}
+
+:root .keypad-next {
   border-color: var(--ink);
 }
 

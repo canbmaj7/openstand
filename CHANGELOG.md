@@ -12,7 +12,8 @@ The app shows this file under What's new, so a new entry goes under its date, wr
 - On a slow connection a tune starts when all of its instruments are in, not before. The play button shows how far they are, and pressed early, it starts the band by itself.
 - What's new opens in the app, with every earlier day. It is this same file.
 - Close a tune with the cross above its chart or with Escape, and be back at the start page.
-- My instrument: say what you play and who plays with you, such as only a bass, or a click on 2 and 4.
+- On a first visit, say what you play and who plays with you, such as only a bass, or a click on 2 and 4. It is kept, and changed under Playback in the settings.
+- History on the start page: the last seven days, and every tune you have played.
 - Find by chords has a window of its own. It shows how many tunes have the chords as you type them.
 - The panel beside the chart can be made wider or narrower by its edge.
 - The tune list is sorted from its heading too, also from last to first.

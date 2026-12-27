@@ -1,6 +1,7 @@
 // Theme mode (System / Paper / Stage) and accent colour persistence
 
-export type ThemeMode = 'system' | 'paper' | 'stage'
+export const THEME_MODES = ['system', 'paper', 'stage'] as const
+export type ThemeMode = (typeof THEME_MODES)[number]
 
 export const THEME_KEY = 'openstand:theme'
 export const DEFAULT_THEME: ThemeMode = 'system'

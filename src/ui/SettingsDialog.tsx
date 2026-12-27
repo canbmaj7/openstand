@@ -8,7 +8,7 @@ import { keyPrefersFlats, noteName } from '../music/chords'
 import type { ChordFont } from '../music/chordText'
 import type { ChordNames } from '../music/degrees'
 import { INSTRUMENTS, type InstrumentId } from '../music/instrument'
-import { PLAYERS, type PlayerInstrument } from '../music/player'
+import { BACKINGS, PLAYERS, type Backing, type PlayerInstrument } from '../music/player'
 import { parseCountIn } from '../music/practice'
 import { closestSwingFeel, SWING_FEELS, swingRatioForId } from '../music/swingFeel'
 import type { SoundChoice, SoundPart } from '../styles/sounds'
@@ -55,6 +55,8 @@ export interface SettingsDialogProps {
   onShowMelody: (show: boolean) => void
   player: PlayerInstrument | null
   onPlayer: (player: PlayerInstrument) => void
+  backing: Backing
+  onBacking: (backing: Backing) => void
   instrument: InstrumentId
   onInstrument: (id: InstrumentId) => void
   keyPc: number
@@ -147,6 +149,20 @@ export function SettingsDialog(props: SettingsDialogProps) {
               {PLAYERS.map((p) => (
                 <option key={p} value={p}>
                   {t(`player.${p}`)}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="settings-row">
+            <div className="settings-row-text">
+              <div className="settings-row-label">{t('instrument.with')}</div>
+              <div className="settings-row-hint">{t('settings.withHint')}</div>
+            </div>
+            <select className="settings-select" aria-label={t('instrument.with')} value={props.backing} onChange={(e) => props.onBacking(BACKINGS.find((b) => b === e.target.value) ?? 'band')}>
+              {BACKINGS.map((b) => (
+                <option key={b} value={b}>
+                  {t(`instrument.${b}`)}
                 </option>
               ))}
             </select>

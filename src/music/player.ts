@@ -38,9 +38,10 @@ export function loadPlayer(): PlayerInstrument | null {
   }
 }
 
-export function savePlayer(player: PlayerInstrument): void {
+export function savePlayer(player: PlayerInstrument | null): void {
   try {
-    localStorage.setItem(KEY, player)
+    if (player) localStorage.setItem(KEY, player)
+    else localStorage.removeItem(KEY)
   } catch {
     // Storage may be disabled in private browsing
   }
@@ -67,8 +68,10 @@ export function backingMuted(backing: Backing, player: PlayerInstrument | null):
   }
 }
 
-/** The choice that sounds as the mixer is now, or the whole band. */
-export function backingOf(muted: Pick<BandParts, 'bass' | 'comp' | 'drums'>): Backing {
+/** The choice that sounds as the mixer is now, or the whole band, which is without the player's own part. */
+export function backingOf(muted: Pick<BandParts, 'bass' | 'comp' | 'drums'>, player: PlayerInstrument | null): Backing {
+  const own = player && playerSetup(player).muted
+  if (own && own.bass === muted.bass && own.comp === muted.comp && own.drums === muted.drums) return 'band'
   const only = (['rhythm', 'bass', 'chords', 'click'] as const).find((b) => {
     const m = backingMuted(b, null)
     return m.bass === muted.bass && m.comp === muted.comp && m.drums === muted.drums

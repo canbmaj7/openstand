@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 
 // As on a first visit, with the library, and without the tests' usual start on the stand
 test.use({ storageState: { cookies: [], origins: [] } })
+test.beforeEach(({ page }) => page.addInitScript(() => localStorage.setItem('openstand:welcomed', 'yes'))) // e2e/first-visit.spec.ts is about that
 
 test('a visit begins on the start page, and the list comes all at once', async ({ page }) => {
   let give = () => {}

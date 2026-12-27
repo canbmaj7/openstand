@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
-import { useT, type TranslateFn } from '../i18n'
-import { daysAgo, lastWeek, type PracticeLog } from '../library/practiceLog'
+import { getLang, useT, type TranslateFn } from '../i18n'
+import { daysAgo, lastWeek, secondsByDay, type PracticeLog } from '../library/practiceLog'
 import { keyPrefersFlats, noteName } from '../music/chords'
 import type { Tune } from '../music/songs'
 import './practiceList.css'
@@ -40,6 +40,7 @@ export function PracticeList({ log, tunes, favorites, selectedId, onSelect }: Pr
 
   const keyOf = (tune: Tune, pc: number) => `${noteName(pc, keyPrefersFlats(pc))}${tune.chart.minor ? '−' : ''}`
   const latest = rows[0]
+  const most = Math.max(1, ...secondsByDay(log, now).map((d) => d.seconds))
 
   return (
     <div className="practice-log">
@@ -58,6 +59,18 @@ export function PracticeList({ log, tunes, favorites, selectedId, onSelect }: Pr
           <dd>{week.tunes}</dd>
         </div>
       </dl>
+
+      <ol className="practice-days">
+        {secondsByDay(log, now).map(({ time, seconds }) => {
+          const day = new Date(time)
+          return (
+            <li key={time} aria-label={t('log.dayAria', { day: day.toLocaleDateString(getLang(), { weekday: 'long' }), time: seconds ? duration(seconds, t) : '–' })}>
+              <span className="practice-bar" style={{ height: `${(seconds / most) * 100}%` }} />
+              <span aria-hidden="true">{day.toLocaleDateString(getLang(), { weekday: 'short' })}</span>
+            </li>
+          )
+        })}
+      </ol>
 
       <button type="button" className="practice-continue" onClick={() => onSelect(latest.tune.id)}>
         <span className="practice-continue-label">{t('log.continue')}</span>

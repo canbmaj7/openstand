@@ -153,3 +153,30 @@
   color: var(--ink-2);
   font-size: 12px;
 }
+
+/* ---------- First visit ---------- */
+
+.welcome-dialog {
+  width: min(620px, calc(100vw - 24px));
+}
+
+.welcome-pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 40px;
+}
+
+.modal-row .welcome-note {
+  flex: 1;
+  margin: 0;
+}
+
+/* ---------- History ---------- */
+
+.history-dialog {
+  width: min(560px, calc(100vw - 24px));
+}
+
+.history-dialog .practice-log {
+  padding: 0;
+}

@@ -11,6 +11,7 @@ setup('put the example tunes in the browser', async ({ page }) => {
   await page.evaluate(async (tunes) => {
     localStorage.clear()
     localStorage.setItem('openstand:last-tune', tunes[0].id)
+    localStorage.setItem('openstand:welcomed', 'yes')
     const [{ name }] = await indexedDB.databases()
     await new Promise<void>((resolve, reject) => {
       const open = indexedDB.open(name!)

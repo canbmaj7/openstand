@@ -46,23 +46,6 @@ test('writing to us begins an issue that tells the browser and the tune', async 
   expect(link.searchParams.get('body')).toMatch(/What I was trying to do:[^]*Chrome \d+[^]*Tune: Jazz Blues/)
 })
 
-test('a tenor player with only a bass reads in Bb and hears a bass', async ({ page }) => {
-  await page.goto('/')
-  await page.getByRole('button', { name: 'Close tune' }).click()
-  await page.getByRole('button', { name: 'My instrument' }).click()
-  const dialog = page.locator('.instrument-dialog')
-  await dialog.getByRole('button', { name: 'Tenor sax' }).click()
-  await dialog.getByRole('button', { name: 'Bass only' }).click()
-  await dialog.getByRole('button', { name: 'Use this' }).click()
-  await expect(dialog).toHaveCount(0)
-  expect(await page.evaluate(() => localStorage.getItem('openstand:instrument'))).toBe('Bb')
-  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('openstand:muted') ?? '{}'))).toMatchObject({ bass: false, comp: true, drums: true, click: true })
-
-  // It is told again when the window is opened again
-  await page.locator('.start-actions button').first().click()
-  await expect(dialog.getByRole('button', { name: 'Bass only' })).toHaveAttribute('aria-pressed', 'true')
-})
-
 test('chords are looked for in all tunes from the search field', async ({ page }) => {
   await page.goto('/')
   await page.locator('.list-search').getByRole('button', { name: 'Find by chords' }).click()
