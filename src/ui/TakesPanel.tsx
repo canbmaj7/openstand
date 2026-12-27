@@ -14,17 +14,20 @@ const CHECK_NOTES = {
 
 const PROBLEMS = { microphone: 'takes.noMicrophone', unplugged: 'takes.unplugged', storage: 'takes.noStorage' } as const
 
-export function TakesPanel({ takes, bandPlaying }: { takes: Takes; bandPlaying: boolean }) {
+/** Recording oneself. With `bare` the switch is left out: beside the chart it is a button next to play. */
+export function TakesPanel({ takes, bandPlaying, bare = false }: { takes: Takes; bandPlaying: boolean; bare?: boolean }) {
   const t = useT()
-  if (!takesSupported()) return null
+  if (!takesSupported() || (bare && !takes.armed && !takes.problem && takes.takes.length === 0)) return null
   return (
     <div className="takes">
+      {!bare && (
       <div className="prow">
         <span className="prow-label">{t('takes.record')}</span>
         <button type="button" role="switch" className="panel-switch" aria-label={t('takes.record')} aria-checked={takes.armed} onClick={() => takes.arm(!takes.armed)}>
           <span className="panel-switch-knob" />
         </button>
       </div>
+      )}
       {takes.armed && (
         <>
           {takes.microphones.length > 1 && (

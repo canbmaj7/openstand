@@ -1,7 +1,7 @@
 import type { Heard } from './bandHeard'
 import { BandNotes } from './BandNotes'
 import { BandRollView, type BandRollProps } from './BandRollView'
-import { useCallback, useState } from 'react'
+import { useCallback, useState, type ReactNode } from 'react'
 import { useT, type TranslationKey } from '../i18n'
 import { chordKey, chordSpellLabel, chordToneData, type Chord } from '../music/chords'
 import { guitarShapes, ukuleleShapes } from '../music/fretboard'
@@ -88,7 +88,7 @@ interface ChordHelperProps {
   readBand: () => Heard | null // what the band is playing at this moment, null when it is not
   band: () => Omit<BandRollProps, 'canAudition' | 'onHear'> | null // the whole arrangement, for the roll
   className?: string
-  buttonLabel?: string
+  buttonLabel?: ReactNode
 }
 
 const VIEW_OPTIONS: { value: HelperView; labelKey: TranslationKey }[] = [

@@ -5,10 +5,10 @@ test('Keys can change every N choruses and the tune gets enough choruses for it'
   await expect(page.locator('[aria-label$="chord chart"]').first()).toBeVisible()
 
   const interval = page.getByLabel('Key change interval')
-  await expect(interval).toBeDisabled()
+  await expect(interval).toHaveCount(0)
 
-  await page.getByLabel('Keys', { exact: true }).selectOption('5')
-  await expect(interval).toBeEnabled()
+  await page.getByLabel('Change key').selectOption('5')
+  await expect(interval).toBeVisible()
   await expect(page.getByRole('group', { name: 'Choruses' }).locator('output')).toHaveText('12')
 
   await interval.selectOption('2')

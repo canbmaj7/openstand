@@ -6,7 +6,7 @@ import { PhonePlayArea } from './PhonePlayArea'
 import { PhoneSheet, type PhoneSheetTab } from './PhoneSheet'
 
 interface PhoneChromeProps {
-  playProps: Omit<PlayPanelProps, 'chordsHelper'>
+  playProps: PlayPanelProps
   chordPanelProps: ChordHelperPanelProps
   libraryOpen: boolean
   libraryTab: LibraryTab

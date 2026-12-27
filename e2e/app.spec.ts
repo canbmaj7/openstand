@@ -112,7 +112,7 @@ test('a tune link opens the same chart in another browser', async ({ page, brows
 })
 
 test('the style lab: edit while playing, save, and keep it after a reload', async ({ page }) => {
-  const style = control(page, 'Style')
+  const style = page.locator('.play-panel').getByLabel('Style', { exact: true })
   await style.selectOption('bossa-nova')
   await labButton(page).click()
   const lab = page.getByRole('region', { name: 'Style lab' })
@@ -149,8 +149,8 @@ test('the style lab: edit while playing, save, and keep it after a reload', asyn
   await lab.getByRole('button', { name: 'Close the style lab' }).click()
 
   await page.reload()
-  await expect(control(page, 'Style').locator('option', { hasText: 'My Bossa Nova' }).first()).toBeAttached()
-  await expect(control(page, 'Style')).toHaveValue('my:my-bossa-nova')
+  await expect(page.locator('.play-panel').getByLabel('Style', { exact: true }).locator('option', { hasText: 'My Bossa Nova' }).first()).toBeAttached()
+  await expect(page.locator('.play-panel').getByLabel('Style', { exact: true })).toHaveValue('my:my-bossa-nova')
   await expect(page.getByTitle('Jazz Blues · My Bossa Nova')).toBeVisible()
 })
 
@@ -175,7 +175,7 @@ test('the style lab asks whether to save unsaved changes when it closes', async 
   await lab.getByRole('button', { name: 'Close the style lab' }).click()
   await lab.getByRole('button', { name: 'Save & close' }).click()
   await expect(lab).not.toBeVisible()
-  await expect(control(page, 'Style')).toHaveValue('my:saved-from-close-prompt')
+  await expect(page.locator('.play-panel').getByLabel('Style', { exact: true })).toHaveValue('my:saved-from-close-prompt')
 })
 
 test('the style lab close button stays with the action buttons across tabs and bass modes', async ({ page }) => {
@@ -200,7 +200,7 @@ test('the style lab close button stays with the action buttons across tabs and b
 })
 
 test('deleting a custom style restores the tune original style', async ({ page }) => {
-  const style = control(page, 'Style')
+  const style = page.locator('.play-panel').getByLabel('Style', { exact: true })
   await style.selectOption('bossa-nova')
   await labButton(page).click()
   const lab = page.getByRole('region', { name: 'Style lab' })
@@ -234,7 +234,7 @@ test('a style link opens in the style lab of another browser', async ({ page, br
   await expect(freshLab).toBeVisible()
   await expect(freshLab.getByLabel('Name')).toHaveValue('Samba for the band')
   await freshLab.getByRole('button', { name: 'Close the style lab' }).click()
-  await expect(control(fresh, 'Style')).toHaveValue('my:samba-for-the-band')
+  await expect(fresh.locator('.play-panel').getByLabel('Style', { exact: true })).toHaveValue('my:samba-for-the-band')
   await other.close()
 })
 

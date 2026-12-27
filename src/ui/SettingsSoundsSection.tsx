@@ -2,8 +2,9 @@ import { WAKE_DELAYS } from '../audio/wakeDelay'
 import { A4_RANGE, clampA4, DEFAULT_A4 } from '../audio/tuning'
 import { AudioOutputRow } from './AudioOutputRow'
 import { useT, type TranslationKey } from '../i18n'
-import { SOUND_OPTIONS, type SoundChoice, type SoundPart } from '../styles/sounds'
-import { SOUND_LABEL_KEYS, SOUND_OPTION_KEYS } from './soundLabels'
+import type { SoundChoice, SoundPart } from '../styles/sounds'
+import { SOUND_LABEL_KEYS } from './soundLabels'
+import { SoundSelect } from './SoundSelect'
 
 interface SettingsSoundsSectionProps {
   sounds: SoundChoice
@@ -47,22 +48,7 @@ export function SettingsSoundsSection({
               <div className="settings-row-label">{t(SOUND_LABEL_KEYS[part])}</div>
               <div className="settings-row-hint">{t(SOUND_HINT_KEYS[part])}</div>
             </div>
-            <select
-              className="settings-select"
-              aria-label={t(SOUND_LABEL_KEYS[part])}
-              value={sounds[part] === null ? '' : String(sounds[part])}
-              onChange={(e) => onSound(part, e.target.value === '' ? null : Number(e.target.value))}
-            >
-              <option value="">{t('mixer.sound.styleDefault')}</option>
-              {SOUND_OPTIONS[part].map((opt) => {
-                const optKey = SOUND_OPTION_KEYS[part][opt.program]
-                return (
-                  <option key={opt.program} value={opt.program}>
-                    {optKey ? t(optKey) : opt.label}
-                  </option>
-                )
-              })}
-            </select>
+            <SoundSelect className="settings-select" part={part} sounds={sounds} onSound={onSound} />
           </label>
         ))}
 

@@ -15,7 +15,7 @@ interface PhoneSheetProps {
   tab: PhoneSheetTab
   onSelectTab: (tab: PhoneSheetTab) => void
   onClose: () => void
-  playProps: Omit<PlayPanelProps, 'chordsHelper'>
+  playProps: PlayPanelProps
   chordsPanel: ReactNode
 }
 

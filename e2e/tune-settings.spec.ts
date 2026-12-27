@@ -58,18 +58,18 @@ test('remembers tempo, key, repeats and style per tune, persists on reload, and 
   await expect(resetButton(page)).toBeVisible()
 
   // Change style too, then Reset restores all defaults including style
-  await control(page, 'Style').selectOption('samba')
-  await expect(control(page, 'Style')).toHaveValue('samba')
+  await page.locator('.play-panel').getByLabel('Style', { exact: true }).selectOption('samba')
+  await expect(page.locator('.play-panel').getByLabel('Style', { exact: true })).toHaveValue('samba')
 
   await resetButton(page).click()
-  await expect(control(page, 'Style')).toHaveValue('medium-swing')
+  await expect(page.locator('.play-panel').getByLabel('Style', { exact: true })).toHaveValue('medium-swing')
   await expect(tempoValue(page)).toHaveText('140')
   await expect(control(page, 'Key')).toHaveValue('5')
   await expect(chorusesValue(page)).toHaveText('3')
   await expect(resetButton(page)).toHaveCount(0)
 
   await page.reload()
-  await expect(control(page, 'Style')).toHaveValue('medium-swing')
+  await expect(page.locator('.play-panel').getByLabel('Style', { exact: true })).toHaveValue('medium-swing')
   await expect(tempoValue(page)).toHaveText('140')
   await expect(control(page, 'Key')).toHaveValue('5')
   await expect(chorusesValue(page)).toHaveText('3')
@@ -82,8 +82,8 @@ test('practice ramp and key cycle do not overwrite saved tempo or key, and lab s
   await page.getByRole('button', { name: 'Faster' }).click()
   await expect(tempoValue(page)).toHaveText('145')
 
-  await page.getByRole('button', { name: 'More', exact: true }).click()
-  await page.getByLabel('Keys').selectOption('5')
+  await page.getByLabel('Change tempo').selectOption('2')
+  await page.getByLabel('Change key').selectOption('5')
 
   await page.getByRole('button', { name: 'Play', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Stop' })).toBeVisible()
@@ -97,7 +97,7 @@ test('practice ramp and key cycle do not overwrite saved tempo or key, and lab s
   await page.reload()
   await expect(tempoValue(page)).toHaveText('145')
   await expect(control(page, 'Key')).toHaveValue('5')
-  await expect(control(page, 'Style')).toHaveValue('medium-swing')
+  await expect(page.locator('.play-panel').getByLabel('Style', { exact: true })).toHaveValue('medium-swing')
 })
 
 test('random keys sets at least 12 choruses and speed-up interval select changes', async ({ page }) => {
@@ -105,18 +105,17 @@ test('random keys sets at least 12 choruses and speed-up interval select changes
   page.on('pageerror', (e) => errors.push(String(e)))
 
   const rampInterval = page.getByLabel('Speed up interval')
-  await expect(rampInterval).toBeVisible()
-  await expect(rampInterval).toBeDisabled()
+  await expect(rampInterval).toHaveCount(0)
 
-  await page.getByRole('button', { name: 'More', exact: true }).click()
+  await page.getByLabel('Change tempo').selectOption('2')
   await expect(rampInterval).toBeEnabled()
   await rampInterval.selectOption('2')
   await expect(rampInterval).toHaveValue('2')
   await rampInterval.selectOption('4')
   await expect(rampInterval).toHaveValue('4')
 
-  await page.getByLabel('Keys').selectOption('random')
-  await expect(page.getByLabel('Keys')).toHaveValue('random')
+  await page.getByLabel('Change key').selectOption('random')
+  await expect(page.getByLabel('Change key')).toHaveValue('random')
   await expect(chorusesValue(page)).toHaveText('12')
 
   await page.getByRole('button', { name: 'Play', exact: true }).click()
@@ -134,7 +133,7 @@ test('migrates legacy openstand:tune-styles on load without deleting it', async 
     localStorage.setItem('openstand:tune-styles', JSON.stringify({ 'jazz-blues-f': 'bossa-nova' }))
   })
   await page.reload()
-  await expect(control(page, 'Style')).toHaveValue('bossa-nova')
+  await expect(page.locator('.play-panel').getByLabel('Style', { exact: true })).toHaveValue('bossa-nova')
   await expect(resetButton(page)).toBeVisible()
 
   const keys = await page.evaluate(() => ({

@@ -478,7 +478,7 @@ export function Library({
           <h2 className="library-title">
             {pane === 'practice' ? t('library.practiceLog') : pane === 'setlists' ? t('setlist.heading') : viewLabel(current, t)}
           </h2>
-          {pane === 'tunes' && !inTrash && !loading && (current !== ALL || searching) && <span className="library-count">{matches.length.toLocaleString()}</span>}
+          {pane === 'tunes' && !inTrash && !loading && (current !== ALL || searching) && <span className="library-count">{matches.length.toLocaleString(document.documentElement.lang || undefined)}</span>}
           <span className="library-actions">
             {pane === 'tunes' && !inTrash && anyTune}
             <button type="button" className="library-new" aria-label={t('library.new')} title={t('phone.newTuneAria')} onClick={onNew}>

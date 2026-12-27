@@ -188,7 +188,7 @@ button:disabled {
   }
 
   .workspace {
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
   }
 
   .library,
@@ -1173,7 +1173,8 @@ button:disabled {
 /* Between the library and the play panel the chart can be as narrow as on a phone, whatever the width of the
    window: everything written in it gets smaller together, and the margins with it */
 @media screen and (min-width: 960px) {
-  .workspace-has-panel > .stage {
+  .workspace-has-panel > .stage,
+  .workspace-has-bar > .stage {
     container: stage / inline-size;
   }
 
@@ -2224,7 +2225,23 @@ input.fader::-moz-range-thumb {
 
   .topbar .topbar-button,
   .topbar .band-toggle {
-    padding: 0 7px;
+    padding: 0 6px;
+  }
+
+  .topbar .topbar-icon {
+    width: 30px;
+    padding: 0;
+  }
+
+  .topbar .topbar-line {
+    margin: 0 2px;
+  }
+}
+
+@media (min-width: 960px) and (max-width: 999px) {
+  .topbar {
+    gap: 0;
+    padding: 0 4px;
   }
 }
 
@@ -2862,10 +2879,6 @@ input.fader::-moz-range-thumb {
     display: inline;
   }
 
-  .topbar-lab {
-    text-transform: capitalize;
-  }
-
   .lab-head {
     gap: 8px 10px;
   }
@@ -3051,8 +3064,4 @@ input.fader::-moz-range-thumb {
   font-size: 12.5px;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.topbar-lab-short {
-  text-transform: capitalize;
 }

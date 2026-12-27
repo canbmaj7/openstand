@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { useT } from '../i18n'
+import { parseHideChords, type HideChords } from '../music/hideChords'
 import type { Setlist } from '../music/setlist'
 import type { Tune } from '../music/songs'
 import { AddToSetlist } from './AddToSetlist'
@@ -7,8 +8,6 @@ import { FavoriteButton } from './FavoriteButton'
 import { Popover } from './Popover'
 
 interface TopBarProps {
-  labOpen: boolean
-  onToggleLab: () => void
   onEdit: () => void
   favorite: boolean
   onToggleFavorite: () => void
@@ -21,12 +20,15 @@ interface TopBarProps {
   listOpen: boolean
   onToggleList: () => void
   onEnterFullscreen: () => void
+  hideChords: HideChords
+  onHideChords: (mode: HideChords) => void
+  chordsHelper: ReactNode
+  panelOpen: boolean
+  onTogglePanel: () => void
 }
 
 /** Above the chart on a wide screen: what can be done with the tune that is open. */
 export function TopBar({
-  labOpen,
-  onToggleLab,
   onEdit,
   favorite,
   onToggleFavorite,
@@ -39,6 +41,11 @@ export function TopBar({
   listOpen,
   onToggleList,
   onEnterFullscreen,
+  hideChords,
+  onHideChords,
+  chordsHelper,
+  panelOpen,
+  onTogglePanel,
 }: TopBarProps) {
   const t = useT()
 
@@ -52,13 +59,26 @@ export function TopBar({
 
       <span className="topbar-spacer" />
 
+      <label className={hideChords === 'off' ? 'topbar-button topbar-hide' : 'topbar-button topbar-hide topbar-hide-on'} title={t('practice.hideChords.hint')}>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 12c2.5-4.5 5.5-6.5 9-6.5s6.5 2 9 6.5c-2.5 4.5-5.5 6.5-9 6.5S5.5 16.5 3 12zM12 9.5a2.5 2.5 0 1 1 0 5a2.5 2.5 0 0 1 0-5M5 19.5 19 4.5" />
+        </svg>
+        <span className="topbar-hide-label">
+          {t('practice.hideChords')}
+          {hideChords !== 'off' && `: ${t(`practice.hideChords.${hideChords}`)}`}
+        </span>
+        <select aria-label={t('practice.hideChords')} value={hideChords} onChange={(e) => onHideChords(parseHideChords(e.target.value))}>
+          <option value="off">{t('practice.hideChords.off')}</option>
+          <option value="gradual">{t('practice.hideChords.gradual')}</option>
+          <option value="all">{t('practice.hideChords.all')}</option>
+        </select>
+      </label>
+      {chordsHelper}
+      <span className="topbar-line" aria-hidden="true" />
+
       <FavoriteButton on={favorite} onToggle={onToggleFavorite} className="topbar-button topbar-favorite" />
       <button type="button" className="topbar-button" onClick={onEdit} title={t('topbar.editTitle')}>
         {t('topbar.edit')}
-      </button>
-      <button type="button" className="topbar-button topbar-lab" aria-pressed={labOpen} aria-label={t('topbar.styleLab')} onClick={onToggleLab} title={t('topbar.styleLabTitle')}>
-        <span className="topbar-long">{t('topbar.styleLab')}</span>
-        <span className="topbar-short topbar-lab-short">{t('topbar.styleLabShort')}</span>
       </button>
       <AddToSetlist tuneId={tuneId} tunes={tunes} setlists={setlists} onAdd={onAddToSetlist} onCreateAndAdd={onCreateAndAddToSetlist} />
       <Popover id="share" className="share" label={t('share.button')}>
@@ -68,6 +88,11 @@ export function TopBar({
       <button type="button" className="topbar-button topbar-icon topbar-fullscreen" aria-label={t('topbar.fullscreen')} title={t('topbar.fullscreenTitle')} onClick={onEnterFullscreen}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+        </svg>
+      </button>
+      <button type="button" className="topbar-button topbar-icon" aria-label={t('panel.toggle')} title={t('panel.toggle')} aria-pressed={panelOpen} onClick={onTogglePanel}>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3.5 5h17v14h-17zM14.5 5v14" />
         </svg>
       </button>
     </header>

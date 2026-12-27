@@ -24,10 +24,6 @@
     grid-template-columns: auto minmax(0, 1fr) 300px;
   }
 
-  .app[data-fullscreen='true'] .play-panel {
-    display: none;
-  }
-
   .app[data-fullscreen='true'] .workspace-has-panel {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -39,21 +35,502 @@
   box-sizing: border-box;
   min-width: 0;
   overflow-y: auto;
-  padding: 18px 16px 20px;
+  padding: 8px 16px 0;
   border-left: 1px solid var(--line);
   background: var(--surface);
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
+  scrollbar-width: thin;
 }
 
 .panel-transport {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
+  display: grid;
+  gap: 6px;
   min-width: 0;
+  padding-bottom: 6px;
+}
+
+.play-buttons {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  gap: 6px;
+}
+
+.play-buttons .panel-play-pair {
+  gap: 6px;
+}
+
+.play-buttons .panel-stop,
+.play-buttons .panel-record {
+  width: 44px;
+  height: 38px;
+  border: 1px solid var(--knob-ring);
+  border-radius: 4px;
+  background: var(--card);
+  color: var(--ink);
+  opacity: 1;
+}
+
+:root[data-theme='stage'] :is(.play-buttons .panel-stop, .play-buttons .panel-record) {
+  border-color: var(--off);
+}
+
+.play-buttons .panel-stop:disabled .panel-stop-square {
+  opacity: 0.4;
+}
+
+.play-buttons .panel-play {
+  width: 120px;
+  border-radius: 4px;
+}
+
+.panel-record {
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+
+.panel-record:hover {
+  background: var(--raised);
+}
+
+.panel-record-dot {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #c8452f;
+}
+
+.panel-record[aria-checked='true'] {
+  outline: 2px solid #c8452f;
+  outline-offset: -2px;
+}
+
+.panel-record-on {
+  border-radius: 2px;
+}
+
+.play-panel .panel-progress-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 10px;
+  min-height: 20px;
+}
+
+.play-panel .panel-progress-track {
+  flex: 1 1 60px;
+}
+
+.play-panel .panel-readout {
+  margin: 0;
+}
+
+:is(.play-panel, .play-bar) .stat-row {
+  align-items: flex-start;
+}
+
+.stat-label .stat-tap {
+  margin-left: 3px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+.stat-label .stat-tap:hover {
+  color: var(--ink);
+}
+
+/* ---------- Named groups ---------- */
+
+.panel-group {
+  padding: 3px 0 4px;
+  border-top: 1px solid var(--line);
+}
+
+.panel-group-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 24px;
+}
+
+.panel-group-head h3 {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.panel-link {
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.panel-link:disabled {
+  color: var(--muted);
+  opacity: 0.6;
+  text-decoration: none;
+}
+
+.panel-more {
+  padding: 3px 0;
+}
+
+.panel-more summary {
+  height: 25px;
+  line-height: 25px;
+  cursor: pointer;
+}
+
+/* The phone's rows, closer together and with boxes around what can be chosen */
+.play-panel .prow {
+  flex-wrap: nowrap;
+  gap: 10px;
+  min-height: 27px;
+}
+
+.play-panel .prow-label {
+  white-space: nowrap;
+}
+
+.play-panel .prow-sub {
+  padding-left: 14px;
+  color: var(--muted);
+}
+
+.play-panel .prow-sub .prow-label {
+  color: inherit;
+}
+
+.play-panel .prow-select {
+  flex: none;
+  box-sizing: border-box;
+  width: 146px;
+  height: 25px;
+  padding: 0 22px 0 8px;
+  border: 1px solid var(--knob-ring);
+  border-radius: 4px;
+  background: var(--card)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23858075' stroke-width='1.8'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E")
+    no-repeat right 5px center / 12px;
+  color: var(--ink);
+  font-weight: 400;
+  text-align: left;
+  text-align-last: left;
+}
+
+:root[data-theme='stage'] .play-panel :is(.prow-select, .panel-lab, .bar-length-group, .prow-number, .sheet-music-action) {
+  border-color: var(--off);
+}
+
+.play-panel .prow-select:hover:not(:disabled) {
+  background-color: var(--raised);
+}
+
+.play-panel .prow-select-on {
+  font-weight: 600;
+}
+
+.prow-pair {
+  display: flex;
+  gap: 4px;
+}
+
+.play-panel .panel-style-select {
+  width: 150px;
+  max-width: none;
+  font-size: inherit;
+}
+
+.panel-lab {
+  height: 25px;
+  padding: 0 7px;
+  border: 1px solid var(--knob-ring);
+  border-radius: 4px;
+  background: var(--card);
+  color: var(--ink);
+}
+
+.panel-lab:hover {
+  background: var(--raised);
+}
+
+.panel-lab[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.play-panel .bar-length-group {
+  flex-wrap: nowrap;
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid var(--knob-ring);
+  border-radius: 4px;
+  background: var(--card);
+}
+
+.play-panel .bar-length-btn {
+  height: 23px;
+  padding: 0 9px;
+  border-radius: 0;
+  color: var(--ink);
+}
+
+.play-panel .bar-length-btn + .bar-length-btn {
+  border-left: 1px solid var(--line);
+}
+
+.play-panel .bar-length-btn[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 400;
+}
+
+.play-panel .prow-number {
+  box-sizing: border-box;
+  height: 25px;
+  border: 1px solid var(--knob-ring);
+  border-radius: 4px;
+  background: var(--card);
+}
+
+/* On or off: a box to tick, before its name */
+.play-panel .prow-check {
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  gap: 8px;
+  min-height: 24px;
+  cursor: pointer;
+}
+
+.play-panel .prow-check .panel-switch {
+  flex: none;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 1px solid var(--muted);
+  border-radius: 3px;
+  background: var(--card);
+}
+
+.play-panel .prow-check .panel-switch[aria-checked='true'] {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.play-panel .prow-check .panel-switch-knob {
+  display: none;
+}
+
+.play-panel .prow-check .panel-switch[aria-checked='true'] .panel-switch-knob {
+  display: block;
+  box-sizing: border-box;
+  width: 5px;
+  height: 9px;
+  margin-top: -2px;
+  border: solid var(--accent-ink);
+  border-width: 0 2px 2px 0;
+  border-radius: 0;
+  background: none;
+  transform: rotate(45deg);
+}
+
+.play-panel .prow-check:has(:disabled) {
+  color: var(--muted);
+  cursor: default;
+}
+
+.play-panel .prow-check:has(:disabled) .prow-label {
+  color: inherit;
+}
+
+/* One line each: name, mute, level */
+.play-panel .panel-mixer {
+  gap: 0;
+}
+
+.play-panel .hstrip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 27px;
+}
+
+.play-panel .hstrip-head {
+  flex: none;
+  width: 92px;
+}
+
+.play-panel .hstrip-head .hstrip-val {
+  display: none;
+}
+
+.play-panel .hstrip-label {
+  overflow: hidden;
+  color: var(--ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.play-panel .hstrip-row {
+  flex: 1;
+  gap: 6px;
+}
+
+.play-panel .hstrip-row .meter {
+  width: 4px;
+  height: 18px;
+}
+
+.play-panel .hstrip-icon svg {
+  display: none;
+}
+
+/* The name of the part is the button that changes its instrument */
+.hstrip-sound {
+  position: relative;
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  padding-right: 16px;
+}
+
+.hstrip-sound::after {
+  content: '';
+  position: absolute;
+  right: 4px;
+  width: 4px;
+  height: 4px;
+  margin-top: -3px;
+  border: solid var(--muted);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+
+.hstrip-sound select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.hstrip-sound:hover .hstrip-label {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.hstrip-sound:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.play-panel .prow-volume input[type='range'].panel-slider {
+  flex: none;
+  width: 138px;
+}
+
+.play-panel .takes {
+  padding: 4px 0 6px;
+  border-top: 1px solid var(--line);
+}
+
+/* ---------- Under the chart while the panel is closed ---------- */
+
+.play-bar {
+  grid-row: 3;
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  min-width: 0;
+  height: 76px;
+  padding: 0 20px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.play-bar .panel-progress-wrap {
+  flex: 1;
+}
+
+.play-bar .panel-stats {
+  flex: none;
+  width: 300px;
+}
+
+.play-bar-open {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--knob-ring);
+  border-radius: 4px;
+  background: var(--card);
+  color: var(--ink);
+}
+
+:root[data-theme='stage'] .play-bar-open {
+  border-color: var(--off);
+}
+
+.play-bar-open:hover {
+  background: var(--raised);
+}
+
+.play-bar-open svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+@media (max-width: 1500px) {
+  .topbar .topbar-button,
+  .topbar .band-toggle {
+    padding: 0 8px;
+  }
+
+  .play-bar {
+    gap: 16px;
+    padding: 0 14px;
+  }
+
+  .play-bar .panel-stats {
+    width: 250px;
+  }
+
+  .play-bar .panel-play {
+    width: 72px;
+  }
+
+  .play-bar-open {
+    width: 34px;
+    justify-content: center;
+    padding: 0;
+    font-size: 0;
+  }
 }
 
 .panel-play-pair {
@@ -722,40 +1199,106 @@ button.stepper-value.stat-value:hover {
   text-overflow: ellipsis;
 }
 
-/* ---------- Chords button & popover positioning in right panel ---------- */
+/* ---------- Above the chart: hiding chords, and the chords window ---------- */
 
-.panel-chords {
-  margin-top: auto;
-  padding-top: 4px;
-  min-width: 0;
+.topbar-line {
+  flex: none;
+  width: 1px;
+  height: 20px;
+  margin: 0 6px;
+  background: var(--line);
 }
 
-.chords-right-panel {
+.topbar-hide {
+  position: relative;
+  cursor: pointer;
+}
+
+.topbar-hide svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.topbar-hide select {
+  position: absolute;
+  inset: 0;
   width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.topbar-hide:has(:focus-visible) {
+  outline: 2px solid var(--accent);
 }
 
 .chords-right-panel .band-toggle {
-  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   height: 34px;
+  padding: 0 10px;
   border: 0;
   border-radius: 6px;
-  background: var(--raised);
+  background: none;
   color: var(--ink);
   font-size: 13px;
-  justify-content: center;
 }
 
-.chords-right-panel .band-toggle:hover {
-  background: color-mix(in srgb, var(--raised) 80%, var(--ink) 8%);
+.chords-right-panel .band-toggle:is(:hover, [aria-expanded='true']) {
+  background: var(--raised);
+}
+
+.chords-right-panel .band-toggle svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+
+/* With the list and the panel open there is only room for the pictures */
+@media (max-width: 1500px) {
+  .topbar-hide-label,
+  .chords-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+.topbar-hide-on {
+  background: var(--raised);
+  font-weight: 600;
+}
+
+.workspace-has-bar .chords-right-panel .popover-panel {
+  right: 20px;
+  bottom: 122px;
+}
+
+/* One place to scroll: inside the window */
+.chords-right-panel .chords-window .chords-panel {
+  max-height: min(var(--chords-h), calc(100dvh - 160px));
+  overflow-y: auto;
+}
+
+.workspace-has-bar .chords-right-panel .chords-window .chords-panel {
+  max-height: min(var(--chords-h), calc(100dvh - 236px));
 }
 
 .chords-right-panel .popover-panel {
   position: fixed;
-  right: 304px;
-  bottom: 20px;
+  right: 316px;
+  bottom: 46px;
   top: auto;
-  max-height: calc(100dvh - 84px);
-  overflow-y: auto;
   z-index: 40;
 }
 

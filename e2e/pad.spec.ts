@@ -5,6 +5,7 @@ test('a pad joins the band and gets its own fader', async ({ page }) => {
   const panel = page.locator('.play-panel')
   await expect(panel.getByRole('button', { name: 'Play', exact: true })).toBeEnabled({ timeout: 20_000 })
   await expect(panel.getByLabel('Pad volume')).toHaveCount(0)
+  await page.locator('.panel-more summary').click()
   await panel.getByLabel('Pad', { exact: true }).selectOption({ label: 'Strings' })
   await expect(panel.getByLabel('Pad volume')).toBeVisible()
   await panel.getByRole('button', { name: 'Play', exact: true }).click()

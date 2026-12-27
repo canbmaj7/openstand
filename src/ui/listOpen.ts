@@ -1,17 +1,18 @@
-const KEY = 'openstand:tune-list'
+type Side = 'tune-list' | 'play-panel' | 'panel-more'
 
-/** Whether the list of tunes is shown beside the chart. */
-export function loadListOpen(): boolean {
+/** Whether a part of the screen beside the chart is shown. */
+export function loadOpen(side: Side, fallback = true): boolean {
   try {
-    return localStorage.getItem(KEY) !== 'closed'
+    const saved = localStorage.getItem(`openstand:${side}`)
+    return saved === null ? fallback : saved === 'open'
   } catch {
-    return true
+    return fallback
   }
 }
 
-export function saveListOpen(open: boolean): void {
+export function saveOpen(side: Side, open: boolean): void {
   try {
-    localStorage.setItem(KEY, open ? 'open' : 'closed')
+    localStorage.setItem(`openstand:${side}`, open ? 'open' : 'closed')
   } catch {
     // Storage may be disabled in private browsing
   }
