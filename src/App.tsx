@@ -52,7 +52,12 @@ import { DEFAULT_SOUNDS, loadSounds, saveSounds, withSounds, type SoundChoice } 
 import { Chart } from './ui/Chart'
 import { loadShowMelody, saveShowMelody } from './ui/melodySetting'
 import { loadShowLyrics, saveShowLyrics } from './ui/lyricsSetting'
-import { AppTopBar } from './ui/AppTopBar'
+import { loadListOpen, saveListOpen } from './ui/listOpen'
+import { PhoneTopBar } from './ui/PhoneTopBar'
+import { StartPage } from './ui/StartPage'
+import { beginsAtStart, savePlace } from './ui/startPlace'
+import { StatusBar } from './ui/StatusBar'
+import { TopBar } from './ui/TopBar'
 import { loadChordsPinned } from './ui/chordsPin'
 import { ChordHelper } from './ui/ChordHelper'
 import { downloadBackup } from './ui/download'
@@ -183,6 +188,7 @@ export default function App() {
   const startNextRef = useRef<() => void>(() => {})
 
   const [readiness, setReadiness] = useState<Readiness>({ kind: 'loading', progress: 0 })
+  const [ownRead, setOwnRead] = useState(false)
   const [ownTunes, setTunes] = useState<Tune[]>(BUILTIN_TUNES) // exercises and everything saved in this browser
   const [tuneLibrary, setTuneLibrary] = useState<Tune[]>(() => {
     const last = recallLibraryTune()
@@ -334,12 +340,22 @@ export default function App() {
   const [chartScale, setChartScale] = useState<ChartScale>(loadChartScale)
   const [theme, setTheme] = useState<ThemeMode>(loadTheme)
   const [accent, setAccent] = useState<AccentColor>(loadAccent)
-  const [settingsOpen, setSettingsOpen] = useState<boolean | 'shortcuts'>(false)
+  const [settingsOpen, setSettingsOpen] = useState<boolean | 'shortcuts' | 'player'>(false)
   const [newTuneOpen, setNewTuneOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [libraryTab, setLibraryTab] = useState<LibraryTab>('tunes')
   const [phoneSheet, setPhoneSheet] = useState<PhoneSheetTab | null>(null)
   const wide = useWideLayout()
+  const [listOpen, setListOpen] = useState(loadListOpen)
+  const showList = (open: boolean) => {
+    setListOpen(open)
+    saveListOpen(open)
+  }
+  // The start page is for a wide screen; whatever puts a tune on the stand leaves it
+  const [home, setHome] = useState(() => beginsAtStart() && !window.location.hash)
+  if (home && (!wide || playing || draft || lab)) setHome(false)
+  const atStart = home && wide
+  useEffect(() => savePlace(home), [home])
   const styleNames = useMemo<Record<string, string>>(
     () =>
       Object.fromEntries([
@@ -816,9 +832,10 @@ export default function App() {
       if (!practice.endless && next !== choruses) changeArrangement({ choruses: next })
     },
     search: () => {
-      if (!wide) setLibraryOpen(true)
+      if (wide) showList(true)
+      else setLibraryOpen(true)
       // On a phone the library has to be on screen first
-      window.setTimeout(() => document.querySelector<HTMLInputElement>('.topbar-search input, .library input[type="search"]')?.focus(), 0)
+      window.setTimeout(() => document.querySelector<HTMLInputElement>('.list-search input, .library input[type="search"]')?.focus(), 0)
     },
     help: () => setSettingsOpen('shortcuts'),
     edit: () => startEditing(tune),
@@ -861,7 +878,9 @@ export default function App() {
   }
   const shortcutsRef = useRef(shortcuts)
   useEffect(() => {
-    shortcutsRef.current = shortcuts
+    // On the start page there is no tune in view for the others to act on
+    const none = Object.fromEntries(Object.keys(shortcuts).map((name) => [name, () => {}])) as unknown as PracticeShortcuts
+    shortcutsRef.current = atStart ? { ...none, search: shortcuts.search, help: shortcuts.help } : shortcuts
   })
 
   useLayoutEffect(() => {
@@ -878,7 +897,7 @@ export default function App() {
   }, [editing])
   const modalOpen = Boolean(settingsOpen) || importOpen || newTuneOpen
   const pedal = useMidiPedal((action) => {
-    if (editing || modalOpen) return
+    if (editing || modalOpen || atStart) return
     if (action === 'toggle') shortcuts.toggle()
     else if (action === 'tap') shortcuts.tapTempo()
     else if (action === 'loop') shortcuts.markLoop()
@@ -948,6 +967,7 @@ export default function App() {
     setPosition(null)
     setHelperPosition(null)
     setSongId(next.id)
+    setHome(false)
     const saved = tuneSettingsRef.current[next.id]
     setStyleId(labRef.current ? LAB_STYLE : isKnownStyle(saved?.style, myStylesRef.current) ? saved.style : next.chart.style)
     setTranspose(saved?.transpose ?? 0)
@@ -1105,6 +1125,14 @@ export default function App() {
     },
     [addSharedSetlist, setLibraryTab],
   )
+  const goHome = () => {
+    const leave = () => {
+      if (playing) stop()
+      setHome(true)
+    }
+    if (labRef.current) requestCloseLab(leave)
+    else leave()
+  }
   const selectSong = (id: string) => {
     const next = tunes.find((t) => t.id === id)
     if (next) {
@@ -1136,6 +1164,7 @@ export default function App() {
   // Load the saved library, then open a shared tune from the URL or the last tune played
   useEffect(() => {
     let cancelled = false
+    const stays = beginsAtStart() && !window.location.hash
     void (async () => {
       const saved = await loadTunes()
       let all = [...BUILTIN_TUNES, ...saved]
@@ -1164,6 +1193,8 @@ export default function App() {
       if (cancelled) return
       setTunes(all)
       if (open) openSession(open, session)
+      if (stays) setHome(true) // the tune played last waits behind the start page
+      setOwnRead(true)
     })()
     return () => {
       cancelled = true
@@ -1171,29 +1202,27 @@ export default function App() {
   }, [openSession, openSharedSetlist])
 
   // The tune library comes after the first sounds: together they would only slow each other down
-  const soundsSettled = readiness.kind !== 'loading'
+  // On a wide screen the list is in view, so it doesn't wait
+  const loadNow = wide || readiness.kind !== 'loading'
   const [libraryTries, setLibraryTries] = useState(0)
   const [libraryFailed, setLibraryFailed] = useState(false)
+  const listReady = ownRead && (tuneLibrary.length > 1 || libraryFailed)
   const retryLibrary = useCallback(() => {
     setLibraryFailed(false)
     setLibraryTries((n) => n + 1)
   }, [])
   useEffect(() => {
-    if (!soundsSettled) return
+    if (!loadNow) return
     let cancelled = false
-    const show = (library: Tune[]) => {
-      if (cancelled || !library.length) return
-      // Keep the tune the app opened on, if it isn't among these yet
-      setTuneLibrary((now) => (now.length > 1 ? library : [...library, ...now.filter((t) => !library.some((l) => l.id === t.id))]))
-    }
-    void loadTuneLibrary(show).then((library) => {
-      show(library)
-      if (!cancelled && !library.length) setLibraryFailed(true)
+    void loadTuneLibrary().then((library) => {
+      if (cancelled) return
+      if (library.length) setTuneLibrary(library)
+      else setLibraryFailed(true)
     })
     return () => {
       cancelled = true
     }
-  }, [soundsSettled, libraryTries])
+  }, [loadNow, libraryTries])
   useEffect(() => {
     if (!libraryFailed) return
     window.addEventListener('online', retryLibrary)
@@ -1580,7 +1609,7 @@ export default function App() {
     return `${base}${extras ? `  ${extras}` : ''}`
   })()
 
-  const showRightPanel = wide && !fullscreen && !draft
+  const showRightPanel = wide && !fullscreen && !draft && !atStart
   const totalTimelineBars = timelineBarCount || chart.bars.length * choruses
   const progressRatio = !playing || !position
     ? 0
@@ -1842,40 +1871,34 @@ export default function App() {
       data-chord-font={chordFont === 'Plain' ? 'plain' : undefined}
       data-fullscreen={fullscreen ? 'true' : undefined}
     >
-      <AppTopBar
-        wide={wide}
-        libraryOpen={libraryOpen}
-        fullscreen={fullscreen}
-        title={chart.title}
-        subtitle={chart.composer || style.name}
-        editing={editing}
-        labOpen={!!lab}
-        onToggleLab={() => (lab ? requestCloseLab() : openLab())}
-        onEdit={() => startEditing(tune)}
-        favorite={favorites.includes(tune.id)}
-        onToggleFavorite={() => switchFavorite(tune.id)}
-        tuneId={tune.id}
-        tunes={tunes}
-        setlists={setlists.setlists}
-        onAddToSetlist={setlists.add}
-        onCreateAndAddToSetlist={(name, id) => {
-          setlists.create(name, id)
-        }}
-        onToggleLibrary={() => setLibraryOpen(!libraryOpen)}
-        onBackToLibrary={() => setLibraryOpen(true)}
-        onEnterFullscreen={enterFullscreen}
-        onOpenSettings={() => setSettingsOpen(true)}
-        lang={lang}
-        onLang={setLangState}
-        searchQuery={searchQuery}
-        onSearchQuery={setSearchQuery}
-        shareMenu={renderShareMenu}
-      />
+      {!wide && !libraryOpen && !fullscreen && (
+        <PhoneTopBar
+          title={chart.title}
+          subtitle={chart.composer || style.name}
+          editing={editing}
+          labOpen={!!lab}
+          onToggleLab={() => (lab ? requestCloseLab() : openLab())}
+          onEdit={() => startEditing(tune)}
+          favorite={favorites.includes(tune.id)}
+          onToggleFavorite={() => switchFavorite(tune.id)}
+          tuneId={tune.id}
+          tunes={tunes}
+          setlists={setlists.setlists}
+          onAddToSetlist={setlists.add}
+          onCreateAndAddToSetlist={(name, id) => void setlists.create(name, id)}
+          onBackToLibrary={() => setLibraryOpen(true)}
+          onEnterFullscreen={enterFullscreen}
+          onOpenSettings={() => setSettingsOpen(true)}
+          lang={lang}
+          onLang={setLangState}
+          shareMenu={renderShareMenu}
+        />
+      )}
 
       <div className={['workspace', libraryOpen && 'library-open', showRightPanel && 'workspace-has-panel'].filter(Boolean).join(' ')}>
         <Library
           tunes={listedTunes}
-          selectedId={tune.id}
+          selectedId={atStart ? '' : tune.id}
           styleOverrides={styleOverrides}
           styleNames={styleNames}
           onSelect={selectSong}
@@ -1896,7 +1919,10 @@ export default function App() {
           disabled={editing}
           query={searchQuery}
           onQueryChange={setSearchQuery}
-          hideSearch={wide}
+          loading={!listReady}
+          listOpen={listOpen || atStart || !wide}
+          onShowList={() => showList(true)}
+          onHome={goHome}
           wide={wide}
           tab={libraryTab}
           onTabChange={setLibraryTab}
@@ -1961,8 +1987,52 @@ export default function App() {
           }}
         />
 
+        {wide && !fullscreen && !editing && !atStart && (
+          <TopBar
+            labOpen={!!lab}
+            onToggleLab={() => (lab ? requestCloseLab() : openLab())}
+            onEdit={() => startEditing(tune)}
+            favorite={favorites.includes(tune.id)}
+            onToggleFavorite={() => switchFavorite(tune.id)}
+            tuneId={tune.id}
+            tunes={tunes}
+            setlists={setlists.setlists}
+            onAddToSetlist={setlists.add}
+            onCreateAndAddToSetlist={(name, id) => void setlists.create(name, id)}
+            shareMenu={renderShareMenu}
+            listOpen={listOpen}
+            onToggleList={() => showList(!listOpen)}
+            onEnterFullscreen={enterFullscreen}
+          />
+        )}
+
+        {atStart && (
+          <StartPage
+            tunes={listReady ? listedTunes : null}
+            log={practiceLog}
+            styleNameOf={(item) => styleNames[styleOverrides[item.id]] ?? item.chart.sourceStyle ?? getStyle(item.chart.style).name}
+            canPlay={readiness.kind === 'ready'}
+            onOpen={selectSong}
+            onPlay={(id) => {
+              selectSong(id)
+              // The tune is on the stand by then
+              window.setTimeout(() => startNextRef.current(), 300)
+            }}
+            onInstrument={() => setSettingsOpen('player')}
+            onFindByChords={() => {
+              setSearchQuery('ii V I')
+              window.setTimeout(() => document.querySelector<HTMLInputElement>('.list-search input')?.select(), 0)
+            }}
+            onStyleLab={() => {
+              setHome(false)
+              openLab()
+            }}
+          />
+        )}
+
         <main
           ref={stageRef}
+          hidden={atStart}
           className={['stage', editing && 'stage-editing', picking && 'stage-picking', dragged && 'stage-looping'].filter(Boolean).join(' ')}
           onClick={() => setLibraryOpen(false)}
         >
@@ -2180,6 +2250,19 @@ export default function App() {
       </>
       )}
 
+      {wide && !fullscreen && (
+        <StatusBar
+          count={listReady ? listedTunes.length : null}
+          notice={atStart ? notice : null}
+          lang={lang}
+          onLang={atStart && !recents.length ? setLangState : undefined}
+          busy={editing}
+          onImport={() => setImportOpen(true)}
+          onShortcuts={() => setSettingsOpen('shortcuts')}
+          onSettings={() => setSettingsOpen(true)}
+        />
+      )}
+
       {fileOver && <div className="file-drop">{t('import.drop')}</div>}
       <ImportDialog
         open={importOpen}
@@ -2209,7 +2292,7 @@ export default function App() {
       />
       {settingsOpen && (
         <SettingsDialog
-          atShortcuts={settingsOpen === 'shortcuts'}
+          at={settingsOpen === true ? undefined : settingsOpen}
           player={iPlay}
           onPlayer={(player) => {
             const setup = playerSetup(player)

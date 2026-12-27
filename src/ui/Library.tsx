@@ -10,7 +10,7 @@ import { parseTuneSort, sortTunes, matchRank, tuneMatchesQuery, tuneNearlyMatche
 import { getStyle } from '../styles'
 import { LibraryMenu, TUNE_DRAG } from './LibraryMenu'
 import { ListEdge } from './ListEdge'
-import { loadListWidth } from './listWidth'
+import { loadListWidth, usualListWidth } from './listWidth'
 import { ALL, emptyMessage, groupViews, isDated, SMART_VIEWS, TRASH, tunesIn, viewLabel } from './libraryViews'
 import { ForumResults } from './ForumResults'
 import { RecentSearches } from './RecentSearches'
@@ -40,7 +40,10 @@ interface LibraryProps {
   setlists: Omit<SetlistsProps, 'tunes' | 'selectedId' | 'styleOverrides' | 'styleNames'>
   query?: string
   onQueryChange?: (q: string) => void
-  hideSearch?: boolean
+  loading?: boolean // the tunes come all at once, when every one of them has been read
+  listOpen?: boolean // beside the chart; the menu stays when it is closed
+  onShowList?: () => void
+  onHome?: () => void
   wide?: boolean
   tab?: LibraryTab
   onTabChange?: (tab: LibraryTab) => void
@@ -129,7 +132,7 @@ function moveFocus(e: KeyboardEvent<HTMLElement>) {
   const row = (e.target as HTMLElement).closest('li')
   const next = e.key === 'ArrowDown' ? row?.nextElementSibling : row?.previousElementSibling
   // Above the first tune is the search it was found with
-  const button = next?.querySelector<HTMLElement>('button') ?? (e.key === 'ArrowUp' ? document.querySelector<HTMLElement>('.topbar-search input') : null)
+  const button = next?.querySelector<HTMLElement>('button') ?? (e.key === 'ArrowUp' ? document.querySelector<HTMLElement>('.list-search input') : null)
   if (!button) return
   e.preventDefault()
   button.focus()
@@ -163,11 +166,12 @@ const TuneList = memo(function TuneList({ tunes, selectedId, progression, styleN
               }}
             >
               {wide ? (
-                <span className="tune-line" title={[tune.chart.title, tune.chart.composer, styleName].filter(Boolean).join(' · ')}>
+                <span className="tune-line" data-sort={sort} title={[tune.chart.title, tune.chart.composer, styleName].filter(Boolean).join(' · ')}>
                   <span className="tune-title">{tune.chart.title}</span>
-                  <span className="tune-meta">{foundAt >= 0 ? t('library.foundAtBar', { n: foundAt + 1 }) : sort === 'style' ? styleName : (tune.chart.composer ?? styleName)}</span>
+                  <span className="tune-meta">{foundAt >= 0 ? t('library.foundAtBar', { n: foundAt + 1 }) : (tune.chart.composer ?? '')}</span>
                   {inLists}
-                  {sort === 'tempo' && <span className="tune-bpm">{tune.chart.bpm}</span>}
+                  <span className="tune-style">{styleName}</span>
+                  <span className="tune-bpm">{tune.chart.bpm}</span>
                   <span className="tune-key">{keyText}</span>
                 </span>
               ) : (
@@ -211,7 +215,10 @@ export function Library({
   setlists,
   query: controlledQuery,
   onQueryChange,
-  hideSearch = false,
+  loading = false,
+  listOpen = true,
+  onShowList,
+  onHome,
   wide = true,
   tab: controlledTab,
   onTabChange,
@@ -242,7 +249,8 @@ export function Library({
   const roomy = useMedia(ROOM_FOR_MENU)
   const [menuKept, setMenuKept] = useState(loadMenuOpen)
   const [menuOver, setMenuOver] = useState(false) // over the list, where there is no room beside it
-  const [listWidth, setListWidth] = useState(loadListWidth)
+  const [chosenWidth, setChosenWidth] = useState(loadListWidth)
+  const listWidth = chosenWidth ?? usualListWidth(window.innerWidth)
   const menuOpen = wide && (roomy ? menuKept : menuOver)
 
   const groups = useMemo(() => groupViews(tunes), [tunes])
@@ -260,6 +268,7 @@ export function Library({
     setPicked(next)
     setConfirming(false)
     setMenuOver(false)
+    onShowList?.()
     openTab('tunes')
   }
   const toggleMenu = () => {
@@ -373,8 +382,8 @@ export function Library({
   )
 
   return (
-    <nav className={!wide ? 'library library-phone' : menuOpen ? (roomy ? 'library library-with-menu' : 'library library-menu-over') : 'library'} aria-label={t('library.navAria')} inert={disabled} style={wide ? ({ '--list-w': `${listWidth}px` } as CSSProperties) : undefined}>
-      {wide && <ListEdge width={listWidth} onWidth={setListWidth} />}
+    <nav className={['library', !wide && 'library-phone', menuOpen && (roomy ? 'library-with-menu' : 'library-menu-over'), !listOpen && 'library-no-list'].filter(Boolean).join(' ')} aria-label={t('library.navAria')} inert={disabled} style={wide && chosenWidth !== null ? ({ '--list-w': `${chosenWidth}px` } as CSSProperties) : undefined}>
+      {wide && listOpen && <ListEdge width={listWidth} onWidth={setChosenWidth} />}
       {!wide && (
         <div className="phone-lib-header">
           <div className="phone-lib-brand">
@@ -423,6 +432,7 @@ export function Library({
       {menuOpen && (
         <LibraryMenu
           groups={groups}
+          counted={!loading}
           favoriteCount={favorites.length}
           trashCount={trash.length}
           view={pane === 'tunes' ? current : null}
@@ -432,25 +442,31 @@ export function Library({
           onView={openView}
           onPractice={() => {
             setMenuOver(false)
+            onShowList?.()
             openTab('practice')
           }}
           onSetlist={(id) => {
             setMenuOver(false)
+            onShowList?.()
             setlists.onOpenSetlist(id)
             openTab('setlists')
           }}
           onNewSetlist={(name) => {
+            onShowList?.()
             const created = setlists.onCreate(name)
             setlists.onOpenSetlist(created.id)
             openTab('setlists')
           }}
           onAddToSetlist={setlists.onAddTune}
           onMoveSetlist={setlists.onMoveSetlist}
-          onImport={onImport}
+          onHome={() => {
+            setMenuOver(false)
+            onHome?.()
+          }}
         />
       )}
 
-      <div className={wide ? 'library-pane' : 'library-pane library-pane-phone'}>
+      <div hidden={!listOpen} className={wide ? 'library-pane' : 'library-pane library-pane-phone'}>
       {wide && (
         <div className="library-head">
           <button type="button" className="library-menu-toggle" aria-label={t('library.menuToggle')} title={t('library.menuToggle')} aria-expanded={menuOpen} onClick={toggleMenu}>
@@ -462,14 +478,9 @@ export function Library({
           <h2 className="library-title">
             {pane === 'practice' ? t('library.practiceLog') : pane === 'setlists' ? t('setlist.heading') : viewLabel(current, t)}
           </h2>
-          {pane === 'tunes' && !inTrash && <span className="library-count">{matches.length.toLocaleString()}</span>}
+          {pane === 'tunes' && !inTrash && !loading && (current !== ALL || searching) && <span className="library-count">{matches.length.toLocaleString()}</span>}
           <span className="library-actions">
             {pane === 'tunes' && !inTrash && anyTune}
-            {!menuOpen && (
-              <button type="button" className="library-import" onClick={onImport}>
-                {t('library.import')}
-              </button>
-            )}
             <button type="button" className="library-new" aria-label={t('library.new')} title={t('phone.newTuneAria')} onClick={onNew}>
               +
             </button>
@@ -477,7 +488,36 @@ export function Library({
         </div>
       )}
 
-      {pane === 'practice' ? (
+      {wide && (
+        <label className="list-search">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-4-4" />
+          </svg>
+          <input
+            type="search"
+            placeholder={t('library.searchPlaceholder')}
+            aria-label={t('library.searchAria')}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => {
+              const first = e.key === 'ArrowDown' || (e.key === 'Enter' && query.trim() && !e.nativeEvent.isComposing) ? document.querySelector<HTMLElement>('.library-list .tune') : null
+              if (!first) return
+              e.preventDefault()
+              first.focus()
+              if (e.key === 'Enter') first.click()
+            }}
+          />
+          {!query && <kbd aria-hidden="true">/</kbd>}
+          {!query && <RecentSearches onPick={setQuery} />}
+        </label>
+      )}
+
+      {loading && pane === 'tunes' && !inTrash ? (
+        <p className="library-more" role="status">
+          {t('library.loading')}
+        </p>
+      ) : pane === 'practice' ? (
         <div className="library-scroll">
           <PracticeList log={practiceLog} tunes={tunes} favorites={favorites} selectedId={selectedId} onSelect={onSelect} />
         </div>
@@ -499,22 +539,11 @@ export function Library({
         </div>
       ) : (
         <div className="library-scroll">
-          {wide && !hideSearch && (
-            <input
-              className="library-search"
-              type="search"
-              placeholder={t('library.searchPlaceholder')}
-              aria-label={t('library.searchAria')}
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-          )}
-
           {wide ? (
             <>
               {canRemove && <div className="library-list-actions">{removeButton}</div>}
               {!isDated(current) && (
-                <div className="library-columns" role="group" aria-label={t('library.sortAria')}>
+                <div className="library-columns" data-sort={sort} role="group" aria-label={t('library.sortAria')}>
                   {SORTS.map(({ sort: by, label }) => (
                     <button key={by} type="button" aria-pressed={sort === by} aria-label={t('library.sortBy', { name: t(label) })} onClick={() => sortBy(by)}>
                       {t(label)}

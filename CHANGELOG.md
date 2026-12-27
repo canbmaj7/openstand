@@ -6,6 +6,9 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 ## Unreleased
 
 #### Changed
+- A new layout for wide screens. A visit begins on a start page with the tunes you played last. The menu, the list and the chart stand side by side, what belongs to a tune is above its chart, and the rest is in a bar along the bottom.
+- The tune list has columns for composer, style, tempo and key, and comes all at once when every tune has been read. It can be put away to make room for the chart.
+- The interface is set in Noto Sans.
 - The cymbals of the jazz kit are a little warmer.
 - The band plays to the tempo: the swing gets straighter as it goes up, and the piano connects its chords in slow tunes.
 - Swing drummers start a slow tune on brushes, and bring the tune back after the solos with a cymbal.

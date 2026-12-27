@@ -27,7 +27,7 @@ import './settings.css'
 
 export interface SettingsDialogProps {
   onClose: () => void
-  atShortcuts?: boolean // opened to look up the keyboard shortcuts
+  at?: 'shortcuts' | 'player' // opened to look one thing up
   theme: ThemeMode
   onTheme: (t: ThemeMode) => void
   accent: AccentColor
@@ -85,7 +85,7 @@ export interface SettingsDialogProps {
 
 export function SettingsDialog(props: SettingsDialogProps) {
   const t = useT()
-  const { atShortcuts } = props
+  const { at } = props
   const ref = useRef<HTMLDialogElement>(null)
   const [lastBackup, setLastBackup] = useState(loadLastBackup)
   const [confirmReset, setConfirmReset] = useState(false)
@@ -94,8 +94,9 @@ export function SettingsDialog(props: SettingsDialogProps) {
     const dialog = ref.current
     if (!dialog || dialog.open) return
     dialog.showModal()
-    if (atShortcuts) dialog.querySelector('.settings-shortcuts')?.scrollIntoView()
-  }, [atShortcuts])
+    if (at === 'shortcuts') dialog.querySelector('.settings-shortcuts')?.scrollIntoView()
+    if (at === 'player') dialog.querySelector<HTMLElement>('.settings-player')?.focus()
+  }, [at])
 
   const concertKey = noteName(props.keyPc, keyPrefersFlats(props.keyPc))
   const styleSwingText = props.styleSwing === 0.5 ? t('practice.swing.straightLower') : `${Math.round(props.styleSwing * 100)}%`
@@ -148,7 +149,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
               <div className="settings-row-label">{t('settings.iPlay')}</div>
               <div className="settings-row-hint">{t('settings.iPlayHint')}</div>
             </div>
-            <select className="settings-select" aria-label={t('settings.iPlay')} value={props.player ?? ''} onChange={(e) => props.onPlayer(e.target.value as PlayerInstrument)}>
+            <select className="settings-select settings-player" aria-label={t('settings.iPlay')} value={props.player ?? ''} onChange={(e) => props.onPlayer(e.target.value as PlayerInstrument)}>
               <option value="" disabled>
                 {t('settings.iPlayChoose')}
               </option>

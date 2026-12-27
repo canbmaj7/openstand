@@ -113,7 +113,7 @@ test('setlists are put in order, and a search names them', async ({ page }) => {
   await page.getByRole('button', { name: 'Add to setlist' }).click()
   await page.locator('.topbar').getByRole('button', { name: /Early/ }).click()
   const title = (await page.locator('.library-list .tune-title').first().textContent())!
-  await page.locator('.topbar-search input').fill(title)
+  await page.locator('.list-search input').fill(title)
   await expect(page.locator('.library-list .tune-in-setlist').first()).toHaveText('Early')
 })
 

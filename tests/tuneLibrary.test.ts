@@ -34,13 +34,6 @@ describe('the tune library', () => {
     }
   }, 60_000)
 
-  test('the first playlist is there before the rest has been read', async () => {
-    const parts: number[] = []
-    const all = await readLibrary(text, undefined, (first) => parts.push(first.length))
-    expect(parts).toEqual([1460])
-    expect(all.length).toBe(library.length)
-  })
-
   test('a tune the user imported replaces the one in the library', () => {
     const [first, second] = library
     const mine = [{ ...first, id: 'mine', source: 'import' as const, playlist: 'Jazz 1460' }]

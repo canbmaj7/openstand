@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { useT } from '../i18n'
 import type { Setlist } from '../music/setlist'
 import { ALL, EDITED, FAVORITES, IMPORTED, OWN, SMART_VIEWS, TRASH, viewLabel, VIEWED, type ViewGroups } from './libraryViews'
+import { Logo } from './Logo'
 import './libraryMenu.css'
 
 export const TUNE_DRAG = 'application/x-openstand-tune'
@@ -95,6 +96,7 @@ function Item({ icon, label, count, current, onClick, onDropTune, setlistId, onD
 
 interface LibraryMenuProps {
   groups: ViewGroups
+  counted: boolean // false while the tunes are still being loaded
   favoriteCount: number
   trashCount: number
   view: string | null // null: a setlist or the practice log is open
@@ -107,7 +109,7 @@ interface LibraryMenuProps {
   onNewSetlist: (name: string) => void
   onAddToSetlist: (setlistId: string, tuneId: string) => void
   onMoveSetlist: (id: string, toId: string) => void
-  onImport: () => void
+  onHome: () => void
 }
 
 /** The library's contents down the left side: every list is one click away. */
@@ -116,27 +118,29 @@ export function LibraryMenu(props: LibraryMenuProps) {
   const { groups, view, setlists } = props
   const [creating, setCreating] = useState(false)
   const [name, setName] = useState('')
+  const countOf = (v: string) => (props.counted ? groups.counts.get(v) : undefined)
   const counts: Record<string, number | undefined> = { [FAVORITES]: props.favoriteCount || undefined }
-
-  const lists = (title: string, views: string[]) =>
-    views.length > 0 && (
-      <section>
-        <h3 className="menu-heading">{title}</h3>
-        <ul>
-          {views.map((v) => (
-            <Item key={v} icon="list" label={viewLabel(v, t)} count={groups.counts.get(v)} current={view === v} onClick={() => props.onView(v)} />
-          ))}
-        </ul>
-      </section>
-    )
 
   return (
     <div className="library-menu">
+      <a
+        className="wordmark"
+        href="/"
+        aria-label={t('topbar.homeAria')}
+        onClick={(e) => {
+          if (e.ctrlKey || e.metaKey || e.shiftKey) return // in a new tab
+          e.preventDefault()
+          props.onHome()
+        }}
+      >
+        <Logo />
+        <span className="wordmark-name">OpenStand</span>
+      </a>
       <div className="menu-scroll">
         <section>
           <h3 className="menu-heading">{t('library.tabsAria')}</h3>
           <ul>
-            <Item icon={ALL} label={t('library.allPlaylists')} count={groups.counts.get(ALL)} current={view === ALL} onClick={() => props.onView(ALL)} />
+            <Item icon={ALL} label={t('library.allPlaylists')} count={countOf(ALL)} current={view === ALL} onClick={() => props.onView(ALL)} />
             {SMART_VIEWS.map((v) => (
               <Item key={v} icon={v} label={viewLabel(v, t)} count={counts[v]} current={view === v} onClick={() => props.onView(v)} />
             ))}
@@ -144,8 +148,6 @@ export function LibraryMenu(props: LibraryMenuProps) {
             {props.trashCount > 0 && <Item icon={TRASH} label={t('library.trash')} count={props.trashCount} current={view === TRASH} onClick={() => props.onView(TRASH)} />}
           </ul>
         </section>
-
-        {lists(t('library.group.start'), groups.start)}
 
         <section>
           <h3 className="menu-heading">{t('setlist.heading')}</h3>
@@ -163,6 +165,9 @@ export function LibraryMenu(props: LibraryMenuProps) {
                 onDropSetlist={(id) => props.onMoveSetlist(id, s.id)}
                 onCarry={(dir) => setlists[i + dir] && props.onMoveSetlist(s.id, setlists[i + dir].id)}
               />
+            ))}
+            {groups.playlists.map((v) => (
+              <Item key={v} icon="list" label={viewLabel(v, t)} count={countOf(v)} current={view === v} onClick={() => props.onView(v)} />
             ))}
             {!creating && (
               <li>
@@ -204,14 +209,16 @@ export function LibraryMenu(props: LibraryMenuProps) {
           )}
         </section>
 
-        {lists(t('library.group.playlists'), groups.playlists)}
-        {lists(t('library.group.collections'), groups.collections)}
-      </div>
-
-      <div className="menu-foot">
-        <button type="button" onClick={props.onImport}>
-          {t('library.import')}
-        </button>
+        {groups.start.length > 0 && (
+          <section>
+            <h3 className="menu-heading">{t('library.group.start')}</h3>
+            <ul>
+              {groups.start.map((v) => (
+                <Item key={v} icon="list" label={viewLabel(v, t)} count={countOf(v)} current={view === v} onClick={() => props.onView(v)} />
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
     </div>
   )

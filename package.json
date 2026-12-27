@@ -18,8 +18,8 @@
   },
   "dependencies": {
     "@breezystack/lamejs": "1.2.7",
-    "@fontsource-variable/ibm-plex-sans": "^5.3.1",
-    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource-variable/noto-sans": "^6.0.1",
+    "@fontsource/noto-sans-mono": "^6.0.1",
     "@sentry/browser": "^11.28.0",
     "@vercel/analytics": "^2.0.1",
     "dexie": "^4.4.7",

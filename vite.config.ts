@@ -67,7 +67,8 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,woff2,svg,png}'],
         // The PDF reader is only for players who add a PDF; it is cached when they first open one
-        globIgnores: ['**/node_modules/**/*', 'assets/pdf-*'],
+        // Neither are the letters of the interface font that no part of the interface is written in
+        globIgnores: ['**/node_modules/**/*', 'assets/pdf-*', 'assets/noto-sans-*{devanagari,vietnamese,extra,cyrillic-ext,greek-ext}-*'],
         // A new deploy takes over as soon as it is installed. Without these the worker waits until every
         // tab and the home-screen app are closed, which on an iPad can be weeks. The open page then
         // reloads into the new version itself (src/appUpdates.ts).

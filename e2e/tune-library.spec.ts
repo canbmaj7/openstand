@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, testWithLibrary as test } from './fixtures'
 
 // As on a first visit, without the tests' own tunes
 test.use({ storageState: { cookies: [], origins: [] } })
@@ -6,7 +6,7 @@ test.use({ storageState: { cookies: [], origins: [] } })
 test('a first visit opens on Autumn Leaves, with no example tunes and no Turkish playlist', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('.sheet-title')).toHaveText('Autumn Leaves')
-  await expect(page.locator('.menu-item', { hasText: 'Modern jazz' })).toBeVisible()
+  await expect(page.locator('.menu-item', { hasText: 'Jam session tunes' })).toBeVisible()
   await expect(page.locator('.menu-item', { hasText: /Examples|Türkçe/ })).toHaveCount(0)
 })
 
@@ -27,9 +27,8 @@ test('the library comes with the app: find a standard, play it, and it is still 
   await expect(page.locator('.sheet-title')).toHaveText('Autumn Leaves')
 })
 
-test('a long playlist shows more on request, and built-in playlists cannot be removed', async ({ page }) => {
+test('a long list shows more on request, and the library cannot be removed', async ({ page }) => {
   await page.goto('/')
-  await page.locator('.menu-item', { hasText: 'Jazz standards' }).click()
   const tunes = page.locator('.library-list .tune')
   await expect(tunes).toHaveCount(250)
   await page.getByRole('button', { name: /Show more/ }).click()

@@ -188,7 +188,7 @@ Copies of OpenStand that others run from this code send us nothing; on your own 
 - [SpessaSynth](https://github.com/spessasus/spessasynth_lib) by spessasus — SoundFont synthesizer and MIDI sequencer (Apache-2.0)
 - [lamejs (@breezystack/lamejs)](https://github.com/shijinyu/lamejs) — pure JavaScript MP3 encoder (LGPL-3.0)
 - [Petaluma](https://github.com/steinbergmedia/petaluma) by Steinberg — handwritten music font used for the chart (SIL Open Font License 1.1, see `src/assets/fonts/Petaluma-OFL.txt`)
-- [IBM Plex Sans and Plex Mono](https://github.com/IBM/plex) — interface typefaces (SIL Open Font License 1.1)
+- [Noto Sans and Noto Sans Mono](https://github.com/notofonts/latin-greek-cyrillic) — interface typefaces (SIL Open Font License 1.1)
 - [GeneralUser GS](https://www.schristiancollins.com/generaluser.php) by S. Christian Collins — sound bank, trimmed and compressed for OpenStand (see `public/soundfonts/GeneralUser-GS-LICENSE.txt`)
 - [Meatbass](https://github.com/sfzinstruments/karoryfer.meatbass) by Karoryfer Samples and [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums) by Versilian Studios and Karoryfer Samples — the recorded double bass and drum kit (CC0)
 - [Salamander Grand Piano](https://github.com/sfzinstruments/SalamanderGrandPiano) by Alexander Holm — the recorded piano, shortened and compressed for OpenStand ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/))

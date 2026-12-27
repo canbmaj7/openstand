@@ -16,5 +16,5 @@ test('Ctrl+S saves the tune being edited, Ctrl+K searches', async ({ page }) => 
   await expect(page.locator('.sheet .bar')).toHaveCount(2)
 
   await page.keyboard.press('Control+k')
-  await expect(page.locator('.topbar-search input')).toBeFocused()
+  await expect(page.locator('.list-search input')).toBeFocused()
 })

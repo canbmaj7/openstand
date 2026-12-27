@@ -1,0 +1,152 @@
+/* ---------- The start page ---------- */
+
+.start-page {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  padding: 24px;
+  place-items: center;
+}
+
+.start-inner {
+  width: min(576px, 100%);
+}
+
+.start-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin: 0 0 28px;
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.start-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.start-actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 6px 10px;
+  border: 1px solid var(--knob-ring);
+  border-radius: 4px;
+  background: var(--card);
+  font-size: 13px;
+}
+
+:root[data-theme='stage'] .start-actions button {
+  border-color: var(--off);
+}
+
+.start-actions button:hover {
+  background: var(--raised);
+}
+
+.start-actions svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* As high as the list that is about to come */
+.start-waiting {
+  height: 331px;
+}
+
+.start-heading {
+  margin: 26px 0 8px;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.start-list {
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--card);
+  list-style: none;
+}
+
+.start-list li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-right: 16px;
+}
+
+.start-list li + li {
+  border-top: 1px solid var(--line);
+}
+
+.start-open {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+  padding: 13px 0 13px 20px;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+.start-open:hover .start-title {
+  text-decoration: underline;
+}
+
+.start-title,
+.start-meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.start-title {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.start-meta,
+.start-when {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.start-when {
+  flex: none;
+}
+
+.start-play {
+  display: grid;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  place-items: center;
+}
+
+.start-play:hover:not(:disabled) {
+  filter: brightness(0.95);
+}
+
+.start-play:disabled {
+  opacity: 0.5;
+}
