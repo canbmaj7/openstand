@@ -36,6 +36,7 @@ Dates are when the change reached `main`. Numbers in brackets are pull requests 
 - A tune that ends on N.C. ends with the drums alone, and "Break, 3x" is played as a break too.
 - The piano of a son montuno plays a real montuno: a lead in octaves that moves by step, with the chord's other notes between.
 - The sticks, bells and congas of the Cuban styles follow published transcriptions.
+- Choro after transcriptions of recordings: pandeiro and cavaquinho lean on the second sixteenth of the beat, and the guitar's thumb plays on the beat and just before the next. New choro tunes start at 80 instead of 100.
 - Samba, Partido Alto and Baião too: the tamborim line, the partido alto phrase, and the zabumba and triangle were not the traditional ones.
 - In the Cuban styles the bass has the root of the coming chord on four, not a note next to it.
 

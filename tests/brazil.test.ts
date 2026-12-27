@@ -111,6 +111,15 @@ describe('partido-alto, baiao, and choro styles', () => {
     }
   })
 
+  test('choro leans on the second sixteenth of every beat, over a thumb on the beat', () => {
+    const { drums, comp, bass } = getStyle('choro')
+    const accents = drums.grooves.middle[0].hits.filter(([, d, vel]) => d === 'tambourine' && vel > 60)
+    expect(accents.map(([b]) => b)).toEqual([0.25, 1.25, 2.25, 3.25])
+    expect(at('choro', 'congaLow')).toEqual([0, 1, 2, 3])
+    for (const bar of comp.rhythms['4']!) expect(bar.filter(([, , vel]) => vel! > 60).map(([b]) => b)).toEqual([0.25, 1.25, 2.25, 3.25])
+    for (const bar of bass.mode === 'pattern' ? bass.patterns['4']! : []) expect(bar.slice(0, 2).map((n) => n.at)).toEqual([0, 0.75])
+  })
+
   test('maps iReal Pro style names for Partido Alto, Baião, and Choro without breaking Samba or Bossa Nova', () => {
     expect(mapStyle('Latin-Brazil: Partido Alto')).toBe('partido-alto')
     expect(mapStyle('Baiao')).toBe('baiao')
