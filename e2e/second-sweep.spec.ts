@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures'
+import { expect, openSettings, test } from './fixtures'
 
 test('a hidden bar is shown when it is tapped', async ({ page }) => {
   await page.goto('/')
@@ -33,7 +33,7 @@ test('the arrow keys go from the search to the tunes and back', async ({ page })
 test('the browser offers to install the app from Settings', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('.sheet .bar').first()).toBeVisible()
-  await page.keyboard.press('?')
+  await openSettings(page, 'Library and language')
   await expect(page.getByText('Install OpenStand')).toHaveCount(0)
   await page.evaluate(() => {
     const offer = new Event('beforeinstallprompt', { cancelable: true })
