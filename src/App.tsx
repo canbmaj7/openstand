@@ -137,6 +137,7 @@ import { slideIn, useSwipe } from './ui/useSwipe'
 import { useSheetMusic } from './ui/useSheetMusic'
 import { useTakes } from './ui/useTakes'
 import { useFitScale } from './ui/useFitScale'
+import { useSheetFit } from './ui/useSheetFit'
 import { useFullscreen } from './ui/useFullscreen'
 import { useWideLayout } from './ui/useWideLayout'
 import { getScrollTarget, pageTurn, readScrollMetrics, scrollForNewTune } from './ui/pageTurn'
@@ -448,6 +449,14 @@ export default function App() {
     stageRef,
     sheetRef,
     deps: [chart, viewTranspose, chartScale, chordNames, chordFont, showLyrics, showMelody, style.name, lang],
+  })
+  const fitting = wide && !fullscreen && !(sheetMusic.sheet && sheetMusic.shown && !draft && !picking)
+  useSheetFit({
+    active: fitting,
+    byHeight: !draft,
+    stageRef,
+    sheetRef,
+    deps: [chart, viewTranspose, chordNames, chordFont, showLyrics, showMelody, style.name, lang, atStart],
   })
   const exportRamp = practice.ramp !== 0 ? { bpm: practice.ramp, every: practice.rampEvery, ...(practice.rampBack ? { back: true } : {}), ...(practice.rampTop ? { top: practice.rampTop } : {}) } : undefined
   const barsToHide = useMemo(() => hideOrder(chart), [chart])
@@ -2219,7 +2228,7 @@ export default function App() {
         <main
           ref={stageRef}
           hidden={atStart}
-          className={['stage', returning && !ownRead && 'stage-waiting', editing && 'stage-editing', picking && 'stage-picking', dragged && 'stage-looping'].filter(Boolean).join(' ')}
+          className={['stage', returning && !ownRead && 'stage-waiting', editing && 'stage-editing', fitting && 'stage-fit', picking && 'stage-picking', dragged && 'stage-looping'].filter(Boolean).join(' ')}
           onClick={() => setLibraryOpen(false)}
         >
           {position?.countIn ? (

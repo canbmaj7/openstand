@@ -101,11 +101,8 @@ test('print caps chart scale at 115% while preserving smaller scales', async ({ 
   await expect(larger(page)).toHaveAttribute('title', /150%/)
   await closeSettings(page)
 
-  const screenSize150 = await barMinHeight(page)
-
   await page.emulateMedia({ media: 'print' })
   const printSizeAt150 = await barMinHeight(page)
-  expect(printSizeAt150).toBeLessThan(screenSize150)
 
   // Compare against 115% in print: should match 115%
   await page.emulateMedia({ media: 'screen' })
