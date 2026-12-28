@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures'
+import { expect, test, testWithLibrary } from './fixtures'
 
 for (const width of [1000, 1280, 1440]) {
   test(`two chords in a bar stay inside its barlines at ${width}px`, async ({ page }) => {
@@ -14,5 +14,33 @@ for (const width of [1000, 1280, 1440]) {
     )
     expect(over.length).toBeGreaterThan(0)
     for (const px of over) expect(px).toBeLessThanOrEqual(0)
+  })
+}
+
+for (const [font, symbols] of [['Plain', 'letters'], ['Handwritten', 'letters'], ['Plain', 'signs']]) {
+  testWithLibrary(`the sheet fills its place and no chord meets a barline: ${font}, ${symbols}`, async ({ page }) => {
+    await page.addInitScript(([f, s]) => {
+      localStorage.setItem('openstand:chord-font', f)
+      localStorage.setItem('openstand:chart-look', JSON.stringify({ symbols: s }))
+    }, [font, symbols])
+    await page.setViewportSize({ width: 1600, height: 956 })
+    await page.goto('/')
+    await expect(page.locator('.library-list .tune').first()).toBeVisible({ timeout: 20_000 })
+    for (const title of ['A Ballad', 'Lush Life']) {
+      await page.locator('.list-search input').fill(title)
+      await page.locator('.library-list .tune').first().click()
+      await expect(page.locator('.sheet-title')).toHaveText(title)
+      await page.evaluate(() => document.fonts.ready)
+      const seen = await page.evaluate(() => {
+        const stage = document.querySelector('.stage')!
+        const over = [...document.querySelectorAll('.sheet .bar[data-measure]')].flatMap((bar) =>
+          [...bar.querySelectorAll('.chord-main')].filter((c) => c.getBoundingClientRect().right > bar.getBoundingClientRect().right).map((c) => c.textContent),
+        )
+        return { over, hangs: stage.scrollHeight - stage.clientHeight, share: document.querySelector('.sheet')!.clientWidth / stage.clientWidth }
+      })
+      expect(seen.over).toEqual([])
+      expect(seen.hangs).toBeLessThanOrEqual(1)
+      expect(seen.share).toBeGreaterThan(0.9)
+    }
   })
 }

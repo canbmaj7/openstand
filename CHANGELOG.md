@@ -30,7 +30,7 @@ The app shows this file under What's new, so a new entry goes under its date, wr
 - Leaving the editor asks in a window of its own, so a double click no longer throws your work away. Cancel goes back to where you were.
 - Hide chords is called Memorize now, for what it is for. Paused, the sheet keeps the bar the band waits at.
 - Every button has a thin edge, and the rows of the band panel have a little more room between them.
-- The whole sheet is drawn as large as its place allows, in width and in height, so a tune is seen at once without scrolling.
+- The sheet is as wide as its place, and the rows of a long tune stand closer, so a tune is seen at once without scrolling. Chords are as large as their bar allows and stay inside its lines, in handwriting and in plain letters.
 - The columns of the tune list come and go one at a time with its width. Drag the line between two headings to make a column wider, or double click it to fit what is in it.
 - The library menu can be closed and opened with the tune list closed too, and the trash is always in it. Your own tunes have a mark in the list.
 - The tune library is downloaded once and kept in the browser. It is checked each time, and downloaded again only when it has changed or was damaged.
