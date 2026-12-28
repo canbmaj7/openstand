@@ -13,6 +13,8 @@ The app shows this file under What's new, so a new entry goes under its date, wr
 - What's new opens in the app, with every earlier day. It is this same file.
 - Close a tune with the cross above its chart or with Escape, and be back at the start page.
 - On a first visit, say what you play and who plays with you, such as only a bass, or a click on 2 and 4. It is kept, and changed under Playback in the settings.
+- A new tune, or a change to one, is written on a screen of its own, with the sheet beside it. The chords of the key and those of the tune are on one tap each, and a form such as a blues or A A B A is chosen as you write.
+- The practice keys can be put on other keys, in the window of the keyboard shortcuts.
 - History on the start page: the last seven days, and every tune you have played.
 - Find by chords has a window of its own. It shows how many tunes have the chords as you type them.
 - The panel beside the chart can be made wider or narrower by its edge.

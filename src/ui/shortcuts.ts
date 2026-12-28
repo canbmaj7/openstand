@@ -1,4 +1,5 @@
 import type { TranslationKey } from '../i18n'
+import { actionOf, type KeyAction } from './ownKeys'
 
 export interface PracticeShortcuts {
   toggle: () => void
@@ -30,7 +31,8 @@ export interface EditorShortcuts {
 }
 
 interface ShortcutInfo {
-  keys: string[]
+  keys: string[] // the usual ones
+  actions?: KeyAction[] // what each of them does, where it can be put on another key
   label: TranslationKey
 }
 
@@ -38,20 +40,20 @@ export const SHORTCUT_GROUPS: { name: TranslationKey; shortcuts: ShortcutInfo[] 
   {
     name: 'settings.group.playback',
     shortcuts: [
-      { keys: ['Space'], label: 'shortcut.playStop' },
-      { keys: ['P'], label: 'shortcut.pause' },
-      { keys: ['↑', '↓'], label: 'shortcut.tempoBpm' },
-      { keys: ['T'], label: 'shortcut.tapTempo' },
-      { keys: ['←', '→'], label: 'shortcut.transposeSemitone' },
-      { keys: ['[', ']'], label: 'shortcut.choruses' },
-      { keys: ['R'], label: 'pedal.loop' },
-      { keys: ['L'], label: 'shortcut.clearLoop' },
+      { keys: ['Space'], actions: ['toggle'], label: 'shortcut.playStop' },
+      { keys: ['P'], actions: ['pause'], label: 'shortcut.pause' },
+      { keys: ['↑', '↓'], actions: ['faster', 'slower'], label: 'shortcut.tempoBpm' },
+      { keys: ['T'], actions: ['tapTempo'], label: 'shortcut.tapTempo' },
+      { keys: ['←', '→'], actions: ['keyDown', 'keyUp'], label: 'shortcut.transposeSemitone' },
+      { keys: ['[', ']'], actions: ['fewerChoruses', 'moreChoruses'], label: 'shortcut.choruses' },
+      { keys: ['R'], actions: ['markLoop'], label: 'pedal.loop' },
+      { keys: ['L'], actions: ['clearLoop'], label: 'shortcut.clearLoop' },
     ],
   },
   {
     name: 'shortcut.group.list',
     shortcuts: [
-      { keys: ['/', 'Ctrl K'], label: 'shortcut.search' },
+      { keys: ['/', 'Ctrl K'], actions: ['search'], label: 'shortcut.search' },
       { keys: ['↑', '↓'], label: 'shortcut.rows' },
       { keys: ['Home', 'End'], label: 'shortcut.listEnds' },
       { keys: ['Alt ↑', 'Alt ↓'], label: 'shortcut.move' },
@@ -60,12 +62,12 @@ export const SHORTCUT_GROUPS: { name: TranslationKey; shortcuts: ShortcutInfo[] 
   {
     name: 'settings.group.chart',
     shortcuts: [
-      { keys: ['M'], label: 'shortcut.memorize' },
-      { keys: ['E'], label: 'shortcut.edit' },
-      { keys: ['−', '+'], label: 'shortcut.chartSize' },
-      { keys: ['PgUp', 'PgDn'], label: 'shortcut.turnThePagePedalNextprevious' },
-      { keys: ['F'], label: 'shortcut.fullScreen' },
-      { keys: ['?'], label: 'shortcut.help' },
+      { keys: ['M'], actions: ['memorize'], label: 'shortcut.memorize' },
+      { keys: ['E'], actions: ['edit'], label: 'shortcut.edit' },
+      { keys: ['−', '+'], actions: ['smaller', 'bigger'], label: 'shortcut.chartSize' },
+      { keys: ['PgUp', 'PgDn'], actions: ['pageBack', 'pageOn'], label: 'shortcut.turnThePagePedalNextprevious' },
+      { keys: ['F'], actions: ['fullscreen'], label: 'shortcut.fullScreen' },
+      { keys: ['?'], actions: ['help'], label: 'shortcut.help' },
     ],
   },
   {
@@ -113,6 +115,9 @@ function wholeTextSelected(target: EventTarget | null): boolean {
   return !!el && typeof el.selectionStart === 'number' && el.selectionStart === 0 && el.selectionEnd === el.value.length
 }
 
+// Held down, these happen once
+const ONCE = new Set<KeyAction>(['pause', 'tapTempo', 'markLoop', 'memorize', 'edit', 'fullscreen'])
+
 export function handlePracticeShortcut(
   event: KeyboardEvent,
   editing: boolean,
@@ -138,92 +143,38 @@ export function handlePracticeShortcut(
     target?.closest?.('button, [role="button"]') === pointerFocusedButton
   if (editing || event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return
 
-  // These two are where the keyboard's layout puts them. A button has no use for them, so they work
-  // from one too, such as the one that opened a window just closed.
-  if ((event.key === '/' || event.key === '?') && !(control && !control.matches('button, [role="button"]'))) {
-    event.preventDefault()
-    if (event.key === '/') actions.search()
-    else actions.help()
-    return
-  }
-  if (control && !buttonAfterPointerClick) return
+  const action = actionOf(event)
+  if (!action) return
+  // A button has no use for these two unless they are on Space, so they work from one too, such as the
+  // one that opened a window just closed.
+  const anywhere = (action === 'search' || action === 'help') && event.code !== 'Space' && control?.matches('button, [role="button"]')
+  if (control && !buttonAfterPointerClick && !anywhere) return
 
-  // Leave all other keys and browser shortcuts to their normal handlers.
-  switch (event.code) {
-    case 'Space':
-      event.preventDefault()
-      actions.toggle()
-      break
-    case 'ArrowUp':
-      event.preventDefault()
-      actions.tempo(5)
-      break
-    case 'ArrowDown':
-      event.preventDefault()
-      actions.tempo(-5)
-      break
-    case 'ArrowRight':
-      event.preventDefault()
-      actions.transpose(1)
-      break
-    case 'ArrowLeft':
-      event.preventDefault()
-      actions.transpose(-1)
-      break
-    case 'KeyL':
-      event.preventDefault()
-      actions.clearLoop()
-      return
-    case 'KeyR':
-      event.preventDefault()
-      if (!event.repeat) actions.markLoop()
-      return
-    case 'KeyE':
-      event.preventDefault()
-      if (!event.repeat) actions.edit()
-      return
-    case 'KeyM':
-      event.preventDefault()
-      if (!event.repeat) actions.memorize()
-      return
-    case 'KeyP':
-      event.preventDefault()
-      if (!event.repeat) actions.pause()
-      return
-    case 'BracketLeft':
-    case 'BracketRight':
-      event.preventDefault()
-      actions.choruses(event.code === 'BracketLeft' ? -1 : 1)
-      return
-    case 'KeyT':
-      event.preventDefault()
-      if (!event.repeat) actions.tapTempo()
-      return
-    case 'KeyF':
-      event.preventDefault()
-      if (!event.repeat) actions.fullscreen()
-      return
-    case 'PageDown':
-      event.preventDefault()
-      actions.pageTurn(1)
-      return
-    case 'PageUp':
-      event.preventDefault()
-      actions.pageTurn(-1)
-      return
+  event.preventDefault()
+  if (event.repeat && ONCE.has(action)) return
+  const run: Record<KeyAction, () => void> = {
+    toggle: actions.toggle,
+    pause: actions.pause,
+    faster: () => actions.tempo(5),
+    slower: () => actions.tempo(-5),
+    tapTempo: actions.tapTempo,
+    keyDown: () => actions.transpose(-1),
+    keyUp: () => actions.transpose(1),
+    fewerChoruses: () => actions.choruses(-1),
+    moreChoruses: () => actions.choruses(1),
+    markLoop: actions.markLoop,
+    clearLoop: actions.clearLoop,
+    search: actions.search,
+    memorize: actions.memorize,
+    edit: actions.edit,
+    smaller: () => actions.scale(-1),
+    bigger: () => actions.scale(1),
+    pageBack: () => actions.pageTurn(-1),
+    pageOn: () => actions.pageTurn(1),
+    fullscreen: actions.fullscreen,
+    help: actions.help,
   }
-
-  if (event.key === '-' || (!event.key && (event.code === 'Minus' || event.code === 'NumpadSubtract'))) {
-    event.preventDefault()
-    actions.scale(-1)
-  } else if (
-    event.key === '=' ||
-    event.key === '+' ||
-    (!event.key && (event.code === 'Equal' || event.code === 'NumpadAdd'))
-  ) {
-    event.preventDefault()
-    actions.scale(1)
-  }
+  run[action]()
 }
 
 /** Handle undo/redo, bar clipboard, bar clearing, and Shift+Arrow selection in the chart editor. */

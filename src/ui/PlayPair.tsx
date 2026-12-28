@@ -1,5 +1,6 @@
 import { useT } from '../i18n'
 import type { Readiness } from './playbackTypes'
+import { keyLabel } from './ownKeys'
 
 export interface PlayPairProps {
   readiness: Readiness
@@ -36,7 +37,7 @@ export function PlayPair({ readiness, playing, paused, onToggle, onStop, onPause
         disabled={readiness.kind === 'error'}
         aria-pressed={loading ? Boolean(readiness.queued) : undefined}
         aria-label={label}
-        title={loading ? t('transport.loadingSoundsTitle') : readiness.kind === 'ready' && !playing ? t('transport.playTitle') : undefined}
+        title={loading ? t('transport.loadingSoundsTitle') : readiness.kind === 'ready' && !playing ? t('transport.playTitle', { key: keyLabel('toggle', t) }) : undefined}
         onClick={playing ? onPause : onToggle}
       >
         {loading ? (

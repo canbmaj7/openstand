@@ -125,6 +125,7 @@ import { switchMode } from './music/mode'
 import { useTuneSettings } from './ui/useTuneSettings'
 import { DEFAULT_CHART_SCALE, loadChartScale, saveChartScale, stepScale, type ChartScale } from './ui/chartScale'
 import { applyTheme, DEFAULT_ACCENT, DEFAULT_THEME, loadAccent, loadTheme, saveAccent, saveTheme, type AccentColor, type ThemeMode } from './ui/themeSetting'
+import { resetKeys } from './ui/ownKeys'
 import { handlePracticeShortcut, isChordInputElement, isTextInputElement, type PracticeShortcuts } from './ui/shortcuts'
 import { useMidiPedal } from './ui/useMidiPedal'
 import { SheetMusicPages } from './ui/SheetMusicPages'
@@ -1779,6 +1780,7 @@ export default function App() {
   }
 
   const resetAllSettings = () => {
+    resetKeys()
     setIPlay(null)
     savePlayer(null)
     setLook(DEFAULT_LOOK)

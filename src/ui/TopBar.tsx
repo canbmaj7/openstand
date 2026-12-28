@@ -6,6 +6,7 @@ import type { Tune } from '../music/songs'
 import { AddToSetlist } from './AddToSetlist'
 import { FavoriteButton } from './FavoriteButton'
 import { Popover } from './Popover'
+import { keyLabel } from './ownKeys'
 
 interface TopBarProps {
   onEdit: () => void
@@ -116,7 +117,7 @@ export function TopBar({
         {shareMenu}
       </Popover>
 
-      <button type="button" className="topbar-button topbar-icon topbar-fullscreen" aria-label={t('topbar.fullscreen')} title={t('topbar.fullscreenTitle')} onClick={onEnterFullscreen}>
+      <button type="button" className="topbar-button topbar-icon topbar-fullscreen" aria-label={t('topbar.fullscreen')} title={t('topbar.fullscreenTitle', { key: keyLabel('fullscreen', t) })} onClick={onEnterFullscreen}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
         </svg>

@@ -3,6 +3,7 @@ import { keyPrefersFlats, noteName } from '../music/chords'
 import type { PlayPanelProps } from './PlayPanel'
 import { PlayPair } from './PlayPair'
 import type { Takes } from './useTakes'
+import { keyLabel } from './ownKeys'
 import { takesSupported } from '../audio/takeRecorder'
 
 /** Stop, play and record. */
@@ -89,7 +90,7 @@ export function PlayNumbers(props: PlayPanelProps) {
             type="button"
             className="stepper-value stat-value"
             aria-label={t('transport.tapTempoAria', { bpm })}
-            title={t('transport.tapTempoTitle')}
+            title={t('transport.tapTempoTitle', { key: keyLabel('tapTempo', t) })}
             onClick={props.onTapTempo}
           >
             {bpm}
@@ -101,7 +102,7 @@ export function PlayNumbers(props: PlayPanelProps) {
         <span className="label stat-label">
           <span id="tempo-label">{t('transport.tempo')}</span>
           {/* The number does the same; this tells that it can */}
-          <button type="button" className="stat-tap" tabIndex={-1} aria-hidden="true" title={t('transport.tapTempoTitle')} onClick={props.onTapTempo}>
+          <button type="button" className="stat-tap" tabIndex={-1} aria-hidden="true" title={t('transport.tapTempoTitle', { key: keyLabel('tapTempo', t) })} onClick={props.onTapTempo}>
             {t('transport.tap')}
           </button>
         </span>

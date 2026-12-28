@@ -20,6 +20,7 @@ import { Setlists, type SetlistsProps } from './Setlists'
 import { TuneMenu, type TuneActions } from './TuneMenu'
 import { TrashList } from './TrashList'
 import { useMedia } from './useWideLayout'
+import { keyLabel } from './ownKeys'
 
 export type LibraryTab = 'tunes' | 'setlists' | 'practice'
 const TABS: LibraryTab[] = ['tunes', 'setlists', 'practice']
@@ -551,7 +552,7 @@ export function Library({
               </svg>
             </button>
           )}
-          {!query && <kbd aria-hidden="true">/</kbd>}
+          {!query && <kbd aria-hidden="true">{keyLabel('search', t)}</kbd>}
           {!query && <RecentSearches onPick={setQuery} />}
         </label>
       )}
