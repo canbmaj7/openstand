@@ -66,11 +66,22 @@ const rowGap = (row: PlacedBar[]) => {
 
 // A short bar, or one with several chords, has no room for a time signature as well, so it gets more of the row
 const NARROW = 2 // cells
-const rowColumns = (row: PlacedBar[]) => {
+const rowColumns = (row: PlacedBar[], total: number) => {
   const signed = row.filter(({ index, bar, chords }) => (bar.cells <= NARROW || (bar.cells <= 4 && chords.length > 1)) && (index === 0 || bar.time))
-  if (!signed.length) return undefined
+  if (!signed.length) return total === ROW_CELLS ? undefined : { gridTemplateColumns: `repeat(${total}, minmax(0, 1fr))` }
   const share = new Map(signed.flatMap(({ column, bar }) => Array.from({ length: bar.cells }, (_, i): [number, number] => [column + i, bar.cells <= NARROW ? 1.7 : 1.35])))
-  return { gridTemplateColumns: Array.from({ length: ROW_CELLS }, (_, i) => `minmax(0, ${share.get(i) ?? 1}fr)`).join(' ') }
+  return { gridTemplateColumns: Array.from({ length: total }, (_, i) => `minmax(0, ${share.get(i) ?? 1}fr)`).join(' ') }
+}
+
+// Equal bars that don't divide the row (three, five, six or seven to a line) come short of its 16 cells;
+// their lines still reach the right edge
+const rowTotal = (layout: PlacedBar[][], widen: number) => {
+  const bars = layout.flat()
+  const cells = bars[0]?.bar.cells ?? 4
+  if (!bars.every(({ bar }) => !bar.spacer && bar.cells === cells)) return ROW_CELLS
+  const most = Math.max(...layout.map((row) => row.length))
+  const fills = widen === 1 ? Math.floor(ROW_CELLS / most) === cells : cells === 3 * widen || cells === 5 * widen
+  return fills ? Math.min(ROW_CELLS, cells * most) : ROW_CELLS
 }
 
 const prettyKey = (name: string) => name.replace('b', '♭').replace('#', '♯')
@@ -338,7 +349,9 @@ export function Chart(props: ChartProps) {
   const keyPc = (chart.key + transpose + 12) % 12
   const minor = Boolean(chart.minor)
   const withMelody = showMelody && hasMelody(chart)
-  const layout = useMemo(() => rows(chart, transpose, withMelody && roomy ? 2 : 1), [chart, transpose, withMelody, roomy])
+  const widen = withMelody && roomy ? 2 : 1
+  const layout = useMemo(() => rows(chart, transpose, widen), [chart, transpose, widen])
+  const total = useMemo(() => rowTotal(layout, widen), [layout, widen])
   // The editor and the diagrams need the chords themselves
   const signs = useMemo(() => (repeatSign && diagrams === 'off' && !onBarClick ? repeatSigns(chart.bars) : null), [repeatSign, diagrams, onBarClick, chart])
   const staff = useMemo(() => {
@@ -443,7 +456,7 @@ export function Chart(props: ChartProps) {
 
       <div className="rows" ref={rowsRef}>
         {layout.map((row, r) => (
-          <div className="row" key={r} style={{ ...rowGap(row), ...rowColumns(row) }}>
+          <div className="row" key={r} style={{ ...rowGap(row), ...rowColumns(row, total) }}>
             {row.map((placed, b) => {
               const showTime = placed.index === 0 ? chart.time : (placed.bar.time ?? null)
               return (

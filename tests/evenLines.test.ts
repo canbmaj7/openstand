@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { parseIrealLinks } from '../src/formats/ireal'
+import { irealLink } from '../src/formats/irealWrite'
 import { playbackOrder, type Chart, type ChartBar } from '../src/music/chart'
 import { emptyChart, evenLines, insertBar, lineLength } from '../src/music/edit'
 
@@ -18,6 +20,15 @@ describe('evenLines', () => {
   it('starts a line at each section and counts on from there', () => {
     const even = evenLines(chartOf([{ section: 'A' }, {}, {}, {}, {}, { section: 'B' }, {}, {}, {}, {}]), 4)
     expect(starts(even)).toEqual([0, 4, 5, 9])
+  })
+
+  it.each([3, 5, 6])('lays %i to a line, and the iReal link keeps the lines', (n) => {
+    const even = evenLines(chartOf(Array.from({ length: n * 3 }, () => ({ chords: [{ symbol: 'C', beats: 4 }] }))), n)
+    expect(starts(even)).toEqual([0, n, n * 2])
+    expect(lineLength(even)).toBe(n)
+    const back = parseIrealLinks(irealLink([even]))[0].charts[0]
+    expect(back.bars).toHaveLength(n * 3)
+    expect(starts(back)).toEqual([0, n, n * 2])
   })
 
   it('drops blank room but not when the tune would be played differently', () => {

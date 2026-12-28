@@ -17,7 +17,7 @@ OpenStand'daki bütün önemli değişiklikler, onunla çalanlar için yazılmı
 - Akorlarla bul'un kendi penceresi var. Sen yazdıkça o akorların kaç parçada geçtiğini gösterir.
 - Notanın yanındaki panel, kenarından tutup genişletilir ya da daraltılır.
 - Parça listesi başlığından da sıralanır, sondan başa da.
-- Düzenleyicide satır başına ölçü sayısı: satırları düzensiz çıkan parçalar için 2, 4 ya da 8 eşit ölçü; her bölüm yeni satırda başlar.
+- Düzenleyicide satır başına ölçü sayısı: satırları düzensiz çıkan parçalar için 2, 3, 4, 5, 6 ya da 8 eşit ölçü; her bölüm yeni satırda başlar.
 
 ### Değişen
 - Ayarlar bölümlere ayrıldı, bölüm adları yanda. Klavye kısayollarının <kbd>?</kbd> ile açılan ayrı penceresi var; yedek Ayarlar'dan geri yüklenebiliyor.

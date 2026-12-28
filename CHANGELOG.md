@@ -18,7 +18,7 @@ Numbers in brackets are pull requests or issues on GitHub. In other languages: [
 - Find by chords has a window of its own. It shows how many tunes have the chords as you type them.
 - The panel beside the chart can be made wider or narrower by its edge.
 - The tune list is sorted from its heading too, also from last to first.
-- Bars per line in the editor: 2, 4 or 8 bars of the same width to a line, with a new line at each section, for charts whose lines came out uneven.
+- Bars per line in the editor: 2, 3, 4, 5, 6 or 8 bars of the same width to a line, with a new line at each section, for charts whose lines came out uneven.
 
 ### Changed
 - Settings are in sections, with the names beside them. The keyboard shortcuts have a window of their own, opened with <kbd>?</kbd>, and a backup can be restored from the settings.

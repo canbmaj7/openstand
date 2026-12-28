@@ -305,8 +305,8 @@ export function clearBars(chart: Chart, from: number, to: number): Chart {
   return { ...chart, bars }
 }
 
-/** Bars to a line that divide the row evenly. */
-export const LINE_LENGTHS = [2, 4, 8] as const
+/** Bars to a line. Three, five and six don't fill the 16 cells of a row; the chart draws such rows as wide as the others (rowTotal). */
+export const LINE_LENGTHS = [2, 3, 4, 5, 6, 8] as const
 
 /**
  * The same bars laid out evenly: every bar equally wide, `perLine` to a line, a new line at each section.
@@ -318,7 +318,7 @@ export function evenLines(chart: Chart, perLine: number): Chart {
     return from.map((bar, i) => {
       const rowStart = i === 0 || onLine === perLine || Boolean(bar.section)
       onLine = rowStart ? 1 : onLine + 1
-      return tidy({ ...bar, cells: ROW_CELLS / perLine, rowStart })
+      return tidy({ ...bar, cells: Math.floor(ROW_CELLS / perLine), rowStart })
     })
   }
   const kept = chart.bars.flatMap((bar, i) => (bar.spacer ? [] : [i]))
