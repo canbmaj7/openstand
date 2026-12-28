@@ -47,7 +47,8 @@
   [data-shown='playback'] > [data-section='playback'],
   [data-shown='sounds'] > [data-section='sounds'],
   [data-shown='library'] > [data-section='library'],
-  [data-shown='pedal'] > [data-section='pedal'] {
+  [data-shown='pedal'] > [data-section='pedal'],
+  [data-shown='about'] > [data-section='about'] {
     display: block;
   }
 }

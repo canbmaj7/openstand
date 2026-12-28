@@ -14,17 +14,12 @@ interface StatusBarProps {
   onSettings: () => void
 }
 
-// The version number changes seldom, its day with every release
-const day = (lang: Lang) => __APP_DATE__ && new Date(`${__APP_DATE__}T12:00:00`).toLocaleDateString(lang, { day: 'numeric', month: 'short', year: 'numeric' })
-
 /** Along the bottom of a wide screen: the version, and what is seldom needed. */
 export function StatusBar({ notice, lang, onLang, tuneTitle, onWhatsNew, onShortcuts, onSettings }: StatusBarProps) {
   const t = useT()
   return (
     <footer className="status-bar" aria-label={t('status.aria')}>
-      <button type="button" className="status-version" title={t('topbar.whatsNew')} onClick={onWhatsNew}>
-        {[__APP_VERSION__, day(lang)].filter(Boolean).join(' · ')}
-      </button>
+      <span className="status-version">{t('settings.version', { version: __APP_VERSION__ })}</span>
       <span className="status-notice" role="status">
         {notice}
       </span>

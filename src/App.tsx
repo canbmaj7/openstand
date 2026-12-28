@@ -2670,6 +2670,10 @@ export default function App() {
             setSettingsOpen(false)
             setAsked('keys')
           }}
+          onWhatsNew={() => {
+            setSettingsOpen(false)
+            setAsked('news')
+          }}
           onResetAll={resetAllSettings}
         />
       )}

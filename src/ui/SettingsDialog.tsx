@@ -24,9 +24,11 @@ import { SettingsSoundsSection } from './SettingsSoundsSection'
 import { midiSupported } from './midiPedal'
 import { Modal } from './Modal'
 import type { AccentColor, ThemeMode } from './themeSetting'
+import { REPO } from './repo'
+import { releaseDay } from './release'
 import './settings.css'
 
-const SECTIONS = ['appearance', 'chart', 'playback', 'sounds', 'library', 'pedal'] as const
+const SECTIONS = ['appearance', 'chart', 'playback', 'sounds', 'library', 'pedal', 'about'] as const
 type Section = (typeof SECTIONS)[number]
 
 export interface SettingsDialogProps {
@@ -89,6 +91,7 @@ export interface SettingsDialogProps {
   onBackup: () => void
   onRestore: () => void
   onShortcuts: () => void
+  onWhatsNew: () => void
   onResetAll: () => void
 }
 
@@ -376,6 +379,31 @@ export function SettingsDialog(props: SettingsDialogProps) {
               </button>
             )}
           </div>
+      </section>
+
+      <SettingsPedalSection pedal={props.pedal} />
+
+      <section className="settings-section" data-section="about">
+        <h3 className="settings-group-title">{t('settings.group.about')}</h3>
+          <div className="settings-row">
+            <div className="settings-row-text">
+              <div className="settings-row-label">{t('settings.version', { version: __APP_VERSION__ })}</div>
+              <div className="settings-row-hint">{t('settings.versionHint', { date: releaseDay(props.lang) })}</div>
+            </div>
+            <button type="button" className="settings-action" onClick={props.onWhatsNew}>
+              {t('topbar.whatsNew')}
+            </button>
+          </div>
+
+          <div className="settings-row">
+            <div className="settings-row-text">
+              <div className="settings-row-label">{t('settings.source')}</div>
+              <div className="settings-row-hint">{t('settings.sourceHint')}</div>
+            </div>
+            <a className="settings-action" href={REPO} target="_blank" rel="noopener">
+              GitHub
+            </a>
+          </div>
 
           <div className="settings-row">
             <div className="settings-row-text">
@@ -387,8 +415,6 @@ export function SettingsDialog(props: SettingsDialogProps) {
             </a>
           </div>
       </section>
-
-      <SettingsPedalSection pedal={props.pedal} />
       </div>
     </Modal>
   )

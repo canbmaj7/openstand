@@ -17,7 +17,7 @@ test('the chords window shows the notes the band is playing, and black keys can 
 
   await openSettings(page, 'Chart')
   await page.getByLabel('Flats or sharps').selectOption('sharps')
-  await showSettings(page.getByRole('dialog'), 'Library and language')
+  await showSettings(page.getByRole('dialog'), 'About')
   await expect(page.getByRole('link', { name: 'Read' })).toHaveAttribute('href', '/privacy/index.html')
   await page.reload()
   await openSettings(page, 'Chart')

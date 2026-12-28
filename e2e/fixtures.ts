@@ -22,7 +22,7 @@ export const test = testWithLibrary.extend({
   },
 })
 
-type SettingsSection = 'Appearance' | 'Chart' | 'Playback' | 'Sounds' | 'Library and language' | 'Foot controller'
+type SettingsSection = 'Appearance' | 'Chart' | 'Playback' | 'Sounds' | 'Library and language' | 'Foot controller' | 'About'
 
 /** Opens the settings at a section; a phone has them all in one column. */
 export async function openSettings(page: Page, section: SettingsSection): Promise<Locator> {
