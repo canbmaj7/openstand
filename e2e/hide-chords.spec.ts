@@ -42,3 +42,19 @@ test('Hide chords = All hides all chords while playing, restores them on stop, a
 
   expect(errors).toEqual([])
 })
+
+test('turning Memorize on moves nothing in the bar above the chart, at any width', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('.sheet .bar').first()).toBeVisible()
+  const places = () => page.locator('.topbar > *').evaluateAll((all) => all.map((e) => Math.round(e.getBoundingClientRect().width)))
+  for (const width of [1920, 1840, 1760, 1680, 1600, 1500]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.waitForTimeout(150)
+    const before = await places()
+    for (const mode of ['gradual', 'all', 'off']) {
+      await page.locator('.topbar').getByLabel('Memorize').selectOption(mode)
+      await page.waitForTimeout(100)
+      expect(await places()).toEqual(before)
+    }
+  }
+})

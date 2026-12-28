@@ -1376,9 +1376,11 @@ button.stepper-value.stat-value:hover {
   padding: 0;
 }
 
-.topbar-hide-on {
-  background: var(--raised);
-  font-weight: 600;
+.topbar-hide-on,
+.topbar-hide-on:hover {
+  background: var(--accent);
+  border-color: transparent;
+  color: var(--accent-ink);
 }
 
 .workspace-has-bar .chords-right-panel .popover-panel {
