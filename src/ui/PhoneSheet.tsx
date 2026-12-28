@@ -8,6 +8,7 @@ import type { PlayPanelProps } from './PlayPanel'
 import { PlayPanelMixer } from './PlayPanelMixer'
 import { PlayPanelPractice } from './PlayPanelPractice'
 import { ResetTune } from './ResetTune'
+import { keyLabel } from './ownKeys'
 
 export type PhoneSheetTab = 'tune' | 'mixer' | 'practice' | 'chords'
 
@@ -82,7 +83,7 @@ export function PhoneSheet({ tab, onSelectTab, onClose, playProps, chordsPanel }
                       type="button"
                       className="stepper-value stat-value"
                       aria-label={t('transport.tapTempoAria', { bpm })}
-                      title={t('transport.tapTempoTitle')}
+                      title={t('transport.tapTempoTitle', { key: keyLabel('tapTempo', t) })}
                       onClick={playProps.onTapTempo}
                     >
                       {bpm}

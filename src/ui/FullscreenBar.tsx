@@ -1,6 +1,7 @@
 import { useT } from '../i18n'
 import { PlayPair } from './PlayPair'
 import type { Readiness } from './playbackTypes'
+import { keyLabel } from './ownKeys'
 
 interface FullscreenBarProps {
   readiness: Readiness
@@ -62,7 +63,7 @@ export function FullscreenBar({
             type="button"
             className="stepper-value"
             aria-label={t('transport.tapTempoAria', { bpm })}
-            title={t('transport.tapTempoTitle')}
+            title={t('transport.tapTempoTitle', { key: keyLabel('tapTempo', t) })}
             onClick={onTapTempo}
           >
             {bpm}

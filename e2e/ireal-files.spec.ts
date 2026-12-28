@@ -7,6 +7,7 @@ test.beforeEach(async ({ page }) => {
 })
 
 test('tunes are sorted by tempo, and the tempo is shown', async ({ page }) => {
+  await page.setViewportSize({ width: 1700, height: 900 }) // all columns have room
   await page.getByRole('button', { name: 'Sort by Tempo' }).click()
   const shown = (await page.locator('.library-list .tune-bpm').allTextContents()).map(Number)
   expect(shown.length).toBeGreaterThan(5)

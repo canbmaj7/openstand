@@ -17,7 +17,7 @@ export const testWithLibrary = base.extend({
 // "Play" and "Country" among them), so only its own tests load it.
 export const test = testWithLibrary.extend({
   page: async ({ page }, provide) => {
-    await page.route('**/library/tunes.txt', (route) => route.fulfill({ body: '' }))
+    await page.route('**/library/tunes.txt*', (route) => route.fulfill({ body: '' }))
     await provide(page)
   },
 })

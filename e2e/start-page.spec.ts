@@ -2,11 +2,12 @@ import { expect, test } from '@playwright/test'
 
 // As on a first visit, with the library, and without the tests' usual start on the stand
 test.use({ storageState: { cookies: [], origins: [] } })
+test.beforeEach(({ page }) => page.addInitScript(() => localStorage.setItem('openstand:welcomed', 'yes'))) // e2e/first-visit.spec.ts is about that
 
 test('a visit begins on the start page, and the list comes all at once', async ({ page }) => {
   let give = () => {}
   const asked = new Promise<void>((resolve) => (give = resolve))
-  await page.route('**/library/tunes.txt', async (route) => {
+  await page.route('**/library/tunes.txt*', async (route) => {
     await asked
     await route.continue()
   })
@@ -39,7 +40,7 @@ test('what was played last can be played again before the library is in', async 
   await page.reload()
   await expect(page.locator('.start-title')).toHaveText([title])
 
-  await page.route('**/library/tunes.txt', () => {}) // never answers
+  await page.route('**/library/tunes.txt*', () => {}) // never answers
   await page.reload()
   await expect(page.locator('.start-title')).toHaveText([title])
   await page.locator('.start-open').click()
@@ -77,4 +78,15 @@ test('the list can be put away to make room for the chart, and a search brings i
   await expect(page.locator('.library-menu')).toBeVisible()
   await page.keyboard.press('/')
   await expect(page.locator('.list-search input')).toBeFocused()
+})
+
+test('a narrow list has the title and the key, and the column it is sorted by', async ({ page }) => {
+  await page.setViewportSize({ width: 1300, height: 800 })
+  await page.goto('/')
+  const heads = page.locator('.library-columns button:visible')
+  await expect(heads).toHaveText([/^Title/, 'Key'])
+  await expect(page.locator('.library-list .tune-meta:visible')).toHaveCount(0)
+  await page.evaluate(() => localStorage.setItem('openstand:tune-sort', 'composer'))
+  await page.reload()
+  await expect(heads).toHaveText([/^Title/, /^Composer/])
 })

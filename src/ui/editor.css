@@ -1,3 +1,189 @@
+/* ---------- The writing screen: the tune and its chords on the left, the sheet beside them ---------- */
+
+.app[data-editing] {
+  position: relative;
+  padding-top: 53px;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+.app[data-editing] :is(.library, .play-panel, .phone-nav, [role='separator']) {
+  display: none;
+}
+
+.editor-head {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 53px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.editor-head h2 {
+  margin: 0 0 0 8px;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.editor-head .button {
+  height: 34px;
+  padding: 0 14px;
+  white-space: nowrap;
+}
+
+.editor-head .editor-discard {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.editor-part summary {
+  width: max-content;
+  margin-bottom: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.editor-part .editor-fields + .editor-fields,
+.editor-forms {
+  margin-top: 12px;
+}
+
+.editor-fields {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: end;
+  gap: 10px;
+}
+
+.editor-fields .field,
+.editor-fields :is(.select, .text-input) {
+  width: 100%;
+  min-width: 0;
+}
+
+.editor-wide,
+.editor-fields .field-text {
+  grid-column: span 2;
+}
+
+.editor-fields .field-lyrics {
+  grid-column: 1 / -1;
+}
+
+.editor-tune > .field:first-child {
+  grid-column: span 2;
+}
+
+/* After the fields, so that the short ones fill the first row */
+.editor-tune .editor-move-chords {
+  order: 1;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.editor-fields .field-pair > .select {
+  flex: 1;
+}
+
+.editor-fields .field-pair > .select:last-child {
+  flex: 1.5;
+}
+
+.editor-fields .label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.editor-head svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.editor-forms {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.editor-forms > .label {
+  flex: 0 0 100%;
+}
+
+.editor-forms .chip[aria-pressed='true'] {
+  border-color: var(--ink);
+  font-weight: 600;
+}
+
+.editor-tools h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.editor-foot {
+  display: flex;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+@media screen and (min-width: 960px) {
+  .app[data-editing] {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: clamp(400px, 36vw, 540px) minmax(0, 1fr);
+  }
+
+  .app[data-editing] .workspace {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .app[data-editing] .editor {
+    grid-column: 1;
+    grid-row: 1;
+    align-content: start;
+    gap: 16px;
+    max-height: none;
+    padding: 16px;
+    border-top: 0;
+    border-right: 1px solid var(--line);
+  }
+
+  .app[data-editing] .editor-tools {
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+  }
+}
+
+@media (max-width: 600px) {
+  .editor-head {
+    gap: 6px;
+    padding: 0 8px;
+  }
+
+  .editor-head h2 {
+    display: none;
+  }
+
+  .editor-head .button {
+    padding: 0 10px;
+  }
+}
+
 /* ---------- Editor: tools, whole chart as text, chord keypad ---------- */
 
 .editor-tools {
@@ -16,7 +202,7 @@
 .editor-modes button,
 .editor-tool {
   min-height: 28px;
-  padding: 0;
+  padding: 0 9px;
   border: 0;
   background: none;
   color: var(--ink-2);
@@ -24,6 +210,7 @@
 }
 
 .editor-modes button {
+  padding: 0;
   border-bottom: 2px solid transparent;
 }
 
@@ -129,6 +316,22 @@
   font-weight: 600;
 }
 
+/* A whole chord on one key */
+.keypad-quick {
+  display: grid;
+  gap: 6px;
+}
+
+.keypad-label {
+  flex: 0 0 74px;
+  align-self: center;
+}
+
+.keypad-chord {
+  background: var(--card);
+  font-weight: 600;
+}
+
 .keypad-next {
   background: var(--ink);
   color: var(--on-ink);
@@ -196,74 +399,6 @@
   }
 }
 
-/* ---------- New tune ---------- */
-
-.new-tune-fields {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px 14px;
-  margin-top: 14px;
-}
-
-.new-tune-fields .text-input,
-.new-tune-fields .select {
-  width: 100%;
-}
-
-.new-tune-wide {
-  grid-column: 1 / -1;
-}
-
-.new-tune-forms {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2px 14px;
-  margin: 18px 0 4px;
-  padding: 0;
-  border: 0;
-}
-
-.new-tune-forms legend {
-  margin-bottom: 6px;
-  padding: 0;
-}
-
-.new-tune-forms label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 30px;
-}
-
-.new-tune input[type='radio'] {
-  accent-color: var(--ink);
-}
-
-.new-tune .field-pair {
-  display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-}
-
-.new-tune .button {
-  white-space: nowrap;
-}
-
-@media (max-width: 480px) {
-  .new-tune {
-    padding: 18px 16px;
-  }
-
-  .new-tune .dialog-row {
-    flex-wrap: wrap;
-  }
-
-  .new-tune .library-link {
-    width: 100%;
-    margin-bottom: 6px;
-    text-align: left;
-  }
-}
-
 .editor-versions {
   max-width: 180px;
   height: 32px;
@@ -274,4 +409,20 @@
   color: var(--ink-2);
   font: inherit;
   font-size: 13px;
+}
+
+/* The keys for the bar beside the bar's own number, in one row */
+@media screen and (min-width: 960px) {
+  .editor .editor-row {
+    gap: 8px;
+  }
+
+  .editor .editor-chords {
+    flex: 1 1 200px;
+  }
+
+  .editor .editor-buttons {
+    flex: 0 0 100%;
+    margin-top: 0;
+  }
 }

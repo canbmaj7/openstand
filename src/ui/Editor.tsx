@@ -4,7 +4,7 @@ import { useT } from '../i18n'
 import { type BarChord, type Chart, type ChartBar } from '../music/chart'
 import { deleteBar, insertBar, timeAt, updateBar } from '../music/edit'
 import { barToInput, parseBarInput } from '../music/notation'
-import { STYLES } from '../styles'
+import { FORMS, newChart } from '../music/forms'
 import { ChordKeypad } from './ChordKeypad'
 import { EditorMarks } from './EditorMarks'
 import { EditorText } from './EditorText'
@@ -46,30 +46,6 @@ function sameChords(a: BarChord[], b: BarChord[]): boolean {
   )
 }
 
-// Title and composer, written on the sheet itself
-export function EditorHeader({ chart, onChange }: { chart: Chart; onChange: (c: Chart) => void }) {
-  const t = useT()
-  return (
-    <header className="sheet-head sheet-head-edit">
-      <span className="sheet-meta">({STYLES.find((s) => s.id === chart.style)?.name})</span>
-      <input
-        className="sheet-title sheet-input"
-        aria-label={t('editor.title')}
-        placeholder={t('editor.title')}
-        value={chart.title}
-        onChange={(e) => onChange({ ...chart, title: e.target.value })}
-      />
-      <input
-        className="sheet-meta sheet-meta-right sheet-input"
-        aria-label={t('editor.composer')}
-        placeholder={t('editor.composer')}
-        value={chart.composer ?? ''}
-        onChange={(e) => onChange({ ...chart, composer: e.target.value || undefined })}
-      />
-    </header>
-  )
-}
-
 interface EditorProps {
   chart: Chart
   onChange: (chart: Chart) => void
@@ -89,6 +65,8 @@ interface EditorProps {
   playing: boolean
   canPlay: boolean
   onListen: () => void
+  isNew: boolean // written from nothing, not a change to a tune
+  onImport: () => void
   tuneId?: string // the saved tune being edited
   onSaveCopy: (() => void) | null
   onRegisterUncommitted: (fn: () => boolean) => void
@@ -118,6 +96,8 @@ export function Editor({
   playing,
   canPlay,
   onListen,
+  isNew,
+  onImport,
   tuneId,
   onSaveCopy,
   onRegisterUncommitted,
@@ -139,7 +119,10 @@ export function Editor({
   const [textErrors, setTextErrors] = useState<TextError[]>([])
   const touch = useMedia('(pointer: coarse)')
   const [keypadKept, setKeypadKept] = useState(() => load(KEYPAD_KEY))
-  const keypad = keypadKept ? keypadKept === 'open' : touch
+  const keypad = keypadKept !== 'closed'
+  const [confirmLeave, setConfirmLeave] = useState(false)
+  const [form, setForm] = useState(FORMS[0].id)
+  const titleRef = useRef<HTMLInputElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const textRef = useRef<HTMLTextAreaElement>(null)
   const errorRef = useRef(error)
@@ -180,6 +163,12 @@ export function Editor({
       if (focusTriggered && focusInputOnSelect) inputRef.current?.focus({ preventScroll: true })
     }
   }, [index, chart, focusInputOnSelect, focusTick])
+
+  // A new tune begins with its name; on a touch screen that would bring the keyboard up over everything
+  useEffect(() => {
+    if (isNew && !touch) titleRef.current?.focus()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only as it opens
+  }, [])
 
   // Ctrl+S is the Save button; the browser's own would save the web page
   const saveRef = useRef(() => {})
@@ -239,6 +228,14 @@ export function Editor({
     } else onSelect(Math.max(0, to))
   }
 
+  const startFrom = (id: string) => {
+    setForm(id)
+    const { bars, minor, time: meter } = newChart({ ...chart, minor: Boolean(chart.minor), form: id })
+    const { groups: _, ...rest } = chart
+    onChange({ ...rest, bars, minor, time: meter, ...(chart.groups && meter.join() === chart.time.join() ? { groups: chart.groups } : {}) })
+    onSelect(0)
+  }
+
   const rangeLabel =
     selectionRange && selectionRange[0] !== selectionRange[1]
       ? t('practice.barRange', { from: selectionRange[0] + 1, to: selectionRange[1] + 1 })
@@ -246,7 +243,79 @@ export function Editor({
 
   return (
     <section className="editor" aria-label={t('editor.aria')}>
+      <header className="editor-head">
+        <button
+          type="button"
+          className={confirmLeave ? 'button editor-discard' : 'button'}
+          onClick={() => (canUndo && !confirmLeave ? setConfirmLeave(true) : onCancel())}
+          onBlur={() => setConfirmLeave(false)}
+        >
+          {confirmLeave ? t('editor.discard') : t('common.cancel')}
+        </button>
+        <h2>{isNew ? t('newTune.title') : t('editor.editing')}</h2>
+        <span className="editor-spacer" />
+        <button type="button" className="icon-button" aria-label={t('common.undo')} title={t('common.undo')} disabled={!canUndo} onClick={onUndo}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 7H15a5 5 0 0 1 0 10H8M9 7l3.5-3.5M9 7l3.5 3.5" />
+          </svg>
+        </button>
+        <button type="button" className="icon-button" aria-label={t('common.redo')} title={t('common.redo')} disabled={!canRedo} onClick={onRedo}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M15 7H9a5 5 0 0 0 0 10h7M15 7l-3.5-3.5M15 7l-3.5 3.5" />
+          </svg>
+        </button>
+        <button type="button" className="button" disabled={!canPlay} onClick={onListen} title={t('editor.listenTitle')}>
+          {playing ? t('transport.stop') : t('editor.listen')}
+        </button>
+        <button type="button" className="button button-primary" disabled={textErrors.length > 0} onClick={onSave}>
+          {saveLabel}
+        </button>
+      </header>
+
+      <details className="editor-part" open={isNew || !touch || undefined}>
+        <summary>{t('editor.partTune')}</summary>
+        <div className="editor-fields">
+          <label className="field editor-wide">
+            <span className="label">{t('editor.title')}</span>
+            <input
+              ref={titleRef}
+              className="text-input"
+              value={chart.title}
+              placeholder={t('editor.untitled')}
+              autoComplete="off"
+              onChange={(e) => onChange({ ...chart, title: e.target.value })}
+              onKeyDown={(e) => {
+                if (e.key !== 'Enter' || e.nativeEvent.isComposing) return
+                e.preventDefault()
+                ;(asText ? textRef : inputRef).current?.focus()
+              }}
+            />
+          </label>
+          <label className="field editor-wide">
+            <span className="label">{t('editor.composer')}</span>
+            <input className="text-input" value={chart.composer ?? ''} autoComplete="off" onChange={(e) => onChange({ ...chart, composer: e.target.value || undefined })} />
+          </label>
+        </div>
+        <EditorTune chart={chart} times={TIMES} isNew={isNew} onChange={onChange} onApplyTimeChange={applyTimeChange} />
+        {isNew && (
+          <div className="editor-forms" role="group" aria-labelledby="editor-forms">
+            <span id="editor-forms" className="label">
+              {t('newTune.startFrom')}
+            </span>
+            {FORMS.map((f) => (
+              <button key={f.id} type="button" className="chip" aria-pressed={form === f.id} onClick={() => startFrom(f.id)}>
+                {t(f.label)}
+              </button>
+            ))}
+            <button type="button" className="library-link" onClick={onImport}>
+              {t('newTune.import')}
+            </button>
+          </div>
+        )}
+      </details>
+
       <div className="editor-tools">
+        <h3>{t('editor.partChords')}</h3>
         <div className="editor-modes" role="group" aria-label={t('editor.writeAs')}>
           {[false, true].map((mode) => (
             <button
@@ -262,6 +331,7 @@ export function Editor({
             </button>
           ))}
         </div>
+        <span className="editor-spacer" />
         {versions.length > 0 && (
           <select
             className="editor-versions"
@@ -293,16 +363,6 @@ export function Editor({
         >
           {t('editor.keypad')}
         </button>
-        <button type="button" className="editor-tool" disabled={!canPlay} onClick={onListen} title={t('editor.listenTitle')}>
-          {playing ? t('transport.stop') : t('editor.listen')}
-        </button>
-        <span className="editor-spacer" />
-        <button type="button" className="editor-tool" disabled={!canUndo} onClick={onUndo}>
-          {t('common.undo')}
-        </button>
-        <button type="button" className="editor-tool" disabled={!canRedo} onClick={onRedo}>
-          {t('common.redo')}
-        </button>
       </div>
 
       {asText ? (
@@ -316,7 +376,7 @@ export function Editor({
           onSelect={onSelect}
           onErrors={setTextErrors}
         />
-        {keypad && <ChordKeypad field={textRef} wholeChart />}
+        {keypad && <ChordKeypad field={textRef} chart={chart} wholeChart />}
         </>
       ) : (
       <>
@@ -396,7 +456,7 @@ export function Editor({
         </div>
       </div>
 
-      {keypad && <ChordKeypad field={inputRef} time={time} onNextBar={() => go(index + 1)} />}
+      {keypad && <ChordKeypad field={inputRef} chart={chart} time={time} onNextBar={() => go(index + 1)} />}
 
       <EditorMarks
         chart={chart}
@@ -416,22 +476,25 @@ export function Editor({
       </>
       )}
 
-      <EditorTune
-        chart={chart}
-        times={TIMES}
-        canDelete={canDelete}
-        confirmDelete={confirmDelete}
-        saveLabel={saveLabel}
-        canSave={!textErrors.length}
-        changed={canUndo}
-        onSaveCopy={onSaveCopy}
-        onChange={onChange}
-        onApplyTimeChange={applyTimeChange}
-        onConfirmDeleteChange={setConfirmDelete}
-        onSave={onSave}
-        onCancel={onCancel}
-        onDelete={onDelete}
-      />
+      {(onSaveCopy || canDelete) && (
+        <div className="editor-foot">
+          {onSaveCopy && (
+            <button type="button" className="chip" disabled={textErrors.length > 0} onClick={onSaveCopy}>
+              {t('editor.saveCopy')}
+            </button>
+          )}
+          {canDelete && (
+            <button
+              type="button"
+              className={confirmDelete ? 'chip chip-danger' : 'chip'}
+              onClick={() => (confirmDelete ? onDelete() : setConfirmDelete(true))}
+              onBlur={() => setConfirmDelete(false)}
+            >
+              {confirmDelete ? t('editor.deleteTuneConfirm') : t('editor.deleteTune')}
+            </button>
+          )}
+        </div>
+      )}
     </section>
   )
 }

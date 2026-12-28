@@ -2,7 +2,7 @@ import { expect, test } from './fixtures'
 
 test('playing a tune puts it in the practice log, and Continue opens it again', async ({ page }) => {
   await page.goto('/')
-  const practice = page.locator('.menu-item', { hasText: 'Practice log' })
+  const practice = page.locator('.menu-item', { hasText: 'Practice history' })
   await practice.click()
   await expect(page.getByText('Tunes you play with the band show up here')).toBeVisible()
 

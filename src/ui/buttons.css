@@ -1,0 +1,78 @@
+/* Every button has a thin edge, so it is seen to be one. Rows of a list or a menu are not buttons,
+   and parts of a joined control share the edge around it. */
+
+:root
+  :is(
+    .topbar-button,
+    .topbar .band-toggle,
+    .library-menu-toggle,
+    .library-new,
+    .library-any,
+    .editor-tool,
+    .editor-versions,
+    .keypad-key,
+    .chip,
+    .button,
+    .icon-button,
+    .status-item,
+    .panel-record,
+    .panel-stop,
+    .panel-reset-tune,
+    .panel-text-btn,
+    .stat-step,
+    .prow-step,
+    .hstrip-mute,
+    .settings-close,
+    .chords-window-close,
+    .chords-view-btn,
+    .phone-topbar-btn,
+    .phone-action,
+    .phone-lib-import,
+    .phone-lib-new,
+    .phone-now-btn,
+    .phone-sheet-close,
+    .sheet-music-action,
+    .take-action,
+    .setlist-move,
+    .setlist-sort,
+    .library-show-more,
+    .lab-row-remove,
+    .recent-searches button
+  ) {
+  box-sizing: border-box;
+  border: 1px solid var(--off);
+  border-radius: 4px;
+}
+
+/* On the accent and on ink the edge is a shade of the button itself */
+:root :is(.panel-play, .start-play, .play, .button-primary, .chip-primary, .modal-choices .chip[aria-pressed='true']) {
+  box-sizing: border-box;
+  border: 1px solid color-mix(in srgb, var(--accent) 72%, #3a2a08);
+}
+
+:root :is(.button-primary, .chip-primary, .modal-choices .chip[aria-pressed='true']):not(:disabled) {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+:root .modal-choices .chip:not([aria-pressed='true']) {
+  background: var(--card);
+}
+
+:root .keypad-next {
+  border-color: var(--ink);
+}
+
+:root .library > .library-head {
+  gap: 6px;
+}
+
+:root .library-any.library-any {
+  background: var(--card);
+}
+
+/* Inside the search field, which has the edge already */
+:root .list-search .library-any {
+  border: 0;
+  background: none;
+}

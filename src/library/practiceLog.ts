@@ -111,6 +111,15 @@ export function mergePracticeLog(log: PracticeLog, restored: PracticeLog, ids: R
   return out
 }
 
+/** How long was played on each of the last seven days, today last. */
+export function secondsByDay(log: PracticeLog, now: number): { time: number; seconds: number }[] {
+  const d = new Date(now)
+  return Array.from({ length: WEEK }, (_, i) => {
+    const time = new Date(d.getFullYear(), d.getMonth(), d.getDate() - (WEEK - 1 - i), 12).getTime()
+    return { time, seconds: Object.values(log).reduce((sum, entry) => sum + (entry.days[dayKey(time)]?.seconds ?? 0), 0) }
+  })
+}
+
 /** Time, choruses and number of tunes over the last seven days, today included. */
 export function lastWeek(log: PracticeLog, now: number): PracticeTotals & { tunes: number } {
   const week = lastDays(now)

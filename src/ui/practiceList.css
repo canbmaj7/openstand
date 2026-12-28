@@ -54,3 +54,38 @@
   font-size: 12px;
   color: var(--muted);
 }
+
+/* The week, a bar to a day */
+.practice-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  height: 74px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.practice-days li {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 0;
+  color: var(--muted);
+  font-size: 11px;
+  text-align: center;
+}
+
+.practice-days li > span:last-child {
+  flex: none;
+  margin-top: 4px;
+  border-top: 1px solid var(--line);
+  padding-top: 3px;
+}
+
+.practice-bar {
+  flex: 0 1 auto;
+  min-height: 0;
+  border-radius: 2px 2px 0 0;
+  background: var(--accent);
+}

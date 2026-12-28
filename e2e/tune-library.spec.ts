@@ -22,7 +22,7 @@ test('the library comes with the app: find a standard, play it, and it is still 
   await expect(page.locator('.bar-highlight')).toBeVisible({ timeout: 15_000 })
 
   // Without the library (a slow line), the app still opens on the same tune
-  await page.route('**/library/tunes.txt', (route) => route.abort())
+  await page.route('**/library/tunes.txt*', (route) => route.abort())
   await page.reload()
   await expect(page.locator('.sheet-title')).toHaveText('Autumn Leaves')
 })

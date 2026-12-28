@@ -13,7 +13,7 @@ interface StartPageProps {
   canPlay: boolean
   onOpen: (id: string) => void
   onPlay: (id: string) => void
-  onInstrument: () => void
+  onHistory: () => void
   onFindByChords: () => void
   onStyleLab: () => void
 }
@@ -21,7 +21,7 @@ interface StartPageProps {
 const when = (days: number): TranslationKey => (days === 0 ? 'log.today' : days === 1 ? 'log.yesterday' : 'log.daysAgo')
 
 /** What a visit opens on: the tunes played last, each a click away from playing again. */
-export function StartPage({ rows, log, styleNameOf, canPlay, onOpen, onPlay, onInstrument, onFindByChords, onStyleLab }: StartPageProps) {
+export function StartPage({ rows, log, styleNameOf, canPlay, onOpen, onPlay, onHistory, onFindByChords, onStyleLab }: StartPageProps) {
   const t = useT()
   const [opened] = useState(() => Date.now())
   const played = rows?.some((tune) => log[tune.id])
@@ -34,11 +34,11 @@ export function StartPage({ rows, log, styleNameOf, canPlay, onOpen, onPlay, onI
           OpenStand
         </h1>
         <div className="start-actions">
-          <button type="button" onClick={onInstrument}>
+          <button type="button" onClick={onHistory}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 11.500a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20.500c.8-4 4-6 8-6s7.2 2 8 6" />
+              <path d="M4.500 12a7.500 7.500 0 1 0 2.300-5.400L4.500 9M4.500 4.500V9H9M12 8v4.300l3 1.800" />
             </svg>
-            {t('start.instrument')}
+            {t('start.history')}
           </button>
           <button type="button" onClick={onFindByChords}>
             <svg viewBox="0 0 24 24" aria-hidden="true">

@@ -6,6 +6,7 @@ import { keyPrefersFlats, noteName } from '../music/chords'
 import { STYLES } from '../styles'
 import type { PlayPanelProps } from './PlayPanel'
 import type { PhoneSheetTab } from './PhoneSheet'
+import { keyLabel } from './ownKeys'
 
 interface PhonePlayAreaProps extends PlayPanelProps {
   labOpen: boolean
@@ -105,7 +106,7 @@ export function PhonePlayArea(props: PhonePlayAreaProps) {
                   type="button"
                   className="stepper-value phone-stat-val"
                   aria-label={t('transport.tapTempoAria', { bpm })}
-                  title={t('transport.tapTempoTitle')}
+                  title={t('transport.tapTempoTitle', { key: keyLabel('tapTempo', t) })}
                   onClick={props.onTapTempo}
                 >
                   {bpm}

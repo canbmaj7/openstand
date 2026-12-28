@@ -38,7 +38,7 @@ export function EditorMarks({
   const barline = bar.repeatEnd ? 'repeat' : (bar.barline ?? '')
 
   return (
-    <div className="editor-row editor-marks">
+    <div className="editor-fields editor-marks">
       <label className="field">
         <span className="label">{t('editor.section')}</span>
         <select

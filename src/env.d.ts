@@ -8,6 +8,7 @@ interface ImportMetaEnv {
 }
 
 // Set from package.json at build time
+declare const __LIBRARY_VERSION__: string
 declare const __APP_VERSION__: string
 // A fingerprint of each file in public/soundfonts, set at build time
 declare const __SOUNDBANK_VERSIONS__: Record<string, string>

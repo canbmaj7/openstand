@@ -42,3 +42,31 @@ test('keys for the library, the choruses and the list of keys', async ({ page })
   await page.keyboard.type('blues')
   await expect(page.locator('.tune').first()).toContainText(/blues/i)
 })
+
+test('a practice key is put on another, the two change places, and it stays so', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('.sheet-title')).toBeVisible()
+  await page.keyboard.press('?')
+  const keys = page.getByRole('dialog', { name: 'Keyboard shortcuts' })
+  await keys.getByRole('button', { name: 'Full screen: F. Change' }).click()
+  await page.keyboard.press('Control+b') // not one to choose
+  await expect(keys.getByText('Press a key')).toBeVisible()
+  await page.keyboard.press('Escape') // stops only the choosing
+  await expect(keys.getByText('Press a key')).toHaveCount(0)
+  await keys.getByRole('button', { name: 'Full screen: F. Change' }).click()
+  await page.keyboard.press('e')
+  await expect(keys.getByRole('status')).toHaveText(/is now on F\.$/)
+  await page.keyboard.press('Escape')
+  await expect(keys).toHaveCount(0)
+
+  await page.reload()
+  await expect(page.locator('.sheet-title')).toBeVisible()
+  await page.keyboard.press('f')
+  await expect(page.locator('.editor')).toBeVisible()
+  await page.getByRole('button', { name: 'Cancel' }).click()
+
+  await page.keyboard.press('?')
+  await keys.getByRole('button', { name: 'Usual keys' }).click()
+  await expect(keys.getByRole('button', { name: 'Full screen: F. Change' })).toBeVisible()
+  await expect(keys.getByRole('button', { name: 'Usual keys' })).toHaveCount(0)
+})

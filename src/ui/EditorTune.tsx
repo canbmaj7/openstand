@@ -5,6 +5,7 @@ import type { Chart, TimeSignature } from '../music/chart'
 import { keyPrefersFlats, noteName } from '../music/chords'
 import { evenLines, LINE_LENGTHS, lineLength, setGroups, setTime } from '../music/edit'
 import { transposeChart } from '../music/transposeChart'
+import { getStyle } from '../styles'
 import { GroupingField } from './GroupingField'
 
 const sameTime = (a: TimeSignature, b: TimeSignature) => a[0] === b[0] && a[1] === b[1]
@@ -12,43 +13,29 @@ const sameTime = (a: TimeSignature, b: TimeSignature) => a[0] === b[0] && a[1] =
 interface EditorTuneProps {
   chart: Chart
   times: TimeSignature[]
-  canDelete: boolean
-  confirmDelete: boolean
-  saveLabel: string
-  canSave: boolean
-  changed: boolean
-  onSaveCopy: (() => void) | null
+  isNew: boolean
   onChange: (next: Chart) => void
   onApplyTimeChange: (next: Chart) => void
-  onConfirmDeleteChange: (confirm: boolean) => void
-  onSave: () => void
-  onCancel: () => void
-  onDelete: () => void
 }
 
-/** Tune-level properties row and save/cancel/delete actions in the chart editor. */
+/** What the tune is: its key, meter, style and tempo. */
 export function EditorTune({
   chart,
   times,
-  canDelete,
-  confirmDelete,
-  saveLabel,
-  canSave,
-  changed,
-  onSaveCopy,
+  isNew,
   onChange,
   onApplyTimeChange,
-  onConfirmDeleteChange,
-  onSave,
-  onCancel,
-  onDelete,
 }: EditorTuneProps) {
   const t = useT()
   const [moveChords, setMoveChords] = useState(true)
-  const [confirmLeave, setConfirmLeave] = useState(false)
+  // A new tune goes at the tempo of its style until another is given
+  const changeStyle = (id: string) => {
+    const usual = isNew && chart.bpm === getStyle(chart.style).tempo.default
+    onChange({ ...chart, style: id, sourceStyle: undefined, ...(usual ? { bpm: getStyle(id).tempo.default } : {}) })
+  }
   const changeKey = (key: number) => onChange(moveChords ? transposeChart(chart, key) : { ...chart, key })
   return (
-    <div className="editor-row editor-tune">
+    <div className="editor-fields editor-tune">
       <label className="field">
         <span className="label">{t('transport.key')}</span>
         <span className="field-pair">
@@ -92,12 +79,12 @@ export function EditorTune({
         </select>
       </label>
       <GroupingField time={chart.time} groups={chart.groups} onChange={(g) => onChange(setGroups(chart, g))} />
-      <label className="field">
+      <label className="field editor-wide">
         <span className="label">{t('transport.style')}</span>
         <select
           className="select"
           value={chart.style}
-          onChange={(e) => onChange({ ...chart, style: e.target.value, sourceStyle: undefined })}
+          onChange={(e) => changeStyle(e.target.value)}
         >
           <StyleOptions />
         </select>
@@ -126,34 +113,6 @@ export function EditorTune({
           ))}
         </select>
       </label>
-
-      <span className="editor-spacer" />
-      {canDelete && (
-        <button
-          type="button"
-          className={confirmDelete ? 'chip chip-danger' : 'chip'}
-          onClick={() => (confirmDelete ? onDelete() : onConfirmDeleteChange(true))}
-          onBlur={() => onConfirmDeleteChange(false)}
-        >
-          {confirmDelete ? t('editor.deleteTuneConfirm') : t('editor.deleteTune')}
-        </button>
-      )}
-      {onSaveCopy && (
-        <button type="button" className="chip" disabled={!canSave} onClick={onSaveCopy}>
-          {t('editor.saveCopy')}
-        </button>
-      )}
-      <button
-        type="button"
-        className={confirmLeave ? 'chip chip-danger' : 'chip'}
-        onClick={() => (changed && !confirmLeave ? setConfirmLeave(true) : onCancel())}
-        onBlur={() => setConfirmLeave(false)}
-      >
-        {confirmLeave ? t('editor.discard') : t('common.cancel')}
-      </button>
-      <button type="button" className="chip chip-primary" disabled={!canSave} onClick={onSave}>
-        {saveLabel}
-      </button>
     </div>
   )
 }

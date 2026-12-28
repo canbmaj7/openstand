@@ -154,8 +154,21 @@
 
 /* ---------- Named groups ---------- */
 
+/* The whole panel is seen on a full HD screen; a taller one has room for more air */
+.play-panel {
+  --row: 28px;
+  --group: 2px;
+}
+
+@media (min-height: 1130px) {
+  .play-panel {
+    --row: 33px;
+    --group: 7px;
+  }
+}
+
 .panel-group {
-  padding: 3px 0 4px;
+  padding: var(--group) 0;
   border-top: 1px solid var(--line);
 }
 
@@ -164,7 +177,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 24px;
+  height: 22px;
 }
 
 .panel-group-head h3 {
@@ -205,7 +218,7 @@
 .play-panel .prow {
   flex-wrap: nowrap;
   gap: 10px;
-  min-height: 27px;
+  min-height: var(--row);
 }
 
 .play-panel .prow-label {
@@ -225,7 +238,7 @@
   flex: none;
   box-sizing: border-box;
   width: 146px;
-  height: 25px;
+  height: 23px;
   padding: 0 22px 0 8px;
   border: 1px solid var(--knob-ring);
   border-radius: 4px;
@@ -252,17 +265,17 @@
 
 .prow-pair {
   display: flex;
-  gap: 4px;
+  gap: 8px;
 }
 
 .play-panel .panel-style-select {
-  width: 150px;
+  width: 146px;
   max-width: none;
   font-size: inherit;
 }
 
 .panel-lab {
-  height: 25px;
+  height: 23px;
   padding: 0 7px;
   border: 1px solid var(--knob-ring);
   border-radius: 4px;
@@ -289,7 +302,7 @@
 }
 
 .play-panel .bar-length-btn {
-  height: 23px;
+  height: 21px;
   padding: 0 9px;
   border-radius: 0;
   color: var(--ink);
@@ -307,7 +320,7 @@
 
 .play-panel .prow-number {
   box-sizing: border-box;
-  height: 25px;
+  height: 23px;
   border: 1px solid var(--knob-ring);
   border-radius: 4px;
   background: var(--card);
@@ -318,7 +331,7 @@
   flex-direction: row-reverse;
   justify-content: flex-end;
   gap: 8px;
-  min-height: 24px;
+  min-height: calc(var(--row) - 3px);
   cursor: pointer;
 }
 
@@ -372,8 +385,8 @@
 .play-panel .hstrip {
   display: flex;
   align-items: center;
-  gap: 6px;
-  height: 27px;
+  gap: 8px;
+  height: calc(var(--row) - 1px);
 }
 
 .play-panel .hstrip-head {
@@ -646,7 +659,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 1px;
+  gap: 3px;
   max-width: 100%;
   min-width: 0;
 }
@@ -1211,7 +1224,7 @@ button.stepper-value.stat-value:hover {
   flex: none;
   width: 1px;
   height: 20px;
-  margin: 0 6px;
+  margin: 0 4px;
   background: var(--line);
 }
 
@@ -1229,6 +1242,12 @@ button.stepper-value.stat-value:hover {
   stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+.topbar .topbar-close svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.4;
 }
 
 .topbar-hide select {

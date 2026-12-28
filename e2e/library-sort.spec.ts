@@ -1,5 +1,8 @@
 import { expect, test } from './fixtures'
 
+// All columns have room only in a wide list
+test.use({ viewport: { width: 1700, height: 900 } })
+
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('img', { name: /chord chart$/ }).or(page.locator('[aria-label$="chord chart"]')).first()).toBeVisible()

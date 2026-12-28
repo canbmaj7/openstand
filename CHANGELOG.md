@@ -11,8 +11,11 @@ The app shows this file under What's new, so a new entry goes under its date, wr
 #### Added
 - On a slow connection a tune starts when all of its instruments are in, not before. The play button shows how far they are, and pressed early, it starts the band by itself.
 - What's new opens in the app, with every earlier day. It is this same file.
-- Close a tune with the button above its chart or with Escape, and be back at the start page.
-- My instrument: say what you play and who plays with you, such as only a bass, or a click on 2 and 4.
+- Close a tune with the cross above its chart or with Escape, and be back at the start page.
+- On a first visit, say what you play and who plays with you, such as only a bass, or a click on 2 and 4. It is kept, and changed under Playback in the settings.
+- A new tune, or a change to one, is written on a screen of its own, with the sheet beside it. The chords of the key and those of the tune are on one tap each, and a form such as a blues or A A B A is chosen as you write.
+- The practice keys can be put on other keys, in the window of the keyboard shortcuts.
+- History on the start page: the last seven days, and every tune you have played.
 - Find by chords has a window of its own. It shows how many tunes have the chords as you type them.
 - The panel beside the chart can be made wider or narrower by its edge.
 - The tune list is sorted from its heading too, also from last to first.
@@ -21,7 +24,10 @@ The app shows this file under What's new, so a new entry goes under its date, wr
 - Settings are in sections, with the names beside them. The keyboard shortcuts have a window of their own, opened with <kbd>?</kbd>, and a backup can be restored from the settings.
 - The start page has its tunes at once. Only the list waits for the whole library.
 - The instruments of the tune you open are downloaded before all others.
-- Write to us opens an issue on GitHub that is already begun, with your browser and the tune filled in.
+- Every button has a thin edge, and the rows of the band panel have a little more room between them.
+- A narrow tune list shows the title and the key, and no headings for what has no room.
+- The tune library is downloaded once and kept in the browser. It is checked each time, and downloaded again only when it has changed or was damaged.
+- Feedback opens an issue on GitHub that is already begun, with your browser and the tune filled in.
 - Import is above the tune list again.
 - The buttons for the menu, the list and the band panel have pictures of their own.
 

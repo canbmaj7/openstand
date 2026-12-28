@@ -34,13 +34,14 @@ import { withSwing } from './music/swingFeel'
 import { emptyChart } from './music/edit'
 import { CHORD_FONT_KEY, loadChordFont, type ChordFont } from './music/chordText'
 import { loadChordNames, saveChordNames, type ChordNames } from './music/degrees'
-import { backingMuted, backingOf, loadPlayer, playerSetup, savePlayer } from './music/player'
+import { backingMuted, backingOf, loadPlayer, playerSetup, savePlayer, type Backing, type PlayerInstrument } from './music/player'
 import { isInstrumentId, viewOffset, type InstrumentId } from './music/instrument'
 import { stepAt, tuneSteps } from './music/guitarPath'
 import { EXERCISES } from './music/exercises'
 import type { Tune } from './music/songs'
 import { OPENING_TUNE } from './library/openingTune'
 import { FAVORITES_KEY, loadFavorites, saveFavorites, toggleFavorite } from './library/favorites'
+import { browserLang, isFirstVisit, saveWelcomed } from './library/firstVisit'
 import { recallStartTunes, rememberStartTunes, startTunes } from './library/startTunes'
 import { isLibraryTune, loadTuneLibrary, recallLibraryTune, rememberLibraryTune, withoutImported } from './library/tuneLibrary'
 
@@ -57,10 +58,11 @@ import { loadOpen, saveOpen } from './ui/listOpen'
 import { PhoneTopBar } from './ui/PhoneTopBar'
 import { StartPage } from './ui/StartPage'
 import { beginsAtStart, savePlace } from './ui/startPlace'
-import { InstrumentDialog } from './ui/InstrumentDialog'
+import { HistoryDialog } from './ui/HistoryDialog'
 import { SideEdge } from './ui/SideEdge'
 import { PANEL_WIDTH, USUAL_PANEL_WIDTH } from './ui/sideWidth'
 import { ShortcutsDialog } from './ui/ShortcutsDialog'
+import { WelcomeDialog } from './ui/WelcomeDialog'
 import { WhatsNewDialog } from './ui/WhatsNewDialog'
 import { StatusBar } from './ui/StatusBar'
 import { TopBar } from './ui/TopBar'
@@ -69,8 +71,7 @@ import { ChordHelper } from './ui/ChordHelper'
 import { downloadBackup } from './ui/download'
 import { useAudioExport } from './ui/useAudioExport'
 import { ShareMenu } from './ui/ShareMenu'
-import { Editor, EditorHeader } from './ui/Editor'
-import { NewTuneDialog } from './ui/NewTuneDialog'
+import { Editor } from './ui/Editor'
 import { useEditorHistory } from './ui/useEditorHistory'
 import { FullscreenBar } from './ui/FullscreenBar'
 import { ImportDialog, type ImportResult } from './ui/ImportDialog'
@@ -124,6 +125,7 @@ import { switchMode } from './music/mode'
 import { useTuneSettings } from './ui/useTuneSettings'
 import { DEFAULT_CHART_SCALE, loadChartScale, saveChartScale, stepScale, type ChartScale } from './ui/chartScale'
 import { applyTheme, DEFAULT_ACCENT, DEFAULT_THEME, loadAccent, loadTheme, saveAccent, saveTheme, type AccentColor, type ThemeMode } from './ui/themeSetting'
+import { resetKeys } from './ui/ownKeys'
 import { handlePracticeShortcut, isChordInputElement, isTextInputElement, type PracticeShortcuts } from './ui/shortcuts'
 import { useMidiPedal } from './ui/useMidiPedal'
 import { SheetMusicPages } from './ui/SheetMusicPages'
@@ -284,7 +286,7 @@ export default function App() {
     bpmRef.current = bpm
   }, [bpm])
   const [importOpen, setImportOpen] = useState(false)
-  const [asked, setAsked] = useState<'instrument' | 'find' | 'news' | 'keys' | null>(null)
+  const [asked, setAsked] = useState<'history' | 'find' | 'news' | 'keys' | null>(null)
   const [panelWidth, setPanelWidth] = useState(PANEL_WIDTH.load)
   const [offered, setOffered] = useState('') // charts from the forum, to choose from
   const [printing, setPrinting] = useState<{ title: string; items: PrintItem[] } | null>(null)
@@ -366,12 +368,13 @@ export default function App() {
   const clickSoundRef = useRef(clickSound)
   const [showLyrics, setShowLyrics] = useState(loadShowLyrics)
   const [showMelody, setShowMelody] = useState(loadShowMelody)
-  const [lang, setLangState] = useState<Lang>(loadLang)
+  // A first visit that opens on the start page, and not on a chart someone shared
+  const [welcome, setWelcome] = useState(() => beginsAtStart() && !window.location.hash && isFirstVisit())
+  const [lang, setLangState] = useState<Lang>(() => (welcome && browserLang(navigator.languages)) || loadLang())
   const [chartScale, setChartScale] = useState<ChartScale>(loadChartScale)
   const [theme, setTheme] = useState<ThemeMode>(loadTheme)
   const [accent, setAccent] = useState<AccentColor>(loadAccent)
   const [settingsOpen, setSettingsOpen] = useState<boolean | 'player'>(false)
-  const [newTuneOpen, setNewTuneOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [libraryTab, setLibraryTab] = useState<LibraryTab>('tunes')
   const [phoneSheet, setPhoneSheet] = useState<PhoneSheetTab | null>(null)
@@ -985,7 +988,7 @@ export default function App() {
   useEffect(() => {
     editingRef.current = editing
   }, [editing])
-  const modalOpen = Boolean(settingsOpen) || importOpen || newTuneOpen || asked !== null
+  const modalOpen = Boolean(settingsOpen) || importOpen || welcome || asked !== null
   const pedal = useMidiPedal((action) => {
     if (editing || modalOpen || atStart) return
     if (action === 'toggle') shortcuts.toggle()
@@ -1561,7 +1564,7 @@ export default function App() {
 
   // ---- Editing ----
 
-  const startEditing = (from: Tune | null, initial = emptyChart()) => {
+  const startEditing = (from: Tune | null, initial: Tune['chart'] = { ...emptyChart(), title: '' }) => {
     const start = () => {
       stop()
       setPicking(null)
@@ -1764,7 +1767,22 @@ export default function App() {
     setReverb(DEFAULT_REVERB)
   }
 
+  const choosePlayer = (player: PlayerInstrument) => {
+    setIPlay(player)
+    savePlayer(player)
+    setInstrument(playerSetup(player).instrument)
+  }
+
+  const chooseBacking = (backing: Backing, player: PlayerInstrument | null) => {
+    const hadClickOnly = backingOf(muted, iPlay) === 'click'
+    setMuted((all) => ({ ...all, ...backingMuted(backing, player), click: backing === 'click' ? false : hadClickOnly || all.click }))
+    if (backing === 'click') chooseClickBeats('backbeat')
+  }
+
   const resetAllSettings = () => {
+    resetKeys()
+    setIPlay(null)
+    savePlayer(null)
     setLook(DEFAULT_LOOK)
     saveLook(DEFAULT_LOOK)
     countInSoundRef.current = 'sidestick'
@@ -2016,10 +2034,11 @@ export default function App() {
     <ChartLookContext value={look}>
     <div
       className="app"
+      data-editing={editing || undefined}
       data-chord-font={chordFont === 'Plain' ? 'plain' : undefined}
       data-fullscreen={fullscreen ? 'true' : undefined}
     >
-      {!wide && !libraryOpen && !fullscreen && (
+      {!wide && !libraryOpen && !fullscreen && !editing && (
         <PhoneTopBar
           title={chart.title}
           subtitle={chart.composer || style.name}
@@ -2064,7 +2083,7 @@ export default function App() {
           onImport={() => setImportOpen(true)}
           onForumCharts={takeForumCharts}
           onRetryLibrary={libraryFailed ? retryLibrary : undefined}
-          onNew={() => setNewTuneOpen(true)}
+          onNew={() => startEditing(null)}
           disabled={editing}
           query={searchQuery}
           onQueryChange={setSearchQuery}
@@ -2188,7 +2207,7 @@ export default function App() {
               // The tune is on the stand by then
               window.setTimeout(() => startNextRef.current(), 300)
             }}
-            onInstrument={() => setAsked('instrument')}
+            onHistory={() => setAsked('history')}
             onFindByChords={() => setAsked('find')}
             onStyleLab={() => {
               setHome(false)
@@ -2212,7 +2231,7 @@ export default function App() {
             <SheetMusicPages sheet={sheetMusic.sheet} title={chart.title} />
           ) : (
             <Chart
-              chart={chart}
+              chart={draft && !chart.title.trim() ? { ...chart, title: t('editor.untitled') } : chart}
               style={style}
               transpose={draft ? 0 : viewTranspose}
               activeMeasure={position && position.measure >= 0 ? position.measure : null}
@@ -2259,7 +2278,6 @@ export default function App() {
                     }
                   : undefined
               }
-              header={draftChart ? <EditorHeader chart={draftChart} onChange={editor.commit} /> : undefined}
             />
           )}
         </main>
@@ -2289,6 +2307,12 @@ export default function App() {
           playing={playing}
           canPlay={readiness.kind === 'ready'}
           onListen={listenToDraft}
+          isNew={!draft.from}
+          onImport={() => {
+            stop()
+            editor.close()
+            setImportOpen(true)
+          }}
           tuneId={draft.from?.id}
           onSaveCopy={draft.from && draft.from.source !== 'example' ? () => void saveDraft(true) : null}
           onRegisterUncommitted={editor.registerUncommittedCheck}
@@ -2406,7 +2430,7 @@ export default function App() {
       </>
       )}
 
-      {wide && !fullscreen && (
+      {wide && !fullscreen && !editing && (
         <StatusBar
           count={listReady ? listedTunes.length : null}
           notice={atStart ? notice : null}
@@ -2434,33 +2458,33 @@ export default function App() {
         onBackup={() => downloadBackup(tunes, setlists.setlists, myStyles)}
       />
 
-      <NewTuneDialog
-        open={newTuneOpen}
-        onClose={() => setNewTuneOpen(false)}
-        onCreate={(chart) => {
-          setNewTuneOpen(false)
-          startEditing(null, chart)
-        }}
-        onImport={() => {
-          setNewTuneOpen(false)
-          setImportOpen(true)
-        }}
-      />
-      {asked === 'instrument' && (
-        <InstrumentDialog
-          player={iPlay}
-          backing={backingOf(muted)}
+      {welcome && (
+        <WelcomeDialog
+          lang={lang}
+          onLang={setLangState}
+          theme={theme}
+          onTheme={setTheme}
+          onClose={() => {
+            saveWelcomed()
+            setWelcome(false)
+          }}
+          onStart={(player, backing) => {
+            saveWelcomed()
+            setWelcome(false)
+            if (player) choosePlayer(player)
+            chooseBacking(backing, player)
+          }}
+        />
+      )}
+      {asked === 'history' && (
+        <HistoryDialog
+          log={practiceLog}
+          tunes={tunes}
+          favorites={favorites}
           onClose={() => setAsked(null)}
-          onApply={(player, backing) => {
+          onSelect={(id) => {
             setAsked(null)
-            if (player) {
-              setIPlay(player)
-              savePlayer(player)
-              setInstrument(playerSetup(player).instrument)
-            }
-            const hadClickOnly = backingOf(muted) === 'click'
-            setMuted((all) => ({ ...all, ...backingMuted(backing, player), click: backing === 'click' ? false : hadClickOnly || all.click }))
-            if (backing === 'click') chooseClickBeats('backbeat')
+            selectSong(id)
           }}
         />
       )}
@@ -2471,12 +2495,11 @@ export default function App() {
           at={settingsOpen === true ? undefined : settingsOpen}
           player={iPlay}
           onPlayer={(player) => {
-            const setup = playerSetup(player)
-            setIPlay(player)
-            savePlayer(player)
-            setInstrument(setup.instrument)
-            setMuted((all) => ({ ...all, ...setup.muted }))
+            choosePlayer(player)
+            setMuted((all) => ({ ...all, ...playerSetup(player).muted }))
           }}
+          backing={backingOf(muted, iPlay)}
+          onBacking={(backing) => chooseBacking(backing, iPlay)}
           onClose={() => setSettingsOpen(false)}
           theme={theme}
           onTheme={setTheme}

@@ -14,7 +14,6 @@ test('backs up library and restores tunes and setlists into a clean browser cont
   // Create a custom tune
   await page.getByRole('button', { name: 'New', exact: true }).click()
   await page.getByRole('textbox', { name: 'Title' }).fill('Backup Waltz')
-  await page.getByRole('button', { name: 'Write the chords' }).click()
   await page.getByRole('button', { name: 'Save to My tunes' }).click()
   await expect(page.locator('[aria-label="Backup Waltz chord chart"]')).toBeVisible()
 
@@ -56,7 +55,7 @@ test('backs up library and restores tunes and setlists into a clean browser cont
 
   // Restore into a brand-new browser context (empty IndexedDB & localStorage)
   const freshContext = await browser.newContext()
-  await freshContext.route('**/library/tunes.txt', (route) => route.fulfill({ body: '' }))
+  await freshContext.route('**/library/tunes.txt*', (route) => route.fulfill({ body: '' }))
   const freshPage = await freshContext.newPage()
   try {
     await freshPage.goto('/')
