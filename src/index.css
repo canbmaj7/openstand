@@ -9,6 +9,14 @@
   font-display: block;
 }
 
+/* The letters it does not have, put together from its own */
+@font-face {
+  font-family: 'Stand Script Letters';
+  src: url('./assets/fonts/StandScriptLetters.woff2') format('woff2');
+  unicode-range: U+0106-0107, U+010C-010D, U+011E-011F, U+0130, U+0150-0151, U+015E-015F, U+0160-0161, U+0170-0171;
+  font-display: block;
+}
+
 /* Petaluma Text supplies the SMuFL glyphs: chord symbols, accidentals, repeats, segno, coda */
 @font-face {
   font-family: 'Petaluma Text';
@@ -45,7 +53,7 @@
 
   --sans: 'Noto Sans Variable', system-ui, sans-serif;
   --mono: 'Noto Sans Mono', ui-monospace, monospace;
-  --script: 'Petaluma Script', 'Petaluma Text', 'Comic Sans MS', cursive;
+  --script: 'Petaluma Script', 'Stand Script Letters', 'Petaluma Text', 'Comic Sans MS', cursive;
 
   --transport-h: 76px;
 

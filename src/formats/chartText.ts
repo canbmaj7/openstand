@@ -60,6 +60,7 @@ export function chartToText(chart: Chart): string {
 export interface TextError {
   line: number
   message: string
+  kept?: true // a chord no one can read, which stays in the chart as it was typed
 }
 
 export interface TextChart {
@@ -205,8 +206,11 @@ export function textToChart(text: string, base: Chart): TextChart {
       const held = lastSymbol(drafts, i)
       if (held !== undefined) words = [held ?? 'NC', ...words.slice(1)]
     }
-    const read = parseBarInput(words.join(' '), running)
-    if (read.ok) draft.bar.chords = read.chords
+    const read = parseBarInput(words.join(' '), running, true)
+    if (read.ok) {
+      draft.bar.chords = read.chords
+      for (const name of read.unread ?? []) errors.push({ line: draft.line, message: `Can't read "${name}"`, kept: true })
+    }
     else errors.push({ line: draft.line, message: read.error })
   })
 
@@ -305,7 +309,8 @@ function layRows(drafts: Draft[], bars: ChartBar[], base: Chart): void {
   const plain = !base.bars.some((bar) => bar.rowStart) && drafts.every(({ lineStart }, i) => lineStart === (i % 4 === 0))
   starts.forEach((start, k) => {
     const row = bars.slice(start, starts[k + 1] ?? bars.length)
-    const long = row.length > LONGEST_ROW
+    // Written on and on without a new line, a tune is laid in fours as well
+    const long = row.length > LONGEST_ROW || (starts.length === 1 && row.length > 4 && !base.bars.some((bar) => bar.rowStart))
     const width = row.reduce((sum, bar) => sum + bar.cells, 0)
     row.forEach((bar, i) => {
       if (!plain && (i === 0 || (long && i % 4 === 0))) bar.rowStart = true

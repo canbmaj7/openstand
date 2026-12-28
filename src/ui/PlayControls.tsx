@@ -1,5 +1,5 @@
 import { useT } from '../i18n'
-import { keyPrefersFlats, noteName } from '../music/chords'
+import { keyName } from '../music/chords'
 import type { PlayPanelProps } from './PlayPanel'
 import { PlayPair } from './PlayPair'
 import type { Takes } from './useTakes'
@@ -144,7 +144,8 @@ export function PlayNumbers(props: PlayPanelProps) {
             <select className="stat-select" value={props.keyPc} onChange={(e) => props.onKey(Number(e.target.value))}>
               {Array.from({ length: 12 }, (_, pc) => (
                 <option key={pc} value={pc}>
-                  {noteName(pc, keyPrefersFlats(pc))}
+                  {keyName(pc, props.minor)}
+                  {props.minor ? '−' : ''}
                 </option>
               ))}
             </select>

@@ -29,6 +29,9 @@ export function useEditorHistory() {
   const copiedTextRef = useRef('')
   const hasUncommittedRef = useRef<() => boolean>(() => false)
 
+  // Changes of one run, such as the letters of a word, are taken back together
+  const runRef = useRef('')
+
   const chart = draft?.history.present ?? null
   const barCount = chart?.bars.length ?? 0
   const editBar = chart ? clampBar(selection.focus, barCount) : 0
@@ -39,6 +42,7 @@ export function useEditorHistory() {
   )
 
   const open = useCallback((initial: Chart, from: Tune | null) => {
+    runRef.current = ''
     setDraft({ history: createHistory(initial), from })
     setSelection({ anchor: 0, focus: 0, focusInput: true, focusTick: 0 })
   }, [])
@@ -47,11 +51,14 @@ export function useEditorHistory() {
     setDraft(null)
   }, [])
 
-  const commit = useCallback((next: Chart) => {
-    setDraft((prev) => (prev ? { ...prev, history: push(prev.history, next) } : prev))
+  const commit = useCallback((next: Chart, run = '') => {
+    const joins = run !== '' && run === runRef.current
+    runRef.current = run
+    setDraft((prev) => (prev ? { ...prev, history: joins ? { ...prev.history, present: next, future: [] } : push(prev.history, next) } : prev))
   }, [])
 
   const undo = useCallback(() => {
+    runRef.current = ''
     setDraft((prev) => {
       if (!prev) return prev
       const history = undoHistory(prev.history)
@@ -60,6 +67,7 @@ export function useEditorHistory() {
   }, [])
 
   const redo = useCallback(() => {
+    runRef.current = ''
     setDraft((prev) => {
       if (!prev) return prev
       const history = redoHistory(prev.history)

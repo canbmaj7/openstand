@@ -77,50 +77,57 @@
 .chords-view-btn:hover { color: var(--ink); }
 .chords-view-btn[aria-pressed='true'] { background: var(--ink); color: var(--on-ink); }
 
+/* The keys of a piano are black and white in the dark too */
+:root {
+  --key-white: #fbf9f3;
+  --key-black: #1c1a17;
+  --key-line: #c9c2b4;
+}
+
 .chords-piano {
   display: block;
   width: 100%;
   height: auto;
-  border: 1px solid var(--ink);
+  border: 1px solid var(--key-black);
   border-radius: 4px;
-  background: var(--paper);
+  background: var(--key-white);
 }
 
 .piano-white {
-  fill: var(--paper);
-  stroke: var(--line);
+  fill: var(--key-white);
+  stroke: var(--key-line);
   stroke-width: 1;
 }
 
 .piano-white.piano-chord {
-  fill: color-mix(in srgb, var(--mark) 55%, var(--paper));
+  fill: color-mix(in srgb, var(--mark) 55%, var(--key-white));
 }
 
 .piano-black {
-  fill: var(--ink);
-  stroke: var(--ink);
+  fill: var(--key-black);
+  stroke: var(--key-black);
   stroke-width: 1;
 }
 
 .piano-tone-mark {
   fill: var(--mark);
-  stroke: var(--ink);
+  stroke: var(--key-black);
   stroke-width: 1.5;
 }
 
 .piano-tone-mark-black {
   fill: var(--mark);
-  stroke: var(--paper);
+  stroke: var(--key-white);
   stroke-width: 1.4;
 }
 
 .piano-scale-dot,
 .piano-scale-dot-on-mark {
-  fill: var(--ink);
+  fill: var(--key-black);
 }
 
 .piano-scale-dot-black {
-  fill: var(--paper);
+  fill: var(--key-white);
 }
 
 .piano-voicings {
@@ -152,11 +159,11 @@
 
 /* The left hand, where both hands play */
 .piano-tone-mark.piano-left {
-  fill: var(--ink);
+  fill: var(--key-black);
 }
 
 .piano-tone-mark-black.piano-left {
-  fill: var(--ink);
+  fill: var(--key-black);
   stroke: var(--mark);
 }
 

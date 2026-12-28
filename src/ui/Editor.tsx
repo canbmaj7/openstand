@@ -2,19 +2,20 @@ import { useEffect, useRef, useState } from 'react'
 import type { TextError } from '../formats/chartText'
 import { useT } from '../i18n'
 import { type BarChord, type Chart, type ChartBar } from '../music/chart'
-import { deleteBar, insertBar, timeAt, updateBar } from '../music/edit'
+import { deleteBar, evenLines, insertBar, LINE_LENGTHS, lineLength, timeAt, updateBar } from '../music/edit'
 import { barToInput, parseBarInput } from '../music/notation'
 import { FORMS, newChart } from '../music/forms'
 import { ChordKeypad } from './ChordKeypad'
 import { EditorMarks } from './EditorMarks'
 import { EditorText } from './EditorText'
+import { Modal } from './Modal'
 import { loadVersions, type TuneVersion } from '../library/db'
 import { EditorTune } from './EditorTune'
 import { TIMES } from './times'
 import { useMedia } from './useWideLayout'
 import './editor.css'
 
-const MODE_KEY = 'openstand:editor-mode'
+const MORE_KEY = 'openstand:editor-more'
 const KEYPAD_KEY = 'openstand:chord-keypad'
 
 function load(key: string): string | null {
@@ -48,7 +49,7 @@ function sameChords(a: BarChord[], b: BarChord[]): boolean {
 
 interface EditorProps {
   chart: Chart
-  onChange: (chart: Chart) => void
+  onChange: (chart: Chart, run?: string) => void // changes of the same run are one step of undo
   selected: number
   selectionRange: [number, number] | null
   focusInputOnSelect: boolean
@@ -73,7 +74,10 @@ interface EditorProps {
   saveLabel: string
   canDelete: boolean
   onSave: () => void
-  onCancel: () => void
+  changed: boolean // there is something to lose
+  onDiscard: () => void
+  onKeepDraft: () => void
+  earlier: { title: string; onOpen: () => void } | null // a draft left unfinished
   onDelete: () => void
 }
 
@@ -104,7 +108,10 @@ export function Editor({
   saveLabel,
   canDelete,
   onSave,
-  onCancel,
+  changed,
+  onDiscard,
+  onKeepDraft,
+  earlier,
   onDelete,
 }: EditorProps) {
   const t = useT()
@@ -115,12 +122,14 @@ export function Editor({
   const [error, setError] = useState('')
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [onlyThisBar, setOnlyThisBar] = useState(true)
-  const [asText, setAsText] = useState(() => load(MODE_KEY) === 'text')
+  const [unread, setUnread] = useState(false) // the error is about a chord that is kept as it was typed
+  const [writing, setWriting] = useState<'text' | 'bar'>('text') // where the keypad types
+  const [more, setMore] = useState(() => load(MORE_KEY) === 'open')
   const [textErrors, setTextErrors] = useState<TextError[]>([])
   const touch = useMedia('(pointer: coarse)')
   const [keypadKept, setKeypadKept] = useState(() => load(KEYPAD_KEY))
   const keypad = keypadKept !== 'closed'
-  const [confirmLeave, setConfirmLeave] = useState(false)
+  const [leaving, setLeaving] = useState(false)
   const [form, setForm] = useState(FORMS[0].id)
   const titleRef = useRef<HTMLInputElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -132,9 +141,9 @@ export function Editor({
   }, [error])
 
   useEffect(() => {
-    // The text of a whole chart has the browser's own undo
-    onRegisterUncommitted(() => asText || errorRef.current !== '')
-  }, [onRegisterUncommitted, asText])
+    onRegisterUncommitted(() => errorRef.current !== '')
+  }, [onRegisterUncommitted])
+  const inBar = writing === 'bar' && more
 
   // A newly selected bar or external edit (undo/redo/paste/clear) updates the chord box
   const shownBar = useRef(-1)
@@ -152,7 +161,7 @@ export function Editor({
       shownBar.current = index
       setText(barToInput(chart.bars[index].chords, timeAt(chart, index)))
       setError('')
-      if (focusInputOnSelect && !stayInLyrics.current) inputRef.current?.focus({ preventScroll: true })
+      if (focusInputOnSelect && inBar && !stayInLyrics.current) inputRef.current?.focus({ preventScroll: true })
       stayInLyrics.current = false
       document.querySelector('.bar-selected')?.scrollIntoView({ block: 'nearest' })
     } else {
@@ -160,21 +169,23 @@ export function Editor({
         setText(barToInput(chart.bars[index].chords, timeAt(chart, index)))
         setError('')
       }
-      if (focusTriggered && focusInputOnSelect) inputRef.current?.focus({ preventScroll: true })
+      if (focusTriggered && focusInputOnSelect && inBar) inputRef.current?.focus({ preventScroll: true })
     }
-  }, [index, chart, focusInputOnSelect, focusTick])
+  }, [index, chart, focusInputOnSelect, focusTick, inBar])
 
   // A new tune begins with its name; on a touch screen that would bring the keyboard up over everything
   useEffect(() => {
-    if (isNew && !touch) titleRef.current?.focus()
+    if (!touch) (isNew ? titleRef : textRef).current?.focus({ preventScroll: true })
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only as it opens
   }, [])
 
   // Ctrl+S is the Save button; the browser's own would save the web page
+  // A chord no one can read is kept and shown in red; anything else is not in the chart yet, and would be lost
+  const blocked = textErrors.some((e) => !e.kept) || (error !== '' && !unread)
   const saveRef = useRef(() => {})
   useEffect(() => {
     saveRef.current = () => {
-      if (!textErrors.length) onSave()
+      if (!blocked) onSave()
     }
   })
   useEffect(() => {
@@ -209,16 +220,20 @@ export function Editor({
     // % writes out the bar before
     if (value.trim() === '%' && index > 0) value = barToInput(chart.bars[index - 1].chords, time)
     setText(value)
-    const result = parseBarInput(value, time)
+    const result = parseBarInput(value, time, true)
     if (result.ok) {
-      setError('')
+      setUnread(Boolean(result.unread))
+      setError(result.unread ? `Can't read "${result.unread[0]}"` : '')
       const nextChords = result.chords
       if (!sameChords(bar.chords, nextChords)) {
         const next = updateBar(chart, index, { chords: nextChords })
         selfChartRef.current = next
         onChange(next)
       }
-    } else setError(result.error)
+    } else {
+      setUnread(false)
+      setError(result.error)
+    }
   }
 
   const go = (to: number) => {
@@ -246,11 +261,10 @@ export function Editor({
       <header className="editor-head">
         <button
           type="button"
-          className={confirmLeave ? 'button editor-discard' : 'button'}
-          onClick={() => (canUndo && !confirmLeave ? setConfirmLeave(true) : onCancel())}
-          onBlur={() => setConfirmLeave(false)}
+          className="button"
+          onClick={() => (changed ? setLeaving(true) : onDiscard())}
         >
-          {confirmLeave ? t('editor.discard') : t('common.cancel')}
+          {t('common.cancel')}
         </button>
         <h2>{isNew ? t('newTune.title') : t('editor.editing')}</h2>
         <span className="editor-spacer" />
@@ -267,36 +281,67 @@ export function Editor({
         <button type="button" className="button" disabled={!canPlay} onClick={onListen} title={t('editor.listenTitle')}>
           {playing ? t('transport.stop') : t('editor.listen')}
         </button>
-        <button type="button" className="button button-primary" disabled={textErrors.length > 0} onClick={onSave}>
+        <button type="button" className="button button-primary" disabled={blocked} onClick={onSave}>
           {saveLabel}
         </button>
       </header>
 
+      {earlier && !changed && (
+        <p className="editor-earlier">
+          <span>{t('editor.earlier', { title: earlier.title })}</span>
+          <button type="button" className="chip" onClick={earlier.onOpen}>
+            {t('editor.continue')}
+          </button>
+        </p>
+      )}
+
       <details className="editor-part" open={isNew || !touch || undefined}>
         <summary>{t('editor.partTune')}</summary>
-        <div className="editor-fields">
-          <label className="field editor-wide">
-            <span className="label">{t('editor.title')}</span>
-            <input
-              ref={titleRef}
-              className="text-input"
-              value={chart.title}
-              placeholder={t('editor.untitled')}
-              autoComplete="off"
-              onChange={(e) => onChange({ ...chart, title: e.target.value })}
-              onKeyDown={(e) => {
-                if (e.key !== 'Enter' || e.nativeEvent.isComposing) return
-                e.preventDefault()
-                ;(asText ? textRef : inputRef).current?.focus()
-              }}
-            />
-          </label>
-          <label className="field editor-wide">
-            <span className="label">{t('editor.composer')}</span>
-            <input className="text-input" value={chart.composer ?? ''} autoComplete="off" onChange={(e) => onChange({ ...chart, composer: e.target.value || undefined })} />
-          </label>
-        </div>
-        <EditorTune chart={chart} times={TIMES} isNew={isNew} onChange={onChange} onApplyTimeChange={applyTimeChange} />
+        <EditorTune chart={chart} times={TIMES} isNew={isNew} titleRef={titleRef} onTitleDone={() => textRef.current?.focus()} onChange={onChange} onApplyTimeChange={applyTimeChange} />
+      </details>
+
+      <div className="editor-tools">
+        <h3>{t('editor.partChords')}</h3>
+        <span className="editor-spacer" />
+        <button
+          type="button"
+          className="editor-tool"
+          aria-pressed={keypad}
+          onClick={() => {
+            setKeypadKept(keypad ? 'closed' : 'open')
+            save(KEYPAD_KEY, keypad ? 'closed' : 'open')
+          }}
+        >
+          {t('editor.keypad')}
+        </button>
+      </div>
+
+      {keypad && <ChordKeypad field={inBar ? inputRef : textRef} chart={chart} {...(inBar ? { time, onNextBar: () => go(index + 1) } : { wholeChart: true })} />}
+      <EditorText
+        chart={chart}
+        selected={index}
+        field={textRef}
+        noKeyboard={keypad && touch}
+        focusTick={focusTick}
+        takesCursor={!inBar && focusInputOnSelect}
+        onUndo={onUndo}
+        onRedo={onRedo}
+        onFocus={() => setWriting('text')}
+        onChange={onChange}
+        onSelect={onSelect}
+        onErrors={setTextErrors}
+      />
+
+      <details
+        className="editor-more"
+        open={more}
+        onToggle={(e) => {
+          const { open } = e.currentTarget
+          setMore(open)
+          save(MORE_KEY, open ? 'open' : 'closed')
+        }}
+      >
+        <summary>{t('editor.more')}</summary>
         {isNew && (
           <div className="editor-forms" role="group" aria-labelledby="editor-forms">
             <span id="editor-forms" className="label">
@@ -312,74 +357,7 @@ export function Editor({
             </button>
           </div>
         )}
-      </details>
-
-      <div className="editor-tools">
-        <h3>{t('editor.partChords')}</h3>
-        <div className="editor-modes" role="group" aria-label={t('editor.writeAs')}>
-          {[false, true].map((mode) => (
-            <button
-              key={String(mode)}
-              type="button"
-              aria-pressed={asText === mode}
-              onClick={() => {
-                setAsText(mode)
-                save(MODE_KEY, mode ? 'text' : 'bars')
-              }}
-            >
-              {t(mode ? 'editor.asText' : 'editor.barByBar')}
-            </button>
-          ))}
-        </div>
-        <span className="editor-spacer" />
-        {versions.length > 0 && (
-          <select
-            className="editor-versions"
-            aria-label={t('editor.versions')}
-            value=""
-            onChange={(e) => {
-              const version = versions.find((v) => v.id === e.target.value)
-              if (version) onChange(version.chart)
-            }}
-          >
-            <option value="" disabled>
-              {t('editor.versions')}
-            </option>
-            {versions.map((v) => (
-              <option key={v.id} value={v.id}>
-                {t('editor.versionBefore', { date: new Date(v.savedAt).toLocaleString(document.documentElement.lang || undefined, { dateStyle: 'medium', timeStyle: 'short' }) })}
-              </option>
-            ))}
-          </select>
-        )}
-        <button
-          type="button"
-          className="editor-tool"
-          aria-pressed={keypad}
-          onClick={() => {
-            setKeypadKept(keypad ? 'closed' : 'open')
-            save(KEYPAD_KEY, keypad ? 'closed' : 'open')
-          }}
-        >
-          {t('editor.keypad')}
-        </button>
-      </div>
-
-      {asText ? (
-        <>
-        <EditorText
-          chart={chart}
-          selected={index}
-          field={textRef}
-          noKeyboard={keypad && touch}
-          onChange={onChange}
-          onSelect={onSelect}
-          onErrors={setTextErrors}
-        />
-        {keypad && <ChordKeypad field={textRef} chart={chart} wholeChart />}
-        </>
-      ) : (
-      <>
+        <h3>{t('editor.barByBar')}</h3>
       <div className="editor-row">
         <div className="editor-nav">
           <button type="button" className="icon-button" aria-label={t('editor.prevBarAria')} disabled={index === 0} onClick={() => go(index - 1)}>
@@ -408,6 +386,7 @@ export function Editor({
             inputMode={keypad && touch ? 'none' : undefined}
             placeholder="Dm7 G7"
             value={text}
+            onFocus={() => setWriting('bar')}
             onChange={(e) => typeChords(e.target.value)}
             onKeyDown={(e) => {
               if (e.key !== 'Enter') return
@@ -456,8 +435,6 @@ export function Editor({
         </div>
       </div>
 
-      {keypad && <ChordKeypad field={inputRef} chart={chart} time={time} onNextBar={() => go(index + 1)} />}
-
       <EditorMarks
         chart={chart}
         index={index}
@@ -473,13 +450,47 @@ export function Editor({
           go(index + dir)
         }}
       />
-      </>
-      )}
+        <div className="editor-lines">
+          <label className="field" title={t('editor.lineLengthTitle')}>
+            <span className="label">{t('editor.lineLength')}</span>
+            <select className="select" value={lineLength(chart) ?? ''} onChange={(e) => onChange(evenLines(chart, Number(e.target.value)))}>
+              <option value="" disabled>
+                {t('editor.lineLength.mixed')}
+              </option>
+              {LINE_LENGTHS.map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </select>
+          </label>
+        {versions.length > 0 && (
+          <select
+            className="editor-versions"
+            aria-label={t('editor.versions')}
+            value=""
+            onChange={(e) => {
+              const version = versions.find((v) => v.id === e.target.value)
+              if (version) onChange(version.chart)
+            }}
+          >
+            <option value="" disabled>
+              {t('editor.versions')}
+            </option>
+            {versions.map((v) => (
+              <option key={v.id} value={v.id}>
+                {t('editor.versionBefore', { date: new Date(v.savedAt).toLocaleString(document.documentElement.lang || undefined, { dateStyle: 'medium', timeStyle: 'short' }) })}
+              </option>
+            ))}
+          </select>
+        )}
+        </div>
+      </details>
 
       {(onSaveCopy || canDelete) && (
         <div className="editor-foot">
           {onSaveCopy && (
-            <button type="button" className="chip" disabled={textErrors.length > 0} onClick={onSaveCopy}>
+            <button type="button" className="chip" disabled={blocked} onClick={onSaveCopy}>
               {t('editor.saveCopy')}
             </button>
           )}
@@ -494,6 +505,24 @@ export function Editor({
             </button>
           )}
         </div>
+      )}
+
+      {leaving && (
+        <Modal title={t('editor.leaveTitle')} className="editor-leave" onClose={() => setLeaving(false)}>
+          <p>{t('editor.leaveText')}</p>
+          <div className="editor-leave-buttons">
+            <button type="button" className="button editor-discard" onClick={onDiscard}>
+              {t('editor.discard')}
+            </button>
+            <span className="editor-spacer" />
+            <button type="button" className="button" onClick={() => setLeaving(false)}>
+              {t('editor.goOn')}
+            </button>
+            <button type="button" className="button button-primary" onClick={onKeepDraft}>
+              {t('editor.keepDraft')}
+            </button>
+          </div>
+        </Modal>
       )}
     </section>
   )

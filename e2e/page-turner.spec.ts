@@ -104,6 +104,7 @@ test('page-turner pedals scroll through a chart and step between setlist tunes',
   await page.getByRole('button', { name: 'Edit, share, view' }).click()
   await page.getByRole('button', { name: 'Edit', exact: true }).click()
   await expect(page.getByRole('region', { name: 'Chart editor' })).toBeVisible()
+  await page.getByLabel('Title', { exact: true }).focus() // in the text itself the key moves the cursor
   const beforeEditTop = (await stageMetrics(page)).top
   await page.keyboard.press('PageDown')
   await page.waitForTimeout(150)

@@ -3,7 +3,7 @@ import { useT, type TranslationKey } from '../i18n'
 import type { TrashedTune } from '../library/db'
 import type { PracticeLog } from '../library/practiceLog'
 import { addSearch } from '../library/recentSearches'
-import { keyPrefersFlats, noteName } from '../music/chords'
+import { keyName } from '../music/chords'
 import { findProgression, parseProgression } from '../music/findChords'
 import type { Tune } from '../music/songs'
 import { parseTuneSort, sortTunes, matchRank, tuneMatchesQuery, tuneNearlyMatches, type TuneSort } from '../music/sortTunes'
@@ -143,7 +143,7 @@ const TuneList = memo(function TuneList({ tunes, selectedId, progression, styleN
         const found = foundAt >= 0 ? ` · ${t('library.foundAtBar', { n: foundAt + 1 })}` : ''
         const lists = setlistsOf?.get(tune.id)
         const inLists = lists && <span className="tune-in-setlist">{lists}</span>
-        const keyText = `${noteName(tune.chart.key, keyPrefersFlats(tune.chart.key))}${tune.chart.minor ? '−' : ''}`
+        const keyText = `${keyName(tune.chart.key, tune.chart.minor)}${tune.chart.minor ? '−' : ''}`
         return (
           <li key={tune.id}>
             <button

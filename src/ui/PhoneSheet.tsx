@@ -2,7 +2,7 @@ import { useEffect, type CSSProperties, type ReactNode } from 'react'
 import { StyleOptions } from './StyleOptions'
 import { hasMelody } from '../music/melody'
 import { useT } from '../i18n'
-import { keyPrefersFlats, noteName } from '../music/chords'
+import { keyName } from '../music/chords'
 import { BarLengthControl } from './BarLengthControl'
 import type { PlayPanelProps } from './PlayPanel'
 import { PlayPanelMixer } from './PlayPanelMixer'
@@ -27,7 +27,7 @@ export function PhoneSheet({ tab, onSelectTab, onClose, playProps, chordsPanel }
   const t = useT()
   const { bpm, bpmRange, choruses, maxChoruses, chart, practice, mixer } = playProps
   const clampBpm = (v: number) => Math.max(bpmRange[0], Math.min(bpmRange[1], v))
-  const concertKey = noteName(playProps.keyPc, keyPrefersFlats(playProps.keyPc))
+  const concertKey = keyName(playProps.keyPc, playProps.minor)
   const hasSubs = chart.bars.some((b) => b.chords.some((c) => Boolean(c.alt)))
 
   useEffect(() => {
@@ -133,7 +133,8 @@ export function PhoneSheet({ tab, onSelectTab, onClose, playProps, chordsPanel }
                       <select className="stat-select" value={playProps.keyPc} onChange={(e) => playProps.onKey(Number(e.target.value))}>
                         {Array.from({ length: 12 }, (_, pc) => (
                           <option key={pc} value={pc}>
-                            {noteName(pc, keyPrefersFlats(pc))}
+                            {keyName(pc, playProps.minor)}
+                            {playProps.minor ? '−' : ''}
                           </option>
                         ))}
                       </select>

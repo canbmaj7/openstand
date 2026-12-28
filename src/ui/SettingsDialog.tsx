@@ -4,7 +4,7 @@ import { SettingsPedalSection } from './SettingsPedalSection'
 import type { MidiPedal } from './useMidiPedal'
 import type { CountInMode } from '../engine/timeline'
 import { LANGUAGES, useT, type Lang } from '../i18n'
-import { keyPrefersFlats, noteName } from '../music/chords'
+import { keyName } from '../music/chords'
 import type { ChordFont } from '../music/chordText'
 import type { ChordNames } from '../music/degrees'
 import { INSTRUMENTS, type InstrumentId } from '../music/instrument'
@@ -60,6 +60,7 @@ export interface SettingsDialogProps {
   instrument: InstrumentId
   onInstrument: (id: InstrumentId) => void
   keyPc: number
+  minor?: boolean
   swing: number | undefined
   styleSwing: number
   swingDisabled?: boolean
@@ -103,7 +104,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
     if (at === 'player') ref.current?.querySelector<HTMLElement>('.settings-player')?.focus()
   }, [at])
 
-  const concertKey = noteName(props.keyPc, keyPrefersFlats(props.keyPc))
+  const concertKey = keyName(props.keyPc, props.minor)
   const styleSwingText = props.styleSwing === 0.5 ? t('practice.swing.straightLower') : `${Math.round(props.styleSwing * 100)}%`
 
   return (

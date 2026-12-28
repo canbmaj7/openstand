@@ -57,8 +57,8 @@ test('lyrics stay with their bars', () => {
   expect(read(text.replace('F', 'Fmaj7'), base).chart.bars.map((b) => b.lyrics)).toEqual([undefined, 'two', 'three', undefined])
 })
 
-// A missing final barline is added; -7b5 and ø7 are one chord, and so are add2 and add9
-const bars = (text: string) => text.replaceAll('-7b5', 'ø7').replaceAll('add2', 'add9').replaceAll('|]', '|').split(/[|\n]|(?<=\}\S*) /).map((bar) => bar.trim()).filter(Boolean)
+// A missing final barline is added; m7b5 and ø7 are one chord, and so are add2 and add9
+const bars = (text: string) => text.replaceAll('m7b5', 'ø7').replaceAll('add2', 'add9').replaceAll('|]', '|').split(/[|\n]|(?<=\}\S*) /).map((bar) => bar.trim()).filter(Boolean)
 
 test('every tune of the library reads back from its text', async () => {
   const tunes = await readLibrary(readFileSync('public/library/tunes.txt', 'utf8'))

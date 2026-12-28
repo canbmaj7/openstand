@@ -37,7 +37,7 @@
   white-space: nowrap;
 }
 
-.editor-head .editor-discard {
+.editor-discard {
   border-color: var(--danger);
   color: var(--danger);
 }
@@ -77,15 +77,88 @@
   grid-column: 1 / -1;
 }
 
-.editor-tune > .field:first-child {
+.editor-tune {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.editor-tune .editor-half {
+  grid-column: span 3;
+}
+
+.editor-tune .editor-third {
   grid-column: span 2;
 }
 
-/* After the fields, so that the short ones fill the first row */
 .editor-tune .editor-move-chords {
-  order: 1;
-  gap: 5px;
+  grid-column: 1 / -1;
+}
+
+.editor-earlier {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0;
+  padding: 8px 8px 8px 12px;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  font-size: 13px;
+}
+
+.editor-earlier span {
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.editor-earlier .chip {
+  flex: none;
+}
+
+/* All that is not needed to write a tune down */
+.editor-more {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.editor-more > summary {
+  width: max-content;
+  padding: 4px 0;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.editor-more > :not(summary) {
+  margin-top: 12px;
+}
+
+.editor-more h3 {
+  margin-bottom: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.editor-lines {
+  display: flex;
+  align-items: end;
+  gap: 10px;
+}
+
+.editor-leave p {
+  margin: 0 0 18px;
+  color: var(--ink-2);
+}
+
+.editor-leave-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.editor-text textarea::placeholder {
+  color: var(--muted);
+  opacity: 0.75;
 }
 
 .editor-fields .field-pair > .select {
@@ -142,6 +215,10 @@
 }
 
 @media screen and (min-width: 960px) {
+  .editor-part > summary {
+    display: none;
+  }
+
   .app[data-editing] {
     grid-template-rows: minmax(0, 1fr);
     grid-template-columns: clamp(400px, 36vw, 540px) minmax(0, 1fr);
@@ -193,13 +270,6 @@
   gap: 4px 16px;
 }
 
-.editor-modes {
-  display: flex;
-  gap: 14px;
-  margin-right: 6px;
-}
-
-.editor-modes button,
 .editor-tool {
   min-height: 28px;
   padding: 0 9px;
@@ -209,19 +279,7 @@
   font-size: 13px;
 }
 
-.editor-modes button {
-  padding: 0;
-  border-bottom: 2px solid transparent;
-}
-
-.editor-modes button[aria-pressed='true'] {
-  border-color: var(--ink);
-  color: var(--ink);
-  font-weight: 600;
-}
-
 .editor-tool:hover:not(:disabled),
-.editor-modes button:hover,
 .editor-tool[aria-pressed='true'] {
   color: var(--ink);
 }
@@ -341,6 +399,17 @@
   background: var(--ink-2);
 }
 
+/* The letters, the barline and the new line in one row */
+.keypad-roots {
+  flex-wrap: nowrap;
+}
+
+.keypad-roots .keypad-root {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+}
+
 @media (pointer: coarse) {
   .editor {
     max-height: 58dvh;
@@ -350,7 +419,6 @@
     height: 42px;
   }
 
-  .editor-modes button,
   .editor-tool {
     min-height: 40px;
   }
@@ -359,11 +427,6 @@
 @media (max-width: 600px) {
   .editor-tools {
     gap: 2px 12px;
-  }
-
-  .editor-modes {
-    gap: 12px;
-    margin-right: 0;
   }
 }
 

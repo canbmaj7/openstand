@@ -18,7 +18,7 @@ import { chartToChordPro } from '../formats/chordpro'
 import { irealFile } from '../formats/irealWrite'
 import { chartToMusicXml } from '../formats/musicxml'
 import type { Chart } from '../music/chart'
-import { keyPrefersFlats, noteName } from '../music/chords'
+import { keyName } from '../music/chords'
 import type { Setlist } from '../music/setlist'
 import type { Tune } from '../music/songs'
 import type { LabStyle } from '../styles/lab'
@@ -64,7 +64,7 @@ export function downloadBlob(content: BlobPart, filename: string, mimeType: stri
 
 function backingTrackFilename(chart: Chart, transpose: number, bpm: number, ext: string): string {
   const keyPc = (((chart.key + transpose) % 12) + 12) % 12
-  const key = noteName(keyPc, keyPrefersFlats(keyPc)) + (chart.minor ? 'm' : '')
+  const key = keyName(keyPc, chart.minor) + (chart.minor ? 'm' : '')
   return `${sanitizeFilename(chart.title)} - ${key} - ${bpm}.${ext}`
 }
 

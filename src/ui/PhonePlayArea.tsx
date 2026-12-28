@@ -2,7 +2,7 @@ import { DEFAULT_REVERB } from '../audio/reverb'
 import { PlayPair } from './PlayPair'
 import type { Part } from '../engine/arrange'
 import { useT } from '../i18n'
-import { keyPrefersFlats, noteName } from '../music/chords'
+import { keyName } from '../music/chords'
 import { STYLES } from '../styles'
 import type { PlayPanelProps } from './PlayPanel'
 import type { PhoneSheetTab } from './PhoneSheet'
@@ -134,7 +134,8 @@ export function PhonePlayArea(props: PhonePlayAreaProps) {
                 >
                   {Array.from({ length: 12 }, (_, pc) => (
                     <option key={pc} value={pc}>
-                      {noteName(pc, keyPrefersFlats(pc))}
+                      {keyName(pc, props.minor)}
+                      {props.minor ? '−' : ''}
                     </option>
                   ))}
                 </select>

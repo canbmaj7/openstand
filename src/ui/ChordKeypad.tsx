@@ -5,10 +5,10 @@ import { chordsOfKey, chordsOfTune } from '../music/quickChords'
 import { changeLength, toggleSmall, type FieldEdit } from '../music/chordField'
 
 const ROOTS = ['C', 'D', 'E', 'F', 'G', 'A', 'B']
-const QUALITIES = ['maj7', 'm7', '7', 'ø7', 'dim7', '6', 'm6', 'm', '9', '13', '7b9', '7#9', '7#11', '7alt', '7sus', 'sus', 'maj9', 'm9', 'm11', 'maj7#11', 'mmaj7', '69', '+', 'add9']
+const QUALITIES = ['maj7', 'm7', '7', 'ø7', 'dim7', '6', 'm6', 'm', '9', '13']
+const MORE_QUALITIES = ['7b9', '7#9', '7#11', '7alt', '7sus', 'sus', 'maj9', 'm9', 'm11', 'maj7#11', 'mmaj7', '69', '+', 'add9']
 const MARKS: { text: string; label: TranslationKey }[] = [
   { text: '||', label: 'editor.doubleBarline' },
-  { text: '|]', label: 'editor.finalBarline' },
   { text: '{', label: 'editor.repeatFromHere' },
   { text: '}', label: 'editor.repeatBack' },
   { text: '1.', label: 'keypad.firstEnding' },
@@ -16,6 +16,9 @@ const MARKS: { text: string; label: TranslationKey }[] = [
   { text: '[A]', label: 'editor.section' },
   { text: '[B]', label: 'editor.section' },
   { text: '[C]', label: 'editor.section' },
+]
+const MORE_MARKS: typeof MARKS = [
+  { text: '|]', label: 'editor.finalBarline' },
   { text: '[Intro]', label: 'chart.section.intro' },
   { text: '[Verse]', label: 'chart.section.verse' },
   { text: '[Chorus]', label: 'chart.section.chorus' },
@@ -34,9 +37,9 @@ const ONE_EACH_KEY = 'openstand:one-chord-a-bar'
 
 function loadOneEach(): boolean {
   try {
-    return localStorage.getItem(ONE_EACH_KEY) === 'on'
+    return localStorage.getItem(ONE_EACH_KEY) !== 'off'
   } catch {
-    return false
+    return true
   }
 }
 
@@ -71,9 +74,23 @@ interface ChordKeypadProps {
 export function ChordKeypad({ field, wholeChart, time, onNextBar, chart }: ChordKeypadProps) {
   const t = useT()
   const [oneEach, setOneEach] = useState(loadOneEach)
+  const [all, setAll] = useState(false)
   const before = () => field.current?.value.slice(0, field.current.selectionStart ?? undefined) ?? ''
   const put = (text: string) => field.current && type(field.current, text)
   const word = (text: string) => put((/(^|\s)$/.test(before()) ? '' : ' ') + text)
+  // A chord of its own bar: the barline comes with it, unless there is one already
+  const ownBar = (chord: string) => {
+    const el = field.current
+    if (!el) return
+    const at = el.selectionStart ?? el.value.length
+    const inBar = el.value.slice(0, at).split(/[|\n{}]/).pop()!.replace(/\[[^\]]*\]|\d+\/\d+|\d\./g, '').trim()
+    const next = /^ *(\|[|\]]?|\})/.exec(el.value.slice(at))
+    if (next && !inBar) {
+      word(chord)
+      const after = el.selectionStart! + next[0].length
+      el.setSelectionRange(after, after)
+    } else word(`${inBar ? '| ' : ''}${chord} ${next ? '' : '| '}`)
+  }
   const root = (text: string) => put((/(^|[\s/(~])$/.test(before()) ? '' : ' ') + text)
 
   const edit = (change: (text: string, caret: number) => FieldEdit | null) => {
@@ -105,7 +122,8 @@ export function ChordKeypad({ field, wholeChart, time, onNextBar, chart }: Chord
             aria-label={t('keypad.write', { chord })}
             onPointerDown={(e) => e.preventDefault()}
             onClick={() => {
-              word(chord)
+              if (oneEach && wholeChart) ownBar(chord)
+              else word(chord)
               if (onNextBar && oneEach) onNextBar()
             }}
           >
@@ -120,7 +138,7 @@ export function ChordKeypad({ field, wholeChart, time, onNextBar, chart }: Chord
       <div className="keypad-quick">
         {quick(t('keypad.ofKey'), chordsOfKey(chart))}
         {quick(t('keypad.ofTune'), chordsOfTune(chart))}
-        {onNextBar && (
+        {(onNextBar || wholeChart) && (
           <label className="check" title={t('keypad.oneEachTitle')}>
             <input
               type="checkbox"
@@ -139,6 +157,8 @@ export function ChordKeypad({ field, wholeChart, time, onNextBar, chart }: Chord
         {key('♭', () => put('b'), t('keypad.flat'), 'keypad-root')}
         {key('♯', () => put('#'), t('keypad.sharp'), 'keypad-root')}
         {key('⌫', () => put(''), t('keypad.erase'), 'keypad-root')}
+        {wholeChart && key('|', () => word('| '), t('editor.barline'), 'keypad-root keypad-next')}
+        {wholeChart && key('↵', () => put('\n'), t('editor.newLine'), 'keypad-root keypad-next')}
       </div>
       <div className="keypad-row">{QUALITIES.map((q) => key(q, () => put(q)))}</div>
       <div className="keypad-row">
@@ -154,15 +174,17 @@ export function ChordKeypad({ field, wholeChart, time, onNextBar, chart }: Chord
         {key('NC', () => word('NC'), t('keypad.noChord'))}
         {key('%', () => word('%'), t('keypad.repeatBar'))}
         {wholeChart && MARKS.map(({ text, label }) => key(text, () => word(text), t(label)))}
-        {wholeChart ? (
-          <>
-            {key('|', () => word('| '), t('editor.barline'), 'keypad-next')}
-            {key('↵', () => put('\n'), t('editor.newLine'), 'keypad-next')}
-          </>
-        ) : (
-          onNextBar && key(t('keypad.next'), onNextBar, undefined, 'keypad-next')
-        )}
+        <button type="button" className="keypad-key" aria-label={t('keypad.more')} title={t('keypad.more')} aria-expanded={all} onPointerDown={(e) => e.preventDefault()} onClick={() => setAll(!all)}>
+          {all ? '−' : '…'}
+        </button>
+        {onNextBar && key(t('keypad.next'), onNextBar, undefined, 'keypad-next')}
       </div>
+      {all && (
+        <div className="keypad-row">
+          {MORE_QUALITIES.map((q) => key(q, () => put(q)))}
+          {wholeChart && MORE_MARKS.map(({ text, label }) => key(text, () => word(text), t(label)))}
+        </div>
+      )}
     </div>
   )
 }

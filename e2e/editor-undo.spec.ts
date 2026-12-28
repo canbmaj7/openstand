@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures'
+import { expect, test, writeBarByBar } from './fixtures'
 
 test('editor undo/redo and copy/paste of bars', async ({ page }) => {
   const errors: string[] = []
@@ -8,6 +8,7 @@ test('editor undo/redo and copy/paste of bars', async ({ page }) => {
   await expect(page.locator('[aria-label$="chord chart"]').first()).toBeVisible()
 
   await page.getByRole('button', { name: 'Edit', exact: true }).click()
+  await writeBarByBar(page)
 
   const undoBtn = page.getByRole('button', { name: 'Undo' })
   const redoBtn = page.getByRole('button', { name: 'Redo' })

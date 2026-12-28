@@ -1,8 +1,9 @@
-import { expect, test } from './fixtures'
+import { expect, test, writeBarByBar } from './fixtures'
 
 test('every row starts with its bar number, also after adding bars and next to a section', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'New', exact: true }).click()
+  await writeBarByBar(page)
   await page.getByRole('textbox', { name: 'Title' }).fill('Numbers')
   await expect(page.locator('[data-measure]').first()).toBeVisible()
   const firsts = () =>

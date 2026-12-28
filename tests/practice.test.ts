@@ -58,7 +58,7 @@ describe('typing chords', () => {
   })
 
   test('bars are shown back as typed text', () => {
-    expect(barToInput([{ symbol: 'D-7', beats: 2 }, { symbol: 'G7', beats: 2 }], [4, 4])).toBe('D-7 G7')
+    expect(barToInput([{ symbol: 'D-7', beats: 2 }, { symbol: 'G7', beats: 2 }], [4, 4])).toBe('Dm7 G7')
     expect(barToInput([{ symbol: 'C', beats: 3 }, { symbol: 'G7', beats: 1 }], [4, 4])).toBe('C:3 G7:1')
   })
 })

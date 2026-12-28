@@ -6,7 +6,7 @@ import type { ClickSound } from '../engine/click'
 import type { BarLength, CountInMode, SubMode } from '../engine/timeline'
 import { useT } from '../i18n'
 import type { Chart } from '../music/chart'
-import { keyPrefersFlats, noteName } from '../music/chords'
+import { keyName } from '../music/chords'
 import type { HideChords } from '../music/hideChords'
 import type { InstrumentId } from '../music/instrument'
 import { hasMelody } from '../music/melody'
@@ -46,6 +46,7 @@ export interface PlayPanelProps {
   extraStyles?: { id: string; name: string }[]
   onStyle: (id: string) => void
   keyPc: number
+  minor?: boolean // the tune is in a minor key
   onKey: (pc: number) => void
   onTransposeStep: (delta: number) => void
   mode: ModeOption
@@ -116,7 +117,7 @@ const pctStyle = (value: number, max: number): CSSProperties =>
 export function PlayPanel(props: PlayPanelProps & { desk: DeskProps }) {
   const t = useT()
   const { bpm, bpmRange, mixer, chart, practice, desk } = props
-  const concertKey = noteName(props.keyPc, keyPrefersFlats(props.keyPc))
+  const concertKey = keyName(props.keyPc, props.minor)
   const hasSubs = chart.bars.some((b) => b.chords.some((c) => Boolean(c.alt)))
   const parts: Part[] = [...(hasMelody(chart) ? (['melody'] as const) : []), 'comp', 'bass', 'drums', ...(props.hasSecond ? (['second'] as const) : []), ...(practice.pad ? (['pad'] as const) : [])]
 

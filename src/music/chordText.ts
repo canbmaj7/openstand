@@ -1,4 +1,4 @@
-import { parseChord, type Chord } from './chords'
+import { parseChord, type Chord, readableSuffix } from './chords'
 import { formatChordRoot, type ChordNames } from './degrees'
 
 export type ChordFont = 'Handwritten' | 'Plain'
@@ -127,5 +127,5 @@ export function chordAriaLabel(
   const bassText = bassParts
     ? `/${bassParts.accidentalBefore ? `${bassParts.accidental}${bassParts.root}` : `${bassParts.root}${bassParts.accidental}`}`
     : ''
-  return `${rootText}${chord.suffix}${bassText}`
+  return `${rootText}${readableSuffix(chord.suffix)}${bassText}`
 }

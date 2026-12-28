@@ -24,7 +24,7 @@ describe('distinctChords', () => {
 
   test('skips N.C., empty bars, spacers, and unparseable repeat marks while distinguishing slash bass and tensions', () => {
     const base = chartFromMeasures({ title: 'Test', style: 'medium-swing', key: 0, bpm: 120 }, [
-      ['C^7', 'C^7/G'],
+      ['Cmaj7', 'Cmaj7/G'],
       ['D-7(Ab7)'],
       ['G7b9', 'G7'],
     ])
@@ -42,6 +42,6 @@ describe('distinctChords', () => {
     }
 
     const chords = distinctChords(chart, 0)
-    expect(chords.map((c) => chordSpellLabel(c, 0))).toEqual(['C^7', 'C^7/G', 'D-7', 'Ab7', 'G7b9', 'G7'])
+    expect(chords.map((c) => chordSpellLabel(c, 0))).toEqual(['Cmaj7', 'Cmaj7/G', 'D-7', 'Ab7', 'G7b9', 'G7'])
   })
 })

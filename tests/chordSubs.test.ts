@@ -56,7 +56,7 @@ describe('chord substitutions', () => {
         ],
         [4, 4],
       ),
-    ).toBe('D-7(F-7):3 G7(Db7):1')
+    ).toBe('Dm7(Fm7):3 G7(Db7):1')
 
     expect(parseBarInput('Ebm(maj7)', [4, 4])).toEqual({
       ok: true,

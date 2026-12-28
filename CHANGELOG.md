@@ -14,6 +14,8 @@ The app shows this file under What's new, so a new entry goes under its date, wr
 - Close a tune with the cross above its chart or with Escape, and be back at the start page.
 - On a first visit, say what you play and who plays with you, such as only a bass, or a click on 2 and 4. It is kept, and changed under Playback in the settings.
 - A new tune, or a change to one, is written on a screen of its own, with the sheet beside it. The chords of the key and those of the tune are on one tap each, and a form such as a blues or A A B A is chosen as you write.
+- What you write is kept as a draft while you write it. Leave the editor, or close the browser, and go on later from the start page or under New.
+- The browser's back button closes the window, the editor or the tune that is open, and no longer leaves the site.
 - The practice keys can be put on other keys, in the window of the keyboard shortcuts.
 - History on the start page: the last seven days, and every tune you have played.
 - Find by chords has a window of its own. It shows how many tunes have the chords as you type them.
@@ -24,6 +26,8 @@ The app shows this file under What's new, so a new entry goes under its date, wr
 - Settings are in sections, with the names beside them. The keyboard shortcuts have a window of their own, opened with <kbd>?</kbd>, and a backup can be restored from the settings.
 - The start page has its tunes at once. Only the list waits for the whole library.
 - The instruments of the tune you open are downloaded before all others.
+- A tune is written in one box, like `Dm7 | G7 | Cmaj7`, with the chords of the key on one tap each above it. Everything else, such as forms, lyrics and writing bar by bar, is under More. A chord that can't be read stays where you typed it, in red, and undo goes back a word at a time.
+- Leaving the editor asks in a window of its own, so a double click no longer throws your work away. Cancel goes back to where you were.
 - Every button has a thin edge, and the rows of the band panel have a little more room between them.
 - The whole sheet is drawn as large as its place allows, in width and in height, so a tune is seen at once without scrolling.
 - The columns of the tune list come and go one at a time with its width. Drag the line between two headings to make a column wider, or double click it to fit what is in it.
