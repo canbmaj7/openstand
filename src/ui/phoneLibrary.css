@@ -85,6 +85,13 @@
   color: var(--muted);
 }
 
+.phone-lib-search .library-any {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  margin-right: -7px;
+}
+
 .phone-lib-search input {
   flex: 1;
   min-width: 0;

@@ -1302,21 +1302,19 @@ button.stepper-value.stat-value:hover {
   display: none;
 }
 
-@media (max-width: 1300px) {
-  .topbar.topbar-tight {
-    gap: 0;
-    padding: 0 8px;
-  }
+.topbar.topbar-close-set {
+  gap: 0;
+  padding: 0 8px;
+}
 
-  .topbar.topbar-tight .topbar-button,
-  .topbar.topbar-tight .band-toggle {
-    padding: 0 5px;
-  }
+.topbar.topbar-close-set .topbar-button,
+.topbar.topbar-close-set .band-toggle {
+  padding: 0 5px;
+}
 
-  .topbar.topbar-tight .topbar-icon {
-    width: 28px;
-    padding: 0;
-  }
+.topbar.topbar-close-set .topbar-icon {
+  width: 28px;
+  padding: 0;
 }
 
 .topbar-hide-on {

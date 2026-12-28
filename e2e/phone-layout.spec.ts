@@ -95,7 +95,7 @@ for (const viewport of [
     await expect(sheet.getByLabel('Speed up interval')).toBeVisible()
     await expect(sheet.getByLabel('Keys', { exact: true })).toBeVisible()
     await expect(sheet.getByRole('button', { name: 'Choose bars' })).toBeVisible()
-    await expect(sheet.getByLabel('Hide chords')).toBeVisible()
+    await expect(sheet.getByLabel('Memorize')).toBeVisible()
     await expect(sheet.getByLabel('Mode')).toBeVisible()
     await sheet.getByLabel('Keys', { exact: true }).selectOption('5')
     await assertNoOverflow(page)
@@ -152,3 +152,11 @@ for (const viewport of [
     await assertNoOverflow(page)
   })
 }
+
+test('a phone on its side shows the chords of two lines and more', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 })
+  await page.goto('/')
+  await expect(page.locator('.sheet-title')).toBeVisible()
+  await assertNoOverflow(page)
+  await expect(page.locator('[data-measure="7"]')).toBeInViewport({ ratio: 0.9 })
+})

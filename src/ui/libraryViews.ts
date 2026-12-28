@@ -99,8 +99,8 @@ export function groupViews(tunes: Tune[]): ViewGroups {
   }
   return {
     start,
-    // The newest list first
-    playlists: names.filter((name) => personal.has(name)).sort((a, b) => personal.get(b)! - personal.get(a)!),
+    // The newest list first. The player's own tunes have a view of their own
+    playlists: names.filter((name) => personal.has(name) && name !== 'My tunes').sort((a, b) => personal.get(b)! - personal.get(a)!),
     collections: names.filter((name) => !personal.has(name) && !BUILT_IN_LISTS.includes(name)),
     counts,
   }

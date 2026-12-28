@@ -6,7 +6,6 @@ import { keyName } from '../music/chords'
 import { STYLES } from '../styles'
 import type { PlayPanelProps } from './PlayPanel'
 import type { PhoneSheetTab } from './PhoneSheet'
-import { keyLabel } from './ownKeys'
 
 interface PhonePlayAreaProps extends PlayPanelProps {
   labOpen: boolean
@@ -66,13 +65,13 @@ export function PhonePlayArea(props: PhonePlayAreaProps) {
             <div className="panel-progress-fill" style={{ width: `${Math.round((loading ? readiness.progress : props.progress) * 100)}%` }} />
           </div>
           <div className="readout panel-readout">
-            {loading && <span>{t(readiness.queued ? 'transport.startsWhenLoaded' : 'transport.loadingSounds', { percent: Math.round(readiness.progress * 100) })}</span>}
+            {loading && !props.picking && <span>{t(readiness.queued ? 'transport.startsWhenLoaded' : 'transport.loadingSounds', { percent: Math.round(readiness.progress * 100) })}</span>}
             {readiness.kind === 'error' ? (
               <span className="readout-error">{readiness.message}</span>
             ) : props.notice ? (
               <span className="readout-error">{props.notice}</span>
             ) : (
-              readiness.kind === 'ready' && (
+              (readiness.kind === 'ready' || props.picking) && (
                 <>
                   {playing && props.chorusNum && props.barNum ? (
                     <div className="panel-readout-split">
@@ -105,9 +104,9 @@ export function PhonePlayArea(props: PhonePlayAreaProps) {
                 <button
                   type="button"
                   className="stepper-value phone-stat-val"
-                  aria-label={t('transport.tapTempoAria', { bpm })}
-                  title={t('transport.tapTempoTitle', { key: keyLabel('tapTempo', t) })}
-                  onClick={props.onTapTempo}
+                  aria-label={t('phone.openTempo', { bpm })}
+                  aria-expanded={activeSheet === 'tune'}
+                  onClick={() => props.onOpenSheet('tune')}
                 >
                   {bpm}
                 </button>

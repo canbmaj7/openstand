@@ -430,6 +430,25 @@
   }
 }
 
+/* On a phone the text comes first, and the keys under it like a keyboard */
+@media (max-width: 600px) {
+  .editor .editor-text {
+    order: 1;
+  }
+
+  .editor .editor-text textarea {
+    height: 112px;
+  }
+
+  .editor .keypad {
+    order: 2;
+  }
+
+  .editor :is(.editor-more, .editor-foot) {
+    order: 3;
+  }
+}
+
 /* On a phone the roots share the width, and the rest slides sideways */
 @media (max-width: 600px) {
   .keypad-roots {

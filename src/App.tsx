@@ -306,6 +306,7 @@ export default function App() {
     chorusesRef.current = choruses
   }, [choruses])
   const [playing, setPlaying] = useState(false)
+  const [heldAt, setHeldAt] = useState<Position | null>(null) // the same as a place in the tune
   const [pausedAt, setPausedAt] = useState<number | null>(null) // where the band waits, in seconds of the arrangement
   const [timelineBarCount, setTimelineBarCount] = useState(0)
   const [position, setPosition] = useState<Position | null>(null)
@@ -800,6 +801,7 @@ export default function App() {
 
   const pause = () => {
     const at = playerRef.current?.position ?? 0
+    setHeldAt(position)
     stop()
     setPausedAt(at)
   }
@@ -1779,7 +1781,7 @@ export default function App() {
     ]
       .filter(Boolean)
       .join('  ')
-    if (pausedAt !== null && !position) return t('transport.paused')
+    if (pausedAt !== null && !position) return heldAt && heldAt.measure >= 0 ? t('transport.pausedAt', { bar: heldAt.measure + 1 }) : t('transport.paused')
     if (!position) {
       const rangeText = loopLabel ?? t('transport.barsCount', { count: chart.bars.filter((b) => !b.spacer).length })
       return t('transport.readoutIdle', { range: rangeText, choruses: practice.endless ? '∞' : choruses })
@@ -1814,20 +1816,22 @@ export default function App() {
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
   }, [])
+  // Paused, the sheet and the line keep the place the band waits at
+  const shownPosition = position ?? (pausedAt !== null ? heldAt : null)
   const totalTimelineBars = timelineBarCount || chart.bars.length * choruses
-  const progressRatio = !playing || !position
+  const progressRatio = !shownPosition
     ? 0
-    : practice.endless && !position.ending
-      ? Math.max(0, position.measure) / Math.max(1, chart.bars.length)
-    : position.ending
+    : practice.endless && !shownPosition.ending
+      ? Math.max(0, shownPosition.measure) / Math.max(1, chart.bars.length)
+    : shownPosition.ending
       ? 1
-      : position.countIn > 0
+      : shownPosition.countIn > 0
         ? 0
         : Math.max(
             0,
             Math.min(
               1,
-              (position.barNumber + (position.playedBeatInBar ?? position.beatInBar) / Math.max(1, position.playedBarBeats ?? position.barBeats)) /
+              (shownPosition.barNumber + (shownPosition.playedBeatInBar ?? shownPosition.beatInBar) / Math.max(1, shownPosition.playedBarBeats ?? shownPosition.barBeats)) /
                 Math.max(1, totalTimelineBars),
             ),
           )
@@ -2008,6 +2012,7 @@ export default function App() {
     onPause: pause,
     position: readout,
     progress: progressRatio,
+    picking: picking !== null,
     chorusNum: position && !position.countIn && !position.ending && !position.intro ? position.chorus + 1 : undefined,
     chorusText: nextSection
       ? t('transport.nextSection', { section: sectionLabel(nextSection, t) })
@@ -2326,16 +2331,16 @@ export default function App() {
               chart={draft && !chart.title.trim() ? { ...chart, title: t('editor.untitled') } : chart}
               style={style}
               transpose={draft ? 0 : viewTranspose}
-              activeMeasure={position && position.measure >= 0 ? position.measure : null}
+              activeMeasure={shownPosition && shownPosition.measure >= 0 ? shownPosition.measure : null}
               activeSubstitution={
                 playing
                   ? (measure, chordIndex) =>
                       shouldUseSubstitution(practice.subs, chorus, measure, chordIndex, substitutionSeedRef.current)
                   : undefined
               }
-              beatInBar={position?.beatInBar ?? 0}
+              beatInBar={shownPosition?.beatInBar ?? 0}
               bpm={liveBpm}
-              barBeats={position?.barBeats ?? 4}
+              barBeats={shownPosition?.barBeats ?? 4}
               range={picking && picking !== 'first' ? [picking.from, picking.from] : draft ? null : (dragged ?? markedLoop ?? practice.loop)}
               loop={draft || picking || markedLoop ? null : practice.loop}
               selectedBar={draft ? editor.editBar : null}
@@ -2528,7 +2533,7 @@ export default function App() {
           count={listReady ? listedTunes.length : null}
           notice={atStart ? notice : null}
           lang={lang}
-          onLang={atStart && !recents.length ? setLangState : undefined}
+          onLang={setLangState}
           tuneTitle={atStart ? null : chart.title}
           onWhatsNew={() => setAsked('news')}
           onShortcuts={() => setAsked('keys')}

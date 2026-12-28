@@ -56,6 +56,7 @@ test('tap tempo button fits without horizontal overflow at 1366, 1280 and 390 px
   const button = tapButton(page)
   for (const width of [1366, 1280, 390]) {
     await page.setViewportSize({ width, height: 844 })
+    if (width === 390) await page.getByRole('button', { name: /^Tempo, / }).click() // on a phone it is in the sheet of the tune
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
     expect(overflow).toBeLessThanOrEqual(0)
     await expect(button).toBeVisible()

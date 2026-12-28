@@ -28,6 +28,7 @@ The app shows this file under What's new, so a new entry goes under its date, wr
 - The instruments of the tune you open are downloaded before all others.
 - A tune is written in one box, like `Dm7 | G7 | Cmaj7`, with the chords of the key on one tap each above it. Everything else, such as forms, lyrics and writing bar by bar, is under More. A chord that can't be read stays where you typed it, in red, and undo goes back a word at a time.
 - Leaving the editor asks in a window of its own, so a double click no longer throws your work away. Cancel goes back to where you were.
+- Hide chords is called Memorize now, for what it is for. Paused, the sheet keeps the bar the band waits at.
 - Every button has a thin edge, and the rows of the band panel have a little more room between them.
 - The whole sheet is drawn as large as its place allows, in width and in height, so a tune is seen at once without scrolling.
 - The columns of the tune list come and go one at a time with its width. Drag the line between two headings to make a column wider, or double click it to fit what is in it.
@@ -38,6 +39,10 @@ The app shows this file under What's new, so a new entry goes under its date, wr
 - The buttons for the menu, the list and the band panel have pictures of their own.
 
 #### Fixed
+- A chord has the same name on the sheet, in the chords window and in the key box, also in minor keys and after a transposition: C#−, not Db−.
+- A phone on its side shows the chords. The tempo opens its slider, and the library has a button for finding by chords.
+- The piano keys are black and white in the dark theme too, and titles with ş, ğ, İ, č or ő are in one handwriting.
+- A shared link that can't be read says so, and so does a chord that Find by chords doesn't know.
 - Settings no longer close on a click on the window's own margin.
 - After a reload, Autumn Leaves is not seen for a moment before the tune that was open.
 

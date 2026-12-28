@@ -35,24 +35,24 @@ interface TopBarProps {
 /** Whether the words beside the pictures must go for everything to fit. */
 function useTight() {
   const ref = useRef<HTMLElement>(null)
-  const needed = useRef(0) // the width at which the words fit again
-  const [tight, setTight] = useState(false)
+  const needed = useRef<number[]>([]) // for each step, the width at which the one before fits again
+  const [step, setStep] = useState(0) // 1: pictures without words, 2: closer together as well
   useLayoutEffect(() => {
     const bar = ref.current
     if (!bar) return
     const measure = () => {
-      if (tight) return setTight(bar.clientWidth < needed.current)
+      if (step > 0 && bar.clientWidth >= needed.current[step]) return setStep(step - 1)
       const over = (bar.lastElementChild?.getBoundingClientRect().right ?? 0) + 8 - bar.getBoundingClientRect().right
-      if (over <= 0) return
-      needed.current = Math.ceil(bar.clientWidth + over)
-      setTight(true)
+      if (over <= 0 || step === 2) return
+      needed.current[step + 1] = Math.ceil(bar.clientWidth + over)
+      setStep(step + 1)
     }
     measure()
     const watch = new ResizeObserver(measure)
     watch.observe(bar)
     return () => watch.disconnect()
   })
-  return { ref, tight }
+  return { ref, className: ['topbar', step > 0 && 'topbar-tight', step > 1 && 'topbar-close-set'].filter(Boolean).join(' ') }
 }
 
 /** Above the chart on a wide screen: what can be done with the tune that is open. */
@@ -78,10 +78,10 @@ export function TopBar({
   onTogglePanel,
 }: TopBarProps) {
   const t = useT()
-  const { ref, tight } = useTight()
+  const { ref, className } = useTight()
 
   return (
-    <header ref={ref} className={tight ? 'topbar topbar-tight' : 'topbar'}>
+    <header ref={ref} className={className}>
       {/* With the list open it is above the list */}
       {!listOpen && <MenuToggle className="topbar-button topbar-icon" open={menuState.open} onToggle={menuState.toggle} />}
       <button type="button" className="topbar-button topbar-icon" aria-label={t('topbar.list')} title={t('topbar.list')} aria-pressed={listOpen} onClick={onToggleList}>

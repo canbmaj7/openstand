@@ -33,6 +33,7 @@ export interface PlayPanelProps {
   onPause: () => void
   position: string
   progress: number
+  picking?: boolean // bars are being chosen for a loop; `position` says how
   chorusNum?: number
   chorusText: string // which chorus is playing, and whether it is the last
   onLastChorus?: () => void // while the band plays on until stopped

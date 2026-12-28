@@ -404,6 +404,13 @@ export function Library({
       </svg>
     </button>
   )
+  const byChords = (
+    <button type="button" className="library-any" aria-label={t('start.byChords')} title={t('start.byChords')} onClick={() => onFinding?.(true)}>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+        <path d="M5 5h14v14H5zM5 9.7h14M5 14.3h14M9.7 5v14M14.3 5v14" />
+      </svg>
+    </button>
+  )
   const option = (v: string) => (
     <option key={v} value={v}>
       {viewLabel(v, t)}
@@ -473,6 +480,7 @@ export function Library({
               onChange={(e) => setQuery(e.target.value)}
             />
             {!query && <RecentSearches onPick={setQuery} />}
+            {!query && byChords}
           </label>
 
           <div className="phone-lib-tabs" role="tablist" aria-label={t('library.tabsAria')}>
@@ -579,13 +587,7 @@ export function Library({
               if (e.key === 'Enter') first.click()
             }}
           />
-          {!query && (
-            <button type="button" className="library-any" aria-label={t('start.byChords')} title={t('start.byChords')} onClick={() => onFinding?.(true)}>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                <path d="M5 5h14v14H5zM5 9.7h14M5 14.3h14M9.7 5v14M14.3 5v14" />
-              </svg>
-            </button>
-          )}
+          {!query && byChords}
           {!query && <kbd aria-hidden="true">{keyLabel('search', t)}</kbd>}
           {!query && <RecentSearches onPick={setQuery} />}
         </label>
