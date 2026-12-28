@@ -25,7 +25,7 @@ import { midiSupported } from './midiPedal'
 import { Modal } from './Modal'
 import type { AccentColor, ThemeMode } from './themeSetting'
 import { REPO } from './repo'
-import { releaseDay } from './release'
+import { writtenDay } from './release'
 import './settings.css'
 
 const SECTIONS = ['appearance', 'chart', 'playback', 'sounds', 'library', 'pedal', 'about'] as const
@@ -388,7 +388,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
           <div className="settings-row">
             <div className="settings-row-text">
               <div className="settings-row-label">{t('settings.version', { version: __APP_VERSION__ })}</div>
-              <div className="settings-row-hint">{t('settings.versionHint', { date: releaseDay(props.lang) })}</div>
+              <div className="settings-row-hint">{t('settings.versionHint', { date: writtenDay(__APP_DATE__, props.lang) })}</div>
             </div>
             <button type="button" className="settings-action" onClick={props.onWhatsNew}>
               {t('topbar.whatsNew')}

@@ -1,42 +1,51 @@
-// Reads CHANGELOG.md for the What's new window, so GitHub and the app tell the same.
+// Reads CHANGELOG.md, and CHANGELOG.<language>.md beside it, for the What's new window: GitHub and the app tell the same.
+
+import type { Lang } from '../i18n'
 
 export interface ChangeGroup {
-  kind: string | null // "Added", "Changed", "Fixed"
+  kind: string | null // "Added", "Changed", "Fixed", as the file has it
   items: string[]
 }
 
-export interface ChangeDay {
-  version: string | null
-  date: string | null // 2026-12-27
+export interface Release {
+  version: string
+  date: string // 2026-12-28
+  lang: Lang
   groups: ChangeGroup[]
 }
 
-export function parseChangelog(text: string): ChangeDay[] {
-  const days: ChangeDay[] = []
-  const start = (version: string | null, date: string | null) => {
-    // A release begins with a day of its own: one heading for both
-    const last = days.at(-1)
-    if (last?.version && !last.groups.length && !version) last.date = date
-    else days.push({ version, date, groups: [] })
-  }
+export function parseChangelog(text: string, lang: Lang = 'en'): Release[] {
+  const releases: Release[] = []
   for (const line of text.split('\n')) {
-    const day = days.at(-1)
-    const date = /\d{4}-\d\d-\d\d/.exec(line)?.[0] ?? null
-    if (line.startsWith('#### ')) day?.groups.push({ kind: line.slice(5).trim(), items: [] })
-    else if (line.startsWith('### ')) start(null, date)
-    else if (line.startsWith('## ')) start(/^## (\d+\.\d+\.\d+)/.exec(line)?.[1] ?? null, date)
-    else if (line.startsWith('- ') && day) {
-      if (!day.groups.length) day.groups.push({ kind: null, items: [] })
-      day.groups.at(-1)!.items.push(line.slice(2).trim())
+    const release = releases.at(-1)
+    const heading = /^## (\d+\.\d+\.\d+) — (\d{4}-\d\d-\d\d)$/.exec(line)
+    if (heading) releases.push({ version: heading[1], date: heading[2], lang, groups: [] })
+    else if (line.startsWith('### ')) release?.groups.push({ kind: line.slice(4).trim(), items: [] })
+    else if (line.startsWith('- ') && release) {
+      if (!release.groups.length) release.groups.push({ kind: null, items: [] })
+      release.groups.at(-1)!.items.push(line.slice(2).trim())
     } else if (/^\s+\S/.test(line)) {
-      const items = day?.groups.at(-1)?.items
+      const items = release?.groups.at(-1)?.items
       if (items?.length) items[items.length - 1] += ` ${line.trim()}`
     }
   }
-  return days.map((d) => ({ ...d, groups: d.groups.filter((g) => g.items.length) })).filter((d) => d.groups.length)
+  return releases
 }
 
-/** The first entries of a day, with their groups. */
+/** Each version in the player's language; one that is not translated yet stays in English. */
+export function inLanguage(english: Release[], translated: Release[]): Release[] {
+  return english.map((release) => translated.find((r) => r.version === release.version) ?? release)
+}
+
+const files = import.meta.glob<string>('../../CHANGELOG*.md', { query: '?raw', import: 'default' })
+
+export async function loadChangelog(lang: Lang): Promise<Release[]> {
+  const translation = files[`../../CHANGELOG.${lang}.md`]
+  const [english, translated] = await Promise.all([files['../../CHANGELOG.md'](), translation?.().catch(() => '') ?? ''])
+  return inLanguage(parseChangelog(english), parseChangelog(translated, lang))
+}
+
+/** The first entries of a version, with their groups. */
 export function firstChanges(groups: ChangeGroup[], count: number): ChangeGroup[] {
   let left = count
   return groups.flatMap((g) => {

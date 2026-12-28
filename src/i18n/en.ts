@@ -358,7 +358,7 @@ export const en = {
   'whatsNew.added': 'New',
   'whatsNew.changed': 'Changed',
   'whatsNew.fixed': 'Fixed',
-  'whatsNew.more': '{count} more from this day',
+  'whatsNew.more': '{count} more in this version',
   'whatsNew.onGitHub': 'The same list on GitHub',
   'whatsNew.failed': 'The list could not be loaded.',
 

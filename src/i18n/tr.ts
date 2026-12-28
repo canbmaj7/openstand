@@ -360,7 +360,7 @@ export const tr: Record<keyof typeof en, string> = {
   'whatsNew.added': 'Yeni',
   'whatsNew.changed': 'Değişen',
   'whatsNew.fixed': 'Düzeltilen',
-  'whatsNew.more': 'O günden {count} madde daha',
+  'whatsNew.more': 'Bu sürümden {count} madde daha',
   'whatsNew.onGitHub': 'Aynı liste GitHub’da',
   'whatsNew.failed': 'Liste yüklenemedi.',
 
