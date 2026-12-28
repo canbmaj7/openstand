@@ -3,12 +3,12 @@
 @media (min-width: 960px) {
   /* The same sum as usualListWidth (sideWidth.ts), until the player drags the edge */
   .library {
-    --list: min(var(--list-w, clamp(272px, 38.75vw - 224px, 520px)), max(272px, 100vw - 770px));
+    --list: min(var(--list-w, clamp(272px, 38.75vw - 224px, 520px)), max(272px, 100vw - 700px));
     width: var(--list);
   }
 
   .library-with-menu {
-    --list: min(var(--list-w, clamp(272px, 38.75vw - 224px, 520px)), max(272px, 100vw - 978px));
+    --list: min(var(--list-w, clamp(272px, 38.75vw - 224px, 520px)), max(272px, 100vw - 908px));
     width: calc(208px + var(--list));
   }
 
