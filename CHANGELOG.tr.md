@@ -48,6 +48,8 @@ OpenStand'daki bütün önemli değişiklikler, onunla çalanlar için yazılmı
 - Yan tutulan telefonda akorlar görünüyor. Tempoya dokununca ayarı açılıyor, kitaplıkta akorlarla bulma düğmesi var.
 - Piyano tuşları koyu temada da siyah beyaz; ş, ğ, İ, č, ő geçen başlıklar tek el yazısıyla.
 - Okunamayan paylaşım bağlantısı bunu söylüyor, Akorlarla bul'un tanımadığı akor da.
+- Parça yazarken nota artık okurkenkinden büyük çizilmiyor, tamamı görünüyor.
+- Ezber modunu açmak yanındaki düğmenin yazısını artık gizlemiyor.
 - Pencerenin kendi kenar boşluğuna tıklamak Ayarlar'ı artık kapatmıyor.
 - Sayfa yenilenince, açık olan parçadan önce bir an Autumn Leaves görünmüyor.
 

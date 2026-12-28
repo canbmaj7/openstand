@@ -44,3 +44,15 @@ for (const [font, symbols] of [['Plain', 'letters'], ['Handwritten', 'letters'],
     }
   })
 }
+
+test('while a tune is written its chords are no larger than when it is read, and it is seen whole', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 956 })
+  await page.goto('/')
+  const size = () => page.locator('.sheet .chord').first().evaluate((c) => parseFloat(getComputedStyle(c).fontSize))
+  await expect(page.locator('.sheet .chord').first()).toBeVisible()
+  const read = await size()
+  await page.getByRole('button', { name: 'Edit', exact: true }).click()
+  await expect(page.locator('.editor')).toBeVisible()
+  expect(await size()).toBeLessThanOrEqual(read + 1)
+  expect(await page.locator('.stage').evaluate((s) => s.scrollHeight - s.clientHeight)).toBeLessThanOrEqual(1)
+})

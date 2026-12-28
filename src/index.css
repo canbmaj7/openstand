@@ -1157,6 +1157,10 @@ button:disabled {
 /* On a wide screen the sheet is as wide as its place. Its rows stand as close as it takes to see the whole tune,
    and the chords use the width that leaves them (useSheetFit) */
 @media screen and (min-width: 960px) {
+  .app[data-editing] .stage-fit .sheet.sheet {
+    max-width: 1080px;
+  }
+
   .app:not([data-fullscreen='true']) .stage-fit .sheet {
     --sheet-scale: calc(var(--fit, 1) * var(--fit-zoom, var(--chart-scale)));
     --chord-size: 56px;

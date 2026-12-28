@@ -49,6 +49,8 @@ Numbers in brackets are pull requests or issues on GitHub. In other languages: [
 - A phone on its side shows the chords. The tempo opens its slider, and the library has a button for finding by chords.
 - The piano keys are black and white in the dark theme too, and titles with ş, ğ, İ, č or ő are in one handwriting.
 - A shared link that can't be read says so, and so does a chord that Find by chords doesn't know.
+- While you write a tune its sheet is no longer drawn larger than when you read it, and is seen whole.
+- Turning Memorize on no longer takes the words from the button beside it.
 - Settings no longer close on a click on the window's own margin.
 - After a reload, Autumn Leaves is not seen for a moment before the tune that was open.
 

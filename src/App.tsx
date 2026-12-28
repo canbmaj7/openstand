@@ -464,7 +464,7 @@ export default function App() {
   const fitting = wide && !fullscreen && !(sheetMusic.sheet && sheetMusic.shown && !draft && !picking)
   useSheetFit({
     active: fitting,
-    byHeight: !draft,
+    writing: Boolean(draft),
     stageRef,
     sheetRef,
     deps: [chart, viewTranspose, chordNames, chordFont, showLyrics, showMelody, style.name, lang, atStart],
