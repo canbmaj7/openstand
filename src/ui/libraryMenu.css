@@ -3,11 +3,12 @@
 @media (min-width: 960px) {
   /* The same sum as usualListWidth (sideWidth.ts), until the player drags the edge */
   .library {
-    --list: min(var(--list-w, clamp(272px, 38.75vw - 224px, 520px)), 34vw);
+    --list: min(var(--list-w, clamp(272px, 38.75vw - 224px, 520px)), max(272px, 100vw - 770px));
     width: var(--list);
   }
 
   .library-with-menu {
+    --list: min(var(--list-w, clamp(272px, 38.75vw - 224px, 520px)), max(272px, 100vw - 978px));
     width: calc(208px + var(--list));
   }
 
@@ -202,17 +203,34 @@
   background: var(--surface);
 }
 
+.library-columns,
+.library:not(.library-phone) .tune-line {
+  display: grid;
+  grid-template-columns: var(--columns);
+  column-gap: 10px;
+}
+
+.library-column {
+  user-select: none;
+  position: relative;
+  min-width: 0;
+}
+
 .library-columns button {
+  display: flex;
+  width: 100%;
   height: 28px;
   padding: 0;
   border: 0;
   background: none;
   color: var(--muted);
   font-size: 12px;
+  white-space: pre;
 }
 
-.library-columns button:last-child {
-  margin-left: auto;
+.library-columns button span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .library-columns button:hover,
@@ -224,125 +242,88 @@
   font-weight: 600;
 }
 
+/* The line between two headings, with room around it to take hold of */
+.column-edge {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: -11px;
+  width: 13px;
+  height: 100%;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.column-edge::after {
+  content: '';
+  position: absolute;
+  top: 7px;
+  bottom: 7px;
+  left: 6px;
+  width: 1px;
+  background: var(--line);
+}
+
+.column-edge:hover::after,
+.column-edge:active::after,
+.column-edge:focus-visible::after {
+  top: 2px;
+  bottom: 2px;
+  width: 2px;
+  background: var(--accent);
+}
+
 .tune-line {
-  display: flex;
   align-items: baseline;
-  gap: 8px;
   height: 28px;
+  font-size: 13px;
   line-height: 28px;
 }
 
-.tune-line .tune-title {
-  flex: 0 1 auto;
+.library:not(.library-phone) .tune-line > * {
+  min-width: 0;
+  margin: 0;
   overflow: hidden;
   line-height: inherit;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.tune-line .tune-meta {
-  flex: 1 8 0;
-  min-width: 0;
-  margin: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.tune-style {
-  display: none;
-  overflow: hidden;
-  color: var(--muted);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.tune-bpm {
-  display: none;
-  flex: none;
+.tune-line .tune-meta,
+.tune-line .tune-style,
+.tune-line .tune-bpm,
+.tune-line .tune-key {
   color: var(--ink-2);
-  font-size: 12.5px;
+  font-size: 13px;
+}
+
+.tune-line .tune-bpm {
   font-variant-numeric: tabular-nums;
 }
 
-.tune-key {
-  flex: none;
-  min-width: 24px;
-  color: var(--ink-2);
-  font-size: 12.5px;
-  text-align: right;
+.tune-own {
+  width: 13px;
+  height: 13px;
+  margin-right: 5px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 2;
+  vertical-align: -1.5px;
 }
 
-/* A narrow list has room for the title and the key; sorted by something else, that takes the key's place */
-@container tune-list (max-width: 379.98px) {
-  .library-columns button:not([aria-pressed='true'], :first-child, :last-child),
-  .library-columns:has(button[aria-pressed='true']:not(:first-child, :last-child)) button:last-child,
-  .tune-line .tune-meta,
-  .tune-line:is([data-sort='composer'], [data-sort='style'], [data-sort='tempo']) .tune-key {
-    display: none;
-  }
-
-  .library-columns button:not(:first-child) {
-    margin-left: auto;
-  }
-
-  .tune-line .tune-title {
-    flex: 1 1 0;
-  }
-
-  .tune-line[data-sort='composer'] .tune-meta,
-  .tune-line[data-sort='style'] .tune-style,
-  .tune-line[data-sort='tempo'] .tune-bpm {
-    display: block;
-    flex: 0 1 auto;
-    max-width: 45%;
-    text-align: right;
-  }
+.library-pane:not([data-columns~='composer']) .tune-line .tune-meta,
+.library-pane:not([data-columns~='style']) .tune-line .tune-style,
+.library-pane:not([data-columns~='tempo']) .tune-line .tune-bpm,
+.tune-line .tune-in-setlist + .tune-style {
+  display: none;
 }
 
-@container tune-list (min-width: 380px) {
-  .library-columns,
-  .tune-line {
-    display: grid;
-    grid-template-columns: minmax(0, 35fr) minmax(0, 24fr) minmax(0, 23fr) 44px 38px;
-    column-gap: 10px;
-  }
-
-  .library-columns button,
-  .library-columns button:last-child {
-    margin: 0;
-    text-align: left;
-    white-space: nowrap;
-  }
-
-  .tune-line[data-sort] > .tune-meta,
-  .tune-line[data-sort] > * {
-    display: block;
-    grid-row: 1;
-    font-size: 13px;
-  }
-
-  .tune-line .tune-key {
-    text-align: left;
-  }
-
-  .tune-line .tune-title { grid-column: 1; }
-  .tune-line .tune-meta { grid-column: 2; }
-  .tune-line .tune-style { grid-column: 3; }
-  .tune-line .tune-bpm { grid-column: 4; }
-  .tune-line .tune-key { grid-column: 5; }
-
-  /* Where the tune was found takes the place of its style */
-  .tune-line .tune-in-setlist {
-    grid-column: 3;
-    max-width: 100%;
-    margin: 5px 0;
-    justify-self: start;
-  }
-
-  .tune-line[data-sort] .tune-in-setlist + .tune-style {
-    display: none;
-  }
+/* Where the tune was found takes the place of its style */
+.library:not(.library-phone) .tune-line .tune-in-setlist {
+  max-width: 100%;
+  margin: 5px 0;
+  justify-self: start;
 }
 
 .library:not(.library-phone) .library-list > li:nth-child(even) .tune {
@@ -355,6 +336,10 @@
 
 .library:not(.library-phone) .library-list .tune[aria-current='true'] {
   background: color-mix(in srgb, var(--accent) 42%, var(--card));
+}
+
+.library:not(.library-phone) .library-list .tune[aria-current='true'] .tune-line > * {
+  color: var(--ink);
 }
 
 .library:not(.library-phone) .tune {

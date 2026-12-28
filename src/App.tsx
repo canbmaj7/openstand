@@ -54,6 +54,7 @@ import { DEFAULT_SOUNDS, loadSounds, saveSounds, withSounds, type SoundChoice, t
 import { Chart } from './ui/Chart'
 import { loadShowMelody, saveShowMelody } from './ui/melodySetting'
 import { loadShowLyrics, saveShowLyrics } from './ui/lyricsSetting'
+import { useLibraryMenu } from './ui/useLibraryMenu'
 import { loadOpen, saveOpen } from './ui/listOpen'
 import { PhoneTopBar } from './ui/PhoneTopBar'
 import { StartPage } from './ui/StartPage'
@@ -380,6 +381,7 @@ export default function App() {
   const [libraryTab, setLibraryTab] = useState<LibraryTab>('tunes')
   const [phoneSheet, setPhoneSheet] = useState<PhoneSheetTab | null>(null)
   const wide = useWideLayout()
+  const libraryMenu = useLibraryMenu()
   const [listOpen, setListOpen] = useState(() => loadOpen('tune-list'))
   const [panelOpen, setPanelOpen] = useState(() => loadOpen('play-panel'))
   const showPanel = (open: boolean) => {
@@ -2099,6 +2101,7 @@ export default function App() {
           finding={asked === 'find'}
           onFinding={(open) => setAsked(open ? 'find' : null)}
           loading={!listReady}
+          menuState={libraryMenu}
           listOpen={listOpen || atStart || !wide}
           onShowList={() => showList(true)}
           onHome={goHome}
@@ -2177,6 +2180,7 @@ export default function App() {
             onAddToSetlist={setlists.add}
             onCreateAndAddToSetlist={(name, id) => void setlists.create(name, id)}
             shareMenu={renderShareMenu}
+            menuState={libraryMenu}
             listOpen={listOpen}
             onToggleList={() => showList(!listOpen)}
             onCloseTune={goHome}

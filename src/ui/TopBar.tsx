@@ -7,6 +7,8 @@ import { AddToSetlist } from './AddToSetlist'
 import { FavoriteButton } from './FavoriteButton'
 import { Popover } from './Popover'
 import { keyLabel } from './ownKeys'
+import { MenuToggle } from './MenuToggle'
+import type { LibraryMenuState } from './useLibraryMenu'
 
 interface TopBarProps {
   onEdit: () => void
@@ -18,6 +20,7 @@ interface TopBarProps {
   onAddToSetlist: (setlistId: string, tuneId: string) => void
   onCreateAndAddToSetlist: (name: string, tuneId: string) => void
   shareMenu: (close: () => void) => ReactNode
+  menuState: LibraryMenuState
   listOpen: boolean
   onToggleList: () => void
   onCloseTune: () => void
@@ -63,6 +66,7 @@ export function TopBar({
   onAddToSetlist,
   onCreateAndAddToSetlist,
   shareMenu,
+  menuState,
   listOpen,
   onToggleList,
   onCloseTune,
@@ -78,6 +82,8 @@ export function TopBar({
 
   return (
     <header ref={ref} className={tight ? 'topbar topbar-tight' : 'topbar'}>
+      {/* With the list open it is above the list */}
+      {!listOpen && <MenuToggle className="topbar-button topbar-icon" open={menuState.open} onToggle={menuState.toggle} />}
       <button type="button" className="topbar-button topbar-icon" aria-label={t('topbar.list')} title={t('topbar.list')} aria-pressed={listOpen} onClick={onToggleList}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M4 6h16M4 11h9M4 16h7M19.5 10.5V17a2 2 0 1 1-1.5-1.9M19.5 10.5l-3 1" />

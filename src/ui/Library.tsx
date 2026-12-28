@@ -19,7 +19,10 @@ import { PracticeList } from './PracticeList'
 import { Setlists, type SetlistsProps } from './Setlists'
 import { TuneMenu, type TuneActions } from './TuneMenu'
 import { TrashList } from './TrashList'
-import { useMedia } from './useWideLayout'
+import { MenuToggle } from './MenuToggle'
+import type { LibraryMenuState } from './useLibraryMenu'
+import { ColumnEdge } from './ColumnEdge'
+import { columnGrid, LEAST, loadWidths, saveWidths, visibleColumns, widthOf, within, type Widths } from './listColumns'
 import { keyLabel } from './ownKeys'
 
 export type LibraryTab = 'tunes' | 'setlists' | 'practice'
@@ -43,6 +46,7 @@ interface LibraryProps {
   query?: string
   onQueryChange?: (q: string) => void
   loading?: boolean // the tunes come all at once, when every one of them has been read
+  menuState: LibraryMenuState
   listOpen?: boolean // beside the chart; the menu stays when it is closed
   onShowList?: () => void
   onHome?: () => void
@@ -63,8 +67,9 @@ interface LibraryProps {
 const FEW = 5 // tunes found; with fewer, the forum is offered too
 const PAGE = 250 // tunes listed at first; more on request
 const SORT_KEY = 'openstand:tune-sort'
-const MENU_KEY = 'openstand:library-menu'
-const ROOM_FOR_MENU = '(min-width: 1280px)'
+const LIST_PADDING = 32 // beside the rows and inside them
+const LEAST_CHART = 470 // the chart keeps this much beside the list
+const CELL: Record<TuneSort, string> = { title: 'tune-title', composer: 'tune-meta', style: 'tune-style', tempo: 'tune-bpm', key: 'tune-key' }
 const TURN = 'turn' // the last line of the sort menu
 const SORTS: { sort: TuneSort; label: TranslationKey }[] = [
   { sort: 'title', label: 'library.sort.title' },
@@ -80,22 +85,6 @@ function loadTuneSort(): TuneSort {
     return parseTuneSort(localStorage.getItem(SORT_KEY))
   } catch {
     return 'title'
-  }
-}
-
-function loadMenuOpen(): boolean {
-  try {
-    return localStorage.getItem(MENU_KEY) !== 'closed'
-  } catch {
-    return true
-  }
-}
-
-function saveMenuOpen(open: boolean): void {
-  try {
-    localStorage.setItem(MENU_KEY, open ? 'open' : 'closed')
-  } catch {
-    // Storage may be disabled in private browsing
   }
 }
 
@@ -172,7 +161,14 @@ const TuneList = memo(function TuneList({ tunes, selectedId, progression, styleN
             >
               {wide ? (
                 <span className="tune-line" data-sort={sort} title={[tune.chart.title, tune.chart.composer, styleName].filter(Boolean).join(' · ')}>
-                  <span className="tune-title">{tune.chart.title}</span>
+                  <span className="tune-title">
+                    {tune.source === 'own' && (
+                      <svg className="tune-own" viewBox="0 0 24 24" role="img" aria-label={t('library.mine')}>
+                        <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20c.7-4 3.7-6 7.5-6s6.8 2 7.5 6" />
+                      </svg>
+                    )}
+                    {tune.chart.title}
+                  </span>
                   <span className="tune-meta">{foundAt >= 0 ? t('library.foundAtBar', { n: foundAt + 1 }) : (tune.chart.composer ?? '')}</span>
                   {inLists}
                   <span className="tune-style">{styleName}</span>
@@ -221,6 +217,7 @@ export function Library({
   query: controlledQuery,
   onQueryChange,
   loading = false,
+  menuState,
   listOpen = true,
   onShowList,
   onHome,
@@ -253,12 +250,19 @@ export function Library({
   const [sort, setSort] = useState<TuneSort>(loadTuneSort)
   const [reversed, setReversed] = useState(false)
   const [confirming, setConfirming] = useState(false)
-  const roomy = useMedia(ROOM_FOR_MENU)
-  const [menuKept, setMenuKept] = useState(loadMenuOpen)
-  const [menuOver, setMenuOver] = useState(false) // over the list, where there is no room beside it
   const [chosenWidth, setChosenWidth] = useState(LIST_WIDTH.load)
   const listWidth = chosenWidth ?? usualListWidth(window.innerWidth)
-  const menuOpen = wide && (roomy ? menuKept : menuOver)
+  const paneRef = useRef<HTMLDivElement>(null)
+  const [room, setRoom] = useState(() => listWidth - LIST_PADDING)
+  useEffect(() => {
+    const pane = paneRef.current
+    if (!wide || !pane) return
+    const observer = new ResizeObserver(() => pane.clientWidth && setRoom(pane.clientWidth - LIST_PADDING))
+    observer.observe(pane)
+    return () => observer.disconnect()
+  }, [wide])
+  const [widths, setWidths] = useState(loadWidths)
+  const menuOpen = wide && menuState.open
 
   const groups = useMemo(() => groupViews(tunes), [tunes])
   const listed = [...groups.start, ...groups.playlists, ...groups.collections]
@@ -274,14 +278,9 @@ export function Library({
   const openView = (next: string) => {
     setPicked(next)
     setConfirming(false)
-    setMenuOver(false)
+    menuState.putAway()
     onShowList?.()
     openTab('tunes')
-  }
-  const toggleMenu = () => {
-    if (!roomy) return setMenuOver(!menuOver)
-    setMenuKept(!menuKept)
-    saveMenuOpen(!menuKept)
   }
   const sortBy = (next: TuneSort) => {
     setReversed(next === sort && !reversed)
@@ -316,6 +315,39 @@ export function Library({
     const ranks = new Map(sorted.map((tune) => [tune, matchRank(tune, query, styleNameOf)]))
     return sorted.sort((a, b) => ranks.get(a)! - ranks.get(b)!)
   }, [tunes, query, progression, current, favorites, recents, sort, reversed, styleNameOf])
+
+  // What was looked for, and what the list is sorted by, is shown however narrow it is
+  const first: TuneSort[] = [sort, ...(progression ? (['composer'] as const) : []), ...(setlistsOf?.size ? (['style'] as const) : [])]
+  const columns = visibleColumns(room, widths, first)
+  const columnsRef = useRef<HTMLDivElement>(null)
+  const columnWidth = (column: TuneSort) => columnsRef.current?.querySelector<HTMLElement>(`[data-column="${column}"]`)?.offsetWidth ?? 0
+
+  /** Makes a column wider or narrower and the list with it, as far as the chart beside it can give room. */
+  const resizeColumn = (column: TuneSort, to: number, done: boolean) => {
+    const now = columnWidth(column)
+    const spare = Math.max(0, (document.querySelector('.stage:not([hidden]), .start-page')?.clientWidth ?? 0) - LEAST_CHART)
+    const slack = column === 'title' ? 0 : Math.max(0, columnWidth('title') - LEAST.title)
+    const by = Math.min(within(column, to) - now, spare + slack)
+    // Every other column stays as it is, so nothing moves but the edge that is held
+    const next: Widths = Object.fromEntries(columns.filter((c) => c === 'composer' || c === 'style' || widths[c]).map((c) => [c, columnWidth(c)]))
+    if (column !== 'title') next[column] = now + by
+    delete next.title
+    const wider = LIST_WIDTH.within(listWidthNow() + Math.min(by, spare))
+    setWidths(next)
+    setChosenWidth(wider)
+    if (done) {
+      saveWidths(next)
+      LIST_WIDTH.save(wider)
+    }
+  }
+  const listWidthNow = () => (paneRef.current ? paneRef.current.offsetWidth + 1 : listWidth) // with the line beside it
+  const fitColumn = (column: TuneSort) => {
+    const cell = document.querySelector(`.library-list .${CELL[column]}`)
+    if (!cell) return
+    const { font } = getComputedStyle(cell)
+    const text = { title: (tune: Tune) => tune.chart.title, composer: (tune: Tune) => tune.chart.composer ?? '', style: styleNameOf, tempo: (tune: Tune) => String(tune.chart.bpm), key: () => '' }[column]
+    resizeColumn(column, widthOf(matches.map(text), font) + (column === 'title' && matches.some((tune) => tune.source === 'own') ? 18 : 0), true)
+  }
 
   // The tunes a swipe on the chart leafs through
   useEffect(() => {
@@ -381,7 +413,7 @@ export function Library({
     <div className="library-filter">
       <select className="select" aria-label={t('library.playlistAria')} value={current} onChange={(e) => openView(e.target.value)}>
         {[ALL, ...SMART_VIEWS].map(option)}
-        {trash.length > 0 && option(TRASH)}
+        {option(TRASH)}
         {listed.map(option)}
       </select>
       {removeButton}
@@ -389,8 +421,14 @@ export function Library({
   )
 
   return (
-    <nav className={['library', !wide && 'library-phone', menuOpen && (roomy ? 'library-with-menu' : 'library-menu-over'), !listOpen && 'library-no-list'].filter(Boolean).join(' ')} aria-label={t('library.navAria')} inert={disabled} style={wide && chosenWidth !== null ? ({ '--list-w': `${chosenWidth}px` } as CSSProperties) : undefined}>
-      {wide && listOpen && <SideEdge of={LIST_WIDTH} label={t('library.widthAria')} width={listWidth} onWidth={setChosenWidth} />}
+    <nav className={['library', !wide && 'library-phone', menuOpen && (menuState.over ? 'library-menu-over' : 'library-with-menu'), !listOpen && 'library-no-list'].filter(Boolean).join(' ')} aria-label={t('library.navAria')} inert={disabled} style={wide && chosenWidth !== null ? ({ '--list-w': `${chosenWidth}px` } as CSSProperties) : undefined}>
+      {wide && listOpen && <SideEdge of={LIST_WIDTH} label={t('library.widthAria')} width={listWidth} onWidth={(width) => {
+        setChosenWidth(width)
+        if (width === null) {
+          setWidths({})
+          saveWidths({})
+        }
+      }} />}
       {finding && (
         <FindDialog
           tunes={tunes}
@@ -459,12 +497,12 @@ export function Library({
           setlists={setlists.setlists}
           onView={openView}
           onPractice={() => {
-            setMenuOver(false)
+            menuState.putAway()
             onShowList?.()
             openTab('practice')
           }}
           onSetlist={(id) => {
-            setMenuOver(false)
+            menuState.putAway()
             onShowList?.()
             setlists.onOpenSetlist(id)
             openTab('setlists')
@@ -478,20 +516,16 @@ export function Library({
           onAddToSetlist={setlists.onAddTune}
           onMoveSetlist={setlists.onMoveSetlist}
           onHome={() => {
-            setMenuOver(false)
+            menuState.putAway()
             onHome?.()
           }}
         />
       )}
 
-      <div hidden={!listOpen} className={wide ? 'library-pane' : 'library-pane library-pane-phone'}>
+      <div ref={paneRef} hidden={!listOpen} style={{ '--columns': columnGrid(columns, widths) } as CSSProperties} data-columns={columns.join(' ')} className={wide ? 'library-pane' : 'library-pane library-pane-phone'}>
       {wide && (
         <div className="library-head">
-          <button type="button" className="library-menu-toggle" aria-label={t('library.menuToggle')} title={t('library.menuToggle')} aria-expanded={menuOpen} onClick={toggleMenu}>
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M4 5v14M8.5 5v14M13 5v14M16.2 5.6l4 13" />
-            </svg>
-          </button>
+          <MenuToggle className="library-menu-toggle" open={menuOpen} onToggle={menuState.toggle} />
           <h2 className="library-title">
             {pane === 'practice' ? t('library.practiceLog') : pane === 'setlists' ? t('setlist.heading') : viewLabel(current, t)}
           </h2>
@@ -587,12 +621,22 @@ export function Library({
             <>
               {canRemove && <div className="library-list-actions">{removeButton}</div>}
               {!isDated(current) && (
-                <div className="library-columns" data-sort={sort} role="group" aria-label={t('library.sortAria')}>
-                  {SORTS.map(({ sort: by, label }) => (
-                    <button key={by} type="button" aria-pressed={sort === by} aria-label={t('library.sortBy', { name: t(label) })} onClick={() => sortBy(by)}>
-                      {t(label)}
-                      {sort === by && <span aria-hidden="true">{reversed ? ' ▾' : ' ▴'}</span>}
-                    </button>
+                <div ref={columnsRef} className="library-columns" role="group" aria-label={t('library.sortAria')}>
+                  {SORTS.filter(({ sort: by }) => columns.includes(by)).map(({ sort: by, label }, i) => (
+                    <div key={by} className="library-column" data-column={by}>
+                      <button type="button" aria-pressed={sort === by} aria-label={t('library.sortBy', { name: t(label) })} onClick={() => sortBy(by)}>
+                        <span>{t(label)}</span>
+                        {sort === by && <span aria-hidden="true">{reversed ? ' ▾' : ' ▴'}</span>}
+                      </button>
+                      {i < columns.length - 1 && by !== 'tempo' && (
+                        <ColumnEdge
+                          label={t('library.columnWidth', { name: t(label) })}
+                          width={() => columnWidth(by)}
+                          onWidth={(width, done) => resizeColumn(by, width, done)}
+                          onFit={() => fitColumn(by)}
+                        />
+                      )}
+                    </div>
                   ))}
                 </div>
               )}

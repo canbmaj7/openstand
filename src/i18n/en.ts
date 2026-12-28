@@ -491,6 +491,8 @@ export const en = {
   'library.group.start': 'Start here',
   'library.menuToggle': 'Library menu',
   'library.searchAll': 'Search all tunes',
+  'library.columnWidth': 'Width of {name}, double click to fit what is in it',
+  'library.mine': 'My tune',
   'library.sortBy': 'Sort by {name}',
   'trash.none': 'The trash is empty.',
   'trash.restore': 'Restore',

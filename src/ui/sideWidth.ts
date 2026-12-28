@@ -33,7 +33,7 @@ function sideWidth(key: string, at: 'left' | 'right', min: number, max: number):
   }
 }
 
-export const LIST_WIDTH = sideWidth('openstand:list-width', 'left', 220, 760)
+export const LIST_WIDTH = sideWidth('openstand:list-width', 'left', 240, 1100)
 export const PANEL_WIDTH = sideWidth('openstand:panel-width', 'right', 270, 480)
 export const USUAL_PANEL_WIDTH = 300
 

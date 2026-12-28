@@ -493,6 +493,8 @@ export const tr: Record<keyof typeof en, string> = {
   'library.group.start': 'Buradan başla',
   'library.menuToggle': 'Kütüphane menüsü',
   'library.searchAll': 'Bütün parçalarda ara',
+  'library.columnWidth': '{name} sütununun genişliği; çift tıklayınca içindekiler kadar olur',
+  'library.mine': 'Benim parçam',
   'library.sortBy': '{name} sırasına koy',
   'trash.none': 'Çöp kutusu boş.',
   'trash.restore': 'Geri al',
