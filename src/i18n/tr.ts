@@ -322,7 +322,6 @@ export const tr: Record<keyof typeof en, string> = {
   'library.loading': 'Parçalar yükleniyor…',
   'topbar.list': 'Parça listesi',
   'status.aria': 'Durum',
-  'status.tunes': '{count} parça',
   'status.write': 'Geri bildirim',
   'status.shortcutsTitle': 'Klavye kısayolları (?)',
   'start.aria': 'Başlangıç',

@@ -1,7 +1,7 @@
 import { expect, testWithLibrary as test, writeBarByBar } from './fixtures'
 import type { Page } from '@playwright/test'
 
-const all = (page: Page) => expect(page.locator('.status-count')).toHaveText(/^5,\d{3} tunes$/, { timeout: 30_000 })
+const all = (page: Page) => expect(page.locator('.library-menu .menu-count').first()).toHaveText(/^5,\d{3}$/, { timeout: 30_000 })
 
 /** How often the file was asked for over the network. */
 function countDownloads(page: Page) {

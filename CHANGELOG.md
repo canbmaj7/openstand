@@ -37,6 +37,8 @@ The app shows this file under What's new, so a new entry goes under its date, wr
 - Feedback opens an issue on GitHub that is already begun, with your browser and the tune filled in.
 - Import is above the tune list again.
 - The buttons for the menu, the list and the band panel have pictures of their own.
+- Beside the tempo, the choruses and the key, + is over −, larger and with room around them.
+- The version and its day are at the foot of the page, and open What's new. The number of tunes is beside All tunes.
 
 #### Fixed
 - A chord has the same name on the sheet, in the chords window and in the key box, also in minor keys and after a transposition: C#−, not Db−.

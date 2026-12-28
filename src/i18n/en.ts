@@ -320,7 +320,6 @@ export const en = {
   'library.loading': 'Loading tunes…',
   'topbar.list': 'Tune list',
   'status.aria': 'Status',
-  'status.tunes': '{count} tunes',
   'status.write': 'Feedback',
   'status.shortcutsTitle': 'Keyboard shortcuts (?)',
   'start.aria': 'Start',

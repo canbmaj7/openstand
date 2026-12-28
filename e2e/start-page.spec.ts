@@ -14,14 +14,14 @@ test('a visit begins on the start page, and the list comes all at once', async (
   await page.goto('/')
   const start = page.getByRole('region', { name: 'Start' })
   await expect(start.getByRole('heading', { name: 'OpenStand' })).toBeVisible()
-  await expect(page.locator('.status-count')).toHaveText('Loading tunes…')
+  await expect(page.locator('.library-more')).toHaveText('Loading tunes…')
   await expect(page.locator('.library-list .tune')).toHaveCount(0)
   await expect(page.locator('.play-panel')).toHaveCount(0)
   const first = ['Autumn Leaves', 'Blue Bossa', 'Blue Monk', "Now's The Time"]
   await expect(start.locator('.start-title')).toHaveText(first) // these don't wait for the list
 
   give()
-  await expect(page.locator('.status-count')).toHaveText(/^5,4\d\d tunes$/)
+  await expect(page.locator('.library-menu .menu-count').first()).toHaveText(/^5,4\d\d$/)
   await expect(page.locator('.library-list .tune')).toHaveCount(250)
   await expect(start.locator('.start-title')).toHaveText(first)
 })
@@ -89,4 +89,18 @@ test('a narrow list has the title and the key, and the column it is sorted by', 
   await page.evaluate(() => localStorage.setItem('openstand:tune-sort', 'composer'))
   await page.reload()
   await expect(heads).toHaveText([/^Title/, /^Composer/, 'Key'])
+})
+
+test('the version at the foot of the page opens what is new; the tunes are counted beside All tunes', async ({ page }) => {
+  await page.goto('/')
+  const count = page.locator('.library-menu .menu-count').first()
+  await expect(count).toHaveText(/^5,4\d\d$/, { timeout: 20_000 })
+  const total = await count.textContent()
+  await page.getByRole('button', { name: 'Library menu' }).first().click()
+  await expect(page.locator('.library-head .library-count')).toHaveText(total!) // with the menu closed too
+
+  const version = page.locator('.status-version')
+  await expect(version).toHaveText(/^\d+\.\d+\.\d+ · \w+ \d+, \d{4}$/)
+  await version.click()
+  await expect(page.getByRole('dialog')).toBeVisible()
 })

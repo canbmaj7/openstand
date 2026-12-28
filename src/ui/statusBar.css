@@ -13,9 +13,19 @@
   white-space: nowrap;
 }
 
-.status-count {
+.status-version {
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--muted);
+  font: inherit;
+  cursor: pointer;
   font-variant-numeric: tabular-nums;
+}
+
+.status-version:hover {
+  color: var(--ink);
+  text-decoration: underline;
 }
 
 .status-bar svg {

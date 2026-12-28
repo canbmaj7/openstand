@@ -2530,7 +2530,6 @@ export default function App() {
 
       {wide && !fullscreen && !editing && (
         <StatusBar
-          count={listReady ? listedTunes.length : null}
           notice={atStart ? notice : null}
           lang={lang}
           onLang={setLangState}
