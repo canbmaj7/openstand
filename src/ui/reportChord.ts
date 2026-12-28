@@ -1,9 +1,9 @@
 import type { Chart } from '../music/chart'
-import { keyPrefersFlats, noteName } from '../music/chords'
+import { keyName } from '../music/chords'
 
 /** A form on GitHub about a chart of the library, with the tune and the bar filled in. The player sends it. */
 export function reportUrl(chart: Chart, bar: number | null): string {
-  const key = `${noteName(chart.key, keyPrefersFlats(chart.key))} ${chart.minor ? 'minor' : 'major'}`
+  const key = `${keyName(chart.key, chart.minor)} ${chart.minor ? 'minor' : 'major'}`
   const url = new URL('https://github.com/canbmaj7/openstand/issues/new')
   url.searchParams.set('template', 'chords.yml')
   url.searchParams.set('title', `Wrong chord: ${chart.title}`)

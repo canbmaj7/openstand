@@ -1,5 +1,5 @@
 import { useT } from '../i18n'
-import { keyPrefersFlats, noteName } from '../music/chords'
+import { keyName } from '../music/chords'
 import type { PlayPanelProps } from './PlayPanel'
 import { PlayPair } from './PlayPair'
 import type { Takes } from './useTakes'
@@ -40,13 +40,13 @@ export function PlayProgress(props: PlayPanelProps) {
         <div className="panel-progress-fill" style={{ width: `${Math.round((loading ? readiness.progress : props.progress) * 100)}%` }} />
       </div>
       <div className="readout panel-readout">
-        {loading && <span>{t(readiness.queued ? 'transport.startsWhenLoaded' : 'transport.loadingSounds', { percent: Math.round(readiness.progress * 100) })}</span>}
+        {loading && !props.picking && <span>{t(readiness.queued ? 'transport.startsWhenLoaded' : 'transport.loadingSounds', { percent: Math.round(readiness.progress * 100) })}</span>}
         {readiness.kind === 'error' ? (
           <span className="readout-error">{readiness.message}</span>
         ) : props.notice ? (
           <span className="readout-error">{props.notice}</span>
         ) : (
-          readiness.kind === 'ready' && (
+          (readiness.kind === 'ready' || props.picking) && (
             <>
               {playing && props.chorusNum && props.barNum ? (
                 <div className="panel-readout-split">
@@ -144,7 +144,8 @@ export function PlayNumbers(props: PlayPanelProps) {
             <select className="stat-select" value={props.keyPc} onChange={(e) => props.onKey(Number(e.target.value))}>
               {Array.from({ length: 12 }, (_, pc) => (
                 <option key={pc} value={pc}>
-                  {noteName(pc, keyPrefersFlats(pc))}
+                  {keyName(pc, props.minor)}
+                  {props.minor ? '−' : ''}
                 </option>
               ))}
             </select>

@@ -28,6 +28,7 @@ export function FindDialog({ tunes, onSearch, onClose }: { tunes: Tune[]; onSear
   const pattern = useMemo(() => parseProgression(asked), [asked])
   const count = useMemo(() => (pattern ? tunes.filter((tune) => findProgression(tune.chart, pattern) >= 0).length : 0), [pattern, tunes])
   const ready = parseProgression(text) !== null
+  const unread = ready ? undefined : asked.split(/[\s,|→]+/).filter(Boolean).find((token) => !toChartSymbol(token) && !parseProgression(`I ${token}`))
 
   return (
     <Modal title={t('start.byChords')} className="find-dialog" onClose={onClose}>
@@ -54,6 +55,7 @@ export function FindDialog({ tunes, onSearch, onClose }: { tunes: Tune[]; onSear
         <p className="modal-text">{t('find.how')}</p>
         <div className="modal-row">
           <span className="find-count" role="status">
+            {unread && t('find.unread', { name: unread })}
             {ready && pattern && t('find.count', { count: count.toLocaleString(document.documentElement.lang || undefined) })}
           </span>
           <button type="submit" className="button button-primary" disabled={!ready || (pattern !== null && asked === text && count === 0)}>

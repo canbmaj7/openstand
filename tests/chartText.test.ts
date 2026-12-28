@@ -1,3 +1,4 @@
+import { buildTimeline } from '../src/engine/timeline'
 import { readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
 import { chartToText, textToChart } from '../src/formats/chartText'
@@ -57,8 +58,8 @@ test('lyrics stay with their bars', () => {
   expect(read(text.replace('F', 'Fmaj7'), base).chart.bars.map((b) => b.lyrics)).toEqual([undefined, 'two', 'three', undefined])
 })
 
-// A missing final barline is added; -7b5 and ø7 are one chord, and so are add2 and add9
-const bars = (text: string) => text.replaceAll('-7b5', 'ø7').replaceAll('add2', 'add9').replaceAll('|]', '|').split(/[|\n]|(?<=\}\S*) /).map((bar) => bar.trim()).filter(Boolean)
+// A missing final barline is added; m7b5 and ø7 are one chord, and so are add2 and add9
+const bars = (text: string) => text.replaceAll('m7b5', 'ø7').replaceAll('add2', 'add9').replaceAll('|]', '|').split(/[|\n]|(?<=\}\S*) /).map((bar) => bar.trim()).filter(Boolean)
 
 test('every tune of the library reads back from its text', async () => {
   const tunes = await readLibrary(readFileSync('public/library/tunes.txt', 'utf8'))
@@ -73,3 +74,11 @@ test('every tune of the library reads back from its text', async () => {
   }
   expect(wrong.slice(0, 60)).toEqual([])
 }, 60_000)
+
+test('a chord no one can read stays in the chart, and the band rests on it', () => {
+  const { chart, errors } = textToChart('Dm7 | Hz9 | G7 |]', emptyChart())
+  expect(chart.bars[1].chords[0].symbol).toBe('Hz9')
+  expect(errors).toEqual([{ line: 1, message: 'Can\'t read "Hz9"', kept: true }])
+  expect(chartToText(chart)).toContain('Hz9')
+  expect(() => buildTimeline(chart, 0, 1)).not.toThrow()
+})

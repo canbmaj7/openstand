@@ -3,7 +3,7 @@ import { useContext, useEffect, useMemo, useRef, type CSSProperties, type ReactN
 import { useT } from '../i18n'
 import { repeatSigns, type RepeatSign } from '../music/repeatedBars'
 import { beatsPerBar, isCompound, ROW_CELLS, type Chart as ChartData, type ChartBar, type TimeSignature } from '../music/chart'
-import { keyPrefersFlats, noteName, type Chord } from '../music/chords'
+import { type Chord, keyName as nameOfKey } from '../music/chords'
 import { shownChord } from '../music/spelling'
 import { chordAriaLabel } from '../music/chordText'
 import type { ChordNames } from '../music/degrees'
@@ -355,7 +355,7 @@ export function Chart(props: ChartProps) {
     return { melodies, range: staffRange(melodies), signature: keySignatureOf(chart.key + transpose, chart.minor) }
   }, [chart, transpose, withMelody])
   const hasLyrics = showLyrics && chart.bars.some((b) => !b.spacer && b.lyrics?.trim())
-  const keyName = prettyKey(noteName(keyPc, keyPrefersFlats(keyPc))) + (chart.minor ? '−' : '')
+  const keyName = prettyKey(nameOfKey(keyPc, chart.minor)) + (chart.minor ? '−' : '')
   const [startBar, startChord] = startAt ? startAt.split(':').map(Number) : [-1, -1]
 
   const activeBarRef = useRef<HTMLDivElement | null>(null)

@@ -2,7 +2,7 @@
 
 import type { Chart } from './chart'
 import { shownMelody } from './melody'
-import { spellRoot } from './chords'
+import { spellingKey, spellRoot } from './chords'
 
 const LETTER_PC: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }
 const NOTE = /^([A-Ga-g])([b#]?)/
@@ -10,11 +10,6 @@ const NOTE = /^([A-Ga-g])([b#]?)/
 function notePc(letter: string, accidental: string): number {
   const base = LETTER_PC[letter.toUpperCase()]
   return (base + (accidental === 'b' ? -1 : accidental === '#' ? 1 : 0) + 12) % 12
-}
-
-// Spelling follows the key's major scale; minor keys use their relative major
-function spellingKey(keyPc: number, minor: boolean): number {
-  return minor ? (keyPc + 3) % 12 : keyPc
 }
 
 /** Transposes one chord symbol; text that does not start with a note name (N.C., repeats, "W") is returned unchanged. */

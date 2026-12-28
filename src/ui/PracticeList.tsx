@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { getLang, useT, type TranslateFn } from '../i18n'
 import { daysAgo, lastWeek, secondsByDay, type PracticeLog } from '../library/practiceLog'
-import { keyPrefersFlats, noteName } from '../music/chords'
+import { keyName } from '../music/chords'
 import type { Tune } from '../music/songs'
 import './practiceList.css'
 
@@ -38,7 +38,7 @@ export function PracticeList({ log, tunes, favorites, selectedId, onSelect }: Pr
   const waiting = tunes.filter((tune) => favorites.includes(tune.id) && !log[tune.id])
   if (!rows.length) return <p className="library-more">{t('log.empty')}</p>
 
-  const keyOf = (tune: Tune, pc: number) => `${noteName(pc, keyPrefersFlats(pc))}${tune.chart.minor ? '−' : ''}`
+  const keyOf = (tune: Tune, pc: number) => `${keyName(pc, tune.chart.minor)}${tune.chart.minor ? '−' : ''}`
   const latest = rows[0]
   const most = Math.max(1, ...secondsByDay(log, now).map((d) => d.seconds))
 

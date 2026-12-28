@@ -1,9 +1,9 @@
-import { useState } from 'react'
+import { useState, type RefObject } from 'react'
 import { StyleOptions } from './StyleOptions'
 import { useT } from '../i18n'
 import type { Chart, TimeSignature } from '../music/chart'
-import { keyPrefersFlats, noteName } from '../music/chords'
-import { evenLines, LINE_LENGTHS, lineLength, setGroups, setTime } from '../music/edit'
+import { keyName } from '../music/chords'
+import { setGroups, setTime } from '../music/edit'
 import { transposeChart } from '../music/transposeChart'
 import { getStyle } from '../styles'
 import { GroupingField } from './GroupingField'
@@ -14,20 +14,17 @@ interface EditorTuneProps {
   chart: Chart
   times: TimeSignature[]
   isNew: boolean
-  onChange: (next: Chart) => void
+  titleRef: RefObject<HTMLInputElement | null>
+  onTitleDone: () => void // Enter in the title
+  onChange: (next: Chart, run?: string) => void
   onApplyTimeChange: (next: Chart) => void
 }
 
-/** What the tune is: its key, meter, style and tempo. */
-export function EditorTune({
-  chart,
-  times,
-  isNew,
-  onChange,
-  onApplyTimeChange,
-}: EditorTuneProps) {
+/** What the tune is: its title, composer, style, key, meter and tempo. */
+export function EditorTune({ chart, times, isNew, titleRef, onTitleDone, onChange, onApplyTimeChange }: EditorTuneProps) {
   const t = useT()
   const [moveChords, setMoveChords] = useState(true)
+  const [bpm, setBpm] = useState<string | null>(null) // while it is being typed
   // A new tune goes at the tempo of its style until another is given
   const changeStyle = (id: string) => {
     const usual = isNew && chart.bpm === getStyle(chart.style).tempo.default
@@ -36,13 +33,39 @@ export function EditorTune({
   const changeKey = (key: number) => onChange(moveChords ? transposeChart(chart, key) : { ...chart, key })
   return (
     <div className="editor-fields editor-tune">
-      <label className="field">
+      <label className="field editor-half">
+        <span className="label">{t('editor.title')}</span>
+        <input
+          ref={titleRef}
+          className="text-input"
+          value={chart.title}
+          placeholder={t('editor.untitled')}
+          autoComplete="off"
+          onChange={(e) => onChange({ ...chart, title: e.target.value }, 'title')}
+          onKeyDown={(e) => {
+            if (e.key !== 'Enter' || e.nativeEvent.isComposing) return
+            e.preventDefault()
+            onTitleDone()
+          }}
+        />
+      </label>
+      <label className="field editor-half">
+        <span className="label">{t('editor.composer')}</span>
+        <input className="text-input" value={chart.composer ?? ''} autoComplete="off" onChange={(e) => onChange({ ...chart, composer: e.target.value || undefined }, 'composer')} />
+      </label>
+      <label className="field editor-third">
+        <span className="label">{t('transport.style')}</span>
+        <select className="select" value={chart.style} onChange={(e) => changeStyle(e.target.value)}>
+          <StyleOptions />
+        </select>
+      </label>
+      <label className="field editor-third">
         <span className="label">{t('transport.key')}</span>
         <span className="field-pair">
           <select className="select" aria-label={t('transport.key')} value={chart.key} onChange={(e) => changeKey(Number(e.target.value))}>
             {Array.from({ length: 12 }, (_, pc) => (
               <option key={pc} value={pc}>
-                {noteName(pc, keyPrefersFlats(pc))}
+                {keyName(pc, chart.minor)}
               </option>
             ))}
           </select>
@@ -56,10 +79,6 @@ export function EditorTune({
             <option value="minor">{t('editor.mode.minor')}</option>
           </select>
         </span>
-      </label>
-      <label className="check editor-move-chords" title={t('editor.moveChordsTitle')}>
-        <input type="checkbox" checked={moveChords} onChange={(e) => setMoveChords(e.target.checked)} />
-        {t('editor.moveChords')}
       </label>
       <label className="field">
         <span className="label">{t('editor.time')}</span>
@@ -78,17 +97,6 @@ export function EditorTune({
           ))}
         </select>
       </label>
-      <GroupingField time={chart.time} groups={chart.groups} onChange={(g) => onChange(setGroups(chart, g))} />
-      <label className="field editor-wide">
-        <span className="label">{t('transport.style')}</span>
-        <select
-          className="select"
-          value={chart.style}
-          onChange={(e) => changeStyle(e.target.value)}
-        >
-          <StyleOptions />
-        </select>
-      </label>
       <label className="field">
         <span className="label">{t('transport.tempo')}</span>
         <input
@@ -96,23 +104,22 @@ export function EditorTune({
           type="number"
           min={40}
           max={300}
-          value={chart.bpm}
-          onChange={(e) => onChange({ ...chart, bpm: Math.max(40, Math.min(300, Number(e.target.value) || 120)) })}
+          value={bpm ?? chart.bpm}
+          onChange={(e) => {
+            setBpm(e.target.value)
+            const value = Number(e.target.value)
+            if (value >= 40 && value <= 300) onChange({ ...chart, bpm: value }, 'bpm')
+          }}
+          onBlur={() => setBpm(null)}
         />
       </label>
-      <label className="field" title={t('editor.lineLengthTitle')}>
-        <span className="label">{t('editor.lineLength')}</span>
-        <select className="select" value={lineLength(chart) ?? ''} onChange={(e) => onChange(evenLines(chart, Number(e.target.value)))}>
-          <option value="" disabled>
-            {t('editor.lineLength.mixed')}
-          </option>
-          {LINE_LENGTHS.map((n) => (
-            <option key={n} value={n}>
-              {n}
-            </option>
-          ))}
-        </select>
-      </label>
+      <GroupingField time={chart.time} groups={chart.groups} onChange={(g) => onChange(setGroups(chart, g))} />
+      {!isNew && chart.bars.some((bar) => bar.chords.length > 0) && (
+        <label className="check editor-move-chords" title={t('editor.moveChordsTitle')}>
+          <input type="checkbox" checked={moveChords} onChange={(e) => setMoveChords(e.target.checked)} />
+          {t('editor.moveChords')}
+        </label>
+      )}
     </div>
   )
 }

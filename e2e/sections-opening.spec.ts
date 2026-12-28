@@ -1,8 +1,9 @@
-import { expect, test } from './fixtures'
+import { expect, test, writeBarByBar } from './fixtures'
 
 test('a bar can be called Verse 2, on a wide screen and on a phone', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Edit', exact: true }).click()
+  await writeBarByBar(page)
   await page.getByRole('button', { name: /^Bar 3\b/ }).click()
   await page.getByRole('combobox', { name: 'Section', exact: true }).selectOption('Verse')
   await page.getByRole('combobox', { name: 'No.', exact: true }).selectOption('2')

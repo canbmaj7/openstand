@@ -3,7 +3,7 @@ import { irealLink } from '../formats/irealWrite'
 import { setlistShareUrl } from '../formats/share'
 import { canSend, send } from './sendTo'
 import { useT } from '../i18n'
-import { keyPrefersFlats, noteName } from '../music/chords'
+import { keyName } from '../music/chords'
 import { downloadIrealFile } from './download'
 import { setlistText, type Setlist, type SetlistSort } from '../music/setlist'
 import type { Tune } from '../music/songs'
@@ -322,7 +322,7 @@ export function SetlistDetail(props: SetlistDetailProps) {
                   <span className="setlist-num">{pos + 1}.</span> {item.tune.chart.title}
                 </span>
                 <span className="tune-meta">
-                  {styleName} · {noteName(item.tune.chart.key, keyPrefersFlats(item.tune.chart.key))}
+                  {styleName} · {keyName(item.tune.chart.key, item.tune.chart.minor)}{item.tune.chart.minor ? '−' : ''}
                   {item.tune.chart.minor ? '−' : ''}
                 </span>
               </button>

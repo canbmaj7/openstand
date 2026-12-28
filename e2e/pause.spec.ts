@@ -10,7 +10,8 @@ test('pause keeps the place, stop gives it up', async ({ page }) => {
   await panel.getByRole('button', { name: 'Play', exact: true }).click()
   await expect(panel.locator('.readout')).toContainText('Bar 4', { timeout: 20_000 })
   await panel.getByRole('button', { name: 'Pause' }).click()
-  await expect(panel.locator('.readout')).toContainText('Paused')
+  await expect(panel.locator('.readout')).toContainText('Paused at bar')
+  await expect(page.locator('.sheet .bar-highlight')).toHaveCount(1) // the sheet keeps the place
 
   await panel.getByRole('button', { name: 'Go on' }).click()
   await expect(panel.locator('.readout')).toContainText(/Bar [45]/)

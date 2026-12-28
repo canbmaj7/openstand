@@ -1,4 +1,4 @@
-import { expect, openSettings, test } from './fixtures'
+import { expect, openSettings, test, writeBarByBar } from './fixtures'
 
 test('lyrics typed in the editor show under the bar and can be hidden from the Aa menu', async ({ page }) => {
   const errors: string[] = []
@@ -10,6 +10,7 @@ test('lyrics typed in the editor show under the bar and can be hidden from the A
   await expect(page.locator('.bar-lyrics')).toHaveCount(0)
 
   await page.getByRole('button', { name: 'Edit', exact: true }).click()
+  await writeBarByBar(page)
   await page.locator('[data-measure="1"]').click()
   await page.getByRole('textbox', { name: 'Lyrics' }).fill('Practice the guide tones')
   const lyric = page.locator('[data-measure="1"] .bar-lyrics')
@@ -51,6 +52,7 @@ test('Enter in the Lyrics field moves on to the next bar and keeps typing words'
   await page.goto('/')
   await expect(page.locator('[aria-label$="chord chart"]').first()).toBeVisible()
   await page.getByRole('button', { name: 'Edit', exact: true }).click()
+  await writeBarByBar(page)
   await page.locator('[data-measure="0"]').click()
 
   const lyrics = page.getByRole('textbox', { name: 'Lyrics' })

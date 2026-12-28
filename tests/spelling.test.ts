@@ -12,9 +12,9 @@ test('chords are shown as written, and keep their function in another key', () =
   expect(label('F#o7', 5, 0)).toBe('Bo7')
   expect(label('F#o7', 7, 0)).toBe('C#o7')
   expect(label('D7/F#', 2, 7)).toBe('E7/G#')
-  expect(label('Ah7', 2, 7, true)).toBe('Bh7')
+  expect(label('Ah7', 2, 7, true)).toBe('Bø7')
   expect(label('Db7', 1, 0)).toBe('D7') // not Ebb7
-  expect(label('C#h7', 11, 9)).toBe('Ch7')
+  expect(label('C#h7', 11, 9)).toBe('Cø7')
 })
 
 test('every chord names the note it plays, in all keys', () => {

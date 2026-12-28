@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './fixtures'
+import { expect, test, type Page, writeBarByBar } from './fixtures'
 
 // The main things a visitor does, in a clean browser with nothing saved.
 
@@ -279,6 +279,7 @@ test('chords iReal Pro lacks can be typed, are drawn and play', async ({ page })
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   await page.getByRole('button', { name: 'Edit', exact: true }).click()
+  await writeBarByBar(page)
   const typed = ['C5', 'Csus2', 'Cdim(maj7)', 'C+maj7', 'Cmaj7sus4', 'Cadd11']
   for (const [i, symbol] of typed.entries()) {
     const input = page.getByLabel(`Chords in bar ${i + 1}`)
@@ -286,13 +287,13 @@ test('chords iReal Pro lacks can be typed, are drawn and play', async ({ page })
     await expect(input).toHaveAttribute('aria-invalid', 'false')
     await input.press('Enter')
   }
-  for (const [i, label] of ['C5', 'Csus2', 'Co^7', 'C+^7', 'C^7sus', 'Cadd11'].entries()) {
+  for (const [i, label] of ['C5', 'Csus2', 'Comaj7', 'C+maj7', 'Cmaj7sus', 'Cadd11'].entries()) {
     const chord = page.locator(`[data-measure="${i}"] .chord`).first()
     await expect(chord).toBeVisible()
     await expect(chord.locator('.sr-only')).toHaveText(label)
   }
   await page.getByRole('button', { name: /^Save/ }).click()
-  await expect(page.getByRole('button', { name: 'Co^7' }).first()).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Comaj7' }).first()).toBeVisible()
   await play(page)
   await page.waitForTimeout(1500)
   await stop(page)

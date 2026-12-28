@@ -11,7 +11,7 @@ const QUALITY: [RegExp, string][] = [
   [/^(m7b5|-7b5|min7b5|mi7b5)/, 'h7'],
   [/^[hø]/, 'h'],
   [/^(mM|-M)(?=7|9|$)/, '-^'],
-  [/^(mmaj|m\(maj\)|-maj|-Δ|minmaj|-\^)/i, '-^'],
+  [/^(mmaj|m\(maj\)|-maj|-Δ|minmaj|(?:m|-)\^)/i, '-^'],
   [/^(dim\(?maj7?\)?|omaj7?|dimΔ|°Δ|o\^|°\^)/i, 'o^'],
   [/^(aug\(?maj7?\)?|augΔ|\+maj7?|\+Δ|\+\^)/i, '+^'],
   [/^(maj|Maj|MA|M(?=7|9|13|$)|Δ|\^)/, '^'],
@@ -57,17 +57,19 @@ export function toChartSymbol(input: string): string | null {
   return parseChord(symbol) ? symbol : null
 }
 
-export type BarInput = { ok: true; chords: BarChord[] } | { ok: false; error: string }
+/** `unread` are chords kept as they were typed, though no one can play them. */
+export type BarInput = { ok: true; chords: BarChord[]; unread?: string[] } | { ok: false; error: string }
 
 // A bar typed as text: "D-7 G7", "C^7", "NC", "Eb:3 D7:1" (beats after a colon), "Eb / / D7" (a slash holds
 // the chord for another beat), "~G7" (a small, passing chord), "" (hold the chord)
-export function parseBarInput(text: string, time: TimeSignature): BarInput {
+export function parseBarInput(text: string, time: TimeSignature, keepUnread = false): BarInput {
   const tokens = text.trim().split(/[\s,|]+/).filter(Boolean)
   if (tokens.every((token) => token === '/')) return { ok: true, chords: [] }
-  if (tokens.includes('/')) return parseSlashes(tokens, time)
+  if (tokens.includes('/')) return parseSlashes(tokens, time, keepUnread)
   const barBeats = beatsPerBar(time)
   const entries: Omit<BarChord, 'beats'>[] = []
   const given: (number | null)[] = []
+  const unread: string[] = []
   for (const token of tokens) {
     const [written, beatsRaw] = token.split(':')
     const small = written.startsWith('~')
@@ -83,19 +85,20 @@ export function parseBarInput(text: string, time: TimeSignature): BarInput {
     if (/^(n\.?c\.?|nc)$/i.test(name)) symbol = null
     else {
       const altMatch = /^(.+?)\(([^()]*)\)$/.exec(name)
-      if (altMatch && !altMatch[2].trim()) return { ok: false, error: `Can't read "${name}"` }
-      const parsed = toChartSymbol(name)
-      if (parsed) {
-        symbol = parsed
-      } else {
-        if (!altMatch) return { ok: false, error: `Can't read "${name}"` }
-        const [, mainRaw, altRaw] = altMatch
-        const mainParsed = toChartSymbol(mainRaw)
-        if (!mainParsed) return { ok: false, error: `Can't read "${mainRaw}"` }
-        const altParsed = toChartSymbol(altRaw)
-        if (!altParsed) return { ok: false, error: `Can't read "${altRaw}"` }
-        symbol = mainParsed
-        alt = altParsed
+      const whole = altMatch && !altMatch[2].trim() ? null : toChartSymbol(name)
+      if (whole) symbol = whole
+      else {
+        const [main, above] = altMatch?.[2].trim() ? [altMatch[1], altMatch[2]] : [name, undefined]
+        const [mainRead, aboveRead] = [toChartSymbol(main), above === undefined ? undefined : toChartSymbol(above)]
+        const bad = !mainRead || (altMatch && !above) ? main : aboveRead === null ? above : undefined
+        if (bad !== undefined) {
+          if (!keepUnread) return { ok: false, error: `Can't read "${bad}"` }
+          unread.push(bad)
+          symbol = name
+        } else {
+          symbol = mainRead
+          alt = aboveRead ?? undefined
+        }
       }
     }
     const beats = beatsRaw === undefined ? null : Number(beatsRaw)
@@ -120,11 +123,12 @@ export function parseBarInput(text: string, time: TimeSignature): BarInput {
   return {
     ok: true,
     chords: entries.map((entry, i) => ({ ...entry, beats: beats[i] })),
+    ...(unread.length ? { unread } : {}),
   }
 }
 
 // Each chord and each slash is one beat, or an even part of the bar where the count is another
-function parseSlashes(tokens: string[], time: TimeSignature): BarInput {
+function parseSlashes(tokens: string[], time: TimeSignature, keepUnread: boolean): BarInput {
   if (tokens[0] === '/') return { ok: false, error: 'Write the chord before the slash' }
   if (tokens.some((token) => token.includes(':'))) return { ok: false, error: 'Use slashes or beats after a colon, not both' }
   const slots: number[] = []
@@ -139,11 +143,12 @@ function parseSlashes(tokens: string[], time: TimeSignature): BarInput {
       .map((token, i) => `${token}:${slots[i] * beat}`)
       .join(' '),
     time,
+    keepUnread,
   )
 }
 
-// A chord as a player would type it: Cmaj7 and Bø7 rather than C^7 and Bh7
-const typed = (symbol: string) => symbol.replace(/\^(?=\d)/, 'maj').replace(/^([A-G][b#]?)h/, '$1ø')
+// A chord as a player would type it: Cmaj7, Dm7 and Bø7 rather than C^7, D-7 and Bh7
+export const typed = (symbol: string) => symbol.replace(/\^(?=\d)/, 'maj').replace(/^([A-G][b#]?)h/, '$1ø').replace(/^([A-G][b#]?)-/, '$1m')
 
 // The text shown for a bar; lengths are written only when they differ from an even split
 export function barToInput(chords: BarChord[], time: TimeSignature): string {

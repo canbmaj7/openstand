@@ -96,6 +96,21 @@ export function keyPrefersFlats(keyPc: number): boolean {
   return FLAT_KEYS.has(((keyPc % 12) + 12) % 12)
 }
 
+/** The key of a minor tune has the accidentals of its relative major: C# minor, not Db. */
+export function spellingKey(keyPc: number, minor = false): number {
+  return ((keyPc % 12) + 12 + (minor ? 3 : 0)) % 12
+}
+
+/** The name of a key, without its mode. */
+export function keyName(keyPc: number, minor = false): string {
+  return noteName(keyPc, keyPrefersFlats(spellingKey(keyPc, minor)))
+}
+
+/** What follows the root, as it is read: ø7 and maj7, where the chart has h7 and ^7. */
+export function readableSuffix(suffix: string): string {
+  return suffix.replace(/^h/, 'ø').replace(/\^(?=\d)/, 'maj').replace(/\^/, 'maj7')
+}
+
 export function transposeChord({ spelled, ...chord }: Chord, semitones: number): Chord {
   return {
     ...chord,
@@ -392,7 +407,7 @@ export function chordKey(chord: Chord): string {
 export function chordSpellLabel(chord: Chord, keyPc: number): string {
   const rootName = chord.spelled?.root ?? spellRoot(chord.root, keyPc)
   const bassPart = chord.bass !== chord.root ? `/${chord.spelled?.bass ?? spellRoot(chord.bass, keyPc)}` : ''
-  return `${rootName}${chord.suffix}${bassPart}`
+  return `${rootName}${readableSuffix(chord.suffix)}${bassPart}`
 }
 
 export function chordToneData(chord: Chord, keyPc: number) {

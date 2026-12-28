@@ -18,14 +18,14 @@ import { parseIrealLinks } from './formats/ireal'
 import { irealForumCode, irealLink } from './formats/irealWrite'
 import { loadLang, saveLang, setLang, t as say, useT, type Lang, type TranslationKey } from './i18n'
 import { reportError } from './errorReports'
-import { chartFromHash, labFromHash, sessionFromHash, setlistFromHash, shareUrl, styleShareUrl } from './formats/share'
+import { chartFromHash, isShareHash, labFromHash, sessionFromHash, setlistFromHash, shareUrl, styleShareUrl } from './formats/share'
 import { makeSession, type Session } from './formats/session'
 import { addTunes, emptyTrash, keepVersion, loadTrash, loadTunes, removePlaylist, removeTune, restoreBackup, restoreTrash, saveTune, type TrashedTune } from './library/db'
 import { onOtherTab } from './library/otherTabs'
 import { addRecent, loadRecents, RECENTS_KEY } from './library/recents'
 import { loadMyStyles, MY_STYLES_KEY, myStyleId, removeMyStyle, saveMyStyle } from './library/myStyles'
 import { TUNE_SETTINGS_KEY, BPM_RANGE, clampBpm, DEFAULT_CHORUSES, MAX_CHORUSES, type TuneSettings } from './library/tuneSettings'
-import { keyPrefersFlats, noteName, transposeChord, type Chord } from './music/chords'
+import { transposeChord, type Chord, keyName, spellingKey } from './music/chords'
 import { sectionLabel } from './music/sections'
 import { hiddenFraction, hideOrder, isBarHidden, loadHideChords, saveHideChords, type HideChords } from './music/hideChords'
 import { findTwoFives } from './music/findChords'
@@ -54,6 +54,9 @@ import { DEFAULT_SOUNDS, loadSounds, saveSounds, withSounds, type SoundChoice, t
 import { Chart } from './ui/Chart'
 import { loadShowMelody, saveShowMelody } from './ui/melodySetting'
 import { loadShowLyrics, saveShowLyrics } from './ui/lyricsSetting'
+import { useBackButton } from './ui/useBackButton'
+import { dropDraft, keepDraft, loadDrafts, type SavedDraft } from './library/drafts'
+import { useLibraryMenu } from './ui/useLibraryMenu'
 import { loadOpen, saveOpen } from './ui/listOpen'
 import { PhoneTopBar } from './ui/PhoneTopBar'
 import { StartPage } from './ui/StartPage'
@@ -137,6 +140,7 @@ import { slideIn, useSwipe } from './ui/useSwipe'
 import { useSheetMusic } from './ui/useSheetMusic'
 import { useTakes } from './ui/useTakes'
 import { useFitScale } from './ui/useFitScale'
+import { useSheetFit } from './ui/useSheetFit'
 import { useFullscreen } from './ui/useFullscreen'
 import { useWideLayout } from './ui/useWideLayout'
 import { getScrollTarget, pageTurn, readScrollMetrics, scrollForNewTune } from './ui/pageTurn'
@@ -179,7 +183,7 @@ const isKnownStyle = (id: string | undefined, mine: LabStyle[]): id is string =>
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a)
 
 const LOST_TOO_OFTEN = 5 // downloads cut off in a row
-const noteNameFor = (pc: number) => noteName(pc, keyPrefersFlats(pc)).replace('b', '♭').replace('#', '♯')
+const noteNameFor = (pc: number, minor = false) => keyName(pc, minor).replace('b', '♭').replace('#', '♯')
 
 // Two guitars, when the player gives the first part the sound of the second
 const secondLabel = (first: string, second: string) => (first === second ? `${second} 2` : second)
@@ -302,6 +306,7 @@ export default function App() {
     chorusesRef.current = choruses
   }, [choruses])
   const [playing, setPlaying] = useState(false)
+  const [heldAt, setHeldAt] = useState<Position | null>(null) // the same as a place in the tune
   const [pausedAt, setPausedAt] = useState<number | null>(null) // where the band waits, in seconds of the arrangement
   const [timelineBarCount, setTimelineBarCount] = useState(0)
   const [position, setPosition] = useState<Position | null>(null)
@@ -347,7 +352,7 @@ export default function App() {
   const hideChordsRef = useRef(hideChords)
   const [picking, setPicking] = useState<null | 'first' | { from: number }>(null)
   const [loopStart, setLoopStart] = useState<number | null>(null) // marked while playing, waiting for the end
-  const [selectedChord, setSelectedChord] = useState<Chord | null>(null)
+  const [selectedChord, setSelectedChord] = useState<(Chord & { seen?: { spelled: Chord['spelled']; at: number } }) | null>(null)
   const [selectedChordAt, setSelectedChordAt] = useState<string | null>(null)
   const [chordsOpen, setChordsOpen] = useState(false)
   const editor = useEditorHistory()
@@ -379,6 +384,7 @@ export default function App() {
   const [libraryTab, setLibraryTab] = useState<LibraryTab>('tunes')
   const [phoneSheet, setPhoneSheet] = useState<PhoneSheetTab | null>(null)
   const wide = useWideLayout()
+  const libraryMenu = useLibraryMenu()
   const [listOpen, setListOpen] = useState(() => loadOpen('tune-list'))
   const [panelOpen, setPanelOpen] = useState(() => loadOpen('play-panel'))
   const showPanel = (open: boolean) => {
@@ -393,7 +399,13 @@ export default function App() {
   const [home, setHome] = useState(() => beginsAtStart() && !window.location.hash)
   if (home && (!wide || playing || draft || lab)) setHome(false)
   const atStart = home && wide
-  useEffect(() => savePlace(home), [home])
+  // Where the editor and the style lab were opened from, and where leaving them goes
+  const [homeAfter, setHomeAfter] = useState(false)
+  const startsHome = home || (homeAfter && (draft !== null || lab !== null))
+  useEffect(() => savePlace(startsHome), [startsHome])
+  const [drafts, setDrafts] = useState(loadDrafts)
+  const [draftId, setDraftId] = useState('')
+  const [resumed, setResumed] = useState(false)
   const styleNames = useMemo<Record<string, string>>(
     () =>
       Object.fromEntries([
@@ -449,6 +461,14 @@ export default function App() {
     sheetRef,
     deps: [chart, viewTranspose, chartScale, chordNames, chordFont, showLyrics, showMelody, style.name, lang],
   })
+  const fitting = wide && !fullscreen && !(sheetMusic.sheet && sheetMusic.shown && !draft && !picking)
+  useSheetFit({
+    active: fitting,
+    byHeight: !draft,
+    stageRef,
+    sheetRef,
+    deps: [chart, viewTranspose, chordNames, chordFont, showLyrics, showMelody, style.name, lang, atStart],
+  })
   const exportRamp = practice.ramp !== 0 ? { bpm: practice.ramp, every: practice.rampEvery, ...(practice.rampBack ? { back: true } : {}), ...(practice.rampTop ? { top: practice.rampTop } : {}) } : undefined
   const barsToHide = useMemo(() => hideOrder(chart), [chart])
   const barsToHideRef = useRef(barsToHide)
@@ -465,8 +485,13 @@ export default function App() {
       ? chart.bars[position.nextMeasure]?.section
       : undefined
   const hiddenBars = !draft && playing && hideChords !== 'off' ? (i: number) => !seen.includes(i) && isBarHidden(barsToHide, i, hiddenFraction(hideChords, chorus)) : undefined
+  const keptChord = (c: Chord) => ({ ...transposeChord(c, -viewTranspose), seen: { spelled: c.spelled, at: viewTranspose } })
   const shownChord = selectedChord
-    ? transposeChord(selectedChord, viewTranspose)
+    ? {
+        ...transposeChord(selectedChord, viewTranspose),
+        // Named as it was on the sheet, until the tune is moved to another key
+        ...(selectedChord.seen?.at === viewTranspose && selectedChord.seen.spelled ? { spelled: selectedChord.seen.spelled } : {}),
+      }
     : (playing && helperPosition?.slotChord ? transposeChord(helperPosition.slotChord, viewOffset(instrument)) : null) ??
       (playing ? playingChord(chart, helperPosition, viewTranspose) : null) ??
       firstChord(chart, viewTranspose)
@@ -776,6 +801,7 @@ export default function App() {
 
   const pause = () => {
     const at = playerRef.current?.position ?? 0
+    setHeldAt(position)
     stop()
     setPausedAt(at)
   }
@@ -1214,7 +1240,7 @@ export default function App() {
       const added = await addTunes(shared.charts, 'link', 'Shared with me', setNotice)
       await addSharedSetlist(shared.name, added.map((t) => t.id))
       setLibraryTab('setlists')
-      history.replaceState(null, '', window.location.pathname)
+      history.replaceState(history.state, '', window.location.pathname)
       return added
     },
     [addSharedSetlist, setLibraryTab],
@@ -1255,6 +1281,14 @@ export default function App() {
   }
   useSwipe(stageRef, !playing && !draft && !picking, swipe)
 
+  const sayUnreadableRef = useRef(() => {})
+  useEffect(() => {
+    sayUnreadableRef.current = () => {
+      setNotice(t('share.unreadable'))
+      history.replaceState(history.state, '', window.location.pathname)
+    }
+  })
+
   // Load the saved library, then open a shared tune from the URL or the last tune played
   useEffect(() => {
     let cancelled = false
@@ -1273,7 +1307,7 @@ export default function App() {
         all = [...all.filter((t) => t.id !== added.id), added]
         open = added
         session = await sessionFromHash(window.location.hash, shared)
-        history.replaceState(null, '', window.location.pathname)
+        history.replaceState(history.state, '', window.location.pathname)
       } else if (setlistTunes.length) {
         all = [...all.filter((t) => !setlistTunes.some((s) => s.id === t.id)), ...setlistTunes]
         open = setlistTunes[0]
@@ -1286,6 +1320,7 @@ export default function App() {
       }
       if (cancelled) return
       setTunes(all)
+      if (isShareHash(window.location.hash)) sayUnreadableRef.current()
       if (open) openSession(open, session)
       if (stays) setHome(true) // the tune played last waits behind the start page
       setOwnRead(true)
@@ -1336,7 +1371,10 @@ export default function App() {
       if (sharedStyle) openSharedStyleRef.current(sharedStyle)
       if (!shared) {
         const added = await openSharedSetlist(window.location.hash)
-        if (!added.length) return
+        if (!added.length) {
+          if (!sharedStyle && isShareHash(window.location.hash)) sayUnreadableRef.current()
+          return
+        }
         setTunes((all) => [...all.filter((t) => !added.some((s) => s.id === t.id)), ...added])
         showTune(added[0])
         return
@@ -1345,7 +1383,7 @@ export default function App() {
       setTunes((all) => [...all.filter((t) => t.id !== added.id), added])
       clearSetlist()
       openSession(added, await sessionFromHash(window.location.hash, shared))
-      history.replaceState(null, '', window.location.pathname)
+      history.replaceState(history.state, '', window.location.pathname)
     }
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
@@ -1481,6 +1519,7 @@ export default function App() {
   }
 
   const openLab = () => {
+    if (!atStart) setHomeAfter(false)
     setLibraryOpen(false)
     const saved = myStylesRef.current.find((item) => myStyleId(item) === styleId)
     const starting = saved ?? labFromStyle(getStyle(styleId))
@@ -1507,7 +1546,8 @@ export default function App() {
     setLabClosePrompt(false)
     setLabUndo(null)
     changeArrangement({ styleId: returnStyle })
-    afterClose?.()
+    if (afterClose) afterClose()
+    else if (homeAfter) setHome(true)
   }
 
   const requestCloseLab = (afterClose?: () => void) => {
@@ -1536,7 +1576,7 @@ export default function App() {
       setLabUndo(null)
       setLab(shared)
       setStyleId(LAB_STYLE)
-      history.replaceState(null, '', window.location.pathname)
+      history.replaceState(history.state, '', window.location.pathname)
     }
   })
 
@@ -1564,15 +1604,19 @@ export default function App() {
 
   // ---- Editing ----
 
-  const startEditing = (from: Tune | null, initial: Tune['chart'] = { ...emptyChart(), title: '' }) => {
+  const startEditing = (from: Tune | null, initial: Tune['chart'] = { ...emptyChart(), title: '' }, saved?: SavedDraft) => {
     const start = () => {
+      setDrafts(loadDrafts())
+      setDraftId(saved?.id ?? crypto.randomUUID())
+      setResumed(Boolean(saved))
+      if (!draft) setHomeAfter(atStart)
       stop()
       setPicking(null)
       setSelectedChord(null)
       setSelectedChordAt(null)
       setChordsOpen(false)
       setLibraryOpen(false)
-      editor.open(from ? from.chart : initial, from)
+      editor.open(saved?.chart ?? (from ? from.chart : initial), from)
     }
     if (labRef.current) requestCloseLab(start)
     else start()
@@ -1586,18 +1630,58 @@ export default function App() {
     void start({ styleId: draftChart.style, transpose: 0, choruses: 1, practice: NO_PRACTICE, swing: undefined, barLength: 'normal' }, 0, draftChart, at)
   }
 
-  const changeDraft = (next: Parameters<typeof editor.commit>[0]) => {
+  const changeDraft = (...change: Parameters<typeof editor.commit>) => {
     if (playing) stop()
-    editor.commit(next)
+    editor.commit(...change)
   }
 
-  const unsaved = !!draft && editor.canUndo
+  const openDraft = (saved: SavedDraft) => startEditing(tunes.find((item) => item.id === saved.from) ?? null, undefined, saved)
+  const draftTitle = (saved: SavedDraft) => saved.chart.title.trim() || t('editor.untitled')
+  const earlierDraft = draft && drafts.find((d) => d.id !== draftId && d.from === (draft.from?.id ?? null))
+
+  const unsaved = !!draft && (editor.canUndo || resumed)
+  // Written down as it is typed; closing the tab, or the battery, loses nothing
+  const keepRef = useRef(() => {})
   useEffect(() => {
-    if (!unsaved) return
-    const warn = (e: BeforeUnloadEvent) => e.preventDefault()
-    window.addEventListener('beforeunload', warn)
-    return () => window.removeEventListener('beforeunload', warn)
-  }, [unsaved])
+    keepRef.current = () => {
+      if (draft && draftChart && editor.canUndo) keepDraft({ id: draftId, from: draft.from?.id ?? null, chart: draftChart, at: Date.now() })
+    }
+  })
+  useEffect(() => {
+    const timer = window.setTimeout(() => keepRef.current(), 400)
+    return () => window.clearTimeout(timer)
+  }, [draftChart])
+  useEffect(() => {
+    const keep = () => keepRef.current()
+    window.addEventListener('pagehide', keep)
+    return () => window.removeEventListener('pagehide', keep)
+  }, [])
+
+  /** Leaves the editor for where it was opened from. */
+  const leaveEditor = (keep: boolean) => {
+    stop()
+    if (keep) keepRef.current()
+    else dropDraft(draftId)
+    if (keep && unsaved) setNotice(t('editor.draftKept'))
+    setDrafts(loadDrafts())
+    editor.close()
+    if (homeAfter) setHome(true)
+  }
+
+  // The back button closes a window, then the editor or the style lab, then the tune
+  const windowOpen = asked !== null || Boolean(settingsOpen) || importOpen || welcome
+  const layers = [wide && !home && 'tune', lab !== null && 'lab', draft !== null && 'editor', windowOpen && 'window'].filter((layer) => layer !== false)
+  useBackButton(layers.length, ownRead, (depth) => {
+    for (const layer of layers.slice(depth).reverse()) {
+      if (layer === 'window') {
+        // Each window has its own way of closing
+        const open = [...document.querySelectorAll<HTMLDialogElement>('dialog[open]')].at(-1)
+        open?.close()
+      } else if (layer === 'editor') leaveEditor(true)
+      else if (layer === 'lab') requestCloseLab()
+      else goHome()
+    }
+  })
 
   const saveDraft = async (asCopy = false) => {
     if (!draft || !draftChart) return
@@ -1616,6 +1700,8 @@ export default function App() {
       await saveTune(saved, setNotice)
     }
     setTunes((all) => [...all.filter((t) => t.id !== saved.id), saved])
+    dropDraft(draftId)
+    setDrafts(loadDrafts())
     editor.close()
     clearSetlist()
     showTune(saved)
@@ -1640,14 +1726,18 @@ export default function App() {
     if (id !== tune.id) return
     clearSetlist()
     showTune(OPENING_TUNE)
+    setHome(true)
   }
 
   const deleteDraftTune = async () => {
     if (!draft?.from) return
     await trashTune(draft.from.id)
+    dropDraft(draftId)
+    setDrafts(loadDrafts())
     editor.close()
     clearSetlist()
     showTune(OPENING_TUNE)
+    setHome(true)
   }
 
   // ---- Loop picking: tap the first bar, then the last ----
@@ -1685,13 +1775,13 @@ export default function App() {
       position?.drumSolo && !position.silent ? t('transport.drumSolo') : '',
       position?.silent ? t('transport.silent') : '',
       (practice.keyStep || practice.randomKeys) && position && !position.countIn
-        ? t('transport.inKey', { key: noteNameFor((chart.key + shownTranspose + 12) % 12) })
+        ? t('transport.inKey', { key: noteNameFor((chart.key + shownTranspose + 12) % 12, chart.minor) })
         : '',
       practice.ramp && position ? t('transport.bpmValue', { bpm: liveBpm }) : '',
     ]
       .filter(Boolean)
       .join('  ')
-    if (pausedAt !== null && !position) return t('transport.paused')
+    if (pausedAt !== null && !position) return heldAt && heldAt.measure >= 0 ? t('transport.pausedAt', { bar: heldAt.measure + 1 }) : t('transport.paused')
     if (!position) {
       const rangeText = loopLabel ?? t('transport.barsCount', { count: chart.bars.filter((b) => !b.spacer).length })
       return t('transport.readoutIdle', { range: rangeText, choruses: practice.endless ? '∞' : choruses })
@@ -1726,20 +1816,22 @@ export default function App() {
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
   }, [])
+  // Paused, the sheet and the line keep the place the band waits at
+  const shownPosition = position ?? (pausedAt !== null ? heldAt : null)
   const totalTimelineBars = timelineBarCount || chart.bars.length * choruses
-  const progressRatio = !playing || !position
+  const progressRatio = !shownPosition
     ? 0
-    : practice.endless && !position.ending
-      ? Math.max(0, position.measure) / Math.max(1, chart.bars.length)
-    : position.ending
+    : practice.endless && !shownPosition.ending
+      ? Math.max(0, shownPosition.measure) / Math.max(1, chart.bars.length)
+    : shownPosition.ending
       ? 1
-      : position.countIn > 0
+      : shownPosition.countIn > 0
         ? 0
         : Math.max(
             0,
             Math.min(
               1,
-              (position.barNumber + (position.playedBeatInBar ?? position.beatInBar) / Math.max(1, position.playedBarBeats ?? position.barBeats)) /
+              (shownPosition.barNumber + (shownPosition.playedBeatInBar ?? shownPosition.beatInBar) / Math.max(1, shownPosition.playedBarBeats ?? shownPosition.barBeats)) /
                 Math.max(1, totalTimelineBars),
             ),
           )
@@ -1828,7 +1920,7 @@ export default function App() {
     return {
       roll: rollRef.current!.roll,
       shift: viewOffset(instrument),
-      keyPcOf: (c: number) => (chart.key + chorusKeyOffset(practice, c, transpose) + viewOffset(instrument) + 24) % 12,
+      keyPcOf: (c: number) => (chart.key + chorusKeyOffset(practice, c, transpose) + viewOffset(instrument) + 24 + (chart.minor ? 3 : 0)) % 12,
       readBeat,
       playing,
       // Playing starts with a new arrangement, but its bars are in the same places
@@ -1844,14 +1936,14 @@ export default function App() {
     playingStep,
     loop: practice.loop,
     onLoop: (loop: [number, number] | null) => changePractice({ ...practice, loop }),
-    keyPc: shownKeyPc,
+    keyPc: spellingKey(shownKeyPc, chart.minor),
     following: selectedChord === null,
     onFollowChange: (follow: boolean) => {
-      setSelectedChord(follow ? null : transposeChord(shownChord, -viewTranspose))
+      setSelectedChord(follow ? null : keptChord(shownChord))
       setSelectedChordAt(null)
     },
     onPickChord: (c: Chord) => {
-      setSelectedChord(transposeChord(c, -viewTranspose))
+      setSelectedChord(keptChord(c))
       setSelectedChordAt(null)
     },
     clef: iPlay === 'bass' || iPlay === 'trombone' ? ('bass' as const) : ('treble' as const),
@@ -1920,6 +2012,7 @@ export default function App() {
     onPause: pause,
     position: readout,
     progress: progressRatio,
+    picking: picking !== null,
     chorusNum: position && !position.countIn && !position.ending && !position.intro ? position.chorus + 1 : undefined,
     chorusText: nextSection
       ? t('transport.nextSection', { section: sectionLabel(nextSection, t) })
@@ -1944,6 +2037,7 @@ export default function App() {
       changeArrangement({ styleId: id })
     },
     keyPc,
+    minor: chart.minor,
     onKey: (pc) => changeArrangement({ transpose: offsetToKey(chart.key, pc) }),
     onTransposeStep: (delta) => changeArrangement({ transpose: offsetToKey(chart.key, (keyPc + delta + 12) % 12) }),
     mode,
@@ -2090,6 +2184,7 @@ export default function App() {
           finding={asked === 'find'}
           onFinding={(open) => setAsked(open ? 'find' : null)}
           loading={!listReady}
+          menuState={libraryMenu}
           listOpen={listOpen || atStart || !wide}
           onShowList={() => showList(true)}
           onHome={goHome}
@@ -2111,7 +2206,7 @@ export default function App() {
             <PhoneNowPlaying
               title={chart.title}
               styleName={style.name}
-              keyName={`${noteName(shownKeyPc, keyPrefersFlats(shownKeyPc))}${chart.minor ? '−' : ''}`}
+              keyName={`${keyName(shownKeyPc, chart.minor)}${chart.minor ? '−' : ''}`}
               bpm={liveBpm}
               playing={playing}
               chorusNum={playProps.chorusNum}
@@ -2168,6 +2263,7 @@ export default function App() {
             onAddToSetlist={setlists.add}
             onCreateAndAddToSetlist={(name, id) => void setlists.create(name, id)}
             shareMenu={renderShareMenu}
+            menuState={libraryMenu}
             listOpen={listOpen}
             onToggleList={() => showList(!listOpen)}
             onCloseTune={goHome}
@@ -2207,10 +2303,11 @@ export default function App() {
               // The tune is on the stand by then
               window.setTimeout(() => startNextRef.current(), 300)
             }}
+            draft={ownRead && drafts.length ? { title: draftTitle(drafts[0]), onOpen: () => openDraft(drafts[0]) } : null}
             onHistory={() => setAsked('history')}
             onFindByChords={() => setAsked('find')}
             onStyleLab={() => {
-              setHome(false)
+              setHomeAfter(true)
               openLab()
             }}
           />
@@ -2219,7 +2316,7 @@ export default function App() {
         <main
           ref={stageRef}
           hidden={atStart}
-          className={['stage', returning && !ownRead && 'stage-waiting', editing && 'stage-editing', picking && 'stage-picking', dragged && 'stage-looping'].filter(Boolean).join(' ')}
+          className={['stage', returning && !ownRead && 'stage-waiting', editing && 'stage-editing', fitting && 'stage-fit', picking && 'stage-picking', dragged && 'stage-looping'].filter(Boolean).join(' ')}
           onClick={() => setLibraryOpen(false)}
         >
           {position?.countIn ? (
@@ -2234,16 +2331,16 @@ export default function App() {
               chart={draft && !chart.title.trim() ? { ...chart, title: t('editor.untitled') } : chart}
               style={style}
               transpose={draft ? 0 : viewTranspose}
-              activeMeasure={position && position.measure >= 0 ? position.measure : null}
+              activeMeasure={shownPosition && shownPosition.measure >= 0 ? shownPosition.measure : null}
               activeSubstitution={
                 playing
                   ? (measure, chordIndex) =>
                       shouldUseSubstitution(practice.subs, chorus, measure, chordIndex, substitutionSeedRef.current)
                   : undefined
               }
-              beatInBar={position?.beatInBar ?? 0}
+              beatInBar={shownPosition?.beatInBar ?? 0}
               bpm={liveBpm}
-              barBeats={position?.barBeats ?? 4}
+              barBeats={shownPosition?.barBeats ?? 4}
               range={picking && picking !== 'first' ? [picking.from, picking.from] : draft ? null : (dragged ?? markedLoop ?? practice.loop)}
               loop={draft || picking || markedLoop ? null : practice.loop}
               selectedBar={draft ? editor.editBar : null}
@@ -2272,7 +2369,7 @@ export default function App() {
                         return
                       }
                       setPhoneSheet(null)
-                      setSelectedChord(transposeChord(c, -viewTranspose))
+                      setSelectedChord(keptChord(c))
                       setSelectedChordAt(at)
                       setChordsOpen(true)
                     }
@@ -2289,6 +2386,7 @@ export default function App() {
 
       {draft && draftChart ? (
         <Editor
+          key={draftId}
           chart={draftChart}
           onChange={changeDraft}
           selected={editor.editBar}
@@ -2319,10 +2417,10 @@ export default function App() {
           saveLabel={draft.from && draft.from.source !== 'example' ? t('editor.save') : t('editor.saveToMyTunes')}
           canDelete={!!draft.from && draft.from.source !== 'example'}
           onSave={() => void saveDraft()}
-          onCancel={() => {
-            stop()
-            editor.close()
-          }}
+          changed={unsaved}
+          onDiscard={() => leaveEditor(false)}
+          onKeepDraft={() => leaveEditor(true)}
+          earlier={earlierDraft ? { title: draftTitle(earlierDraft), onOpen: () => openDraft(earlierDraft) } : null}
           onDelete={() => void deleteDraftTune()}
         />
       ) : (
@@ -2435,7 +2533,7 @@ export default function App() {
           count={listReady ? listedTunes.length : null}
           notice={atStart ? notice : null}
           lang={lang}
-          onLang={atStart && !recents.length ? setLangState : undefined}
+          onLang={setLangState}
           tuneTitle={atStart ? null : chart.title}
           onWhatsNew={() => setAsked('news')}
           onShortcuts={() => setAsked('keys')}
@@ -2535,6 +2633,7 @@ export default function App() {
           instrument={instrument}
           onInstrument={setInstrument}
           keyPc={keyPc}
+          minor={chart.minor}
           swing={swing}
           styleSwing={atTempo(style, bpm).swing}
           swingDisabled={styleId === LAB_STYLE}

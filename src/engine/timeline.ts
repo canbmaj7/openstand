@@ -230,13 +230,14 @@ export function canEndThisChorus(chart: Chart, loop: PracticeOptions['loop'], me
 export function buildTimeline(chart: Chart, transpose: number, choruses: number, practice: PracticeOptions = {}): Timeline {
   const subs: SubMode = practice.subs ?? 'off'
   const chords = new Map<string, Chord>()
-  const toChord = (symbol: string, chorus: number): Chord => {
+  // A chord no one can read is a rest for the band, as N.C. is
+  const toChord = (symbol: string, chorus: number): Chord | null => {
     const semitones = chorusKeyOffset(practice, chorus, transpose)
     const id = `${semitones} ${symbol}`
     let chord = chords.get(id)
     if (!chord) {
       const parsed = parseChord(symbol)
-      if (!parsed) throw new Error(`Could not parse chord: ${symbol}`)
+      if (!parsed) return null
       chord = transposeChord(parsed, semitones)
       chords.set(id, chord)
     }
@@ -473,8 +474,9 @@ export function buildTimeline(chart: Chart, transpose: number, choruses: number,
     const beats = last.beats >= 3 ? last.beats : last.beats * 2
     bars.push({ start: beat, beats, measure: -1, chorus: choruses, isFirst: false, isLast: false, compound: last.compound, ...(last.groups ? { groups: last.groups } : {}) })
     // After a last bar without a chord the drums end alone
-    if (!endsWithoutChord(chart, lastOrder)) slots.push({
-      chord: toChord(first, choruses - 1),
+    const closing = endsWithoutChord(chart, lastOrder) ? null : toChord(first, choruses - 1)
+    if (closing) slots.push({
+      chord: closing,
       start: beat,
       beats,
       measure: -1,

@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures'
+import { expect, test, writeBarByBar } from './fixtures'
 
 const song = (title: string) => `${title}=Can Writer==Medium Swing=C==1r34LbKcu7bB,7B4D9,XQyX,C|QyX6-F|QXy,9D|QyX,6-F`
 
@@ -22,18 +22,20 @@ test('an edited tune can go back to what it was', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('.sheet .bar').first()).toBeVisible()
   await page.getByRole('button', { name: 'New', exact: true }).click()
-  await page.getByRole('button', { name: 'As text' }).click()
+  await writeBarByBar(page)
   const text = page.getByLabel('Chart as text')
   await text.fill('Dm7 | G7 | Cmaj7 | % |]')
   await page.getByRole('button', { name: 'Save to My tunes' }).click()
 
   await page.getByRole('button', { name: 'Edit', exact: true }).click()
+  await writeBarByBar(page)
   await expect(page.getByLabel('Earlier versions')).toHaveCount(0)
   await text.fill('Fm7 | Bb7 | Ebmaj7 | % |]')
   await page.locator('.editor').getByRole('button', { name: 'Save', exact: true }).click()
   await expect(page.locator('[data-measure="0"] .sr-only').first()).toHaveText('F-7')
 
   await page.getByRole('button', { name: 'Edit', exact: true }).click()
+  await writeBarByBar(page)
   await page.getByLabel('Earlier versions').selectOption({ index: 1 })
   await expect(page.locator('[data-measure="0"] .sr-only').first()).toHaveText('D-7')
   await expect(text).toHaveValue(/Dm7|D-7/)

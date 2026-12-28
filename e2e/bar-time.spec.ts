@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures'
+import { expect, test, writeBarByBar } from './fixtures'
 
 test('changing a single bar time signature in the editor shows on the chart and plays cleanly', async ({ page }) => {
   const errors: string[] = []
@@ -8,6 +8,7 @@ test('changing a single bar time signature in the editor shows on the chart and 
   await expect(page.locator('[aria-label$="chord chart"]').first()).toBeVisible()
 
   await page.getByRole('button', { name: 'Edit', exact: true }).click()
+  await writeBarByBar(page)
   await page.getByRole('button', { name: /^Bar 3\b/ }).click()
 
   const onlyThisBar = page.getByLabel('Only this bar')

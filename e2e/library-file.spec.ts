@@ -1,4 +1,4 @@
-import { expect, testWithLibrary as test } from './fixtures'
+import { expect, testWithLibrary as test, writeBarByBar } from './fixtures'
 import type { Page } from '@playwright/test'
 
 const all = (page: Page) => expect(page.locator('.status-count')).toHaveText(/^5,\d{3} tunes$/, { timeout: 30_000 })
@@ -61,6 +61,7 @@ test('a tune of the library has no delete, and a change to it is a tune of my ow
   await page.keyboard.press('Escape')
 
   await page.getByRole('button', { name: 'Edit', exact: true }).click()
+  await writeBarByBar(page)
   await expect(page.getByRole('button', { name: /Delete tune/ })).toHaveCount(0)
   await page.getByLabel(/^Chords in bar 1/).fill('C-6')
   await page.getByRole('button', { name: 'Save to My tunes' }).click()

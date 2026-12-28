@@ -63,7 +63,7 @@ test('Right play panel does not overflow horizontally at desktop and compact wid
   await page.getByLabel('Speed up interval').selectOption('4')
   await page.getByLabel('Change key', { exact: true }).selectOption('3')
   await page.getByLabel('Key change interval').selectOption('4')
-  await page.getByLabel('Hide chords').selectOption('gradual')
+  await page.getByLabel('Memorize').selectOption('gradual')
 
   for (const [width, height] of [
     [1440, 900],
@@ -114,7 +114,7 @@ test('Reset settings resets global preferences without changing current tune set
   await dialog.getByRole('group', { name: 'Theme' }).getByRole('button', { name: 'Stage' }).click()
   await page.keyboard.press('Escape')
 
-  await page.getByLabel('Hide chords').selectOption('all')
+  await page.getByLabel('Memorize').selectOption('all')
 
   // Reset all settings
   await page.getByRole('button', { name: 'Settings' }).click()
@@ -125,7 +125,7 @@ test('Reset settings resets global preferences without changing current tune set
 
   // Global preferences reset
   await expect(page.locator('html')).not.toHaveAttribute('data-theme', 'stage')
-  await expect(page.getByLabel('Hide chords')).toHaveValue('off')
+  await expect(page.getByLabel('Memorize')).toHaveValue('off')
 
   // Tune-specific settings remain untouched
   await expect(page.locator('.control-tempo .stepper-value')).toHaveText('145')

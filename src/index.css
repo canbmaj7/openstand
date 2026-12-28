@@ -9,6 +9,14 @@
   font-display: block;
 }
 
+/* The letters it does not have, put together from its own */
+@font-face {
+  font-family: 'Stand Script Letters';
+  src: url('./assets/fonts/StandScriptLetters.woff2') format('woff2');
+  unicode-range: U+0106-0107, U+010C-010D, U+011E-011F, U+0130, U+0150-0151, U+015E-015F, U+0160-0161, U+0170-0171;
+  font-display: block;
+}
+
 /* Petaluma Text supplies the SMuFL glyphs: chord symbols, accidentals, repeats, segno, coda */
 @font-face {
   font-family: 'Petaluma Text';
@@ -45,7 +53,7 @@
 
   --sans: 'Noto Sans Variable', system-ui, sans-serif;
   --mono: 'Noto Sans Mono', ui-monospace, monospace;
-  --script: 'Petaluma Script', 'Petaluma Text', 'Comic Sans MS', cursive;
+  --script: 'Petaluma Script', 'Stand Script Letters', 'Petaluma Text', 'Comic Sans MS', cursive;
 
   --transport-h: 76px;
 
@@ -643,6 +651,13 @@ button:disabled {
   border-right: 1.5px solid var(--chart-ink);
 }
 
+/* The last chord keeps clear of the closing lines */
+.bar-double,
+.bar-final,
+.bar-repeat-end {
+  padding-right: calc(16px * var(--sheet-scale) + 3px);
+}
+
 .bar-with-time {
   padding-left: calc(var(--bar-time-pad) * var(--sheet-scale));
 }
@@ -1170,36 +1185,19 @@ button:disabled {
   );
 }
 
-/* Between the library and the play panel the chart can be as narrow as on a phone, whatever the width of the
-   window: everything written in it gets smaller together, and the margins with it */
+/* On a wide screen the whole sheet is drawn as large as there is room for, like a page held nearer or farther:
+   its width and everything written on it change together (useSheetFit) */
 @media screen and (min-width: 960px) {
-  .workspace-has-panel > .stage,
-  .workspace-has-bar > .stage {
-    container: stage / inline-size;
-  }
-
-  @container stage (max-width: 800px) {
-    .app:not([data-fullscreen='true']) .stage .sheet {
-      --chord-size: 36px;
-      --chord-pair-size: 34px;
-      --chord-dense-size: 25px;
-      --chord-nc-size: 22px;
-      padding: 36px 32px 48px;
-    }
-  }
-
-  @container stage (max-width: 600px) {
-    .app:not([data-fullscreen='true']) .stage .sheet {
-      --sheet-scale: calc(var(--chart-scale) * 0.84);
-      padding: 30px 24px 40px;
-    }
-  }
-
-  @container stage (max-width: 460px) {
-    .app:not([data-fullscreen='true']) .stage .sheet {
-      --sheet-scale: calc(var(--chart-scale) * 0.68);
-      padding: 24px 18px 32px;
-    }
+  .app:not([data-fullscreen='true']) .stage-fit .sheet {
+    --sheet-scale: calc(var(--fit, 1) * var(--fit-zoom, var(--chart-scale)));
+    --chord-size: 56px;
+    --chord-pair-size: 54px;
+    --chord-dense-size: 38px;
+    --chord-nc-size: 30px;
+    width: min(100%, calc(900px * var(--sheet-scale)));
+    max-width: none;
+    min-height: 0;
+    padding: calc(36px * var(--fit, 1)) calc(48px * var(--fit, 1)) calc(44px * var(--fit, 1));
   }
 }
 

@@ -213,16 +213,68 @@ button.stepper-value.phone-stat-val {
   height: 40px;
 }
 
+/* A phone on its side: one row to play with, and the rest of the height for the chords */
 @media (max-height: 500px) and (max-width: 959px) {
   .phone-play {
-    padding: 6px 12px 4px;
+    padding: 4px 12px;
   }
 
-  .phone-play-inner {
-    gap: 6px;
+  .phone-play:not(.phone-play-lab) .phone-play-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    max-width: none;
+    gap: 0 14px;
+  }
+
+  .phone-play:not(.phone-play-lab) .panel-progress-wrap {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .phone-play:not(.phone-play-lab) .panel-progress-track {
+    flex: 1;
+    margin: 0;
+  }
+
+  .phone-play:not(.phone-play-lab) .panel-readout {
+    flex: none;
+    min-height: 0;
+    margin: 0;
+  }
+
+  .phone-play-pair {
+    order: -1;
+  }
+
+  .phone-stat-btn,
+  .phone-action {
+    min-height: 40px;
+  }
+
+  .phone-nav {
+    padding: 0 6px env(safe-area-inset-bottom, 0px);
   }
 
   .phone-nav-btn {
-    min-height: 44px;
+    flex-direction: row;
+    justify-content: center;
+    gap: 8px;
+    min-height: 34px;
+  }
+
+  .app .stage {
+    padding: 6px 10px;
+  }
+
+  .app .sheet {
+    --sheet-title-size: 26px;
+    --sheet-meta-size: 14px;
+    --sheet-title-underline: 5px;
+    --sheet-head-gap: 32px;
+    --row-gap: 24px;
+    --bar-min-h: 58px;
+    padding: 8px 22px 20px;
   }
 }

@@ -63,6 +63,9 @@ function linkWith(params: Record<string, string>): string {
   return url.toString()
 }
 
+/** Whether an address carries something shared, readable or not. */
+export const isShareHash = (hash: string) => [PARAM, STYLE_PARAM, SETLIST_PARAM].some((param) => new URLSearchParams(hash.replace(/^#/, '')).has(param))
+
 const fromHash = (hash: string, param: string) => new URLSearchParams(hash.replace(/^#/, '')).get(param)
 
 export async function shareUrl(chart: Chart, session?: Session): Promise<string> {

@@ -88,5 +88,5 @@ test('a narrow list has the title and the key, and the column it is sorted by', 
   await expect(page.locator('.library-list .tune-meta:visible')).toHaveCount(0)
   await page.evaluate(() => localStorage.setItem('openstand:tune-sort', 'composer'))
   await page.reload()
-  await expect(heads).toHaveText([/^Title/, /^Composer/])
+  await expect(heads).toHaveText([/^Title/, /^Composer/, 'Key'])
 })

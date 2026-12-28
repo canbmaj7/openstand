@@ -1,9 +1,10 @@
-import { expect, test } from './fixtures'
+import { expect, test, writeBarByBar } from './fixtures'
 
 test('changing the key in the editor moves the chords, unless Move chords is off', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('[aria-label$="chord chart"]').first()).toBeVisible()
   await page.getByRole('button', { name: 'Edit', exact: true }).click()
+  await writeBarByBar(page)
 
   const keySelect = page.locator('.editor-tune').getByLabel('Key', { exact: true })
   const firstChord = page.locator('[data-measure="0"] .chord').first()

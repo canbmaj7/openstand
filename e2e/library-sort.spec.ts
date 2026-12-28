@@ -1,7 +1,7 @@
 import { expect, test } from './fixtures'
 
 // All columns have room only in a wide list
-test.use({ viewport: { width: 1700, height: 900 } })
+test.use({ viewport: { width: 1920, height: 900 } })
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/')

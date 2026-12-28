@@ -145,7 +145,7 @@ export function LibraryMenu(props: LibraryMenuProps) {
               <Item key={v} icon={v} label={viewLabel(v, t)} count={counts[v]} current={view === v} onClick={() => props.onView(v)} />
             ))}
             <Item icon="practice" label={t('library.practiceLog')} current={props.practiceOpen} onClick={props.onPractice} />
-            {props.trashCount > 0 && <Item icon={TRASH} label={t('library.trash')} count={props.trashCount} current={view === TRASH} onClick={() => props.onView(TRASH)} />}
+            {<Item icon={TRASH} label={t('library.trash')} count={props.trashCount || undefined} current={view === TRASH} onClick={() => props.onView(TRASH)} />}
           </ul>
         </section>
 

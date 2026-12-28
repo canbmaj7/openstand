@@ -89,3 +89,37 @@
   border-radius: 2px 2px 0 0;
   background: var(--accent);
 }
+
+.practice-log > .label {
+  margin: 0 0 8px;
+}
+
+/* The tunes played, with room between them and a line */
+.practice-log .library-list {
+  display: block;
+  margin: 0 0 18px;
+  padding: 0;
+  overflow: visible;
+  list-style: none;
+}
+
+.practice-log .library-list > li + li {
+  border-top: 1px solid var(--line);
+}
+
+.practice-log .library-list .tune {
+  display: grid;
+  gap: 3px;
+  width: 100%;
+  height: auto;
+  padding: 11px 8px;
+  border-radius: 0;
+}
+
+.practice-log .library-list > li:nth-child(even) .tune {
+  background: none;
+}
+
+.practice-log .library-list .tune:hover {
+  background: var(--raised);
+}

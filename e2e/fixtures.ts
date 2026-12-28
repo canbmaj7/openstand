@@ -37,3 +37,11 @@ export async function showSettings(dialog: Locator, section: SettingsSection): P
   const name = dialog.locator('.settings-nav').getByRole('button', { name: section, exact: true })
   if (await name.isVisible()) await name.click()
 }
+
+/** Opens what the editor keeps under More, and puts the cursor in the field of the selected bar. */
+export async function writeBarByBar(page: Page): Promise<void> {
+  const more = page.locator('.editor-more')
+  await more.waitFor()
+  if ((await more.getAttribute('open')) === null) await more.locator('summary').first().click()
+  await page.locator('[data-editor-chord-input]').focus()
+}
