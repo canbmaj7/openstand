@@ -13,7 +13,7 @@
   white-space: nowrap;
 }
 
-.status-count {
+.status-version {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }

@@ -537,7 +537,7 @@ export function Library({
           <h2 className="library-title">
             {pane === 'practice' ? t('library.practiceLog') : pane === 'setlists' ? t('setlist.heading') : viewLabel(current, t)}
           </h2>
-          {pane === 'tunes' && !inTrash && !loading && (current !== ALL || searching) && <span className="library-count">{matches.length.toLocaleString(document.documentElement.lang || undefined)}</span>}
+          {pane === 'tunes' && !inTrash && !loading && (current !== ALL || searching || !menuOpen) && <span className="library-count">{matches.length.toLocaleString(document.documentElement.lang || undefined)}</span>}
           <span className="library-actions">
             {pane === 'tunes' && !inTrash && !isDated(current) && (
               <label className="library-any" title={t('library.sort')}>

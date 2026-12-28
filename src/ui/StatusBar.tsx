@@ -5,7 +5,6 @@ import './statusBar.css'
 
 
 interface StatusBarProps {
-  count: number | null // null while the tunes are being loaded
   notice: string | null // shown here when there is no play panel to show it
   lang: Lang
   onLang?: (lang: Lang) => void // given on a first visit, before the player has found the settings
@@ -15,12 +14,12 @@ interface StatusBarProps {
   onSettings: () => void
 }
 
-/** Along the bottom of a wide screen: how many tunes there are, and what is seldom needed. */
-export function StatusBar({ count, notice, lang, onLang, tuneTitle, onWhatsNew, onShortcuts, onSettings }: StatusBarProps) {
+/** Along the bottom of a wide screen: the version, and what is seldom needed. */
+export function StatusBar({ notice, lang, onLang, tuneTitle, onWhatsNew, onShortcuts, onSettings }: StatusBarProps) {
   const t = useT()
   return (
     <footer className="status-bar" aria-label={t('status.aria')}>
-      <span className="status-count">{count === null ? t('library.loading') : t('status.tunes', { count: count.toLocaleString(lang) })}</span>
+      <span className="status-version">{t('settings.version', { version: __APP_VERSION__ })}</span>
       <span className="status-notice" role="status">
         {notice}
       </span>

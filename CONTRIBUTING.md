@@ -117,7 +117,7 @@ The same process applies to everyone, maintainers included.
    - Bug fixes, tests, documentation and internal changes can be merged by a maintainer once the checks pass.
 6. **Merging to `main` deploys** to <https://openstand-eta.vercel.app>.
 7. **Dependencies** are kept up to date by Dependabot: a pull request every Monday with minor and patch updates, one per major version, and security fixes as soon as they are published. They go through the same checks.
-8. **Releases** collect the merged changes every few weeks under a version number (`v0.2.0`…) with release notes.
+8. **Every change a player notices gets a version.** Add it on top of [CHANGELOG.md](CHANGELOG.md) and [CHANGELOG.tr.md](CHANGELOG.tr.md), in the same order in both, and put the same number in `package.json` (`npm version --no-git-tag-version 0.8.0`): the middle number for something new, the last one for repairs alone. A new language is one more file, `CHANGELOG.<language>.md`; versions it doesn't have are shown in English.
 
 ## Sending a pull request
 

@@ -33,7 +33,7 @@ test('the changelog opens in the app, with the older days', async ({ page }) => 
   await page.goto('/')
   await page.getByRole('button', { name: "What's new" }).click()
   const news = page.getByRole('dialog', { name: "What's new" })
-  await expect(news.getByRole('heading', { name: 'November 1, 2026 OpenStand 0.1.0' })).toBeAttached()
+  await expect(news.getByRole('heading', { name: 'Version 0.1.0 November 1, 2026' })).toBeAttached()
   await expect(news.getByRole('link', { name: 'The same list on GitHub' })).toBeAttached()
   await page.keyboard.press('Escape')
   await expect(news).toHaveCount(0)

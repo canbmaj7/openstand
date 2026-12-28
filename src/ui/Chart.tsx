@@ -15,6 +15,7 @@ import { Highlight } from './Highlight'
 import { FOLLOW_STEPS } from './playbackPosition'
 import { ChartLookContext } from './chartLook'
 import { MelodyStaff } from './MelodyStaff'
+import { useChordRoom } from './useChordRoom'
 import './melody.css'
 
 // SMuFL glyphs from Petaluma Text
@@ -65,17 +66,22 @@ const rowGap = (row: PlacedBar[]) => {
 
 // A short bar, or one with several chords, has no room for a time signature as well, so it gets more of the row
 const NARROW = 2 // cells
-const rowColumns = (row: PlacedBar[]) => {
+const rowColumns = (row: PlacedBar[], total: number) => {
   const signed = row.filter(({ index, bar, chords }) => (bar.cells <= NARROW || (bar.cells <= 4 && chords.length > 1)) && (index === 0 || bar.time))
-  if (!signed.length) return undefined
+  if (!signed.length) return total === ROW_CELLS ? undefined : { gridTemplateColumns: `repeat(${total}, minmax(0, 1fr))` }
   const share = new Map(signed.flatMap(({ column, bar }) => Array.from({ length: bar.cells }, (_, i): [number, number] => [column + i, bar.cells <= NARROW ? 1.7 : 1.35])))
-  return { gridTemplateColumns: Array.from({ length: ROW_CELLS }, (_, i) => `minmax(0, ${share.get(i) ?? 1}fr)`).join(' ') }
+  return { gridTemplateColumns: Array.from({ length: total }, (_, i) => `minmax(0, ${share.get(i) ?? 1}fr)`).join(' ') }
 }
 
-// About how wide a symbol is, in its own type size: root, kind of chord, then the small alterations
-const symbolWidth = (symbol: string | null) => {
-  const [, root = '', kind = '', rest = ''] = /^([A-G][b#]?)([^b#/]*)(.*)$/.exec(symbol ?? 'NC') ?? []
-  return 0.62 + 0.25 * Math.max(0, root.length - 1) + 0.46 * kind.length + 0.3 * rest.length + (symbol?.includes('/') ? 0.6 : 0) + (symbol ? 0 : 1)
+// Equal bars that don't divide the row (three, five, six or seven to a line) come short of its 16 cells;
+// their lines still reach the right edge
+const rowTotal = (layout: PlacedBar[][], widen: number) => {
+  const bars = layout.flat()
+  const cells = bars[0]?.bar.cells ?? 4
+  if (!bars.every(({ bar }) => !bar.spacer && bar.cells === cells)) return ROW_CELLS
+  const most = Math.max(...layout.map((row) => row.length))
+  const fills = widen === 1 ? Math.floor(ROW_CELLS / most) === cells : cells === 3 * widen || cells === 5 * widen
+  return fills ? Math.min(ROW_CELLS, cells * most) : ROW_CELLS
 }
 
 const prettyKey = (name: string) => name.replace('b', '♭').replace('#', '♯')
@@ -199,8 +205,6 @@ function Bar({
   if (showTime && showGroups) classes.push('bar-with-groups')
   if (chords.length > 2) classes.push('bar-dense')
   else if (chords.length === 2 && bar.cells <= 4) classes.push('bar-pair')
-  const narrow = chords.length === 1 && (bar.cells <= NARROW || showTime !== null)
-  if (narrow) classes.push('bar-narrow')
   if (inRange) classes.push('bar-in-range')
   if (inSelection) classes.push('bar-selected-range')
   if (selected) classes.push('bar-selected')
@@ -216,8 +220,7 @@ function Bar({
   const style: CSSProperties = {
     gridColumn: `${column + 1} / span ${bar.cells}`,
     gridTemplateColumns: chords.map((c) => `${c.beats}fr`).join(' ') || '1fr',
-    // Side by side, the symbols and the space between them
-    '--symbol-width': chords.reduce((sum, { symbol }) => sum + symbolWidth(symbol), 0.4 * Math.max(0, chords.length - 1)) || 1,
+    '--chord-gaps': Math.max(0, chords.length - 1),
   } as CSSProperties
 
   if (reveal) classes.push('bar-clickable')
@@ -342,11 +345,13 @@ function findScrollContainer(el: HTMLElement): HTMLElement | null {
 export function Chart(props: ChartProps) {
   const t = useT()
   const { chart, style, transpose, activeMeasure, activeSubstitution, beatInBar, bpm = 120, barBeats, range, loop, selectedBar, selectedRange, plain, chordNames = 'letters', scale = 100, fitScale, sheetRef, startAt, hiddenBars, onReveal, showLyrics = true, showMelody = true, roomy = false, onBarClick, onChordClick, header } = props
-  const { symbols, repeatSign, diagrams } = useContext(ChartLookContext)
+  const { symbols, accidentals, repeatSign, diagrams } = useContext(ChartLookContext)
   const keyPc = (chart.key + transpose + 12) % 12
   const minor = Boolean(chart.minor)
   const withMelody = showMelody && hasMelody(chart)
-  const layout = useMemo(() => rows(chart, transpose, withMelody && roomy ? 2 : 1), [chart, transpose, withMelody, roomy])
+  const widen = withMelody && roomy ? 2 : 1
+  const layout = useMemo(() => rows(chart, transpose, widen), [chart, transpose, widen])
+  const total = useMemo(() => rowTotal(layout, widen), [layout, widen])
   // The editor and the diagrams need the chords themselves
   const signs = useMemo(() => (repeatSign && diagrams === 'off' && !onBarClick ? repeatSigns(chart.bars) : null), [repeatSign, diagrams, onBarClick, chart])
   const staff = useMemo(() => {
@@ -358,6 +363,8 @@ export function Chart(props: ChartProps) {
   const keyName = prettyKey(nameOfKey(keyPc, chart.minor)) + (chart.minor ? '−' : '')
   const [startBar, startChord] = startAt ? startAt.split(':').map(Number) : [-1, -1]
 
+  const rowsRef = useRef<HTMLDivElement | null>(null)
+  useChordRoom(rowsRef, [chart, transpose, plain, chordNames, symbols, accidentals, diagrams, signs, withMelody, roomy])
   const activeBarRef = useRef<HTMLDivElement | null>(null)
   const lastUserScrollRef = useRef(0)
 
@@ -447,9 +454,9 @@ export function Chart(props: ChartProps) {
         </header>
       )}
 
-      <div className="rows">
+      <div className="rows" ref={rowsRef}>
         {layout.map((row, r) => (
-          <div className="row" key={r} style={{ ...rowGap(row), ...rowColumns(row) }}>
+          <div className="row" key={r} style={{ ...rowGap(row), ...rowColumns(row, total) }}>
             {row.map((placed, b) => {
               const showTime = placed.index === 0 ? chart.time : (placed.bar.time ?? null)
               return (

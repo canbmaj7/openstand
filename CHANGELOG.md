@@ -1,16 +1,13 @@
 # Changelog
 
-All notable changes to OpenStand. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
-Dates are when the change reached `main`. Numbers in brackets are pull requests or issues on GitHub.
-The app shows this file under What's new, so a new entry goes under its date, written for players, the most useful first.
+All notable changes to OpenStand, for the people who play with it. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions are numbered after [Semantic Versioning](https://semver.org): the middle number goes up when something new is added, the last one for repairs alone.
+Numbers in brackets are pull requests or issues on GitHub. In other languages: [Türkçe](CHANGELOG.tr.md).
 
-## Unreleased
+## 0.7.0 — 2026-12-28
 
-### 2026-12-28
-
-#### Added
+### Added
 - On a slow connection a tune starts when all of its instruments are in, not before. The play button shows how far they are, and pressed early, it starts the band by itself.
-- What's new opens in the app, with every earlier day. It is this same file.
+- What's new opens in the app, version by version and in English or Turkish. It is this same file.
 - Close a tune with the cross above its chart or with Escape, and be back at the start page.
 - On a first visit, say what you play and who plays with you, such as only a bass, or a click on 2 and 4. It is kept, and changed under Playback in the settings.
 - A new tune, or a change to one, is written on a screen of its own, with the sheet beside it. The chords of the key and those of the tune are on one tap each, and a form such as a blues or A A B A is chosen as you write.
@@ -21,8 +18,9 @@ The app shows this file under What's new, so a new entry goes under its date, wr
 - Find by chords has a window of its own. It shows how many tunes have the chords as you type them.
 - The panel beside the chart can be made wider or narrower by its edge.
 - The tune list is sorted from its heading too, also from last to first.
+- Bars per line in the editor: 2, 3, 4, 5, 6 or 8 bars of the same width to a line, with a new line at each section, for charts whose lines came out uneven.
 
-#### Changed
+### Changed
 - Settings are in sections, with the names beside them. The keyboard shortcuts have a window of their own, opened with <kbd>?</kbd>, and a backup can be restored from the settings.
 - The start page has its tunes at once. Only the list waits for the whole library.
 - The instruments of the tune you open are downloaded before all others.
@@ -30,28 +28,15 @@ The app shows this file under What's new, so a new entry goes under its date, wr
 - Leaving the editor asks in a window of its own, so a double click no longer throws your work away. Cancel goes back to where you were.
 - Hide chords is called Memorize now, for what it is for. Paused, the sheet keeps the bar the band waits at.
 - Every button has a thin edge, and the rows of the band panel have a little more room between them.
-- The whole sheet is drawn as large as its place allows, in width and in height, so a tune is seen at once without scrolling.
+- The sheet is as wide as its place, and the rows of a long tune stand closer, so a tune is seen at once without scrolling. Chords are as large as their bar allows and stay inside its lines, in handwriting and in plain letters.
 - The columns of the tune list come and go one at a time with its width. Drag the line between two headings to make a column wider, or double click it to fit what is in it.
 - The library menu can be closed and opened with the tune list closed too, and the trash is always in it. Your own tunes have a mark in the list.
 - The tune library is downloaded once and kept in the browser. It is checked each time, and downloaded again only when it has changed or was damaged.
 - Feedback opens an issue on GitHub that is already begun, with your browser and the tune filled in.
 - Import is above the tune list again.
 - The buttons for the menu, the list and the band panel have pictures of their own.
-
-#### Fixed
-- A chord has the same name on the sheet, in the chords window and in the key box, also in minor keys and after a transposition: C#−, not Db−.
-- A phone on its side shows the chords. The tempo opens its slider, and the library has a button for finding by chords.
-- The piano keys are black and white in the dark theme too, and titles with ş, ğ, İ, č or ő are in one handwriting.
-- A shared link that can't be read says so, and so does a chord that Find by chords doesn't know.
-- Settings no longer close on a click on the window's own margin.
-- After a reload, Autumn Leaves is not seen for a moment before the tune that was open.
-
-### 2026-12-27
-
-#### Added
-- Bars per line in the editor: 2, 4 or 8 bars of the same width to a line, with a new line at each section, for charts whose lines came out uneven.
-
-#### Changed
+- Beside the tempo, the choruses and the key, + is over −, larger and with room around them.
+- The version is at the foot of the page. About, in the settings, has the version with its day, the source code and privacy. The number of tunes is beside All tunes.
 - A new layout for wide screens. A visit begins on a start page with the tunes you played last. The menu, the list and the chart stand side by side, what belongs to a tune is above its chart, and the rest is in a bar along the bottom.
 - The tune list has columns for composer, style, tempo and key, and comes all at once when every tune has been read. It can be put away to make room for the chart.
 - Beside the chart, everything about how the band plays is in named groups, and on a full HD screen it is seen whole. The count-in, the metronome and the instruments are there too. Closed, the panel leaves a bar under the chart with play, record, tempo, choruses and key.
@@ -59,25 +44,24 @@ The app shows this file under What's new, so a new entry goes under its date, wr
 - The interface is set in Noto Sans.
 - Choro after transcriptions of recordings: pandeiro and cavaquinho lean on the second sixteenth of the beat, and the guitar's thumb plays on the beat and just before the next. New choro tunes start at 80 instead of 100.
 
-### 2026-12-26
+### Fixed
+- A chord has the same name on the sheet, in the chords window and in the key box, also in minor keys and after a transposition: C#−, not Db−.
+- A phone on its side shows the chords. The tempo opens its slider, and the library has a button for finding by chords.
+- The piano keys are black and white in the dark theme too, and titles with ş, ğ, İ, č or ő are in one handwriting.
+- A shared link that can't be read says so, and so does a chord that Find by chords doesn't know.
+- While you write a tune its sheet is no longer drawn larger than when you read it, and is seen whole.
+- Turning Memorize on no longer takes the words from the button beside it.
+- Settings no longer close on a click on the window's own margin.
+- After a reload, Autumn Leaves is not seen for a moment before the tune that was open.
 
-#### Added
+## 0.6.0 — 2026-12-26
+
+### Added
 - Before you record yourself: choose the microphone, and check with a short sound whether it hears the band. The headphones switch follows what the check finds.
 - Eight salsa styles: Salsa 2-3 and 3-2, Mambo, Guaguancó, Guajira, Danzón, Songo and Timba. Tunes from iReal Pro that ask for them by name find them.
 - The style editor has the root of the next chord as a bass note.
 - Five Brazilian styles: Xote, Xaxado, Maracatu, Frevo and Ijexá, with an agogô.
 - Five blues styles: Chicago Shuffle, Texas Shuffle, Flat Tire Shuffle, Jump Blues and Rhumba Blues.
-
-#### Changed
-- A recorded vibraphone takes the place of the old one, struck softly or hard as the music asks. The organ now has the slowly turning speaker of a tonewheel organ.
-- The piano of a son montuno plays a real montuno: a lead in octaves that moves by step, with the chord's other notes between.
-- The sticks, bells and congas of the Cuban styles follow published transcriptions.
-- Samba, Partido Alto and Baião too: the tamborim line, the partido alto phrase, and the zabumba and triangle were not the traditional ones.
-- In the Cuban styles the bass has the root of the coming chord on four, not a note next to it.
-
-### 2026-12-25
-
-#### Added
 - A swipe across the chart opens the next or the previous tune of the setlist, or of the list in the library.
 - The ends of a loop can be dragged to make it longer or shorter.
 - Chords from a scale: pick a scale in the chord helper and see the chords it can be played over.
@@ -118,7 +102,12 @@ The app shows this file under What's new, so a new entry goes under its date, wr
 - `/G` after a chord in the editor keeps the chord and moves the bass: `Am /G /F#`.
 - **5,300+ tunes ready to play**: jazz standards, modern, gypsy and trad jazz, Brazilian, choro, tango, Latin, blues, bluegrass, fiddle tunes, country, pop, The Beatles, Stevie Wonder, Steely Dan, French chansons, film music and Christmas chord charts come with the app, with no import needed. They load after the app opens and work offline. Tunes you imported yourself are not listed twice.
 
-#### Changed
+### Changed
+- A recorded vibraphone takes the place of the old one, struck softly or hard as the music asks. The organ now has the slowly turning speaker of a tonewheel organ.
+- The piano of a son montuno plays a real montuno: a lead in octaves that moves by step, with the chord's other notes between.
+- The sticks, bells and congas of the Cuban styles follow published transcriptions.
+- Samba, Partido Alto and Baião too: the tamborim line, the partido alto phrase, and the zabumba and triangle were not the traditional ones.
+- In the Cuban styles the bass has the root of the coming chord on four, not a note next to it.
 - The cymbals of the jazz kit are a little warmer.
 - The band plays to the tempo: the swing gets straighter as it goes up, and the piano connects its chords in slow tunes.
 - Swing drummers start a slow tune on brushes, and bring the tune back after the solos with a cymbal.
@@ -135,7 +124,7 @@ The app shows this file under What's new, so a new entry goes under its date, wr
 - Where only the bass moves (C-7 C-7/Bb), the band holds one chord over it instead of playing it again.
 - A tune that ends on N.C. ends with the drums alone, and "Break, 3x" is played as a break too.
 
-#### Fixed
+### Fixed
 - On tablets and small laptops the chart is sized by the room it has, instead of squeezing full-size signs and tiny chords into it.
 - Chords no longer run into the next bar where a row has eight bars, or a bar a time signature.
 - iReal Pro links with an apostrophe in the title (You'll Never Know) are read, also from the forum.
@@ -155,35 +144,12 @@ The app shows this file under What's new, so a new entry goes under its date, wr
 - The newest playlist comes first in the library.
 - Coming back after a while could leave the player without sound until the next visit.
 
-### 2026-12-24
+## 0.5.0 — 2026-12-24
 
-#### Added
+### Added
 - Section names: Intro, Verse, Pre-Chorus, Chorus, Bridge, Solo, Interlude and Outro, numbered if you like (Verse 2, A1). They survive export and import in every format.
 - Trade with the drummer: the band plays under your turn and the drummer answers with a solo.
 - Ready for a new address: when the site moves, one click on the old address takes tunes, setlists, recordings, sheet music and settings to the new one, straight from tab to tab.
-
-#### Changed
-- A first visit plays sooner: a small set of the same sounds comes first, and the full recordings take over while you play.
-- Drummers end phrases with fills, bigger ones as the tune builds.
-- The band builds through the solos by default. It can be switched off under Practice.
-
-#### Fixed
-- The recorded piano and nylon guitar were out of tune in the upper half, by up to 60 cents; every note is in tune now.
-
-### 2026-12-23
-
-#### Changed
-- The example tunes are gone, and the Turkish playlist and the Aksak style are switched off for now. A first visit opens on Autumn Leaves.
-- A recorded concert grand and a recorded nylon-string guitar take the place of the old ones.
-- The jazz pianist plans a phrase ahead: the top notes make a line, chords ring where there is room, stay clear of the bass and sit a little behind the beat.
-- The walking bass breathes: its touch varies, it repeats a note now and then and kicks quietly into a chord. Up-tempo swing walks too, and the waltz and ballad bass play lower.
-- Swing drummers play the first chorus on the hi-hat and move to the ride for the solos.
-- The band is ready sooner: a tune waits only for its own instruments, and the rest arrive while you play.
-- Playing takes about half the processor time it did.
-
-### 2026-12-22
-
-#### Added
 - Silent bars: the whole band stops for some bars, so you can test your time.
 - Trade twos or whole choruses with the band, not only fours and eights.
 - The tempo can also slow down each chorus, and it can stop at a tempo you choose.
@@ -269,13 +235,24 @@ The app shows this file under What's new, so a new entry goes under its date, wr
 - Library search finds tunes by their chords: `ii V I` (or `ii-V-i`, `I VI7 ii V`) in any key, or `Dm7 G7 Cmaj7` as written; each result shows the bar.
 - The screen stays on while the band plays, where the browser allows it.
 
-#### Changed
+### Changed
+- A first visit plays sooner: a small set of the same sounds comes first, and the full recordings take over while you play.
+- Drummers end phrases with fills, bigger ones as the tune builds.
+- The band builds through the solos by default. It can be switched off under Practice.
+- The example tunes are gone, and the Turkish playlist and the Aksak style are switched off for now. A first visit opens on Autumn Leaves.
+- A recorded concert grand and a recorded nylon-string guitar take the place of the old ones.
+- The jazz pianist plans a phrase ahead: the top notes make a line, chords ring where there is room, stay clear of the bass and sit a little behind the beat.
+- The walking bass breathes: its touch varies, it repeats a note now and then and kicks quietly into a chord. Up-tempo swing walks too, and the waltz and ballad bass play lower.
+- Swing drummers play the first chorus on the hi-hat and move to the ride for the solos.
+- The band is ready sooner: a tune waits only for its own instruments, and the rest arrive while you play.
+- Playing takes about half the processor time it did.
 - **Comping in phrases** in Medium Swing, Swing Two/Four, Up-Tempo Swing, Jazz Waltz, Ballad and Bossa Nova: the piano or guitar plays ideas of two or four bars with answers and pauses, instead of an unrelated rhythm in each bar, and pushes into the next chord. Style authors can write their own (`comp.phrases`).
 - **Recorded double bass and drums**: the acoustic bass and the standard and jazz kits (kick, snare, cross-stick, hi-hat, ride, crash, toms) now play recordings of real instruments, softer and harder strokes included, at the level of the old sounds. The download grows from 4.7 to 6.5 MB, once.
 - New look: a dark **Stage** theme and the light **Paper** theme (System, Stage or Paper, plus an accent colour, in Settings). On wide screens the player moved to a panel on the right: play, tempo, choruses and key, style, mixer with Substitutions, practice rows and Chords & scales. Less-used preferences (chart size, chord font and names, lyrics, reads in, swing, count-in, click, sounds, tuning, Bluetooth sync, language) are in the new Settings screen (the sliders icon in the top bar). Nothing was removed.
 - New look on phones and narrow screens (`< 960 px`): compact top bar with an overflow menu (Edit, Share, Add to setlist, Style lab, Full screen, Settings, language), stand playback area with an expandable Tune / Mixer / Practice / Chords sheet, bottom navigation, and a library screen with a now-playing mini bar.
 
-#### Fixed
+### Fixed
+- The recorded piano and nylon guitar were out of tune in the upper half, by up to 60 cents; every note is in tune now.
 - Playing takes about a third of the processor time it took on a phone: the app is drawn four times a beat, and the browser moves the highlighter in between.
 - Notes of chords and scales are spelled from their root: C7 is C E G Bb, not A#.
 - C-b6 plays its flat sixth, and C13#11 its sharp eleventh.
@@ -291,49 +268,26 @@ The app shows this file under What's new, so a new entry goes under its date, wr
 - The band plays the notes the symbol asks for in `C^7b5`, `C^7#11`, `C^13`, `C-#5`, `C-7#5`, `C-11`, `C+`, `C7b5`, `C11` and `C7susb9`; `7b9` and `7#9` no longer get a natural 13 unless it is written. Pop and rock styles play `Co` as a triad.
 - Two or more chords in a bar no longer run over the barline when the play panel narrows the chart.
 
-### 2026-12-06
+## 0.4.0 — 2026-12-06
 
-#### Added
+### Added
 - **Bar length** (Half / Normal / Double) in the play panel (and Practice on phones): play each written bar half or twice as long without changing the tempo, remembered per tune.
-
-### 2026-12-03
-
-#### Added
 - `@openstand/engine` 0.1.0 is on npm: `npm install @openstand/engine`.
 - Practice > Substitutions: while playing, every substitution for the current chorus shows up front before its chord comes (the written chord fades), so you can see them coming. Random picks a new set each time you press Play or a setlist moves on. Thanks @zerotraceme. [#183, #184, #185]
 - Interface languages: English (the default) and Turkish (Türkçe), chosen from the language menu (globe) in the top bar, or in the Aa menu on phones, and remembered. The app always opens in English until you pick another language. Chord symbols, style names and tune titles stay as they are. New languages are one file each (see CONTRIBUTING).
 - `@openstand/engine` also reads and writes ChordPro and MusicXML (`parseChordPro`, `chartToMusicXml`, `parseMusicXml`, `mxlToXml`); its README lists the styles from `STYLES`.
 
-#### Fixed
+### Fixed
 - Practice > Substitutions is remembered after a reload, like Count-in. Thanks @zerotraceme. [#180, #181]
 - The mixer saves a setting only when it changes. Before, the sound engine becoming ready saved them all again, which could put back an older value over one changed in another tab.
 
 ## 0.3.0 — 2026-12-02
 
-#### Added
+### Added
 - MusicXML import: open a `.musicxml` or compressed `.mxl` lead sheet from MuseScore, Finale, Dorico or Sibelius and its chord symbols become a chart, with time signatures, repeats, endings, rehearsal marks, D.C./D.S., line breaks and the words of the first lyric line. Chords that MuseScore writes as a kind plus added or altered notes (7#5, 6b9, 9sus, add9) and Roman-numeral chords are read too.
 - ChordPro import: open a `.cho` file, paste a ChordPro song in Import, or paste it anywhere outside a text field. Chord grids come in bar by bar with repeats and barlines; chords over lyrics (`[C]words [G]more`) become one bar per chord with the words as the bar's lyrics.
 - A lyrics line under the bars, for the words of a song or practice notes. Type it per bar in the editor (Lyrics); it shows in the chart and in Print / PDF, is hidden or shown from the Aa menu, and goes out as lyrics in ChordPro and MusicXML. iReal Pro links leave it out (#162). In the Lyrics field, Enter goes on to the next bar and Shift+Enter back, so a verse can be typed in one go.
 - The library search also finds tunes by their lyrics (three letters or more, across bars).
-
-#### Changed
-- While playing, the chart turns like a page: once the row after the playing one is no longer on screen, the playing row moves to the top, so the next lines are always readable before you get there. Before, the chart only scrolled when the last visible line had already started.
-- The chart shows sooner on first load: the audio engine now loads after the page (#142).
-
-#### Fixed
-- MusicXML export: 7sus, ^7sus and o^7 chords carried the wrong seventh for other programs (an added 7 counts from a dominant chord in MusicXML), so MuseScore read G7sus as Gsus with a flat seventh added on top.
-- ChordPro import reads directives written with a space instead of a colon (`{title My Song}`, `{start_of_grid 4x6}`) and keeps a comment written just before a grid on its first bar.
-- ChordPro export writes 6/8, 7/8 and other eighth-note meters one cell per eighth, so chords that change mid-bar land on the right beat.
-- MIDI downloads carry the tune's time signature (and its changes) instead of always 4/4, so 3/4, 6/8 and 7/8 tunes line up with the bars in a DAW. Lyrics and rehearsal marks go along as MIDI lyric and marker events.
-- New versions now reach open tabs and the app installed on a home screen (iPad, iPhone, Android) without clearing the browser: the app checks for updates whenever it comes back to the screen and reloads itself when that interrupts nothing; while playing, editing or in the style lab it shows a Reload button instead. A rebuilt sound bank is downloaded again instead of staying cached for good.
-- iReal Pro imports: repeated bars across a meter change get the new bar's beat count, blank row-padding (including after repeat-end and double barlines) before a new section, repeat, coda or segno is treated as a layout spacer instead of playing an extra bar, and N0 / 2x markings round-trip cleanly.
-- Screen readers name chord cells by the same text shown on the chart (#158).
-- iReal Pro imports: R'n'B plays as Funk, MPB as Bossa Nova, Forró and Xote as Baião, Marchinha as Samba, instead of Medium Swing.
-- Style lab: an edited Written bass no longer plays the starting style's hidden lead-ins in shorter chords, e.g. two chords in a bar (#154).
-- The GitHub link in the top bar has a name for screen readers on phones, and the site serves a real robots.txt (#144).
-- MIDI, WAV and MP3 exports now speed up like playback when Practice > Speed up is on (#126).
-
-#### Added
 - iReal Pro small chords (passing chords) are shown small and kept when exporting back (#153).
 - Editor: changing the key moves every chord to the new key (Move chords, on by default) (#151).
 - Practice: change key every 1–4 choruses, like Speed up (#149).
@@ -389,45 +343,37 @@ The app shows this file under What's new, so a new entry goes under its date, wr
 - **Chart follows the music**: while playing, the chart scrolls so the playing bar stays in view, and leaves you alone for a few seconds after you scroll yourself. [#50]
 - **Chord helper view**: choose Both, Keyboard or Guitar in the chord helper; the choice is remembered. [#53]
 
+### Changed
+- While playing, the chart turns like a page: once the row after the playing one is no longer on screen, the playing row moves to the top, so the next lines are always readable before you get there. Before, the chart only scrolled when the last visible line had already started.
+- The chart shows sooner on first load: the audio engine now loads after the page (#142).
+
+### Fixed
+- MusicXML export: 7sus, ^7sus and o^7 chords carried the wrong seventh for other programs (an added 7 counts from a dominant chord in MusicXML), so MuseScore read G7sus as Gsus with a flat seventh added on top.
+- ChordPro import reads directives written with a space instead of a colon (`{title My Song}`, `{start_of_grid 4x6}`) and keeps a comment written just before a grid on its first bar.
+- ChordPro export writes 6/8, 7/8 and other eighth-note meters one cell per eighth, so chords that change mid-bar land on the right beat.
+- MIDI downloads carry the tune's time signature (and its changes) instead of always 4/4, so 3/4, 6/8 and 7/8 tunes line up with the bars in a DAW. Lyrics and rehearsal marks go along as MIDI lyric and marker events.
+- New versions now reach open tabs and the app installed on a home screen (iPad, iPhone, Android) without clearing the browser: the app checks for updates whenever it comes back to the screen and reloads itself when that interrupts nothing; while playing, editing or in the style lab it shows a Reload button instead. A rebuilt sound bank is downloaded again instead of staying cached for good.
+- iReal Pro imports: repeated bars across a meter change get the new bar's beat count, blank row-padding (including after repeat-end and double barlines) before a new section, repeat, coda or segno is treated as a layout spacer instead of playing an extra bar, and N0 / 2x markings round-trip cleanly.
+- Screen readers name chord cells by the same text shown on the chart (#158).
+- iReal Pro imports: R'n'B plays as Funk, MPB as Bossa Nova, Forró and Xote as Baião, Marchinha as Samba, instead of Medium Swing.
+- Style lab: an edited Written bass no longer plays the starting style's hidden lead-ins in shorter chords, e.g. two chords in a bar (#154).
+- The GitHub link in the top bar has a name for screen readers on phones, and the site serves a real robots.txt (#144).
+- MIDI, WAV and MP3 exports now speed up like playback when Practice > Speed up is on (#126).
+
 ## 0.2.0 — 2026-11-24
 
-### 2026-11-24
-
-#### Added
+### Added
 - **Reggae style** (one drop): kick and rim together on beat 3, a bass riff that leaves beat one empty, and off-beat guitar skank. iReal Pro tunes marked "Reggae" now use it instead of Pop Rock. Thanks @jay23606. [#7, #39]
-
-#### Changed
-- Clicking the chord that is already open in the chord helper closes it again; clicking another chord switches to it. Thanks @zerotraceme. [#45, #46]
-- <kbd>Space</kbd> plays and stops again after you click a button with the mouse, instead of pressing that button again. Buttons reached with the keyboard keep their normal Space action. Thanks @zerotraceme. [#47, #48]
-- Dependency updates: Sentry, SpessaSynth (sound engine), Vite, Vitest, Playwright, oxlint and the React plugin. [#44]
-
-### 2026-11-11
-
-#### Added
 - **More chord qualities**, including ones iReal Pro has no symbol for: power chords (C5), sus2 (Csus2, C2), added notes (Cadd9, C-add11), diminished major seventh (Cdim(maj7)), major seventh sus (Cmaj7sus4) and augmented major seventh (C+maj7). Type them in the editor; the band voices them without the missing third, and the chord helper lists scales for them. [#34]
 - **Chord and scale helper**: a Chords panel next to Practice and Mixer shows the playing chord (or the one you click in the chart) on a piano keyboard and in two guitar shapes, with the scales that fit it and their notes. [#26, #36]
 - **Transposing instruments**: a "Reads in" selector (C, Bb, Eb) shows the chart as a Bb or Eb player reads it, while the band keeps playing in concert pitch. [#31, #37]
 - **Major/minor switch**: a Mode selector plays a tune in major or minor on the same tonic. Sharing, export and saved charts keep the original. [#27, #38]
 - **Plain chord font**: an "Aa" button in the top bar switches chord symbols from the handwritten font to a plain sans font. It is remembered and also used when printing. [#28, #40]
 - **Sync slider** in the mixer (−300 to +300 ms) for outputs, such as Bluetooth, that do not report their delay, so the highlight can match the sound. [#33, #35]
-
-#### Fixed
-- White screen when the browser has no `AudioContext`, or when a page translator or extension changes the page; a reload screen now shows instead. [#35]
-- Silent failures when the audio device can't start: a short message is shown and Play tries again. [#35]
-- The tune library no longer crashes the app when browser storage is unavailable (for example in private windows). [#35]
-- Service-worker and script-error noise no longer reaches the error reports, which now carry the browser name and OS name only. [#35]
-- The bottom bar ran off the screen between about 1024 and 1430 px wide after the new selectors were added; it now fits or wraps, and the band panels never cover Play. [#40]
-
-#### Changed
-- Dependency updates: Sentry, SpessaSynth (sound engine), Vite, Vitest, Playwright, oxlint and the React plugin. [#30]
-
-### 2026-11-02
 - **Other meters played properly**: 3/4, 5/4, 6/8 and 12/8 get their own patterns, with a count-in that follows the meter, smoother chord voicing, sustain pedal on ballads and pop, and seven new example tunes. [#20]
 - **Louder band and a master meter**: the output is raised about 10 dB with a limiter, and the mixer has a master fader and level meter. [#20]
 - README describes meters, count-in, pedal and the master meter. [#22]
 - GitHub Actions updated to checkout and upload-artifact v7. [#21]
-
-### 2026-11-01 (after 0.1.0)
 - **Style lab**: edit drums, bass and chords of a groove on a grid and hear it while it plays; groove B, a last-bar fill, and bass and chord variations; save your own styles and share them as links, with the tune that is on screen. Own styles are saved in the browser.
 - Playing starts sooner on phones (sound decoded in the background, audio opened on first touch).
 - Visitor counts with Vercel Web Analytics: no cookies, and the address is cut before `?` and `#`, so shared charts are never sent.
@@ -437,10 +383,24 @@ The app shows this file under What's new, so a new entry goes under its date, wr
 - The engine, music, styles and formats code is offered under MPL-2.0 as well as AGPL-3.0.
 - Pop piano calmed down in the style samples.
 
+### Changed
+- Clicking the chord that is already open in the chord helper closes it again; clicking another chord switches to it. Thanks @zerotraceme. [#45, #46]
+- <kbd>Space</kbd> plays and stops again after you click a button with the mouse, instead of pressing that button again. Buttons reached with the keyboard keep their normal Space action. Thanks @zerotraceme. [#47, #48]
+- Dependency updates: Sentry, SpessaSynth (sound engine), Vite, Vitest, Playwright, oxlint and the React plugin. [#44]
+- Dependency updates: Sentry, SpessaSynth (sound engine), Vite, Vitest, Playwright, oxlint and the React plugin. [#30]
+
+### Fixed
+- White screen when the browser has no `AudioContext`, or when a page translator or extension changes the page; a reload screen now shows instead. [#35]
+- Silent failures when the audio device can't start: a short message is shown and Play tries again. [#35]
+- The tune library no longer crashes the app when browser storage is unavailable (for example in private windows). [#35]
+- Service-worker and script-error noise no longer reaches the error reports, which now carry the browser name and OS name only. [#35]
+- The bottom bar ran off the screen between about 1024 and 1430 px wide after the new selectors were added; it now fits or wraps, and the band panels never cover Play. [#40]
+
 ## 0.1.0 — 2026-11-01
 
 First public release.
 
+### Added
 - **Play-along band in the browser**: bass, piano and drums under a chord chart, with tempo, key and choruses.
 - **Looks like a lead sheet on a music stand**, with a handwritten chord font; follows the system light or dark theme.
 - **Styles**: medium swing, ballad, jazz waltz, bossa nova, samba, pop rock, funk and shuffle.

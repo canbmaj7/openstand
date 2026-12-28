@@ -464,7 +464,7 @@ export default function App() {
   const fitting = wide && !fullscreen && !(sheetMusic.sheet && sheetMusic.shown && !draft && !picking)
   useSheetFit({
     active: fitting,
-    byHeight: !draft,
+    writing: Boolean(draft),
     stageRef,
     sheetRef,
     deps: [chart, viewTranspose, chordNames, chordFont, showLyrics, showMelody, style.name, lang, atStart],
@@ -2530,7 +2530,6 @@ export default function App() {
 
       {wide && !fullscreen && !editing && (
         <StatusBar
-          count={listReady ? listedTunes.length : null}
           notice={atStart ? notice : null}
           lang={lang}
           onLang={setLangState}
@@ -2670,6 +2669,10 @@ export default function App() {
           onShortcuts={() => {
             setSettingsOpen(false)
             setAsked('keys')
+          }}
+          onWhatsNew={() => {
+            setSettingsOpen(false)
+            setAsked('news')
           }}
           onResetAll={resetAllSettings}
         />

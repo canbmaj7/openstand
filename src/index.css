@@ -632,7 +632,9 @@ button:disabled {
   display: grid;
   align-items: center;
   min-width: 0;
-  column-gap: 0.4em;
+  --chord-gap: calc(12px * var(--sheet-scale));
+  --bar-room: calc(100cqi - var(--chord-gaps, 0) * var(--chord-gap));
+  column-gap: var(--chord-gap);
   /* Chords grow with the chart size only as far as the bar has room (cqi below) */
   container-type: inline-size;
   min-height: calc(var(--bar-min-h) * var(--sheet-scale));
@@ -1018,11 +1020,9 @@ button:disabled {
   display: inline-flex;
   align-items: baseline;
   white-space: nowrap;
-  /* Shrinks freely; grows only as far as the bar has room */
-  font-size: max(
-    calc(var(--chord-size) * var(--chord-factor, 1) * min(var(--sheet-scale), 1)),
-    min(calc(var(--chord-size) * var(--chord-factor, 1) * var(--sheet-scale)), calc(40cqi * var(--chord-factor, 1)))
-  );
+  /* As large as the sheet asks for, but never wider than its bar (useChordRoom measures what is written) */
+  --chord-wish: calc(var(--chord-size) * var(--chord-factor, 1) * var(--sheet-scale) * var(--chord-more, 1));
+  font-size: min(var(--chord-wish), calc(var(--chord-factor, 1) * var(--bar-room) / var(--written-width, 1)));
   line-height: 1;
 }
 
@@ -1030,34 +1030,12 @@ button:disabled {
   --chord-factor: 0.7;
 }
 
-/* A bar an eighth of the row wide, or with a time signature: a long symbol is written smaller rather than into the next bar */
-.bar-narrow .chord,
-.app .bar-narrow .chord {
-  font-size: min(
-    calc(var(--chord-size) * var(--chord-factor, 1) * var(--sheet-scale)),
-    calc((100cqi + var(--bar-pad-x) * var(--sheet-scale)) / var(--symbol-width, 1.6))
-  );
-}
-
-/* Several chords share the bar, so they always keep to the room there is */
 .bar-pair .chord {
-  font-size: min(
-    calc(var(--chord-pair-size) * var(--chord-factor, 1) * var(--sheet-scale)),
-    calc(32cqi * var(--chord-factor, 1)),
-    calc((100cqi + var(--bar-pad-x) * var(--sheet-scale)) / var(--symbol-width, 3))
-  );
+  --chord-wish: calc(var(--chord-pair-size) * var(--chord-factor, 1) * var(--sheet-scale) * var(--chord-more, 1));
 }
 
 .bar-dense .chord {
-  font-size: min(calc(var(--chord-dense-size) * var(--chord-factor, 1) * var(--sheet-scale)), calc(20cqi * var(--chord-factor, 1)));
-}
-
-/* Roman numerals and spelled-out qualities (maj7) run wider, so two or more chords in a bar get a bit smaller */
-.sheet[data-symbols='letters'] .bar-pair .chord-main,
-.sheet[data-symbols='letters'] .bar-dense .chord-main,
-.sheet[data-chord-names='roman'] .bar-pair .chord-main,
-.sheet[data-chord-names='roman'] .bar-dense .chord-main {
-  font-size: 0.86em;
+  --chord-wish: calc(var(--chord-dense-size) * var(--chord-factor, 1) * var(--sheet-scale) * var(--chord-more, 1));
 }
 
 .chord-main {
@@ -1173,29 +1151,24 @@ button:disabled {
 }
 
 .chord.chord-nc {
-  font-size: calc(var(--chord-nc-size) * var(--sheet-scale));
+  --chord-wish: calc(var(--chord-nc-size) * var(--sheet-scale));
 }
 
-/* Next to a chord it shares the bar like one */
-.bar-pair .chord.chord-nc,
-.app .bar-pair .chord.chord-nc {
-  font-size: min(
-    calc(var(--chord-nc-size) * var(--sheet-scale)),
-    calc((100cqi + var(--bar-pad-x) * var(--sheet-scale)) / var(--symbol-width, 3))
-  );
-}
-
-/* On a wide screen the whole sheet is drawn as large as there is room for, like a page held nearer or farther:
-   its width and everything written on it change together (useSheetFit) */
+/* On a wide screen the sheet is as wide as its place. Its rows stand as close as it takes to see the whole tune,
+   and the chords use the width that leaves them (useSheetFit) */
 @media screen and (min-width: 960px) {
+  .app[data-editing] .stage-fit .sheet.sheet {
+    max-width: 1080px;
+  }
+
   .app:not([data-fullscreen='true']) .stage-fit .sheet {
     --sheet-scale: calc(var(--fit, 1) * var(--fit-zoom, var(--chart-scale)));
     --chord-size: 56px;
     --chord-pair-size: 54px;
-    --chord-dense-size: 38px;
+    --chord-dense-size: 54px;
     --chord-nc-size: 30px;
-    width: min(100%, calc(900px * var(--sheet-scale)));
-    max-width: none;
+    width: 100%;
+    max-width: 1400px;
     min-height: 0;
     padding: calc(36px * var(--fit, 1)) calc(48px * var(--fit, 1)) calc(44px * var(--fit, 1));
   }
@@ -2361,29 +2334,19 @@ input.fader::-moz-range-thumb {
   }
 
   .app .chord {
-    font-size: min(calc(var(--chord-size) * var(--chord-factor, 1) * var(--sheet-scale)), calc(8.2vw * var(--chord-factor, 1)));
+    --chord-wish: min(calc(var(--chord-size) * var(--chord-factor, 1) * var(--sheet-scale)), calc(8.2vw * var(--chord-factor, 1)));
   }
 
   .app .bar-pair .chord {
-    font-size: min(calc(var(--chord-pair-size) * var(--chord-factor, 1) * var(--sheet-scale)), calc(5.2vw * var(--chord-factor, 1)));
+    --chord-wish: min(calc(var(--chord-pair-size) * var(--chord-factor, 1) * var(--sheet-scale)), calc(5.2vw * var(--chord-factor, 1)));
   }
 
   .app .bar-dense .chord {
-    font-size: min(calc(var(--chord-dense-size) * var(--chord-factor, 1) * var(--sheet-scale)), calc(4vw * var(--chord-factor, 1)));
+    --chord-wish: min(calc(var(--chord-dense-size) * var(--chord-factor, 1) * var(--sheet-scale)), calc(4vw * var(--chord-factor, 1)));
   }
 
   .app .chord.chord-nc {
-    font-size: min(calc(var(--chord-nc-size) * var(--sheet-scale)), 5.5vw);
-  }
-
-  /* A time signature leaves little room for the chords, and less with a repeat sign */
-  .app .sheet .bar-with-time:is(.bar-pair, .bar-dense) .chord-main {
-    font-size: 0.8em;
-  }
-
-  .app .sheet .bar-repeat-start.bar-with-time:is(.bar-pair, .bar-dense) .chord-main,
-  .app .sheet[data-symbols='letters'] .bar-with-time:is(.bar-pair, .bar-dense) .chord-main {
-    font-size: 0.72em;
+    --chord-wish: min(calc(var(--chord-nc-size) * var(--sheet-scale)), 5.5vw);
   }
 }
 

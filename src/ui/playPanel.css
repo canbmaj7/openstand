@@ -133,8 +133,67 @@
   margin: 0;
 }
 
+/* The number over its name, and beside them + over −, so that three of these have room in a narrow panel */
+:is(.play-panel, .play-bar) .panel-stats {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+:is(.play-panel, .play-bar) .stat-block {
+  grid-template: 24px 22px / auto 26px;
+  gap: 0 5px;
+  align-items: center;
+  align-content: start;
+  white-space: nowrap;
+}
+
 :is(.play-panel, .play-bar) .stat-row {
-  align-items: flex-start;
+  display: contents;
+}
+
+:is(.play-panel, .play-bar) .stat-row > .stat-value {
+  grid-area: 1 / 1;
+  font-variant-numeric: tabular-nums;
+}
+
+:is(.play-panel, .play-bar) .control-tempo .stat-value {
+  min-width: calc(3ch + 4px); /* 98 and 120 take the same room */
+}
+
+:is(.play-panel, .play-bar) .stat-block > .stat-label {
+  grid-area: 2 / 1;
+}
+
+:is(.play-panel, .play-bar) .stat-key-label {
+  grid-area: 1 / 1 / 3 / 2;
+  grid-template-rows: 24px 22px;
+  gap: 0;
+  align-items: center;
+}
+
+:is(.play-panel, .play-bar) .stat-select {
+  min-width: 46px; /* as wide as most keys, and wider only for C♯− */
+  padding: 0;
+  field-sizing: content;
+}
+
+:is(.play-panel, .play-bar) .stat-step {
+  grid-column: 2;
+  align-self: stretch;
+  width: 26px;
+  height: auto;
+}
+
+:is(.play-panel, .play-bar) .stat-step:first-child {
+  grid-row: 2;
+  margin-top: -1px;
+  border-radius: 0 0 6px 6px;
+}
+
+:is(.play-panel, .play-bar) .stat-step:last-child {
+  grid-row: 1;
+  border-radius: 6px 6px 0 0;
 }
 
 .stat-label .stat-tap {
@@ -1317,9 +1376,11 @@ button.stepper-value.stat-value:hover {
   padding: 0;
 }
 
-.topbar-hide-on {
-  background: var(--raised);
-  font-weight: 600;
+.topbar-hide-on,
+.topbar-hide-on:hover {
+  background: var(--accent);
+  border-color: transparent;
+  color: var(--accent-ink);
 }
 
 .workspace-has-bar .chords-right-panel .popover-panel {

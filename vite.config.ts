@@ -42,6 +42,8 @@ export default defineConfig({
   define: {
     __LIBRARY_VERSION__: JSON.stringify(createHash('sha256').update(readFileSync(new URL('./public/library/tunes.txt', import.meta.url))).digest('hex')),
     __APP_VERSION__: JSON.stringify(pkg.version),
+    // The day of the newest version in the changelog
+    __APP_DATE__: JSON.stringify(/^## \d.* — (\S+)$/m.exec(readFileSync(new URL('./CHANGELOG.md', import.meta.url), 'utf8'))?.[1] ?? ''),
     __SOUNDBANK_VERSIONS__: JSON.stringify(soundbankVersions),
   },
   plugins: [

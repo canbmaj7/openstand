@@ -1,8 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useT, type Lang, type TranslationKey } from '../i18n'
-import { firstChanges, parseChangelog, type ChangeDay } from './changelog'
+import { firstChanges, loadChangelog, type Release } from './changelog'
 import { Modal } from './Modal'
-import { CHANGELOG_URL, REPO } from './repo'
+import { writtenDay } from './release'
+import { changelogUrl, REPO } from './repo'
 
 const FIRST = 6
 const KINDS: Record<string, TranslationKey> = { Added: 'whatsNew.added', Changed: 'whatsNew.changed', Fixed: 'whatsNew.fixed' }
@@ -27,21 +28,20 @@ function inline(text: string): ReactNode[] {
   })
 }
 
-function Day({ day, lang }: { day: ChangeDay; lang: Lang }) {
+function ReleaseNotes({ release, lang }: { release: Release; lang: Lang }) {
   const t = useT()
   const [all, setAll] = useState(false)
-  const total = day.groups.reduce((n, g) => n + g.items.length, 0)
-  const date = day.date && new Date(`${day.date}T12:00:00`).toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric' })
+  const total = release.groups.reduce((n, g) => n + g.items.length, 0)
   return (
     <section className="news-day">
       <h3>
-        {date}
-        {day.version && <span>OpenStand {day.version}</span>}
+        {t('settings.version', { version: release.version })}
+        <span>{writtenDay(release.date, lang)}</span>
       </h3>
-      {(all ? day.groups : firstChanges(day.groups, FIRST)).map((group, i) => (
+      {(all ? release.groups : firstChanges(release.groups, FIRST)).map((group, i) => (
         <div key={i}>
           {group.kind && <h4>{KINDS[group.kind] ? t(KINDS[group.kind]) : group.kind}</h4>}
-          <ul lang="en">
+          <ul lang={release.lang}>
             {group.items.map((item) => (
               <li key={item}>{inline(item)}</li>
             ))}
@@ -57,25 +57,25 @@ function Day({ day, lang }: { day: ChangeDay; lang: Lang }) {
   )
 }
 
-/** CHANGELOG.md, as it was when this version was built. */
+/** The changelog, as it was when this version was built. */
 export function WhatsNewDialog({ lang, onClose }: { lang: Lang; onClose: () => void }) {
   const t = useT()
-  const [days, setDays] = useState<ChangeDay[] | 'failed' | null>(null)
+  const [releases, setReleases] = useState<Release[] | 'failed' | null>(null)
   useEffect(() => {
     let gone = false
-    import('../../CHANGELOG.md?raw').then(
-      (file) => !gone && setDays(parseChangelog(file.default)),
-      () => !gone && setDays('failed'),
+    loadChangelog(lang).then(
+      (read) => !gone && setReleases(read),
+      () => !gone && setReleases('failed'),
     )
     return () => {
       gone = true
     }
-  }, [])
+  }, [lang])
 
   return (
     <Modal title={t('topbar.whatsNew')} className="news-dialog" onClose={onClose}>
-      {days === 'failed' ? <p className="modal-text">{t('whatsNew.failed')}</p> : days?.map((day, i) => <Day key={i} day={day} lang={lang} />)}
-      <a className="library-link" href={CHANGELOG_URL} target="_blank" rel="noreferrer">
+      {releases === 'failed' ? <p className="modal-text">{t('whatsNew.failed')}</p> : releases?.map((release) => <ReleaseNotes key={release.version} release={release} lang={lang} />)}
+      <a className="library-link" href={changelogUrl(lang)} target="_blank" rel="noreferrer">
         {t('whatsNew.onGitHub')}
       </a>
     </Modal>

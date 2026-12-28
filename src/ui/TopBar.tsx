@@ -97,14 +97,12 @@ export function TopBar({
 
       <span className="topbar-spacer" />
 
-      <label className={hideChords === 'off' ? 'topbar-button topbar-hide' : 'topbar-button topbar-hide topbar-hide-on'} title={t('practice.hideChords.hint')}>
+      <label className={hideChords === 'off' ? 'topbar-button topbar-hide' : 'topbar-button topbar-hide topbar-hide-on'} title={`${t(`practice.hideChords.${hideChords}`)}. ${t('practice.hideChords.hint')}`}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M3 12c2.5-4.5 5.5-6.5 9-6.5s6.5 2 9 6.5c-2.5 4.5-5.5 6.5-9 6.5S5.5 16.5 3 12zM12 9.5a2.5 2.5 0 1 1 0 5a2.5 2.5 0 0 1 0-5M5 19.5 19 4.5" />
         </svg>
-        <span className="topbar-hide-label">
-          {t('practice.hideChords')}
-          {hideChords !== 'off' && `: ${t(`practice.hideChords.${hideChords}`)}`}
-        </span>
+        {/* The same words whether it is on or off: longer ones would push those beside them away */}
+        <span className="topbar-hide-label">{t('practice.hideChords')}</span>
         <select aria-label={t('practice.hideChords')} value={hideChords} onChange={(e) => onHideChords(parseHideChords(e.target.value))}>
           <option value="off">{t('practice.hideChords.off')}</option>
           <option value="gradual">{t('practice.hideChords.gradual')}</option>

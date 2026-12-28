@@ -2,7 +2,7 @@
 // The reverse of ireal.ts: bars become 16-cell rows of chords, blanks and barlines.
 
 import { SECTION_TEXT, splitSection } from '../music/sections'
-import { beatsPerBar, type BarChord, type Chart, type ChartBar, type TimeSignature } from '../music/chart'
+import { beatsPerBar, ROW_CELLS, type BarChord, type Chart, type ChartBar, type TimeSignature } from '../music/chart'
 import { keyPrefersFlats, noteName } from '../music/chords'
 import { getStyle } from '../styles'
 import { durations, MUSIC_PREFIX, swapBlocks } from './ireal'
@@ -94,8 +94,21 @@ function wouldReadAsSpacer(bars: ChartBar[], i: number, prevClose: string, open:
   return ['}', ']', 'Z'].includes(prevClose) || open === '[' || bars.slice(i + 1).every((b) => Boolean(b.spacer) && isReaderBlank(b))
 }
 
+// Lines of three, five or six equal bars come short of the 16 cells of a row, and every line after would drift:
+// the first bars of the line take the cells left over
+function fillRows(bars: ChartBar[]): ChartBar[] {
+  const starts = bars.flatMap((bar, i) => (i === 0 || bar.rowStart ? [i] : []))
+  return starts.flatMap((start, k) => {
+    const row = bars.slice(start, starts[k + 1] ?? bars.length)
+    const width = Math.floor(ROW_CELLS / row.length)
+    const left = ROW_CELLS - width * row.length
+    if (!left || left >= row.length || row.some((bar) => bar.spacer || bar.cells !== width)) return row
+    return row.map((bar, i) => (i < left ? { ...bar, cells: width + 1 } : bar))
+  })
+}
+
 export function chartToMusic(chart: Chart): string {
-  const { bars } = chart
+  const bars = fillRows(chart.bars)
   let out = ''
   let time = chart.time
   let prevChords: BarChord[] = []
