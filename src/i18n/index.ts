@@ -35,6 +35,7 @@ export const LANGUAGES = [
   { code: 'el', name: 'Ελληνικά', load: () => import('./el').then((m) => m.el) },
   { code: 'bg', name: 'Български', load: () => import('./bg').then((m) => m.bg) },
   { code: 'ru', name: 'Русский', load: () => import('./ru').then((m) => m.ru) },
+  { code: 'sr', name: 'Српски', load: () => import('./sr').then((m) => m.sr) },
   { code: 'uk', name: 'Українська', load: () => import('./uk').then((m) => m.uk) },
   { code: 'hi', name: 'हिन्दी', load: () => import('./hi').then((m) => m.hi) },
   { code: 'th', name: 'ไทย', load: () => import('./th').then((m) => m.th) },
