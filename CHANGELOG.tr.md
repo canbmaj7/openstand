@@ -9,7 +9,7 @@ OpenStand'daki bütün önemli değişiklikler, onunla çalanlar için yazılmı
 - Bildiğim parçalar: öğrendiğin parçaları işaretle; kitaplıkta kendi listeleri, adlarının yanında da bir işaret olur. Liste yedeğe de girer.
 - Birden çok parça seçme: Ctrl ya da Shift ile tıklayarak, Shift ve ok tuşlarıyla, telefonda parçanın menüsünden. Seçilenleri birlikte setliste ekle, işaretle, sil ya da bir setlistin, Favoriler'in veya Bildiğim parçalar'ın üstüne sürükle.
 - Çoğalt, parçanın bir kopyasını kendi parçaların arasına koyar; tempo, ton ve stil senin çaldığın gibi kalır.
-- 23 yeni dil: Endonezce, Çekçe, Danca, Almanca, İspanyolca, Fransızca, İtalyanca, Macarca, Felemenkçe, Norveççe, Lehçe, Rumence, Fince, İsveççe, Vietnamca, Yunanca, Rusça, Ukraynaca, Hintçe, Japonca, Korece, basitleştirilmiş Çince ve geleneksel Çince. Makine çevirisidir; yanlış görürsen Geri bildirim'den yazabilirsin.
+- 25 yeni dil: Endonezce, Katalanca, Çekçe, Danca, Almanca, İspanyolca, Fransızca, İtalyanca, Macarca, Felemenkçe, Norveççe, Lehçe, Rumence, Fince, İsveççe, Vietnamca, Yunanca, Rusça, Ukraynaca, Hintçe, Tayca, Japonca, Korece, basitleştirilmiş Çince ve geleneksel Çince. Makine çevirisidir; yanlış görürsen Geri bildirim'den yazabilirsin.
 - <kbd>B</kbd> açık parçayı favorilere ekler ya da çıkarır.
 
 ### Değişen

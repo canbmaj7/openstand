@@ -12,6 +12,7 @@ type Strings = Record<TranslationKey, string>
 export const LANGUAGES = [
   { code: 'en', name: 'English', load: () => Promise.resolve(en) },
   { code: 'id', name: 'Bahasa Indonesia', load: () => import('./id').then((m) => m.id) },
+  { code: 'ca', name: 'Català', load: () => import('./ca').then((m) => m.ca) },
   { code: 'cs', name: 'Čeština', load: () => import('./cs').then((m) => m.cs) },
   { code: 'da', name: 'Dansk', load: () => import('./da').then((m) => m.da) },
   { code: 'de', name: 'Deutsch', load: () => import('./de').then((m) => m.de) },
@@ -31,6 +32,7 @@ export const LANGUAGES = [
   { code: 'ru', name: 'Русский', load: () => import('./ru').then((m) => m.ru) },
   { code: 'uk', name: 'Українська', load: () => import('./uk').then((m) => m.uk) },
   { code: 'hi', name: 'हिन्दी', load: () => import('./hi').then((m) => m.hi) },
+  { code: 'th', name: 'ไทย', load: () => import('./th').then((m) => m.th) },
   { code: 'ja', name: '日本語', load: () => import('./ja').then((m) => m.ja) },
   { code: 'ko', name: '한국어', load: () => import('./ko').then((m) => m.ko) },
   { code: 'zh-CN', name: '简体中文', load: () => import('./zh-CN').then((m) => m.zhCN) },
