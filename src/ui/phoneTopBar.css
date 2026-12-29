@@ -1,9 +1,9 @@
 /* Compact top bar and overflow menu on narrow screens (< 960px) */
 .phone-topbar {
   height: auto;
-  min-height: 52px;
-  padding: calc(6px + env(safe-area-inset-top, 0px)) 8px 4px;
-  gap: 4px;
+  min-height: 46px;
+  padding: calc(1px + env(safe-area-inset-top, 0px)) 6px 1px;
+  gap: 0;
   border-bottom: 0;
   background: var(--bg);
 }
@@ -26,6 +26,11 @@
   background: var(--raised);
 }
 
+/* As wide as the two buttons on the other side, so the title is in the middle of the screen */
+.phone-topbar:not(.phone-topbar-editing) > .phone-topbar-btn:first-child {
+  margin-right: 44px;
+}
+
 .phone-topbar-btn:disabled {
   opacity: 0.35;
 }
@@ -38,7 +43,7 @@
 
 .phone-topbar-name {
   font-weight: 600;
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1.25;
   overflow: hidden;
   text-overflow: ellipsis;

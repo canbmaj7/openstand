@@ -333,6 +333,8 @@ export const id: Record<keyof typeof en, string> = {
   'topbar.list': 'Daftar lagu',
   'status.aria': 'Status',
   'status.write': 'Masukan',
+  'status.offline': 'Offline',
+  'status.offlineHint': 'Yang sudah diunduh tetap berfungsi.',
   'status.shortcutsTitle': 'Pintasan keyboard (?)',
   'start.aria': 'Mulai',
   'start.byChords': 'Cari menurut akor',

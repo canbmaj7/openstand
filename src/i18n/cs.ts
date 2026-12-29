@@ -333,6 +333,8 @@ export const cs: Record<keyof typeof en, string> = {
   'topbar.list': 'Seznam skladeb',
   'status.aria': 'Stav',
   'status.write': 'Názor',
+  'status.offline': 'Offline',
+  'status.offlineHint': 'Co je stažené, funguje dál.',
   'status.shortcutsTitle': 'Klávesové zkratky (?)',
   'start.aria': 'Úvod',
   'start.byChords': 'Hledat podle akordů',

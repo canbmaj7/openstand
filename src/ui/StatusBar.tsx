@@ -1,5 +1,6 @@
 import { useT, type Lang } from '../i18n'
 import { LanguageSelect } from './LanguageSelect'
+import { OfflineNote } from './OfflineNote'
 import { REPO, feedbackUrl } from './repo'
 import './statusBar.css'
 
@@ -20,6 +21,7 @@ export function StatusBar({ notice, lang, onLang, tuneTitle, onWhatsNew, onShort
   return (
     <footer className="status-bar" aria-label={t('status.aria')}>
       <span className="status-version">{t('settings.version', { version: __APP_VERSION__ })}</span>
+      <OfflineNote className="status-offline" />
       <span className="status-notice" role="status">
         {notice}
       </span>

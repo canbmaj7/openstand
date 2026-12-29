@@ -333,6 +333,8 @@ export const hu: Record<keyof typeof en, string> = {
   'topbar.list': 'Darabok listája',
   'status.aria': 'Állapot',
   'status.write': 'Visszajelzés',
+  'status.offline': 'Offline',
+  'status.offlineHint': 'Ami le van töltve, továbbra is működik.',
   'status.shortcutsTitle': 'Billentyűparancsok (?)',
   'start.aria': 'Kezdőlap',
   'start.byChords': 'Keresés akkordok szerint',

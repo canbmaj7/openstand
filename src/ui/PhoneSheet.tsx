@@ -63,6 +63,17 @@ export function PhoneSheet({ tab, onSelectTab, onClose, playProps, chordsPanel }
               </button>
             ))}
           </div>
+          <button
+            type="button"
+            className="phone-sheet-play"
+            disabled={playProps.readiness.kind !== 'ready'}
+            aria-label={t(playProps.playing ? 'transport.pause' : playProps.paused ? 'transport.resume' : 'transport.play')}
+            onClick={playProps.playing ? playProps.onPause : playProps.onToggle}
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d={playProps.playing ? 'M6 5h4.2v14H6zM13.8 5H18v14h-4.2z' : 'M7 4.5v15l13-7.5z'} />
+            </svg>
+          </button>
           <button type="button" className="phone-sheet-close" aria-label={t('common.close')} onClick={onClose}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
               <path d="M6 6l12 12M18 6 6 18" />
@@ -129,8 +140,8 @@ export function PhoneSheet({ tab, onSelectTab, onClose, playProps, chordsPanel }
                     <button type="button" className="stat-step" aria-label={t('transport.transposeDown')} onClick={() => playProps.onTransposeStep(-1)}>
                       −
                     </button>
-                    <label className="control control-key stat-key-label">
-                      <select className="stat-select" value={playProps.keyPc} onChange={(e) => playProps.onKey(Number(e.target.value))}>
+                    <span className="control control-key">
+                      <select className="stat-select" aria-labelledby="sheet-key-label" value={playProps.keyPc} onChange={(e) => playProps.onKey(Number(e.target.value))}>
                         {Array.from({ length: 12 }, (_, pc) => (
                           <option key={pc} value={pc}>
                             {keyName(pc, playProps.minor)}
@@ -138,12 +149,14 @@ export function PhoneSheet({ tab, onSelectTab, onClose, playProps, chordsPanel }
                           </option>
                         ))}
                       </select>
-                      <span className="label stat-label">{t('transport.key')}</span>
-                    </label>
+                    </span>
                     <button type="button" className="stat-step" aria-label={t('transport.transposeUp')} onClick={() => playProps.onTransposeStep(1)}>
                       +
                     </button>
                   </div>
+                  <span className="label stat-label" id="sheet-key-label">
+                    {t('transport.key')}
+                  </span>
                 </div>
               </div>
 

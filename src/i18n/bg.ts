@@ -333,6 +333,8 @@ export const bg: Record<keyof typeof en, string> = {
   'topbar.list': 'Списък с пиеси',
   'status.aria': 'Състояние',
   'status.write': 'Мнение',
+  'status.offline': 'Офлайн',
+  'status.offlineHint': 'Изтегленото продължава да работи.',
   'status.shortcutsTitle': 'Клавишни комбинации (?)',
   'start.aria': 'Начало',
   'start.byChords': 'Търсене по акорди',

@@ -73,7 +73,7 @@ test('Bar length Double is remembered per tune across reload, resets to Normal, 
 
 test('Bar length is reachable in bottom sheet on narrow screens', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.getByRole('button', { name: /^Style:/ }).click()
+  await page.getByRole('button', { name: 'Playback controls' }).click()
   const group = barLengthGroup(page)
   await expect(group).toBeVisible()
   await group.getByRole('button', { name: 'Half' }).click()

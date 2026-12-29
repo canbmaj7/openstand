@@ -1,6 +1,6 @@
 # OpenStand
 
-[![Open OpenStand](https://img.shields.io/badge/open-openstand--eta.vercel.app-1f1d1a)](https://openstand-eta.vercel.app)
+[![Open OpenStand](https://img.shields.io/badge/open-openstand.dev-1f1d1a)](https://openstand.dev)
 [![CI](https://github.com/canbmaj7/openstand/actions/workflows/ci.yml/badge.svg)](https://github.com/canbmaj7/openstand/actions/workflows/ci.yml)
 [![License: AGPL v3+](https://img.shields.io/badge/license-AGPL--3.0--or--later-1f1d1a)](LICENSE)
 
@@ -10,59 +10,82 @@
 
 No install, no account, no subscription. Just open the page and play.
 
-**[Open OpenStand](https://openstand-eta.vercel.app)**
+**[Open OpenStand](https://openstand.dev)**
 
-![OpenStand playing a jazz blues: the current bar is highlighted, and changing the key re-spells every chord](docs/images/demo.gif)
+![OpenStand on a wide screen: the library, a jazz blues with the bar being played highlighted, and the band's controls. Changing the key re-spells every chord, and the chords window shows how to play the current one](docs/images/demo.gif)
 
 <table>
   <tr>
-    <td width="70%"><img src="docs/images/editor.png" alt="The chart editor: chords typed as text, with section, repeat and ending options below" /></td>
-    <td width="30%"><img src="docs/images/phone-dark.png" alt="OpenStand on a phone in dark mode" /></td>
+    <td width="33%"><img src="docs/images/phone.png" alt="A chart playing on a phone, with tempo, choruses, key and play below it" /></td>
+    <td width="33%"><img src="docs/images/phone-library.png" alt="The tune library on a phone while a tune plays" /></td>
+    <td width="33%"><img src="docs/images/phone-dark.png" alt="The dark theme on a phone, with the sheet for tempo, choruses, key and style open" /></td>
   </tr>
   <tr>
-    <td>Type chords the way you say them</td>
-    <td>On a phone, in dark mode</td>
+    <td>The chart and the band on a phone</td>
+    <td>5,200+ tunes to pick from</td>
+    <td>Tune, mixer, practice and chords behind one button</td>
   </tr>
 </table>
 
-![The style lab: drum hits added on a grid while the band plays, then groove B, the fill, a written bass line and the chord rhythm](docs/images/style-lab.gif)
+![The chart editor: chords typed as text, with the chords of the key and of the tune on one tap each, and the finished sheet beside it](docs/images/editor.png)
+
+*The editor: type chords the way you say them and see the sheet as you write.*
+
+![The style lab: drum hits added on a grid while the band plays, then the fill, the bass and the chord rhythm](docs/images/style-lab.gif)
 
 *The style lab: change a groove on a grid and hear it while the band plays.*
 
 ---
 
-## Status
+## What it does
 
-OpenStand is an **early but usable** practice tool (see the [changelog](CHANGELOG.md) for what changed and when). What works today:
+OpenStand is young and changes often: the [changelog](CHANGELOG.md) has every version.
 
-- **Import from iReal Pro, ChordPro, MusicXML or OpenStand files.** Paste an `irealb://` link or a whole playlist (or choose an iReal Pro HTML export, a ChordPro `.cho` song, a MusicXML lead sheet or an `.openstand.json` chart file) and the tunes land in your library. ChordPro chords over lyrics come in with the words under the bars, and a MusicXML melody (from MuseScore, for example) on a staff under the chords, transposed and played with the band. Sections, repeats, first and second endings, D.C./D.S. al Coda/Fine, time signatures and N.C. bars are all read and played in the right order. Tested against public playlists of almost 2,000 tunes.
-- **Write your own charts.** Type chords the way you would say them (`Dm7 G7`, `Cmaj7`, `Bø`, `F#dim7`) and press Enter for the next bar. Add sections, repeats, endings, segno and coda, D.C./D.S. jumps, time signature (for the whole tune or a single bar), key (changing it moves the chords too), style and tempo. Edit any tune in the library the same way.
-- **Export to WAV, MP3, MIDI, ChordPro, MusicXML, `.openstand.json`, and iReal Pro.** Download the generated band as 16-bit WAV or 192 kbps MP3 audio (at the current key, tempo and mixer levels), a Standard MIDI File (bass, piano and drums on separate tracks at the current tempo), a ChordPro chord grid (`.cho`) for songbook apps, a MusicXML lead sheet (`.musicxml`) for MuseScore, Finale, Dorico or Sibelius, an `.openstand.json` file you can reopen or share, copy an `irealb://` link that opens in iReal Pro, or print the chart (or save it as PDF) on a clean page. All ~2,000 test tunes come back unchanged after going out and in again.
-- **A tune library in your browser.** It comes with 5,100+ tunes ready to play (jazz standards, modern, gypsy and trad jazz, Brazilian, choro, tango, Latin, blues, bluegrass, fiddle tunes, country, pop, French chansons, film music and Christmas; chords only, no melodies or lyrics), and an **Exercises** playlist (ii–V–I progressions in major and minor, blues, turnarounds and a dominant cycle across all 12 keys). Search by title, composer or style, filter by playlist, and group tunes into **setlists** to play straight through (in order or shuffled, once or on repeat) or copy as one iReal Pro link. Everything is stored locally (IndexedDB); there is no server and no account.
-- **Your own sheet music.** Add a PDF or photos of the pages to a tune and read from them while the band plays. The files stay on your device.
-- **A practice log.** The library's Practice tab keeps the time, choruses, tempo and keys of every tune you play with the band, and takes you back to the last one. It stays in your browser.
-- **Share a tune as a link.** The whole chart is compressed into the URL, so whoever opens it sees and hears the same tune.
-- **Sixty styles:** Medium Swing, Slow Swing, Medium Up Swing, Trad Jazz (two-beat bass, press rolls), New Orleans Swing, Latin Jazz, **Latin / Swing and Bossa / Swing** (the A sections in one feel, the others in the other), Even 16ths, Ballad Even 8ths, Ballad Double Time, Electric Bossa, Son Montuno in both directions of the clave, Guitar Trio, Cool Cats Swing (hi-hat and a two-beat bass), Soul Jazz (a straight bass figure), Even 8ths Open, Long Notes (every chord held), Ballad Melodic, Glam Funk, Virtual Funk, Rock, Slow Rock, R&B, House, Swing Two/Four (two-feel on the head, walking four after), Up-Tempo Swing, Ballad (brushes), Jazz Waltz (3/4), Gypsy Jazz (la pompe steel guitar), Second Line (New Orleans street beat, ghosted snare), Even 8ths (straight-eighth modern jazz ride), Bossa Nova (nylon guitar), Samba, Partido Alto (nylon guitar, pandeiro), Baião (accordion, zabumba, triangle), Choro (cavaquinho, 7-string guitar bass, pandeiro), Afro-Cuban (montuno piano, 2-3 clave), Bolero (nylon guitar, bongo martillo), Tango (marcato piano, staccato bass), Cha-Cha-Chá (cowbell, güiro, tumbao bass), Bachata (steel guitar, bongo martillo, güira), Merengue (tambora, güira, piano), Cumbia (accordion, guacharaca, alegre), Calypso (syncopated piano, cowbell, claves, shaker), Pop Rock, Smooth Jazz (electric piano, sixteenth-note closed hi-hat, syncopated electric bass), Disco (four-on-the-floor kick, octave bass, clean guitar), Funk (electric piano, sixteenth-note groove), Soul (Motown backbeat, tambourine, melodic bass), Hip-Hop (boom-bap drums, Rhodes chords), Gospel (piano chords, ghost-snare backbeat), Shuffle (boogie bass), Slow Blues (12/8 triplet feel), Rock 12/8 (12/8 triplet rock feel, rolling piano), Reggae (one drop), Ska (walking bass, off-beat piano skank), Country (train-beat drums, boom-chick steel guitar) and Bluegrass (upright bass, mandolin-style guitar chop, no drums). Imported tunes get the closest style automatically, and you can switch styles while the band is playing.
-- **Every style in every meter.** In 3/4, 5/4 or 6/4 a style's 4/4 patterns are rearranged so the accents stay right (a rock beat in 3/4 becomes boom-chick-chick). 6/8 and 12/8 are felt in dotted quarters with straight eighths, with their own grooves for jazz, Latin and pop styles. Odd meters (5/8, 7/8, 9/8, 10/8, 11/8) use eighth-note beat groupings (`2+2+2+3`, `3+2+2`, etc.) so every style accents the group starts.
-- **Generated accompaniment:**
-  - **Bass** walks through chord tones in swing, or plays style patterns (bossa root–fifth, rock eighths), always approaching the next chord smoothly
-  - **Piano / guitar** comps with rootless jazz voicings or close-position chords, choosing the shape whose notes move least from the previous one (voice leading); ballad and pop piano use the sustain pedal so chords ring into each other
-  - In swing, waltz, ballad and bossa styles the comping is played **in phrases** of two or four bars: a figure, its answer, a pause, with pushes into the next chord. A bossa guitar keeps to one figure and one shape for each chord, with the thumb on one and three, until you set it free
-  - **Drums** pick grooves by position in the form: a set-up on the first bar, two-bar figures in the middle, a fill on the last bar
-  - Every chorus is played a little differently
-- **A real-looking lead sheet.** Chord symbols in a handwritten jazz hand (Petaluma), rehearsal marks, repeat signs, endings, segno and coda, correct flat/sharp spelling in every key, and the current bar marked with a highlighter stroke as it plays.
-- **Plain chord font option for easier reading on small screens.**
-- **Roman numerals and Nashville numbers:** display any chart as scale degrees relative to the tune's key from the `Aa` menu.
-- **Practice controls:** tempo (40–360 BPM, changes instantly; tap the tempo number or press <kbd>T</kbd> for tap tempo), transpose to any key while playing, number of choruses, and a count-in in the tune's meter (4/4 "1 . 2 . 1 2 3 4", 6/8 two pulses then six eighths). Keyboard shortcuts: <kbd>Space</kbd> to play/stop, <kbd>↑</kbd>/<kbd>↓</kbd> for ±5 BPM, <kbd>T</kbd> for tap tempo, <kbd>→</kbd>/<kbd>←</kbd> to transpose by a half step, <kbd>L</kbd> to clear the loop, <kbd>F</kbd> for full-screen mode (also from the top bar button), and <kbd>Page Down</kbd>/<kbd>Page Up</kbd> to turn the page (for page-turner pedals) or move to the next/previous tune in a setlist. Shortcuts are inactive while editing a chart or typing in a form control; after clicking a button with the mouse, Space still plays and stops. Click a chord before pressing Play to start from it.
-- **Practice modes:** loop any bars or a rehearsal section, go round all 12 keys (fourths, fifths, half/whole steps, minor/major thirds, or random keys with all 12 per block), changing key every 1–4 choruses, speed up a few BPM every 1–4 choruses (and back down), adjust the swing feel (straight to heavy), trade fours or eights with the band, comp in long chords, optionally have the band play chord substitutions (every other chorus or at random), and hide chords (gradually or all) to practice from memory.
-- **Switch a tune between major and minor (same tonic) with one click.**
-- **Transposing instruments:** read the chart in Bb or Eb while the band plays in concert pitch.
-- **Chord and scale helper:** keyboard, guitar and ukulele diagrams and fitting scales for any chord, plus a **This tune** view showing diagrams for every chord in the chart.
-- **Style lab:** change a style's drums (a main groove, a variation the band switches to, and a fill for the end of the form), bass line and chord rhythm on a grid (each with an optional second pattern the band switches to) and hear it while the band plays. Save your styles and pick them from the style menu, share one as a link, or send it to the project as a new style.
-- **Mixer** with per-instrument volume and mute, a metronome Click channel (off by default), a master volume and an output level meter. You can also pick the bass, comping and drum kit sounds from the mixer, and your choices are remembered; when you pick a guitar sound for comping, it switches to guitar voicings (and four-to-the-bar strumming in swing styles). Also includes reverb, Bluetooth sync, and master tuning (A4 = 430–450 Hz, applied live and in audio exports).
+### The band
+
+- **78 styles**, from swing, ballads and bossa to salsa, blues, funk and bluegrass, and **every style in every meter**: 3/4, 5/4 and 6/4, 6/8 and 12/8 with grooves of their own, and odd meters (5/8, 7/8, 9/8, 10/8, 11/8) with the accents where the groups start.
+- **Bass** walks through chord tones or plays the pattern of the style, always leading into the next chord. **Piano or guitar** comps in phrases, choosing the voicing that moves least from the one before. **Drums** set up the form, play fills and come back down. Every chorus is a little different.
+- **Recorded instruments**: grand piano, Rhodes, double bass, drum kit and brushes, nylon, steel and archtop guitar, vibraphone. A second harmony instrument joins where the music has one, such as an organ in slow blues, and a pad can hold the chords underneath.
+- **Mixer** with volume and mute for each instrument, a choice of sounds, reverb, a metronome, tuning from 430 to 450 Hz, and a delay setting for Bluetooth speakers.
+
+<details>
+<summary>All 78 styles</summary>
+
+Medium Swing, Slow Swing, Medium Up Swing, Swing Two/Four, Up-Tempo Swing, Guitar Trio, Cool Cats Swing, Ballad, Ballad Melodic, Ballad Even 8ths, Ballad Double Time, Long Notes, Jazz Waltz, Gypsy Jazz, Trad Jazz, New Orleans Swing, Second Line, Even 8ths, Even 8ths Open, Even 16ths, Soul Jazz, Latin Jazz, Latin / Swing, Bossa Nova, Electric Bossa, Bossa / Swing, Samba, Partido Alto, Baião, Xote, Xaxado, Maracatu, Frevo, Ijexá, Choro, Afro-Cuban, Son Montuno 2-3, Son Montuno 3-2, Salsa 2-3, Salsa 3-2, Mambo, Guaguancó, Guajira, Danzón, Songo, Timba, Bolero, Tango, Cha-Cha-Chá, Bachata, Merengue, Cumbia, Calypso, Pop Rock, Rock, Slow Rock, Smooth Jazz, Disco, Funk, Glam Funk, Virtual Funk, Soul, R&B, House, Hip-Hop, Gospel, Shuffle, Chicago Shuffle, Texas Shuffle, Flat Tire Shuffle, Jump Blues, Rhumba Blues, Slow Blues, Rock 12/8, Reggae, Ska, Country, Bluegrass.
+
+</details>
+
+### Practice
+
+- **Tempo** from 40 to 360 BPM, any key, and any number of choruses, all while the band plays. The tempo can climb or fall every few choruses, and the key can move on through all twelve.
+- **Loop** any bars or a section. **Trade** twos, fours, eights or whole choruses with the band or the drummer. **Silent bars** stop the band to test your time.
+- **Memorize**: hide the chords, all at once or little by little.
+- **Chords and scales**: piano, guitar and ukulele shapes and fitting scales for any chord, for the whole tune step by step, or following the band.
+- **Record yourself** over the band, and set your level against it afterwards.
+- **A practice log** of the time, tempo and keys of every tune you play, and a list of the **tunes you know**.
+
+### Charts
+
+- **A real-looking lead sheet** in a handwritten jazz hand, or in plain letters: sections, repeats, endings, segno and coda, the right flats and sharps in every key, and the current bar marked as it plays. Roman numerals and Nashville numbers, and Bb and Eb parts for transposing instruments.
+- **Write your own**: type `Dm7 | G7 | Cmaj7`, or tap the chords of the key. Every form, meter and jump is there, and lyrics go under the bars.
+- **Import** iReal Pro links and playlists, ChordPro, and MusicXML with its melody, which is shown on a staff and played with the band. Tested against public playlists of almost 2,000 tunes.
+- **Export** to WAV, MP3, MIDI, PDF, ChordPro, MusicXML, iReal Pro and `.openstand.json`.
+- **Your own sheet music**: add a PDF or photos of the pages to a tune and read from them while the band plays.
+
+### The library
+
+- **5,200+ tunes ready to play**: jazz standards, modern, gypsy and trad jazz, Brazilian, choro, tango, Latin, blues, bluegrass, fiddle tunes, country, pop, French chansons, film music and Christmas. Chords only, no melodies or lyrics. Lists for a jam session and for first tunes to learn, and 52 exercises.
+- **Search** by title, composer or style, or **find tunes by their chords**.
+- **Setlists** to play straight through, in order or shuffled, and to print or share.
+- **Share a tune as a link**: the whole chart is inside the link, so whoever opens it sees and hears the same tune.
+
+### Everywhere
+
+- **Phones, tablets and computers**, in a light and a dark theme.
+- **Works offline** after the first visit, and installs on the home screen. The first swing tune needs less than 1 MB of sound. Fuller recordings follow while you play.
 - **An interface in 35 languages**: English, Bahasa Indonesia, Bahasa Melayu, Català, Čeština, Dansk, Deutsch, Español, Filipino, Français, Hrvatski, Italiano, Magyar, Nederlands, Norsk bokmål, Polski, Română, Slovenčina, Slovenščina, Suomi, Svenska, Tiếng Việt, Türkçe, Ελληνικά, Български, Русский, Српски, Українська, हिन्दी, বাংলা, ไทย, 日本語, 한국어, 简体中文 and 繁體中文. A first visit has the language of your browser; it is changed in the settings. Most are machine translations, so corrections are welcome, and so are other languages: see [Adding a language](CONTRIBUTING.md#adding-a-language).
-- **Light and dark themes** that follow your system setting, and a layout that works on phones.
-- **Small download, works offline.** The sound bank is trimmed to the instruments OpenStand uses and compressed to 6.5 MB. After the first visit the app works without a connection and can be installed on a phone's home screen.
+- **No account and no server**: your tunes and settings stay in your browser, and one file backs them all up.
+- **Keyboard and pedals**: <kbd>Space</kbd> plays and stops, <kbd>P</kbd> pauses, <kbd>↑</kbd> <kbd>↓</kbd> change the tempo, <kbd>←</kbd> <kbd>→</kbd> the key, <kbd>F</kbd> fills the screen, and <kbd>Page Up</kbd> <kbd>Page Down</kbd> turn pages, also from a page-turner pedal. <kbd>?</kbd> shows the rest.
 
 ## Quick start
 
@@ -75,7 +98,7 @@ npm install
 npm run dev
 ```
 
-Open <http://localhost:5173> and press play. The first load downloads a 6.5 MB sound bank.
+Open <http://localhost:5173>, pick a tune and press play.
 
 | Command | What it does |
 | --- | --- |
@@ -105,6 +128,8 @@ Everything runs client-side. There is no server.
 src/
 ├── audio/      Sound bank loading, playback, mixer
 ├── engine/     Accompaniment engine (timeline, generators, MIDI writer)
+├── home/       Moving a visitor's data from the old address to the new one
+├── i18n/       The interface in each language
 ├── formats/    iReal Pro links, ChordPro grids, MusicXML, .openstand.json files, share links
 ├── library/    Tune library stored in the browser (IndexedDB)
 ├── music/      Chart format, chord parsing, voicings, exercises
@@ -112,9 +137,11 @@ src/
 ├── ui/         Chart, editor, transport, library, practice and mixer components
 └── App.tsx     App state and playback wiring
 docs/           Chart format reference, README images
-scripts/        Sound bank build script
+packages/       The engine as an npm package
+scripts/        Build scripts for the sound bank and the tune library
 soundbank-src/  Full GeneralUser GS bank the app's sound bank is built from
 tests/          Unit tests
+e2e/            Browser tests (Playwright)
 ```
 
 The engine (`src/engine`, `src/music`, `src/styles`, `src/formats`) does not touch the DOM. It is published on npm as [`@openstand/engine`](https://www.npmjs.com/package/@openstand/engine) (MPL-2.0) for other projects: `npm install @openstand/engine`, see [its README](packages/engine/README.md).
@@ -164,7 +191,7 @@ Positions are in beats from the start of the bar or chord. Off-beat eighths are 
 - [x] Melodies from MusicXML (MuseScore and others): shown on a staff under the chords and played with the band
 - [x] Chord helper: piano keyboard, guitar diagrams, scale suggestions
 - [x] Export to WAV, MP3, MIDI and PDF (print)
-- [ ] Engine published as a standalone package
+- [x] Engine published as a standalone package: [`@openstand/engine`](https://www.npmjs.com/package/@openstand/engine)
 
 ## Contributing
 

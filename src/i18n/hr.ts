@@ -333,6 +333,8 @@ export const hr: Record<keyof typeof en, string> = {
   'topbar.list': 'Popis skladbi',
   'status.aria': 'Stanje',
   'status.write': 'Mišljenje',
+  'status.offline': 'Izvan mreže',
+  'status.offlineHint': 'Ono što je preuzeto i dalje radi.',
   'status.shortcutsTitle': 'Tipkovni prečaci (?)',
   'start.aria': 'Početak',
   'start.byChords': 'Traži po akordima',

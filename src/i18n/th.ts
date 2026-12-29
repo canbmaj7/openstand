@@ -333,6 +333,8 @@ export const th: Record<keyof typeof en, string> = {
   'topbar.list': 'รายการเพลง',
   'status.aria': 'สถานะ',
   'status.write': 'ความคิดเห็น',
+  'status.offline': 'ออฟไลน์',
+  'status.offlineHint': 'สิ่งที่ดาวน์โหลดไว้แล้วยังใช้ได้',
   'status.shortcutsTitle': 'แป้นพิมพ์ลัด (?)',
   'start.aria': 'เริ่มต้น',
   'start.byChords': 'ค้นหาด้วยคอร์ด',

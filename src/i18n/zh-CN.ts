@@ -333,6 +333,8 @@ export const zhCN: Record<keyof typeof en, string> = {
   'topbar.list': '曲子列表',
   'status.aria': '状态',
   'status.write': '反馈',
+  'status.offline': '离线',
+  'status.offlineHint': '已下载的内容仍可使用。',
   'status.shortcutsTitle': '键盘快捷键（?）',
   'start.aria': '开始',
   'start.byChords': '按和弦查找',

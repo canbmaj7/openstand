@@ -333,6 +333,8 @@ export const ca: Record<keyof typeof en, string> = {
   'topbar.list': 'Llista de temes',
   'status.aria': 'Estat',
   'status.write': 'Opinió',
+  'status.offline': 'Sense connexió',
+  'status.offlineHint': 'El que ja s’ha baixat continua funcionant.',
   'status.shortcutsTitle': 'Dreceres de teclat (?)',
   'start.aria': 'Inici',
   'start.byChords': 'Cerca per acords',

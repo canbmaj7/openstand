@@ -333,6 +333,8 @@ export const zhTW: Record<keyof typeof en, string> = {
   'topbar.list': '曲子清單',
   'status.aria': '狀態',
   'status.write': '意見回饋',
+  'status.offline': '離線',
+  'status.offlineHint': '已下載的內容仍可使用。',
   'status.shortcutsTitle': '鍵盤快速鍵（?）',
   'start.aria': '開始',
   'start.byChords': '依和弦尋找',

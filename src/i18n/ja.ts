@@ -333,6 +333,8 @@ export const ja: Record<keyof typeof en, string> = {
   'topbar.list': '曲のリスト',
   'status.aria': '状態',
   'status.write': 'ご意見',
+  'status.offline': 'オフライン',
+  'status.offlineHint': 'ダウンロード済みのものは使えます。',
   'status.shortcutsTitle': 'キーボードショートカット（?）',
   'start.aria': 'スタート',
   'start.byChords': 'コードで探す',

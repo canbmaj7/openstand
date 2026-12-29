@@ -64,7 +64,9 @@ for (const viewport of [
     await page.keyboard.press('Escape')
 
     // Tune sheet: Style + Bar length + Tempo/Choruses/Key steppers
-    await page.getByRole('button', { name: /^Style:/ }).click()
+    const phone = viewport.width <= 600 // one button for all four sheets; a tablet has a button for each
+    const tools = page.getByRole('button', { name: 'Playback controls' })
+    await (phone ? tools : page.getByRole('button', { name: /^Style:/ })).click()
     const sheet = page.getByRole('dialog', { name: 'Playback controls' })
     await expect(sheet).toBeVisible()
     await expect(sheet.getByLabel('Style')).toBeVisible()
@@ -110,7 +112,12 @@ for (const viewport of [
     await expect(sheet).toBeHidden()
 
     // Active Practice summary shown on Stand
-    await expect(page.getByRole('button', { name: /Practice/ })).toContainText('12 keys')
+    await expect(phone ? page.locator('.phone-readout-keys') : page.getByRole('button', { name: /Practice/ })).toContainText('12 keys')
+    if (phone) {
+      await tools.click() // opens where it was left
+      await expect(sheet.getByRole('tab', { name: 'Chords' })).toHaveAttribute('aria-selected', 'true')
+      await sheet.getByRole('button', { name: 'Close' }).click()
+    }
 
     // Navigate Stand -> Library via Back to library button
     await page.getByRole('button', { name: 'Back to library' }).click()
@@ -159,4 +166,80 @@ test('a phone on its side shows the chords of two lines and more', async ({ page
   await expect(page.locator('.sheet-title')).toBeVisible()
   await assertNoOverflow(page)
   await expect(page.locator('[data-measure="7"]')).toBeInViewport({ ratio: 0.9 })
+})
+
+for (const width of [320, 360, 393]) {
+  test(`${width}px wide: the title is in the middle, and tempo, choruses and key stand in one line without touching`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 681 })
+    await page.goto('/')
+    const title = (await page.locator('.phone-topbar-title').boundingBox())!
+    expect(Math.abs(title.x + title.width / 2 - width / 2)).toBeLessThanOrEqual(1)
+
+    await page.getByRole('button', { name: 'Playback controls' }).click()
+    const sheet = page.getByRole('dialog', { name: 'Playback controls' })
+    await sheet.getByLabel('Key', { exact: true }).selectOption('1') // the widest name
+    const boxes = await sheet.locator('.panel-stats .stat-step').evaluateAll((all) => all.map((b) => b.getBoundingClientRect().toJSON() as DOMRect))
+    expect(boxes).toHaveLength(6)
+    for (const [i, box] of boxes.entries()) {
+      expect(Math.abs(box.top - boxes[0].top)).toBeLessThanOrEqual(1)
+      expect(box.left).toBeGreaterThanOrEqual(i ? boxes[i - 1].right + 4 : 0)
+    }
+    expect(boxes[5].right).toBeLessThanOrEqual(width)
+  })
+}
+
+test('says when it is offline, also when only the site is blocked, and stops saying so', async ({ page, context }) => {
+  await page.setViewportSize({ width: 393, height: 681 })
+  await page.goto('/')
+  await expect(page.locator('.sheet-title')).toBeVisible()
+  const note = page.locator('.phone-offline')
+  await expect(note).toBeEmpty()
+
+  await context.setOffline(true)
+  await expect(note).toContainText('Offline')
+  await context.setOffline(false)
+  await expect(note).toBeEmpty()
+
+  // The browser believes it is connected, and nothing comes from the site
+  await page.route('**/robots.txt', (route) => route.abort())
+  await page.evaluate(() => window.dispatchEvent(new Event('online')))
+  await expect(note).toContainText('Offline')
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await expect(page.locator('.status-offline')).toContainText('Offline')
+})
+
+test('on a phone: a copy says so quietly, the library still opens, and a setlist shows its tunes before its tools', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Edit, share, view' }).click()
+  const menu = page.getByRole('dialog', { name: 'Edit, share, view' })
+  await menu.getByRole('button', { name: 'Duplicate' }).click()
+  await expect(page.getByText(/is among your tunes/)).toBeVisible()
+  await expect(page.locator('.phone-play .readout-error')).toHaveCount(0)
+
+  await page.getByRole('button', { name: 'Edit, share, view' }).click()
+  await menu.getByRole('button', { name: 'Add to setlist' }).click()
+  await menu.getByRole('button', { name: /New setlist/ }).click()
+  await menu.getByRole('textbox').fill('Friday')
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('Escape')
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: 'Setlists' }).click()
+  await page.getByRole('button', { name: /^Friday/ }).click()
+  await expect(page.locator('.setlist-tune')).toBeInViewport({ ratio: 0.9 })
+  await expect(page.getByRole('button', { name: 'Rename' })).toBeHidden()
+  await page.getByRole('button', { name: 'More', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Rename' })).toBeVisible()
+  await assertNoOverflow(page)
+})
+
+test('on a phone the band can be paused with the mixer open', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.goto('/')
+  await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeEnabled({ timeout: 20_000 })
+  await page.getByRole('button', { name: 'Playback controls' }).click()
+  const sheet = page.getByRole('dialog', { name: 'Playback controls' })
+  await sheet.getByRole('tab', { name: 'Mixer' }).click()
+  await sheet.getByRole('button', { name: 'Play', exact: true }).click()
+  await sheet.getByRole('button', { name: 'Pause', exact: true }).click()
+  await expect(sheet.getByRole('button', { name: 'Pause', exact: true })).toBeHidden()
 })

@@ -333,6 +333,8 @@ export const sv: Record<keyof typeof en, string> = {
   'topbar.list': 'Låtlista',
   'status.aria': 'Status',
   'status.write': 'Återkoppling',
+  'status.offline': 'Offline',
+  'status.offlineHint': 'Det som är nedladdat fungerar fortfarande.',
   'status.shortcutsTitle': 'Kortkommandon (?)',
   'start.aria': 'Start',
   'start.byChords': 'Sök på ackord',

@@ -333,6 +333,8 @@ export const el: Record<keyof typeof en, string> = {
   'topbar.list': 'Λίστα κομματιών',
   'status.aria': 'Κατάσταση',
   'status.write': 'Σχόλια',
+  'status.offline': 'Εκτός σύνδεσης',
+  'status.offlineHint': 'Ό,τι έχει ληφθεί λειτουργεί κανονικά.',
   'status.shortcutsTitle': 'Συντομεύσεις πληκτρολογίου (?)',
   'start.aria': 'Αρχή',
   'start.byChords': 'Αναζήτηση με συγχορδίες',

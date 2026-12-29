@@ -333,6 +333,8 @@ export const de: Record<keyof typeof en, string> = {
   'topbar.list': 'Stückliste',
   'status.aria': 'Status',
   'status.write': 'Feedback',
+  'status.offline': 'Offline',
+  'status.offlineHint': 'Was heruntergeladen ist, geht weiterhin.',
   'status.shortcutsTitle': 'Tastenkürzel (?)',
   'start.aria': 'Start',
   'start.byChords': 'Nach Akkorden suchen',

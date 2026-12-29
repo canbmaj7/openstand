@@ -333,6 +333,8 @@ export const fil: Record<keyof typeof en, string> = {
   'topbar.list': 'Listahan ng mga tugtugin',
   'status.aria': 'Katayuan',
   'status.write': 'Puna',
+  'status.offline': 'Offline',
+  'status.offlineHint': 'Gumagana pa rin ang mga na-download na.',
   'status.shortcutsTitle': 'Mga keyboard shortcut (?)',
   'start.aria': 'Simula',
   'start.byChords': 'Maghanap ayon sa chord',

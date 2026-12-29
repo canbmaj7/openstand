@@ -1,6 +1,8 @@
+import { useState } from 'react'
 import type { PlayPanelProps } from './PlayPanel'
 import type { LibraryTab } from './Library'
 import { ChordHelperPanel, type ChordHelperPanelProps } from './ChordHelper'
+import { OfflineNote } from './OfflineNote'
 import { PhoneNav } from './PhoneNav'
 import { PhonePlayArea } from './PhonePlayArea'
 import { PhoneSheet, type PhoneSheetTab } from './PhoneSheet'
@@ -39,7 +41,9 @@ export function PhoneChrome({
   onOpenSettings,
 }: PhoneChromeProps) {
   const activeSheet: PhoneSheetTab | null = chordsOpen ? 'chords' : phoneSheet
+  const [lastSheet, setLastSheet] = useState<PhoneSheetTab>('tune')
   const openSheet = (tab: PhoneSheetTab) => {
+    setLastSheet(tab)
     if (tab === 'chords') {
       onPhoneSheetChange(null)
       onChordsOpenChange(true)
@@ -61,11 +65,14 @@ export function PhoneChrome({
           labOpen={labOpen}
           activeSheet={activeSheet}
           chordsFollowing={chordPanelProps.following}
+          lastSheet={lastSheet}
           onOpenSheet={openSheet}
         />
       )}
+      <OfflineNote className="phone-offline" />
       {!labOpen && (
         <PhoneNav
+          playing={!libraryOpen && playProps.playing}
           libraryOpen={libraryOpen}
           libraryTab={libraryTab}
           settingsOpen={settingsOpen}

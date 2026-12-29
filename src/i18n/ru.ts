@@ -333,6 +333,8 @@ export const ru: Record<keyof typeof en, string> = {
   'topbar.list': 'Список пьес',
   'status.aria': 'Состояние',
   'status.write': 'Отзыв',
+  'status.offline': 'Нет сети',
+  'status.offlineHint': 'Всё, что уже загружено, работает.',
   'status.shortcutsTitle': 'Горячие клавиши (?)',
   'start.aria': 'Начало',
   'start.byChords': 'Поиск по аккордам',

@@ -333,6 +333,8 @@ export const hi: Record<keyof typeof en, string> = {
   'topbar.list': 'धुनों की सूची',
   'status.aria': 'स्थिति',
   'status.write': 'सुझाव',
+  'status.offline': 'ऑफ़लाइन',
+  'status.offlineHint': 'जो डाउनलोड हो चुका है, वह चलता रहेगा।',
   'status.shortcutsTitle': 'कीबोर्ड शॉर्टकट (?)',
   'start.aria': 'शुरुआत',
   'start.byChords': 'कॉर्ड से खोजें',

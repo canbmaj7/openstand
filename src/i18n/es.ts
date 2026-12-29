@@ -333,6 +333,8 @@ export const es: Record<keyof typeof en, string> = {
   'topbar.list': 'Lista de temas',
   'status.aria': 'Estado',
   'status.write': 'Comentarios',
+  'status.offline': 'Sin conexión',
+  'status.offlineHint': 'Lo que ya se ha descargado sigue funcionando.',
   'status.shortcutsTitle': 'Atajos de teclado (?)',
   'start.aria': 'Inicio',
   'start.byChords': 'Buscar por acordes',

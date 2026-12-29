@@ -333,6 +333,8 @@ export const ko: Record<keyof typeof en, string> = {
   'topbar.list': '곡 목록',
   'status.aria': '상태',
   'status.write': '의견 보내기',
+  'status.offline': '오프라인',
+  'status.offlineHint': '내려받은 것은 계속 쓸 수 있습니다.',
   'status.shortcutsTitle': '키보드 단축키 (?)',
   'start.aria': '시작',
   'start.byChords': '코드로 찾기',

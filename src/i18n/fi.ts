@@ -333,6 +333,8 @@ export const fi: Record<keyof typeof en, string> = {
   'topbar.list': 'Kappaleluettelo',
   'status.aria': 'Tila',
   'status.write': 'Palaute',
+  'status.offline': 'Offline-tilassa',
+  'status.offlineHint': 'Jo ladattu toimii edelleen.',
   'status.shortcutsTitle': 'Pikanäppäimet (?)',
   'start.aria': 'Alku',
   'start.byChords': 'Hae soinnuilla',

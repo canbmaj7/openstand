@@ -333,6 +333,8 @@ export const uk: Record<keyof typeof en, string> = {
   'topbar.list': 'Список п’єс',
   'status.aria': 'Стан',
   'status.write': 'Відгук',
+  'status.offline': 'Немає мережі',
+  'status.offlineHint': 'Усе, що вже завантажено, працює.',
   'status.shortcutsTitle': 'Гарячі клавіші (?)',
   'start.aria': 'Початок',
   'start.byChords': 'Пошук за акордами',

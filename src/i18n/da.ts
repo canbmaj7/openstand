@@ -333,6 +333,8 @@ export const da: Record<keyof typeof en, string> = {
   'topbar.list': 'Liste over numre',
   'status.aria': 'Status',
   'status.write': 'Feedback',
+  'status.offline': 'Offline',
+  'status.offlineHint': 'Det, der er hentet, virker stadig.',
   'status.shortcutsTitle': 'Tastaturgenveje (?)',
   'start.aria': 'Start',
   'start.byChords': 'Søg efter akkorder',

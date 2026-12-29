@@ -333,6 +333,8 @@ export const vi: Record<keyof typeof en, string> = {
   'topbar.list': 'Danh sách bài',
   'status.aria': 'Trạng thái',
   'status.write': 'Góp ý',
+  'status.offline': 'Ngoại tuyến',
+  'status.offlineHint': 'Những gì đã tải về vẫn dùng được.',
   'status.shortcutsTitle': 'Phím tắt (?)',
   'start.aria': 'Bắt đầu',
   'start.byChords': 'Tìm theo hợp âm',

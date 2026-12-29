@@ -3,10 +3,36 @@
 All notable changes to OpenStand, for the people who play with it. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions are numbered after [Semantic Versioning](https://semver.org): the middle number goes up when something new is added, the last one for repairs alone.
 Numbers in brackets are pull requests or issues on GitHub. In other languages: [Türkçe](CHANGELOG.tr.md).
 
-## 0.9.0 — 2026-12-29
+## 0.10.0 — 2026-12-29
 
 ### Added
 - 33 more languages: Indonesian, Malay, Catalan, Czech, Danish, German, Spanish, Filipino, French, Croatian, Italian, Hungarian, Dutch, Norwegian, Polish, Romanian, Slovak, Slovenian, Finnish, Swedish, Vietnamese, Greek, Bulgarian, Russian, Serbian, Ukrainian, Hindi, Bengali, Thai, Japanese, Korean, Simplified Chinese and Traditional Chinese. They were translated by machine; corrections are welcome through Feedback.
+
+## 0.9.1 — 2026-12-29
+
+### Changed
+- OpenStand lives at [openstand.dev](https://openstand.dev). At the old address one press on Move everything takes your tunes, setlists, recordings and settings along. Links to the old address go on working.
+
+## 0.9.0 — 2026-12-29
+
+### Added
+- The app says when it is offline, also when a phone or a network blocks the site and the app is running from what it has downloaded.
+- Play and pause from the sheet with the mixer and the practice settings, and hear what you change.
+
+### Changed
+- A tune that leaves room on a phone or an upright tablet is written larger, up to a third.
+- On a phone a setlist shows its tunes first. What is not needed between two songs, such as renaming, sorting and sharing, is behind the three dots.
+- A phone on its side shows more of the chart, most of all while the band plays. An upright tablet has all its controls on one line.
+- On a phone one button beside play opens the tune, the mixer, practice and chords, where you last left them, and the chart has the room their four buttons took.
+- On a phone the buttons, the bars above and below the chart, and the chart itself take less room: the 24 bars of Autumn Leaves are seen at once. Buttons look smaller, but are as easy to hit as before.
+
+### Fixed
+- On small phones the button that saves a tune was cut off, the fields of a new tune hid what was chosen, and in full screen the position ran into the tempo.
+- The button that starts the app is in sight on a first visit, however small the screen.
+- Messages such as Link copied are no longer written in red.
+- An iPhone should no longer zoom in when a field is tapped, and small buttons and switches are easier to hit on phones and tablets.
+- The − and + of tempo, choruses and key stand in one line on a phone, and no longer touch.
+- The title at the top of a phone is in the middle of the screen.
 
 ## 0.8.0 — 2026-12-29
 

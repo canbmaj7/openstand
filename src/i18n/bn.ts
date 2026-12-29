@@ -333,6 +333,8 @@ export const bn: Record<keyof typeof en, string> = {
   'topbar.list': 'সুরের তালিকা',
   'status.aria': 'অবস্থা',
   'status.write': 'মতামত',
+  'status.offline': 'অফলাইন',
+  'status.offlineHint': 'যা ডাউনলোড হয়েছে তা চলবে।',
   'status.shortcutsTitle': 'কিবোর্ড শর্টকাট (?)',
   'start.aria': 'শুরু',
   'start.byChords': 'কর্ড দিয়ে খুঁজুন',

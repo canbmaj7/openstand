@@ -20,7 +20,7 @@
 .phone-play {
   height: auto;
   display: block;
-  padding: 10px 16px 8px;
+  padding: 6px 16px 4px;
   border-top: 0;
   background: var(--bg);
   font-variant-numeric: tabular-nums;
@@ -37,7 +37,7 @@
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 2px;
 }
 
 .phone-stats-row {
@@ -63,7 +63,7 @@
 .phone-stat-btn {
   width: 100%;
   min-height: 44px;
-  padding: 2px 4px;
+  padding: 0 4px;
   border: 0;
   border-radius: 6px;
   background: transparent;
@@ -81,13 +81,16 @@
 .phone-stat-val,
 button.stepper-value.phone-stat-val,
 select.stat-select.phone-stat-val {
-  min-height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
   padding: 0 6px;
   border: 0;
   border-radius: 6px;
   background: transparent;
   font-family: var(--sans);
-  font-size: 22px;
+  font-size: 19px;
   font-weight: 500;
   line-height: 1.1;
   color: var(--ink);
@@ -96,7 +99,6 @@ select.stat-select.phone-stat-val {
 
 button.stepper-value.phone-stat-val {
   min-width: 44px;
-  min-height: 30px;
 }
 
 .phone-stat-label {
@@ -162,18 +164,97 @@ button.stepper-value.phone-stat-val {
   white-space: nowrap;
 }
 
+.phone-play .panel-readout {
+  margin-top: 4px;
+}
+
+/* One button for the tune, the mixer, practice and chords */
+.phone-tools {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.phone-tools-on::after {
+  content: '';
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--bg);
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.phone-readout-keys {
+  color: var(--ink);
+}
+
+/* A phone has the one button, a tablet has room for all four */
+@media (max-width: 600px), (max-height: 500px) {
+  .phone-actions {
+    display: none;
+  }
+}
+
+@media (min-width: 601px) and (min-height: 501px) {
+  .phone-tools,
+  .phone-readout-keys {
+    display: none;
+  }
+}
+
+@media (max-width: 370px) {
+  .phone-stats-row {
+    gap: 4px;
+  }
+
+  .phone-stop,
+  .phone-play-btn {
+    width: 44px;
+  }
+}
+
+/* A tablet has all of it on one line */
+@media (min-width: 700px) and (min-height: 501px) {
+  .phone-play:not(.phone-play-lab) .phone-play-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 2px 20px;
+    max-width: 860px;
+  }
+
+  .phone-play:not(.phone-play-lab) .panel-progress-wrap {
+    grid-column: 1 / -1;
+  }
+
+  .phone-actions {
+    max-width: 440px;
+  }
+}
+
 /* 4-tab bottom navigation */
 .phone-nav {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   border-top: 1px solid var(--line);
   background: var(--surface);
-  padding: 4px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+  padding: 1px 6px calc(2px + env(safe-area-inset-bottom, 0px));
 }
 
 .phone-nav-btn {
-  min-height: 48px;
-  padding: 4px 2px;
+  min-height: 44px;
+  padding: 2px;
   border: 0;
   border-radius: 6px;
   background: transparent;
@@ -182,7 +263,7 @@ button.stepper-value.phone-stat-val {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
+  gap: 2px;
   font-size: 11px;
   font-weight: 400;
 }
@@ -221,13 +302,13 @@ button.stepper-value.phone-stat-val {
 
   .phone-play:not(.phone-play-lab) .phone-play-inner {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    align-items: center;
     max-width: none;
     gap: 0 14px;
   }
 
   .phone-play:not(.phone-play-lab) .panel-progress-wrap {
-    grid-column: 1 / -1;
     display: flex;
     align-items: center;
     gap: 12px;
@@ -248,13 +329,16 @@ button.stepper-value.phone-stat-val {
     order: -1;
   }
 
-  .phone-stat-btn,
-  .phone-action {
+  .phone-stat-btn {
     min-height: 40px;
   }
 
   .phone-nav {
     padding: 0 6px env(safe-area-inset-bottom, 0px);
+  }
+
+  .phone-nav-playing {
+    display: none;
   }
 
   .phone-nav-btn {
@@ -273,8 +357,40 @@ button.stepper-value.phone-stat-val {
     --sheet-meta-size: 14px;
     --sheet-title-underline: 5px;
     --sheet-head-gap: 32px;
-    --row-gap: 24px;
-    --bar-min-h: 58px;
+    --row-gap: 18px;
+    --bar-min-h: 54px;
     padding: 8px 22px 20px;
+  }
+}
+
+/* Full screen: what the readout says never runs into the tempo */
+.fullscreen-bar .fullscreen-readout {
+  min-width: 0;
+  overflow: hidden;
+}
+
+@media (pointer: coarse), (max-width: 600px) {
+  .app .fullscreen-bar .transport-exit-fullscreen {
+    justify-content: center;
+    min-width: 44px;
+    height: 44px;
+  }
+
+  .fullscreen-bar .panel-stop,
+  .fullscreen-bar .panel-play {
+    height: 44px;
+  }
+}
+
+@media (max-width: 370px) {
+  .transport-exit-label {
+    display: none;
+  }
+}
+
+/* An iPhone zooms the page into a field with smaller letters than these */
+@media (pointer: coarse) and (max-width: 959px) {
+  :root :is(input:not([type='checkbox'], [type='radio'], [type='range']), textarea, .select, .prow-select, .phone-menu-select, .setlist-sort, .tune-picker-from select) {
+    font-size: 16px;
   }
 }

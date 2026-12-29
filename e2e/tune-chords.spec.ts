@@ -40,7 +40,8 @@ test('This tune view shows distinct tune chords, persists across reloads, and pi
 
 test('This tune view fits within 390px phone viewport without horizontal overflow', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.getByRole('button', { name: /^Chords/ }).click()
+  await page.getByRole('button', { name: 'Playback controls' }).click()
+  await page.getByRole('tab', { name: 'Chords' }).click()
   const helper = page.getByLabel('Chord helper')
   await expect(helper).toBeVisible()
 

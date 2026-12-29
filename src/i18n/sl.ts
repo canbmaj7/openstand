@@ -333,6 +333,8 @@ export const sl: Record<keyof typeof en, string> = {
   'topbar.list': 'Seznam skladb',
   'status.aria': 'Stanje',
   'status.write': 'Mnenje',
+  'status.offline': 'Brez povezave',
+  'status.offlineHint': 'Kar je preneseno, še vedno deluje.',
   'status.shortcutsTitle': 'Bližnjice na tipkovnici (?)',
   'start.aria': 'Začetek',
   'start.byChords': 'Išči po akordih',

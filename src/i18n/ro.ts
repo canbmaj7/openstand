@@ -333,6 +333,8 @@ export const ro: Record<keyof typeof en, string> = {
   'topbar.list': 'Lista de piese',
   'status.aria': 'Stare',
   'status.write': 'Părerea ta',
+  'status.offline': 'Offline',
+  'status.offlineHint': 'Ce este descărcat funcționează în continuare.',
   'status.shortcutsTitle': 'Scurtături de tastatură (?)',
   'start.aria': 'Start',
   'start.byChords': 'Caută după acorduri',

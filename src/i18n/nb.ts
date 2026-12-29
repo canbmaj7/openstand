@@ -333,6 +333,8 @@ export const nb: Record<keyof typeof en, string> = {
   'topbar.list': 'Låtliste',
   'status.aria': 'Status',
   'status.write': 'Tilbakemelding',
+  'status.offline': 'Frakoblet',
+  'status.offlineHint': 'Det som er lastet ned, virker fortsatt.',
   'status.shortcutsTitle': 'Hurtigtaster (?)',
   'start.aria': 'Start',
   'start.byChords': 'Søk på akkorder',

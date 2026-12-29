@@ -284,3 +284,56 @@
   flex: none;
   min-height: 40px;
 }
+
+/* On a phone the tunes come first, and their buttons are made for a finger */
+@media (max-width: 959px) {
+  .setlist-detail-head {
+    flex-wrap: wrap;
+  }
+
+  .setlist-detail-head .setlist-title-row {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 0 4px;
+  }
+
+  .setlist-detail-head .setlist-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .setlist-detail-head button,
+  .setlist-actions .chip {
+    min-height: 36px;
+  }
+
+  .setlist-more {
+    min-width: 44px;
+  }
+
+  .setlist-detail-head .library-actions {
+    flex: 1 0 100%;
+    justify-content: flex-start;
+  }
+
+  .setlist-share {
+    gap: 8px;
+    margin-left: 0;
+  }
+
+  .setlist-share > * {
+    min-height: 34px;
+  }
+
+  .setlist-move {
+    width: 38px;
+    height: 44px;
+    font-size: 15px;
+  }
+
+  .setlist-remove {
+    margin-left: 8px;
+  }
+}

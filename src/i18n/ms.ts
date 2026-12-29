@@ -333,6 +333,8 @@ export const ms: Record<keyof typeof en, string> = {
   'topbar.list': 'Senarai lagu',
   'status.aria': 'Status',
   'status.write': 'Maklum balas',
+  'status.offline': 'Luar talian',
+  'status.offlineHint': 'Yang sudah dimuat turun masih berfungsi.',
   'status.shortcutsTitle': 'Pintasan papan kekunci (?)',
   'start.aria': 'Mula',
   'start.byChords': 'Cari mengikut kord',
