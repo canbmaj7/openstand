@@ -1,6 +1,6 @@
 // The tune library, stored in the browser (IndexedDB). Nothing leaves the device.
 
-import { loadFavorites, saveFavorites } from './favorites'
+import { loadFavorites, loadKnown, saveFavorites, saveKnown } from './favorites'
 import { loadPracticeLog, mergePracticeLog, savePracticeLog } from './practiceLog'
 import { loadTuneNotes, mergeTuneNotes, saveTuneNotes } from './tuneNotes'
 import Dexie, { type EntityTable } from 'dexie'
@@ -117,7 +117,7 @@ async function moveToTrash(find: () => Promise<Tune[]>): Promise<void> {
 
 export const removePlaylist = (playlist: string): Promise<void> => moveToTrash(() => db.tunes.where('playlist').equals(playlist).toArray())
 
-export const removeTune = (id: string): Promise<void> => moveToTrash(() => db.tunes.where('id').equals(id).toArray())
+export const removeTunes = (ids: string[]): Promise<void> => moveToTrash(() => db.tunes.where('id').anyOf(ids).toArray())
 
 /** Deleted tunes, the latest first. After a month they are gone for good. */
 export async function loadTrash(): Promise<TrashedTune[]> {
@@ -278,6 +278,7 @@ export async function restoreBackup(backup: ParsedBackup, onError?: (message: st
     if (backup.favorites) {
       saveFavorites([...new Set([...loadFavorites(), ...backup.favorites.map((id) => idMap.get(id) ?? id)])])
     }
+    if (backup.known) saveKnown([...new Set([...loadKnown(), ...backup.known.map((id) => idMap.get(id) ?? id)])])
     if (backup.practiceLog) savePracticeLog(mergePracticeLog(loadPracticeLog(), backup.practiceLog, idMap))
     if (backup.notes) saveTuneNotes(mergeTuneNotes(loadTuneNotes(), backup.notes, idMap))
     tellOtherTabs('tunes')

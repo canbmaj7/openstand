@@ -15,6 +15,9 @@ interface PhoneTopBarProps {
   onEdit: () => void
   favorite: boolean
   onToggleFavorite: () => void
+  known: boolean
+  onToggleKnown: () => void
+  onDuplicate: () => void
   onToggleLab: () => void
   onEnterFullscreen: () => void
   onOpenSettings: () => void
@@ -22,8 +25,8 @@ interface PhoneTopBarProps {
   tuneId: string
   tunes: Tune[]
   setlists: Setlist[]
-  onAddToSetlist: (setlistId: string, tuneId: string) => void
-  onCreateAndAddToSetlist: (name: string, tuneId: string) => void
+  onAddToSetlist: (setlistId: string, tuneIds: string[]) => void
+  onCreateAndAddToSetlist: (name: string, tuneIds: string[]) => void
   shareMenu: (close: () => void) => ReactNode
   lang: Lang
   onLang: (lang: Lang) => void
@@ -40,6 +43,9 @@ export function PhoneTopBar({
   onEdit,
   favorite,
   onToggleFavorite,
+  known,
+  onToggleKnown,
+  onDuplicate,
   onToggleLab,
   onEnterFullscreen,
   onOpenSettings,
@@ -139,6 +145,12 @@ export function PhoneTopBar({
                       <span>{t('setlist.addLabel')}</span>
                       <span className="phone-menu-chev" aria-hidden="true">›</span>
                     </button>
+                    <button type="button" className="phone-menu-item" onClick={() => { close(); onToggleKnown() }}>
+                      <span>{t(known ? 'tuneMenu.unknown' : 'tuneMenu.known')}</span>
+                    </button>
+                    <button type="button" className="phone-menu-item" onClick={() => { close(); onDuplicate() }}>
+                      <span>{t('tuneMenu.duplicate')}</span>
+                    </button>
                     <button
                       type="button"
                       className="phone-menu-item"
@@ -211,7 +223,7 @@ export function PhoneTopBar({
                   <span className="phone-menu-subtitle">{t('setlist.addLabel')}</span>
                 </div>
                 <AddToSetlistPanel
-                  tuneId={tuneId}
+                  tuneIds={[tuneId]}
                   tunes={tunes}
                   setlists={setlists}
                   onAdd={onAddToSetlist}

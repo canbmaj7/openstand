@@ -5,9 +5,9 @@ import { shownMelody } from './melody'
 import { spellingKey, spellRoot } from './chords'
 
 const LETTER_PC: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }
-const NOTE = /^([A-Ga-g])([b#]?)/
+export const NOTE = /^([A-Ga-g])([b#]?)/
 
-function notePc(letter: string, accidental: string): number {
+export function notePc(letter: string, accidental: string): number {
   const base = LETTER_PC[letter.toUpperCase()]
   return (base + (accidental === 'b' ? -1 : accidental === '#' ? 1 : 0) + 12) % 12
 }

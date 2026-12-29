@@ -22,7 +22,7 @@ test('a visit begins on the start page, and the list comes all at once', async (
   await expect(start.locator('.start-title')).toHaveText(first) // these don't wait for the list
 
   give()
-  await expect(page.locator('.library-menu .menu-count').first()).toHaveText(/^5,4\d\d$/)
+  await expect(page.locator('.library-menu .menu-count').first()).toHaveText(/^5,2\d\d$/)
   await expect(page.locator('.library-list .tune')).toHaveCount(250)
   await expect(start.locator('.start-title')).toHaveText(first)
 })
@@ -95,7 +95,7 @@ test('a narrow list has the title and the key, and the column it is sorted by', 
 test('the version is at the foot of the page and in the settings; the tunes are counted beside All tunes', async ({ page }) => {
   await page.goto('/')
   const count = page.locator('.library-menu .menu-count').first()
-  await expect(count).toHaveText(/^5,4\d\d$/, { timeout: 20_000 })
+  await expect(count).toHaveText(/^5,2\d\d$/, { timeout: 20_000 })
   const total = await count.textContent()
   await page.getByRole('button', { name: 'Library menu' }).first().click()
   await expect(page.locator('.library-head .library-count')).toHaveText(total!) // with the menu closed too

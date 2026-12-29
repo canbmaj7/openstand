@@ -549,3 +549,62 @@
   align-self: flex-start;
   max-width: 100%;
 }
+
+/* What can be done with a tune: at the end of its row, seen when the row is pointed at */
+.library-list > li[data-tune] {
+  position: relative;
+}
+
+.tune-more {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--ink-2);
+}
+
+.tune-more:hover {
+  background: var(--control);
+  color: var(--ink);
+}
+
+.library:not(.library-phone) .library-list > li:not(:hover) .tune-more {
+  opacity: 0;
+}
+
+.library-phone .library-list > li[data-tune] .tune {
+  padding-right: 48px;
+}
+
+.library-phone .tune-more {
+  width: 44px;
+}
+
+.library .library-list .tune[aria-pressed='true'],
+.library:not(.library-phone) .library-list > li:nth-child(even) .tune[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--accent) 24%, var(--card));
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.library-chosen {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 13px;
+}
+
+.library-chosen > span {
+  flex: 1;
+  min-width: 0;
+}

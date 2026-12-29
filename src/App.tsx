@@ -20,7 +20,7 @@ import { loadLang, saveLang, setLang, t as say, useT, type Lang, type Translatio
 import { reportError } from './errorReports'
 import { chartFromHash, isShareHash, labFromHash, sessionFromHash, setlistFromHash, shareUrl, styleShareUrl } from './formats/share'
 import { makeSession, type Session } from './formats/session'
-import { addTunes, emptyTrash, keepVersion, loadTrash, loadTunes, removePlaylist, removeTune, restoreBackup, restoreTrash, saveTune, type TrashedTune } from './library/db'
+import { addTunes, emptyTrash, keepVersion, loadTrash, loadTunes, removePlaylist, removeTunes, restoreBackup, restoreTrash, saveTune, type TrashedTune } from './library/db'
 import { onOtherTab } from './library/otherTabs'
 import { addRecent, loadRecents, RECENTS_KEY } from './library/recents'
 import { loadMyStyles, MY_STYLES_KEY, myStyleId, removeMyStyle, saveMyStyle } from './library/myStyles'
@@ -40,7 +40,7 @@ import { stepAt, tuneSteps } from './music/guitarPath'
 import { EXERCISES } from './music/exercises'
 import type { Tune } from './music/songs'
 import { OPENING_TUNE } from './library/openingTune'
-import { FAVORITES_KEY, loadFavorites, saveFavorites, toggleFavorite } from './library/favorites'
+import { FAVORITES_KEY, KNOWN_KEY, loadFavorites, loadKnown, mark, saveFavorites, saveKnown } from './library/favorites'
 import { browserLang, isFirstVisit, saveWelcomed } from './library/firstVisit'
 import { recallStartTunes, rememberStartTunes, startTunes } from './library/startTunes'
 import { isLibraryTune, loadTuneLibrary, recallLibraryTune, rememberLibraryTune, withoutImported } from './library/tuneLibrary'
@@ -121,6 +121,7 @@ import {
 } from './music/practice'
 import { createTapTempo, type TapTempo } from './music/tapTempo'
 import { PrintDialog } from './ui/PrintDialog'
+import { TuneMenuButton, type TuneActions } from './ui/TuneMenu'
 import { reportUrl } from './ui/reportChord'
 import type { PrintItem } from './ui/PrintPages'
 import { StyleLab } from './ui/StyleLab'
@@ -314,6 +315,7 @@ export default function App() {
   const [clickBeats, setClickBeats] = useState<ClickBeats>(loadClickBeats)
   const clickBeatsRef = useRef(clickBeats)
   const [favorites, setFavorites] = useState<string[]>(loadFavorites)
+  const [known, setKnown] = useState<string[]>(loadKnown)
   const [recents, setRecents] = useState<string[]>(loadRecents)
   const [trash, setTrash] = useState<TrashedTune[]>([])
   const reloadTrash = useCallback(() => void loadTrash().then(setTrash), [])
@@ -958,6 +960,7 @@ export default function App() {
     },
     help: () => setAsked('keys'),
     edit: () => startEditing(tune),
+    favorite: () => markFavorite([tune.id], !favorites.includes(tune.id)),
     memorize: () => setHideChords((mode) => (mode === 'off' ? 'all' : 'off')),
     tempo: (delta) => changeBpm(bpmRef.current + delta),
     tapTempo,
@@ -1222,6 +1225,7 @@ export default function App() {
           reloadTrash()
         } else if (what === 'setlists') void reloadSetlists()
         else if (what === FAVORITES_KEY) setFavorites(loadFavorites())
+        else if (what === KNOWN_KEY) setKnown(loadKnown())
         else if (what === RECENTS_KEY) setRecents(loadRecents())
         else if (what === TUNE_SETTINGS_KEY) adoptSavedTunes()
         else if (what === MY_STYLES_KEY) {
@@ -1411,6 +1415,7 @@ export default function App() {
           await reloadSetlists()
           setMyStyles(loadMyStyles())
           setFavorites(loadFavorites())
+          setKnown(loadKnown())
           reloadPracticeLog()
           return { kind: 'backup', summary }
         }
@@ -1707,23 +1712,40 @@ export default function App() {
     showTune(saved)
   }
 
-  const switchFavorite = (id: string) => {
-    const next = toggleFavorite(favorites, id)
+  const markFavorite = (ids: string[], on: boolean) => {
+    const next = mark(favorites, ids, on)
     setFavorites(next)
     saveFavorites(next)
   }
-
-  // Into the trash, where it can be brought back from
-  const trashTune = async (id: string) => {
-    await removeTune(id)
-    reloadTrash()
-    setTunes((all) => all.filter((t) => t.id !== id))
+  const markKnown = (ids: string[], on: boolean) => {
+    const next = mark(known, ids, on)
+    setKnown(next)
+    saveKnown(next)
   }
 
-  const deleteFromList = async ({ id, chart: { title } }: Tune) => {
-    await trashTune(id)
-    setNotice(t('tuneMenu.deleted', { title }))
-    if (id !== tune.id) return
+  /** A copy of the player's own, with the tempo, key and style the tune is played with. */
+  const duplicateTune = async (from: Tune) => {
+    const [added] = await addTunes([{ ...from.chart, title: t('editor.copyTitle', { title: from.chart.title }) }], 'own', 'My tunes', setNotice)
+    const settings = tuneSettings[from.id]
+    if (settings) updateSavedTune(added.id, settings, { style: added.chart.style, bpm: added.chart.bpm })
+    setTunes((all) => [...all, added])
+    clearSetlist()
+    showTune(added)
+    setNotice(t('tuneMenu.duplicated', { title: added.chart.title }))
+  }
+
+  // Into the trash, where it can be brought back from
+  const trashTunes = async (ids: string[]) => {
+    await removeTunes(ids)
+    reloadTrash()
+    setTunes((all) => all.filter((t) => !ids.includes(t.id)))
+  }
+
+  const deleteFromList = async (picked: Tune[]) => {
+    const ids = picked.map((item) => item.id)
+    await trashTunes(ids)
+    setNotice(picked.length === 1 ? t('tuneMenu.deleted', { title: picked[0].chart.title }) : t('tuneMenu.deletedMany', { count: picked.length }))
+    if (!ids.includes(tune.id)) return
     clearSetlist()
     showTune(OPENING_TUNE)
     setHome(true)
@@ -1731,7 +1753,7 @@ export default function App() {
 
   const deleteDraftTune = async () => {
     if (!draft?.from) return
-    await trashTune(draft.from.id)
+    await trashTunes([draft.from.id])
     dropDraft(draftId)
     setDrafts(loadDrafts())
     editor.close()
@@ -1809,7 +1831,7 @@ export default function App() {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || e.isComposing) return
       if ((e.target as Element | null)?.closest?.('input, textarea, select, [contenteditable]')) return
-      if (document.querySelector('dialog[open], .popover-panel, .chords-window, [role="menu"]')) return
+      if (document.querySelector('dialog[open], .popover-panel, .chords-window, .tune-menu, .library-chosen, [role="menu"]')) return
       escapeRef.current()
     }
     // Before the menus hear it, while they can still be seen to be open
@@ -2124,6 +2146,22 @@ export default function App() {
     hasNote: () => Boolean(loadTuneNotes()[tune.id]),
   }
 
+  const createSetlistWith = (name: string, ids: string[]) => setlists.addAll(setlists.create(name).id, ids)
+  const tuneActions: TuneActions = {
+    favorites,
+    known,
+    setlists: setlists.setlists,
+    onFavorite: markFavorite,
+    onKnown: markKnown,
+    onAddToSetlist: setlists.addAll,
+    onCreateAndAddToSetlist: createSetlistWith,
+    onEdit: (picked) => startEditing(picked),
+    onDuplicate: (picked) => void duplicateTune(picked),
+    onCopyLink: ({ chart: picked }) => void copy(() => shareUrl(picked), (state) => state !== 'idle' && setNotice(t(state === 'failed' ? 'share.copyFailed' : 'tuneMenu.linkCopied'))),
+    reportLink: (picked) => (isLibraryTune(picked.id) ? reportUrl(picked.chart, null) : undefined),
+    onDelete: (picked) => void deleteFromList(picked),
+  }
+
   return (
     <ChartLookContext value={look}>
     <div
@@ -2141,12 +2179,15 @@ export default function App() {
           onToggleLab={() => (lab ? requestCloseLab() : openLab())}
           onEdit={() => startEditing(tune)}
           favorite={favorites.includes(tune.id)}
-          onToggleFavorite={() => switchFavorite(tune.id)}
+          onToggleFavorite={() => markFavorite([tune.id], !favorites.includes(tune.id))}
+          known={known.includes(tune.id)}
+          onToggleKnown={() => markKnown([tune.id], !known.includes(tune.id))}
+          onDuplicate={() => void duplicateTune(tune)}
           tuneId={tune.id}
           tunes={tunes}
           setlists={setlists.setlists}
-          onAddToSetlist={setlists.add}
-          onCreateAndAddToSetlist={(name, id) => void setlists.create(name, id)}
+          onAddToSetlist={setlists.addAll}
+          onCreateAndAddToSetlist={createSetlistWith}
           onBackToLibrary={() => setLibraryOpen(true)}
           onEnterFullscreen={enterFullscreen}
           onOpenSettings={() => setSettingsOpen(true)}
@@ -2164,15 +2205,7 @@ export default function App() {
           styleOverrides={styleOverrides}
           styleNames={styleNames}
           onSelect={selectSong}
-          tuneActions={{
-            favorites,
-            setlists: setlists.setlists,
-            onToggleFavorite: switchFavorite,
-            onAddToSetlist: setlists.add,
-            onCreateAndAddToSetlist: (name, id) => void setlists.create(name, id),
-            onCopyLink: ({ chart: picked }) => void copy(() => shareUrl(picked), (state) => state !== 'idle' && setNotice(t(state === 'failed' ? 'share.copyFailed' : 'tuneMenu.linkCopied'))),
-            onDelete: (picked) => void deleteFromList(picked),
-          }}
+          tuneActions={tuneActions}
           onListed={keepListed}
           onImport={() => setImportOpen(true)}
           onForumCharts={takeForumCharts}
@@ -2256,12 +2289,22 @@ export default function App() {
           <TopBar
             onEdit={() => startEditing(tune)}
             favorite={favorites.includes(tune.id)}
-            onToggleFavorite={() => switchFavorite(tune.id)}
+            onToggleFavorite={() => markFavorite([tune.id], !favorites.includes(tune.id))}
             tuneId={tune.id}
             tunes={tunes}
             setlists={setlists.setlists}
-            onAddToSetlist={setlists.add}
-            onCreateAndAddToSetlist={(name, id) => void setlists.create(name, id)}
+            onAddToSetlist={setlists.addAll}
+            onCreateAndAddToSetlist={createSetlistWith}
+            tuneMenu={
+              <TuneMenuButton
+                {...tuneActions}
+                key={tune.id}
+                className="topbar-button topbar-icon"
+                picked={[tune]}
+                tunes={tunes}
+                onReset={beforeReset?.tuneId === tune.id ? { label: t('transport.undoReset'), run: undoReset } : tuneSettings[tune.id] ? { label: t('transport.resetTune'), run: resetTune } : undefined}
+              />
+            }
             shareMenu={renderShareMenu}
             menuState={libraryMenu}
             listOpen={listOpen}

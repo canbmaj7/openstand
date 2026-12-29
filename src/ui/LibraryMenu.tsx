@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { useT } from '../i18n'
 import type { Setlist } from '../music/setlist'
-import { ALL, EDITED, FAVORITES, IMPORTED, OWN, SMART_VIEWS, TRASH, viewLabel, VIEWED, type ViewGroups } from './libraryViews'
+import { ALL, EDITED, FAVORITES, IMPORTED, KNOWN, OWN, SMART_VIEWS, TRASH, viewLabel, VIEWED, type ViewGroups } from './libraryViews'
 import { Logo } from './Logo'
 import './libraryMenu.css'
 
@@ -11,6 +11,7 @@ const SETLIST_DRAG = 'application/x-openstand-setlist'
 const ICONS: Record<string, ReactNode> = {
   [ALL]: <path d="M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm11-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" />,
   [FAVORITES]: <path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" />,
+  [KNOWN]: <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12.300l2.800 2.800L16 9.500" />,
   [VIEWED]: <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3.5 2" />,
   [IMPORTED]: <path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M4 19.5h16" />,
   [EDITED]: <path d="M4 20l1-4.5L16.5 4a2 2 0 0 1 2.8 0l.7.7a2 2 0 0 1 0 2.8L8.5 19z" />,
@@ -36,13 +37,13 @@ interface ItemProps {
   count?: number
   current: boolean
   onClick: () => void
-  onDropTune?: (id: string) => void
+  onDropTunes?: (ids: string[]) => void
   setlistId?: string // a setlist can be moved: dragged, or carried with Alt and an arrow key
   onDropSetlist?: (id: string) => void
   onCarry?: (dir: 1 | -1) => void
 }
 
-function Item({ icon, label, count, current, onClick, onDropTune, setlistId, onDropSetlist, onCarry }: ItemProps) {
+function Item({ icon, label, count, current, onClick, onDropTunes, setlistId, onDropSetlist, onCarry }: ItemProps) {
   const [over, setOver] = useState(false)
   return (
     <li>
@@ -64,23 +65,23 @@ function Item({ icon, label, count, current, onClick, onDropTune, setlistId, onD
             : undefined
         }
         onDragOver={
-          onDropTune
+          onDropTunes
             ? (e) => {
-                if (!e.dataTransfer.types.includes(TUNE_DRAG) && !e.dataTransfer.types.includes(SETLIST_DRAG)) return
+                if (!e.dataTransfer.types.includes(TUNE_DRAG) && !(onDropSetlist && e.dataTransfer.types.includes(SETLIST_DRAG))) return
                 e.preventDefault()
                 setOver(true)
               }
             : undefined
         }
-        onDragLeave={onDropTune ? () => setOver(false) : undefined}
+        onDragLeave={onDropTunes ? () => setOver(false) : undefined}
         onDrop={
-          onDropTune
+          onDropTunes
             ? (e) => {
                 e.preventDefault()
                 setOver(false)
-                const id = e.dataTransfer.getData(TUNE_DRAG)
+                const ids = e.dataTransfer.getData(TUNE_DRAG)
                 const list = e.dataTransfer.getData(SETLIST_DRAG)
-                if (id) onDropTune(id)
+                if (ids) onDropTunes(ids.split('\n'))
                 else if (list) onDropSetlist?.(list)
               }
             : undefined
@@ -98,6 +99,7 @@ interface LibraryMenuProps {
   groups: ViewGroups
   counted: boolean // false while the tunes are still being loaded
   favoriteCount: number
+  knownCount: number
   trashCount: number
   view: string | null // null: a setlist or the practice log is open
   practiceOpen: boolean
@@ -107,7 +109,9 @@ interface LibraryMenuProps {
   onPractice: () => void
   onSetlist: (id: string) => void
   onNewSetlist: (name: string) => void
-  onAddToSetlist: (setlistId: string, tuneId: string) => void
+  onAddToSetlist: (setlistId: string, tuneIds: string[]) => void
+  onFavorite: (tuneIds: string[], on: boolean) => void
+  onKnown: (tuneIds: string[], on: boolean) => void
   onMoveSetlist: (id: string, toId: string) => void
   onHome: () => void
 }
@@ -119,7 +123,8 @@ export function LibraryMenu(props: LibraryMenuProps) {
   const [creating, setCreating] = useState(false)
   const [name, setName] = useState('')
   const countOf = (v: string) => (props.counted ? groups.counts.get(v) : undefined)
-  const counts: Record<string, number | undefined> = { [FAVORITES]: props.favoriteCount || undefined }
+  const counts: Record<string, number | undefined> = { [FAVORITES]: props.favoriteCount || undefined, [KNOWN]: props.knownCount || undefined }
+  const markOn: Record<string, LibraryMenuProps['onKnown']> = { [FAVORITES]: props.onFavorite, [KNOWN]: props.onKnown }
 
   return (
     <div className="library-menu">
@@ -142,7 +147,7 @@ export function LibraryMenu(props: LibraryMenuProps) {
           <ul>
             <Item icon={ALL} label={t('library.allPlaylists')} count={countOf(ALL)} current={view === ALL} onClick={() => props.onView(ALL)} />
             {SMART_VIEWS.map((v) => (
-              <Item key={v} icon={v} label={viewLabel(v, t)} count={counts[v]} current={view === v} onClick={() => props.onView(v)} />
+              <Item key={v} icon={v} label={viewLabel(v, t)} count={counts[v]} current={view === v} onClick={() => props.onView(v)} onDropTunes={markOn[v] && ((ids) => markOn[v](ids, true))} />
             ))}
             <Item icon="practice" label={t('library.practiceLog')} current={props.practiceOpen} onClick={props.onPractice} />
             {<Item icon={TRASH} label={t('library.trash')} count={props.trashCount || undefined} current={view === TRASH} onClick={() => props.onView(TRASH)} />}
@@ -160,7 +165,7 @@ export function LibraryMenu(props: LibraryMenuProps) {
                 count={s.tuneIds.length}
                 current={props.openSetlistId === s.id}
                 onClick={() => props.onSetlist(s.id)}
-                onDropTune={(id) => props.onAddToSetlist(s.id, id)}
+                onDropTunes={(ids) => props.onAddToSetlist(s.id, ids)}
                 setlistId={s.id}
                 onDropSetlist={(id) => props.onMoveSetlist(id, s.id)}
                 onCarry={(dir) => setlists[i + dir] && props.onMoveSetlist(s.id, setlists[i + dir].id)}

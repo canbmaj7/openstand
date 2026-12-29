@@ -2,6 +2,22 @@
 
 OpenStand'daki bütün önemli değişiklikler, onunla çalanlar için yazılmış hâliyle. İngilizcesi: [CHANGELOG.md](CHANGELOG.md). Sürümler ve maddelerin sırası iki dosyada aynıdır.
 
+## 0.8.0 — 2026-12-29
+
+### Yeni
+- Her parçanın bir menüsü var: satırındaki ve notasının üstündeki üç nokta. Parçayla yapılabilecek her şey orada.
+- Bildiğim parçalar: öğrendiğin parçaları işaretle; kitaplıkta kendi listeleri, adlarının yanında da bir işaret olur. Liste yedeğe de girer.
+- Birden çok parça seçme: Ctrl ya da Shift ile tıklayarak, Shift ve ok tuşlarıyla, telefonda parçanın menüsünden. Seçilenleri birlikte setliste ekle, işaretle, sil ya da bir setlistin, Favoriler'in veya Bildiğim parçalar'ın üstüne sürükle.
+- Çoğalt, parçanın bir kopyasını kendi parçaların arasına koyar; tempo, ton ve stil senin çaldığın gibi kalır.
+- <kbd>B</kbd> açık parçayı favorilere ekler ya da çıkarır.
+
+### Değişen
+- Kitaplıkta aynı akorlarla iki kez bulunan parça, tonu farklı olsa da, Bütün parçalar'da ve aramada bir kez görünür. Akorları farklı olan sürümler kalır, setlistlerindeki parçalara dokunulmaz.
+
+### Düzelen
+- Setlistlerde minör tonların yanında iki değil bir eksi var.
+- İki Stevie Wonder parçasının stili nokta görünüyordu.
+
 ## 0.7.0 — 2026-12-28
 
 ### Yeni

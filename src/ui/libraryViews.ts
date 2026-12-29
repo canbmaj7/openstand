@@ -8,6 +8,7 @@ import { playlistLabel } from './playlistLabel'
 // A view is a playlist's name or one of these, which no playlist can be called
 export const ALL = ''
 export const FAVORITES = '\0favorites'
+export const KNOWN = '\0known'
 export const VIEWED = '\0viewed'
 export const IMPORTED = '\0imported'
 export const EDITED = '\0edited'
@@ -16,12 +17,13 @@ export const TRASH = '\0trash'
 export const JAM = '\0jam'
 export const FIRST = '\0first'
 
-export const SMART_VIEWS = [FAVORITES, VIEWED, IMPORTED, EDITED, OWN] as const
+export const SMART_VIEWS = [FAVORITES, KNOWN, VIEWED, IMPORTED, EDITED, OWN] as const
 const BUILT_IN_LISTS = ['Exercises']
 
 const LABELS: Record<string, TranslationKey> = {
   [ALL]: 'library.allPlaylists',
   [FAVORITES]: 'library.favorites',
+  [KNOWN]: 'library.known',
   [VIEWED]: 'library.viewed',
   [IMPORTED]: 'library.imported',
   [EDITED]: 'library.edited',
@@ -33,6 +35,7 @@ const LABELS: Record<string, TranslationKey> = {
 
 const EMPTY: Record<string, TranslationKey> = {
   [FAVORITES]: 'library.noFavorites',
+  [KNOWN]: 'library.noKnown',
   [VIEWED]: 'library.noViewed',
   [IMPORTED]: 'library.noImported',
   [EDITED]: 'library.noEdited',
@@ -52,12 +55,17 @@ function byId(tunes: Tune[], ids: string[]): Tune[] {
   return ids.flatMap((id) => map.get(id) ?? [])
 }
 
-export function tunesIn(view: string, tunes: Tune[], favorites: string[], recents: string[]): Tune[] {
+/** Every tune once: see twins.ts. */
+export const onceEach = (tunes: Tune[]): Tune[] => tunes.filter((tune) => !tune.twin)
+
+export function tunesIn(view: string, tunes: Tune[], favorites: string[], recents: string[], known: string[] = []): Tune[] {
   switch (view) {
     case ALL:
-      return tunes
+      return onceEach(tunes)
     case FAVORITES:
       return byId(tunes, favorites)
+    case KNOWN:
+      return byId(tunes, known)
     case VIEWED:
       return byId(tunes, recents)
     case IMPORTED:
@@ -84,7 +92,7 @@ export interface ViewGroups {
 }
 
 export function groupViews(tunes: Tune[]): ViewGroups {
-  const counts = new Map<string, number>([[ALL, tunes.length]])
+  const counts = new Map<string, number>([[ALL, onceEach(tunes).length]])
   const personal = new Map<string, number>() // when each list began
   for (const tune of tunes) {
     const name = playlistOf(tune)

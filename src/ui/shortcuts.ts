@@ -9,6 +9,7 @@ export interface PracticeShortcuts {
   help: () => void
   edit: () => void
   memorize: () => void
+  favorite: () => void
   tempo: (delta: number) => void
   tapTempo: () => void
   transpose: (delta: number) => void
@@ -56,6 +57,8 @@ export const SHORTCUT_GROUPS: { name: TranslationKey; shortcuts: ShortcutInfo[] 
       { keys: ['/', 'Ctrl K'], actions: ['search'], label: 'shortcut.search' },
       { keys: ['↑', '↓'], label: 'shortcut.rows' },
       { keys: ['Home', 'End'], label: 'shortcut.listEnds' },
+      { keys: ['Ctrl A'], label: 'shortcut.chooseAll' },
+      { keys: ['Shift ↑', 'Shift ↓'], label: 'shortcut.choose' },
       { keys: ['Alt ↑', 'Alt ↓'], label: 'shortcut.move' },
     ],
   },
@@ -64,6 +67,7 @@ export const SHORTCUT_GROUPS: { name: TranslationKey; shortcuts: ShortcutInfo[] 
     shortcuts: [
       { keys: ['M'], actions: ['memorize'], label: 'shortcut.memorize' },
       { keys: ['E'], actions: ['edit'], label: 'shortcut.edit' },
+      { keys: ['B'], actions: ['favorite'], label: 'shortcut.favorite' },
       { keys: ['−', '+'], actions: ['smaller', 'bigger'], label: 'shortcut.chartSize' },
       { keys: ['PgUp', 'PgDn'], actions: ['pageBack', 'pageOn'], label: 'shortcut.turnThePagePedalNextprevious' },
       { keys: ['F'], actions: ['fullscreen'], label: 'shortcut.fullScreen' },
@@ -116,7 +120,7 @@ function wholeTextSelected(target: EventTarget | null): boolean {
 }
 
 // Held down, these happen once
-const ONCE = new Set<KeyAction>(['pause', 'tapTempo', 'markLoop', 'memorize', 'edit', 'fullscreen'])
+const ONCE = new Set<KeyAction>(['pause', 'tapTempo', 'markLoop', 'memorize', 'edit', 'favorite', 'fullscreen'])
 
 export function handlePracticeShortcut(
   event: KeyboardEvent,
@@ -173,6 +177,7 @@ export function handlePracticeShortcut(
     pageOn: () => actions.pageTurn(1),
     fullscreen: actions.fullscreen,
     help: actions.help,
+    favorite: actions.favorite,
   }
   run[action]()
 }

@@ -26,7 +26,7 @@ test('the newest version is the one of the app, and every entry belongs to a ver
   expect(english.flatMap((r) => r.groups.flatMap((g) => g.items))).toHaveLength(read('CHANGELOG.md').split('\n').filter((l) => l.startsWith('- ')).length)
 })
 
-for (const file of readdirSync(new URL('..', import.meta.url)).filter((f) => /^CHANGELOG\.\w+\.md$/.test(f)))
+for (const file of readdirSync(new URL('..', import.meta.url)).filter((f) => /^CHANGELOG\.[\w-]+\.md$/.test(f)))
   test(`${file} has the versions it translates whole`, () => {
     const shape = (r: (typeof english)[number]) => [r.version, r.date, r.groups.map((g) => g.items.length)]
     for (const release of parseChangelog(read(file))) expect(shape(release)).toEqual(shape(english.find((r) => r.version === release.version)!))

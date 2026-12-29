@@ -323,7 +323,6 @@ export function SetlistDetail(props: SetlistDetailProps) {
                 </span>
                 <span className="tune-meta">
                   {styleName} · {keyName(item.tune.chart.key, item.tune.chart.minor)}{item.tune.chart.minor ? '−' : ''}
-                  {item.tune.chart.minor ? '−' : ''}
                 </span>
               </button>
               <div className="setlist-row-actions">

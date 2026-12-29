@@ -27,6 +27,7 @@ const USUAL = {
   pageOn: 'PageDown',
   fullscreen: 'KeyF',
   help: '?',
+  favorite: 'KeyB',
 } as const
 
 export type KeyAction = keyof typeof USUAL
