@@ -302,7 +302,7 @@ export function styleSource(style: StyleDefinition, baseName: string): string {
   const name = style.id.replace(/-(\w)/g, (_, c: string) => c.toUpperCase()).replace(/^\d/, '_$&')
   const body = JSON.stringify(style, null, 2)
     .replace(/"([A-Za-z_]\w*)":/g, '$1:')
-    .replace(/"((?:[^"\\]|\\.)*)"/g, (_, s: string) => `'${s.replace(/\\"/g, '"').replace(/'/g, "\\'")}'`)
+    .replace(/"((?:[^"\\]|\\.)*)"/g, (_, s: string) => `'${s.replace(/\\.|'/g, (c) => (c === '\\"' ? '"' : c === "'" ? "\\'" : c))}'`)
     // Short arrays of numbers and names fit on one line: [0, 'kick', 90]
     .replace(/\[\s+([^[\]{}]*?)\s+\]/g, (_, inner: string) => `[${inner.split(/,\s+/).join(', ')}]`)
   return `import type { StyleDefinition } from '../types'
