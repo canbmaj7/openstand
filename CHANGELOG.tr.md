@@ -8,6 +8,19 @@ OpenStand'daki bütün önemli değişiklikler, onunla çalanlar için yazılmı
 - 33 yeni dil: Endonezce, Malayca, Katalanca, Çekçe, Danca, Almanca, İspanyolca, Filipince, Fransızca, Hırvatça, İtalyanca, Macarca, Felemenkçe, Norveççe, Lehçe, Rumence, Slovakça, Slovence, Fince, İsveççe, Vietnamca, Yunanca, Bulgarca, Rusça, Sırpça, Ukraynaca, Hintçe, Bengalce, Tayca, Japonca, Korece, basitleştirilmiş Çince ve geleneksel Çince. Makine çevirisidir; yanlış görürsen Geri bildirim'den yazabilirsin.
 - Telefonda ya da tablette OpenStand'e yeniden geldiğinde, ana ekrana nasıl ekleneceğini bir kez söyler. Sonrasında eskisi gibi ayarlarda durur.
 
+### Değişen
+- Stil atölyesi sadeleşti. İlk değişikliğin kendi stilini oluşturur ve her değişiklik anında saklanır: kaydetmen gereken bir şey yok, Bitti hiçbir şey sormaz. Hazır stil olduğu gibi kalır.
+- Stil atölyesinde her şey adım adım ya da hepsi birden geri alınıp yinelenebiliyor.
+- Stil atölyesi doğrudan ızgarayla açılıyor, üstünde vuruş sayıları yazıyor. Bir vuruşun gücü yüksekliğinden belli, kalan ayarlar Daha fazla'nın altında. Telefonda kareler parmağa göre büyük ve iki vuruş birden görünüyor.
+- Üzerinde çalıştığın davulu, bası ya da akorları tek başına dinleyebilirsin. Grup çalmıyorken eklediğin davulun sesi duyulur.
+- Slow blues ve 12/8 rock, stil atölyesinde üçlemeli ızgarayla açılıyor.
+
+### Düzelen
+- Stil atölyesinde ne çizersen ilk turdan başlayarak o çalınıyor. Dokunmadığın bölümler bütün çeşitliliğini koruyor.
+- Aynı adlı iki stil artık birbirinin yerine geçmiyor; Kiril, Japonca ve başka yazılardaki adlar da öyle. Bağlantıyla gelen stil seninkinin yanına ekleniyor.
+- Stil atölyesini başka bir parçadayken kapatmak artık o parçanın stilini değiştirmiyor.
+- Stil atölyesi, 6/8 gibi kendi kalıpları olan ölçülerde ve tarayıcı stili saklayamadığında bunu söylüyor.
+
 ## 0.9.2 — 2026-12-29
 
 ### Düzelen

@@ -824,6 +824,12 @@ button.stepper-value.stat-value:hover {
   min-width: 0;
 }
 
+.panel-style-edit {
+  align-self: start;
+  height: 34px;
+  margin-left: 8px;
+}
+
 .control-style {
   display: grid;
   justify-items: center;

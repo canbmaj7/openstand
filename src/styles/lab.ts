@@ -1,15 +1,17 @@
-// The style lab's model: a style's grooves laid out on a grid of sixteenth notes,
-// so they can be edited cell by cell and turned back into a style.
+// The style lab's model: a style's grooves laid out on a grid of sixteenth notes
+// (of triplets for a style that is written in them), so they can be edited cell by cell and turned back into a style.
 // Drums: groove A, an optional variation B (the band switches between them) and an optional
 // fill for the last bar of the form. Bass and chords: one bar each, with an optional variation B.
 // Everything the grid doesn't show (count-in, ending, patterns for shorter chords)
-// comes from the style the lab started from.
+// comes from the style the lab started from. So does a whole part (drums, bass, chords) nobody
+// has touched: it plays on with all its variety. A part that was changed plays what is on the grid.
 
 import type { DrumName } from './drums'
 import { getStyle } from './index'
-import type { BassNote, BassTone, CompHit, DrumHit, Groove, StyleDefinition } from './types'
+import type { BassNote, BassPart, BassTone, CompHit, CompPart, DrumHit, DrumPart, Groove, StyleDefinition } from './types'
 
 export const STEPS_PER_BEAT = 4
+export const MAX_NAME = 60
 
 export interface DrumCell {
   vel: number
@@ -21,12 +23,15 @@ export interface DrumCell {
 export type DrumLayer = Partial<Record<DrumName, (DrumCell | null)[]>>
 
 export interface LabStyle {
+  id?: string // of a saved style; the name can change, this stays (see library/myStyles.ts)
   base: string // id of the style the lab started from
   name: string
   swing: number
   beats: 3 | 4 // beats per bar
   bars: 1 | 2 // length of grooves A and B
+  grid?: 3 // steps to a beat when it is triplets; none: sixteenths
   fills: boolean // a crash on the first bar of every chorus
+  ownFills?: false // the drummer adds no fills
   drums: DrumLayer // groove A
   drumsB?: DrumLayer | null // variation B, same length as A
   fill?: DrumLayer | null // the last bar of the form, one bar long
@@ -76,12 +81,17 @@ export const DRUM_ROWS: DrumName[] = [
 export const BASS_ROWS: BassTone[] = ['8', '7', '6', '5', '3', 'R', '5-', 'app', 'next']
 
 const empty = <T>(n: number): (T | null)[] => Array.from({ length: n }, () => null)
-const stepOf = (at: number) => Math.round(at * STEPS_PER_BEAT)
+export const stepsPerBeat = (lab: Pick<LabStyle, 'grid'>) => lab.grid ?? STEPS_PER_BEAT
+export const drumSteps = (lab: LabStyle) => lab.bars * barSteps(lab)
+export const barSteps = (lab: LabStyle) => lab.beats * stepsPerBeat(lab)
 
-export const drumSteps = (lab: LabStyle) => lab.bars * lab.beats * STEPS_PER_BEAT
-export const barSteps = (lab: LabStyle) => lab.beats * STEPS_PER_BEAT
+// Triplets when every hit falls on them and many miss the sixteenths, as in a slow blues
+function gridOf(grooves: Groove[]): 3 | undefined {
+  const misses = (per: number) => grooves.flatMap((g) => g.hits).filter(([at]) => Math.abs(at * per - Math.round(at * per)) > 0.05).length
+  return misses(STEPS_PER_BEAT) > 0 && misses(3) === 0 ? 3 : undefined
+}
 
-function layerFromHits(hits: DrumHit[], steps: number): DrumLayer {
+function layerFromHits(hits: DrumHit[], steps: number, stepOf: (at: number) => number): DrumLayer {
   const layer: DrumLayer = {}
   for (const [at, drum, vel, chance, dur] of hits) {
     const i = stepOf(at)
@@ -95,12 +105,12 @@ function layerFromHits(hits: DrumHit[], steps: number): DrumLayer {
   return layer
 }
 
-function hitsFromLayer(layer: DrumLayer, until = Infinity): DrumHit[] {
+function hitsFromLayer(layer: DrumLayer, perBeat: number, until = Infinity): DrumHit[] {
   const hits: DrumHit[] = []
   for (const drum of DRUM_ROWS) {
     layer[drum]?.forEach((cell, i) => {
       if (!cell || i >= until) return
-      const hit: DrumHit = [round(i / STEPS_PER_BEAT), drum, cell.vel]
+      const hit: DrumHit = [round(i / perBeat), drum, cell.vel]
       if (cell.chance !== undefined || cell.dur !== undefined) hit.push(cell.chance ?? 1)
       if (cell.dur !== undefined) hit.push(cell.dur)
       hits.push(hit)
@@ -114,15 +124,18 @@ export function labFromStyle(style: StyleDefinition): LabStyle {
   const groove = middle[0]
   const beats: 3 | 4 = (groove?.beats ?? 4) === 3 ? 3 : 4
   const bars = groove?.bars ?? 1
-  const steps = bars * beats * STEPS_PER_BEAT
+  const grid = gridOf(middle)
+  const perBeat = stepsPerBeat({ grid })
+  const stepOf = (at: number) => Math.round(at * perBeat)
+  const steps = bars * beats * perBeat
   const sameShape = (g?: Groove) => !!g && g.bars === bars && (g.beats ?? 4) === beats
 
-  const drums = layerFromHits(groove?.hits ?? [], steps)
-  const drumsB = sameShape(middle[1]) ? layerFromHits(middle[1].hits, steps) : null
+  const drums = layerFromHits(groove?.hits ?? [], steps, stepOf)
+  const drumsB = sameShape(middle[1]) ? layerFromHits(middle[1].hits, steps, stepOf) : null
   const lastBar = last?.[0]
-  const fill = lastBar && lastBar.bars === 1 && (lastBar.beats ?? 4) === beats ? layerFromHits(lastBar.hits, beats * STEPS_PER_BEAT) : null
+  const fill = lastBar && lastBar.bars === 1 && (lastBar.beats ?? 4) === beats ? layerFromHits(lastBar.hits, beats * perBeat, stepOf) : null
 
-  const one = beats * STEPS_PER_BEAT
+  const one = beats * perBeat
   const walking = style.bass.mode === 'walking'
   const patterns = style.bass.mode === 'pattern' ? style.bass.patterns[String(beats) as '3' | '4'] : undefined
   const bassBar = (pattern: BassNote[]) => {
@@ -135,7 +148,7 @@ export function labFromStyle(style: StyleDefinition): LabStyle {
   if (!patterns?.[0]) {
     // A starting point for a walking-bass style switched to a pattern: root on one, fifth on three
     bassSteps[0] = 'R'
-    if (beats === 4) bassSteps[2 * STEPS_PER_BEAT] = '5'
+    if (beats === 4) bassSteps[2 * perBeat] = '5'
   }
 
   const rhythms = style.comp.rhythms[String(beats) as '3' | '4']
@@ -153,6 +166,7 @@ export function labFromStyle(style: StyleDefinition): LabStyle {
     swing: style.swing,
     beats,
     bars: bars === 2 ? 2 : 1,
+    ...(grid ? { grid } : {}),
     fills: !!style.drums.grooves.first,
     drums,
     drumsB,
@@ -178,100 +192,127 @@ export function labId(lab: LabStyle): string {
 }
 
 // Notes last until the next one (a little less, so they don't run together)
-function lengths(onsets: number[], end: number, max: number): number[] {
+function lengths(onsets: number[], end: number, max: number, perBeat: number): number[] {
   return onsets.map((step, i) => {
     const next = onsets[i + 1] ?? end
-    return Math.min(max, ((next - step) / STEPS_PER_BEAT) * 0.9)
+    return Math.min(max, ((next - step) / perBeat) * 0.9)
   })
 }
 
 const round = (n: number) => Math.round(n * 1000) / 1000
 
-// Whether the lab's written bass is still exactly what the base style opened with
-function bassUnedited(lab: LabStyle, base: StyleDefinition): boolean {
-  if (lab.beats !== labBeats(base)) return false
-  const opened = labFromStyle(base)
-  return JSON.stringify([lab.bass, lab.bassB]) === JSON.stringify([opened.bass, opened.bassB])
+const openedFrom = new Map<string, LabStyle>()
+/** The lab as it opened on the style this one was made from. */
+function opened(lab: LabStyle): LabStyle {
+  if (!openedFrom.has(lab.base)) openedFrom.set(lab.base, labFromStyle(getStyle(lab.base)))
+  return openedFrom.get(lab.base)!
 }
 
-const labBeats = (style: StyleDefinition): 3 | 4 => ((style.drums.grooves.middle[0]?.beats ?? 4) === 3 ? 3 : 4)
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
+const played = (layer?: DrumLayer | null) => layer && DRUM_ROWS.map((drum) => (layer[drum]?.some(Boolean) ? layer[drum] : null))
 
-export function styleFromLab(lab: LabStyle): StyleDefinition {
-  const base = { ...getStyle(lab.base) }
-  // The lab edits a single groove across all choruses, so drop chorus-specific overrides from the base style.
-  delete base.firstChorus
-  delete base.contrast
-  const one = barSteps(lab)
-  const key = String(lab.beats) as '3' | '4'
+/** Which parts were changed since the lab opened on the style: those play what is on the grid. */
+export function changedParts(lab: LabStyle): { drums: boolean; bass: boolean; chords: boolean; feel: boolean } {
+  const was = opened(lab)
+  const reshaped = lab.beats !== was.beats || lab.grid !== was.grid
+  const drumsOf = (l: LabStyle) => [l.bars, l.fills, played(l.drums), played(l.drumsB), played(l.fill)]
+  return {
+    drums: reshaped || !same(drumsOf(lab), drumsOf(was)),
+    bass: reshaped || !same([lab.bass, lab.bassB ?? null], [was.bass, was.bassB ?? null]),
+    chords: reshaped || !same([lab.comp, lab.compB ?? null], [was.comp, was.compB ?? null]),
+    feel: lab.swing !== was.swing,
+  }
+}
 
-  const shape = { bars: lab.bars, ...(lab.beats === 3 ? { beats: 3 } : {}) }
-  const oneBar = { bars: 1 as const, ...(lab.beats === 3 ? { beats: 3 } : {}) }
-  const middle: Groove[] = [{ ...shape, hits: hitsFromLayer(lab.drums) }]
-  if (lab.drumsB) middle.push({ ...shape, hits: hitsFromLayer(lab.drumsB) })
+const shapeOf = (lab: LabStyle, bars: 1 | 2) => ({ bars, ...(lab.beats === 3 ? { beats: 3 } : {}) })
+const beatsKey = (lab: LabStyle) => String(lab.beats) as '3' | '4'
+
+function drawnDrums(lab: LabStyle, base: DrumPart): DrumPart {
+  const hits = (layer: DrumLayer, until?: number) => hitsFromLayer(layer, stepsPerBeat(lab), until)
+  const middle: Groove[] = [{ ...shapeOf(lab, lab.bars), hits: hits(lab.drums) }]
+  if (lab.drumsB) middle.push({ ...shapeOf(lab, lab.bars), hits: hits(lab.drumsB) })
   // The top of each chorus: groove A's first bar with a crash on one
   const first: Groove[] | undefined = lab.fills
-    ? [
-        {
-          ...oneBar,
-          hits: [...hitsFromLayer(lab.drums, one).filter((h) => h[1] !== 'crash'), [0, 'crash', 100, 1, 2]],
-        },
-      ]
+    ? [{ ...shapeOf(lab, 1), hits: [...hits(lab.drums, barSteps(lab)).filter((h) => h[1] !== 'crash'), [0, 'crash', 100, 1, 2]] }]
     : undefined
-  const last: Groove[] | undefined = lab.fill ? [{ ...oneBar, hits: hitsFromLayer(lab.fill) }] : undefined
+  const last: Groove[] | undefined = lab.fill ? [{ ...shapeOf(lab, 1), hits: hits(lab.fill) }] : undefined
+  return { ...base, asDrawn: true, grooves: { middle, ...(first ? { first } : {}), ...(last ? { last } : {}) } }
+}
 
-  const bassPattern = (steps: (BassTone | null)[]): BassNote[] => {
+// The visible pattern is the whole story: the engine fits it to shorter chords (#154). An empty one rests.
+function drawnBass(lab: LabStyle, { program, range }: BassPart, lines = [lab.bass.steps, lab.bassB]): BassPart {
+  if (lab.bass.walking) return { mode: 'walking', program, range }
+  const perBeat = stepsPerBeat(lab)
+  const patterns = lines.flatMap((steps): BassNote[][] => {
+    if (!steps) return []
     const onsets = steps.flatMap((t, i) => (t ? [i] : []))
-    const durs = lengths(onsets, one, 2)
-    return onsets.map((i, j) => ({
-      at: round(i / STEPS_PER_BEAT),
-      dur: round(durs[j]),
-      tone: steps[i]!,
-    }))
-  }
-  const compRhythm = (on: boolean[]): CompHit[] => {
+    const durs = lengths(onsets, barSteps(lab), 2, perBeat)
+    return [onsets.map((i, j) => ({ at: round(i / perBeat), dur: round(durs[j]), tone: steps[i]! }))]
+  })
+  return { mode: 'pattern', program, range, patterns: { [beatsKey(lab)]: patterns.some((p) => p.length) ? patterns.filter((p) => p.length) : [[]] } }
+}
+
+function drawnComp(lab: LabStyle, base: CompPart, bars = [lab.comp, lab.compB]): CompPart {
+  const perBeat = stepsPerBeat(lab)
+  const rhythms = bars.flatMap((on): CompHit[][] => {
+    if (!on) return []
     const onsets = on.flatMap((x, i) => (x ? [i] : []))
-    const durs = lengths(onsets, one, 2.5)
-    return onsets.map((i, j): CompHit => [round(i / STEPS_PER_BEAT), round(durs[j])])
+    const durs = lengths(onsets, barSteps(lab), 2.5, perBeat)
+    return [onsets.map((i, j): CompHit => [round(i / perBeat), round(durs[j])])]
+  })
+  // The base style's own figures would play over the ones that are drawn
+  const { phrases: _phrases, twoBar: _twoBar, steady: _steady, anticipation: _early, ...sound } = base
+  return { ...sound, asDrawn: true, rhythms: { [beatsKey(lab)]: rhythms.some((r) => r.length) ? rhythms.filter((r) => r.length) : [[]] } }
+}
+
+export function styleFromLab(lab: LabStyle): StyleDefinition {
+  const base = getStyle(lab.base)
+  const changed = changedParts(lab)
+  const named = { ...base, id: labId(lab), name: lab.name.trim() || 'My style', ...(lab.ownFills === false ? { noFills: true as const } : {}) }
+  if (!Object.values(changed).some(Boolean)) return named
+
+  // One feel for the whole tune, the one on the grid
+  const { contrast: _contrast, firstChorus, ...style } = named
+  const first = {
+    ...(!changed.bass && firstChorus?.bass ? { bass: firstChorus.bass } : {}),
+    ...(!changed.drums && firstChorus?.drums ? { drums: firstChorus.drums } : {}),
+    ...(!changed.chords && firstChorus?.comp ? { comp: firstChorus.comp } : {}),
   }
-  // Empty bars are left out; the band switches between the ones that remain
-  const bassPatterns = [lab.bass.steps, lab.bassB].flatMap((steps) => (steps ? [bassPattern(steps)] : [])).filter((p) => p.length)
-  const compRhythms = [lab.comp, lab.compB].flatMap((on) => (on ? [compRhythm(on)] : [])).filter((r) => r.length)
-
-  const bass: StyleDefinition['bass'] =
-    lab.bass.walking || bassPatterns.length === 0
-      ? { mode: 'walking', program: base.bass.program, range: base.bass.range }
-      : {
-          mode: 'pattern',
-          program: base.bass.program,
-          range: base.bass.range,
-          patterns: {
-            // Shorter-chord patterns of the base style stay only while the written bass is unedited;
-            // once edited, the visible pattern is the whole story and the engine fits it to shorter chords (#154)
-            ...(base.bass.mode === 'pattern' && bassUnedited(lab, base) ? base.bass.patterns : {}),
-            [key]: bassPatterns,
-          },
-        }
-
   return {
-    ...base,
-    id: labId(lab),
-    name: lab.name.trim() || 'My style',
+    ...style,
     swing: lab.swing,
-    swingChosen: true,
-    bass,
-    comp: {
-      ...base.comp,
-      rhythms: compRhythms.length ? { ...base.comp.rhythms, [key]: compRhythms } : base.comp.rhythms,
-      phrases: undefined, // the pattern on screen is what plays
-    },
-    drums: {
-      ...base.drums,
-      grooves: {
-        middle,
-        ...(first ? { first } : {}),
-        ...(last ? { last } : {}),
-      },
-    },
+    ...(changed.feel ? { swingChosen: true as const } : {}),
+    bass: changed.bass ? drawnBass(lab, base.bass) : base.bass,
+    comp: changed.chords ? drawnComp(lab, base.comp) : base.comp,
+    drums: changed.drums ? drawnDrums(lab, base.drums) : base.drums,
+    ...(Object.keys(first).length ? { firstChorus: first } : {}),
+  }
+}
+
+export type LabPart = 'drums' | 'bass' | 'chords'
+export type LabLayer = 'A' | 'B' | 'fill'
+
+/** One part alone, going round what is on the grid. A fill is heard after a bar of the groove. */
+export function soloFromLab(lab: LabStyle, part: LabPart, layer: LabLayer): StyleDefinition {
+  const { contrast: _contrast, firstChorus: _first, second: _second, ...style } = styleFromLab(lab)
+  const key = beatsKey(lab)
+  const one = barSteps(lab)
+  const steps = stepsPerBeat(lab)
+  const groove = (): Groove => {
+    if (layer === 'fill' && lab.fill) {
+      const fill = hitsFromLayer(lab.fill, steps).map(([at, ...rest]): DrumHit => [at + lab.beats, ...rest])
+      return { ...shapeOf(lab, 2), hits: [...hitsFromLayer(lab.drums, steps, one), ...fill] }
+    }
+    return { ...shapeOf(lab, lab.bars), hits: hitsFromLayer((layer === 'B' && lab.drumsB) || lab.drums, steps) }
+  }
+  const { program, range } = style.bass
+  return {
+    ...style,
+    swing: lab.swing,
+    noFills: true,
+    drums: { ...style.drums, asDrawn: true, ending: part === 'drums' ? style.drums.ending : [], grooves: { middle: [part === 'drums' ? groove() : { ...shapeOf(lab, 1), hits: [] }] } },
+    bass: part === 'bass' ? drawnBass(lab, style.bass, [(layer === 'B' && lab.bassB) || lab.bass.steps]) : { mode: 'pattern', program, range, patterns: { [key]: [[]] } },
+    comp: drawnComp(lab, style.comp, [part === 'chords' ? (layer === 'B' && lab.compB) || lab.comp : lab.comp.map(() => false)]),
   }
 }
 
@@ -285,7 +326,7 @@ function resize(layer: DrumLayer, steps: number, repeat: boolean): DrumLayer {
 }
 
 export function setBars(lab: LabStyle, bars: 1 | 2): LabStyle {
-  const steps = bars * lab.beats * STEPS_PER_BEAT
+  const steps = bars * barSteps(lab)
   return {
     ...lab,
     bars,
@@ -327,8 +368,9 @@ export function normalizeLab(value: unknown): LabStyle | null {
   if (!base) return null
   const beats: 3 | 4 = v.beats === 3 ? 3 : 4
   const bars: 1 | 2 = v.bars === 2 ? 2 : 1
-  const steps = bars * beats * STEPS_PER_BEAT
-  const one = beats * STEPS_PER_BEAT
+  const grid = v.grid === 3 ? 3 : undefined
+  const one = beats * stepsPerBeat({ grid })
+  const steps = bars * one
 
   const layer = (value: unknown, length: number): DrumLayer | null => {
     if (!value || typeof value !== 'object') return null
@@ -352,12 +394,15 @@ export function normalizeLab(value: unknown): LabStyle | null {
   const comp = Array.isArray(v.comp) ? v.comp : []
 
   return {
+    ...(typeof v.id === 'string' && /^my:[\w-]{1,80}$/.test(v.id) ? { id: v.id } : {}),
     base,
-    name: typeof v.name === 'string' ? v.name.slice(0, 60) : 'My style',
+    name: typeof v.name === 'string' ? v.name.slice(0, MAX_NAME) : 'My style',
     swing: clampNum(v.swing, 0.5, 0.75, 0.5),
     beats,
     bars,
+    ...(grid ? { grid } : {}),
     fills: v.fills !== false,
+    ...(v.ownFills === false ? { ownFills: false as const } : {}),
     drums: layer(v.drums, steps) ?? {},
     drumsB: layer(v.drumsB, steps),
     fill: layer(v.fill, one),

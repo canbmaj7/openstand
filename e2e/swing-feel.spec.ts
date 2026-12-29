@@ -42,7 +42,7 @@ test('Swing in Settings persists across reload, resets back to Style, and disabl
   await page.keyboard.press('Escape')
 
   // Style Lab disables the Swing override selector
-  await page.getByRole('button', { name: /^(style )?lab$/i }).click()
+  await page.getByRole('button', { name: /^(edit: )?style lab$/i }).click()
   await expect(page.getByRole('region', { name: 'Style lab' })).toBeVisible()
   await openSettings(page, 'Playback')
   await expect(swingSelect).toBeDisabled()
