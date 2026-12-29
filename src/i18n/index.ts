@@ -12,6 +12,7 @@ type Strings = Record<TranslationKey, string>
 export const LANGUAGES = [
   { code: 'en', name: 'English', load: () => Promise.resolve(en) },
   { code: 'id', name: 'Bahasa Indonesia', load: () => import('./id').then((m) => m.id) },
+  { code: 'ms', name: 'Bahasa Melayu', load: () => import('./ms').then((m) => m.ms) },
   { code: 'ca', name: 'Català', load: () => import('./ca').then((m) => m.ca) },
   { code: 'cs', name: 'Čeština', load: () => import('./cs').then((m) => m.cs) },
   { code: 'da', name: 'Dansk', load: () => import('./da').then((m) => m.da) },
@@ -25,6 +26,7 @@ export const LANGUAGES = [
   { code: 'nb', name: 'Norsk bokmål', load: () => import('./nb').then((m) => m.nb) },
   { code: 'pl', name: 'Polski', load: () => import('./pl').then((m) => m.pl) },
   { code: 'ro', name: 'Română', load: () => import('./ro').then((m) => m.ro) },
+  { code: 'sk', name: 'Slovenčina', load: () => import('./sk').then((m) => m.sk) },
   { code: 'fi', name: 'Suomi', load: () => import('./fi').then((m) => m.fi) },
   { code: 'sv', name: 'Svenska', load: () => import('./sv').then((m) => m.sv) },
   { code: 'vi', name: 'Tiếng Việt', load: () => import('./vi').then((m) => m.vi) },
