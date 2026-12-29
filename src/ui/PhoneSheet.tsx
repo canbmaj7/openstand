@@ -129,8 +129,8 @@ export function PhoneSheet({ tab, onSelectTab, onClose, playProps, chordsPanel }
                     <button type="button" className="stat-step" aria-label={t('transport.transposeDown')} onClick={() => playProps.onTransposeStep(-1)}>
                       −
                     </button>
-                    <label className="control control-key stat-key-label">
-                      <select className="stat-select" value={playProps.keyPc} onChange={(e) => playProps.onKey(Number(e.target.value))}>
+                    <span className="control control-key">
+                      <select className="stat-select" aria-labelledby="sheet-key-label" value={playProps.keyPc} onChange={(e) => playProps.onKey(Number(e.target.value))}>
                         {Array.from({ length: 12 }, (_, pc) => (
                           <option key={pc} value={pc}>
                             {keyName(pc, playProps.minor)}
@@ -138,12 +138,14 @@ export function PhoneSheet({ tab, onSelectTab, onClose, playProps, chordsPanel }
                           </option>
                         ))}
                       </select>
-                      <span className="label stat-label">{t('transport.key')}</span>
-                    </label>
+                    </span>
                     <button type="button" className="stat-step" aria-label={t('transport.transposeUp')} onClick={() => playProps.onTransposeStep(1)}>
                       +
                     </button>
                   </div>
+                  <span className="label stat-label" id="sheet-key-label">
+                    {t('transport.key')}
+                  </span>
                 </div>
               </div>
 

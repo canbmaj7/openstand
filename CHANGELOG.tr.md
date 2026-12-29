@@ -2,6 +2,18 @@
 
 OpenStand'daki bütün önemli değişiklikler, onunla çalanlar için yazılmış hâliyle. İngilizcesi: [CHANGELOG.md](CHANGELOG.md). Sürümler ve maddelerin sırası iki dosyada aynıdır.
 
+## 0.9.0 — 2026-12-29
+
+### Yeni
+- Uygulama çevrimdışıyken bunu söylüyor; telefon ya da ağ siteyi engellediği için inmiş hâliyle çalışırken de.
+
+### Değişen
+- Telefonda düğmeler, notanın üstündeki ve altındaki çubuklar ve notanın kendisi daha az yer kaplıyor: Autumn Leaves'in 24 ölçüsü bir bakışta görünüyor. Düğmeler küçük görünür ama basması eskisi kadar kolay.
+
+### Düzelen
+- Telefonda tempo, tur ve tonun − ve + düğmeleri aynı hizada, artık birbirine değmiyor.
+- Telefonun üstündeki başlık ekranın tam ortasında.
+
 ## 0.8.0 — 2026-12-29
 
 ### Yeni

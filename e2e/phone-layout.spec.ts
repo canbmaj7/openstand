@@ -160,3 +160,43 @@ test('a phone on its side shows the chords of two lines and more', async ({ page
   await assertNoOverflow(page)
   await expect(page.locator('[data-measure="7"]')).toBeInViewport({ ratio: 0.9 })
 })
+
+for (const width of [320, 360, 393]) {
+  test(`${width}px wide: the title is in the middle, and tempo, choruses and key stand in one line without touching`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 681 })
+    await page.goto('/')
+    const title = (await page.locator('.phone-topbar-title').boundingBox())!
+    expect(Math.abs(title.x + title.width / 2 - width / 2)).toBeLessThanOrEqual(1)
+
+    await page.getByRole('button', { name: /^Style:/ }).click()
+    const sheet = page.getByRole('dialog', { name: 'Playback controls' })
+    await sheet.getByLabel('Key', { exact: true }).selectOption('1') // the widest name
+    const boxes = await sheet.locator('.panel-stats .stat-step').evaluateAll((all) => all.map((b) => b.getBoundingClientRect().toJSON() as DOMRect))
+    expect(boxes).toHaveLength(6)
+    for (const [i, box] of boxes.entries()) {
+      expect(Math.abs(box.top - boxes[0].top)).toBeLessThanOrEqual(1)
+      expect(box.left).toBeGreaterThanOrEqual(i ? boxes[i - 1].right + 4 : 0)
+    }
+    expect(boxes[5].right).toBeLessThanOrEqual(width)
+  })
+}
+
+test('says when it is offline, also when only the site is blocked, and stops saying so', async ({ page, context }) => {
+  await page.setViewportSize({ width: 393, height: 681 })
+  await page.goto('/')
+  await expect(page.locator('.sheet-title')).toBeVisible()
+  const note = page.locator('.phone-offline')
+  await expect(note).toBeEmpty()
+
+  await context.setOffline(true)
+  await expect(note).toContainText('Offline')
+  await context.setOffline(false)
+  await expect(note).toBeEmpty()
+
+  // The browser believes it is connected, and nothing comes from the site
+  await page.route('**/robots.txt', (route) => route.abort())
+  await page.evaluate(() => window.dispatchEvent(new Event('online')))
+  await expect(note).toContainText('Offline')
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await expect(page.locator('.status-offline')).toContainText('Offline')
+})

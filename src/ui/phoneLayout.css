@@ -20,7 +20,7 @@
 .phone-play {
   height: auto;
   display: block;
-  padding: 10px 16px 8px;
+  padding: 6px 16px 0;
   border-top: 0;
   background: var(--bg);
   font-variant-numeric: tabular-nums;
@@ -37,7 +37,7 @@
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 2px;
 }
 
 .phone-stats-row {
@@ -63,7 +63,7 @@
 .phone-stat-btn {
   width: 100%;
   min-height: 44px;
-  padding: 2px 4px;
+  padding: 0 4px;
   border: 0;
   border-radius: 6px;
   background: transparent;
@@ -81,13 +81,16 @@
 .phone-stat-val,
 button.stepper-value.phone-stat-val,
 select.stat-select.phone-stat-val {
-  min-height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
   padding: 0 6px;
   border: 0;
   border-radius: 6px;
   background: transparent;
   font-family: var(--sans);
-  font-size: 22px;
+  font-size: 19px;
   font-weight: 500;
   line-height: 1.1;
   color: var(--ink);
@@ -96,7 +99,6 @@ select.stat-select.phone-stat-val {
 
 button.stepper-value.phone-stat-val {
   min-width: 44px;
-  min-height: 30px;
 }
 
 .phone-stat-label {
@@ -162,18 +164,22 @@ button.stepper-value.phone-stat-val {
   white-space: nowrap;
 }
 
+.phone-play .panel-readout {
+  margin-top: 4px;
+}
+
 /* 4-tab bottom navigation */
 .phone-nav {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   border-top: 1px solid var(--line);
   background: var(--surface);
-  padding: 4px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+  padding: 1px 6px calc(2px + env(safe-area-inset-bottom, 0px));
 }
 
 .phone-nav-btn {
-  min-height: 48px;
-  padding: 4px 2px;
+  min-height: 44px;
+  padding: 2px;
   border: 0;
   border-radius: 6px;
   background: transparent;
@@ -182,7 +188,7 @@ button.stepper-value.phone-stat-val {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
+  gap: 2px;
   font-size: 11px;
   font-weight: 400;
 }

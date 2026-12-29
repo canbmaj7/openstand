@@ -25,12 +25,7 @@
     .settings-close,
     .chords-window-close,
     .chords-view-btn,
-    .phone-topbar-btn,
-    .phone-action,
-    .phone-lib-import,
-    .phone-lib-new,
     .phone-now-btn,
-    .phone-sheet-close,
     .sheet-music-action,
     .take-action,
     .setlist-move,
@@ -75,4 +70,32 @@
 :root .list-search .library-any {
   border: 0;
   background: none;
+}
+
+/* On a phone the edge is drawn smaller than what a finger can hit */
+:is(.phone-topbar-btn, .phone-sheet-close, .phone-action, .phone-lib-import, .phone-lib-new) {
+  position: relative;
+  isolation: isolate;
+}
+
+:is(.phone-topbar-btn, .phone-sheet-close, .phone-action, .phone-lib-import, .phone-lib-new)::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  z-index: -1;
+  border: 1px solid var(--off);
+  border-radius: 4px;
+}
+
+:is(.phone-action, .phone-lib-import)::before {
+  inset: 5px 0;
+}
+
+:is(.phone-topbar-btn, .phone-sheet-close, .phone-action, .phone-lib-import, .phone-lib-new):hover:not(:disabled) {
+  background: transparent;
+}
+
+:is(.phone-topbar-btn, .phone-sheet-close, .phone-action, .phone-lib-import, .phone-lib-new):hover:not(:disabled)::before,
+.phone-lib-new::before {
+  background: var(--raised);
 }

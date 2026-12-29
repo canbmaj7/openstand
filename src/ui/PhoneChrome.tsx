@@ -1,6 +1,7 @@
 import type { PlayPanelProps } from './PlayPanel'
 import type { LibraryTab } from './Library'
 import { ChordHelperPanel, type ChordHelperPanelProps } from './ChordHelper'
+import { OfflineNote } from './OfflineNote'
 import { PhoneNav } from './PhoneNav'
 import { PhonePlayArea } from './PhonePlayArea'
 import { PhoneSheet, type PhoneSheetTab } from './PhoneSheet'
@@ -64,6 +65,7 @@ export function PhoneChrome({
           onOpenSheet={openSheet}
         />
       )}
+      <OfflineNote className="phone-offline" />
       {!labOpen && (
         <PhoneNav
           libraryOpen={libraryOpen}

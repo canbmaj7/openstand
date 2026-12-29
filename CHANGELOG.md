@@ -3,6 +3,18 @@
 All notable changes to OpenStand, for the people who play with it. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions are numbered after [Semantic Versioning](https://semver.org): the middle number goes up when something new is added, the last one for repairs alone.
 Numbers in brackets are pull requests or issues on GitHub. In other languages: [Türkçe](CHANGELOG.tr.md).
 
+## 0.9.0 — 2026-12-29
+
+### Added
+- The app says when it is offline, also when a phone or a network blocks the site and the app is running from what it has downloaded.
+
+### Changed
+- On a phone the buttons, the bars above and below the chart, and the chart itself take less room: the 24 bars of Autumn Leaves are seen at once. Buttons look smaller, but are as easy to hit as before.
+
+### Fixed
+- The − and + of tempo, choruses and key stand in one line on a phone, and no longer touch.
+- The title at the top of a phone is in the middle of the screen.
+
 ## 0.8.0 — 2026-12-29
 
 ### Added

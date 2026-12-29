@@ -2297,11 +2297,12 @@ input.fader::-moz-range-thumb {
   }
 
   .app .sheet {
-    --sheet-head-gap: 24px;
-    --sheet-title-size: 30px;
-    --sheet-meta-size: 15px;
-    --row-gap: 26px;
-    --bar-min-h: 60px;
+    --sheet-head-gap: 20px;
+    --sheet-title-size: 24px;
+    --sheet-title-underline: 6px;
+    --sheet-meta-size: 13px;
+    --row-gap: 23px;
+    --bar-min-h: 43px;
     --bar-pad-x: 6px;
     --bar-scroll-margin: 24px;
     --bar-time-pad: 24px;
@@ -2311,7 +2312,7 @@ input.fader::-moz-range-thumb {
     --bar-repeat-groups-pad: 54px;
     --bar-repeat-time-left: 16px;
     --repeat-size: 20px;
-    --mark-section-top: -24px;
+    --mark-section-top: -22px;
     --mark-section-left: -8px;
     --mark-section-min-w: 20px;
     --mark-section-size: 15px;
@@ -2329,12 +2330,12 @@ input.fader::-moz-range-thumb {
     --chord-pair-size: 19px;
     --chord-dense-size: 15px;
     --chord-nc-size: 18px;
-    padding: 18px 12px 24px;
+    padding: 10px 12px 18px;
   }
 
   .app .sheet-head {
     grid-template-columns: 1fr 1fr;
-    row-gap: 6px;
+    row-gap: 7px;
   }
 
   .app .sheet-title {
