@@ -24,6 +24,7 @@ function actions() {
     help: vi.fn(),
     edit: vi.fn(),
     memorize: vi.fn(),
+    favorite: vi.fn(),
     tempo: vi.fn(),
     tapTempo: vi.fn(),
     transpose: vi.fn(),
@@ -56,6 +57,7 @@ describe('practice keyboard shortcuts', () => {
     ['KeyR', 'markLoop', undefined],
     ['KeyT', 'tapTempo', undefined],
     ['KeyF', 'fullscreen', undefined],
+    ['KeyB', 'favorite', undefined],
     ['PageDown', 'pageTurn', 1],
     ['PageUp', 'pageTurn', -1],
   ] as const)('%s invokes only its practice action', (code, action, delta) => {

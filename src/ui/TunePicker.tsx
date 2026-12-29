@@ -4,6 +4,7 @@ import { matchRank, tuneMatchesQuery, tuneNearlyMatches } from '../music/sortTun
 import type { Setlist } from '../music/setlist'
 import type { Tune } from '../music/songs'
 import { getStyle } from '../styles'
+import { onceEach } from './libraryViews'
 
 const SHOWN = 80
 const styleOf = (tune: Tune) => tune.chart.sourceStyle ?? getStyle(tune.chart.style).name
@@ -39,9 +40,10 @@ export function TunePicker({ name, tunes, taken, others, onAdd, onClose }: TuneP
       const byId = new Map(tunes.map((tune) => [tune.id, tune]))
       return from.tuneIds.flatMap((id) => byId.get(id) ?? []).filter((tune) => !search || tuneMatchesQuery(tune, search, styleOf))
     }
-    if (!search) return [...tunes].sort((a, b) => a.chart.title.localeCompare(b.chart.title))
-    const exact = tunes.filter((tune) => tuneMatchesQuery(tune, search, styleOf))
-    const list = exact.length ? exact : tunes.filter((tune) => tuneNearlyMatches(tune, search, styleOf))
+    const once = onceEach(tunes)
+    if (!search) return once.sort((a, b) => a.chart.title.localeCompare(b.chart.title))
+    const exact = once.filter((tune) => tuneMatchesQuery(tune, search, styleOf))
+    const list = exact.length ? exact : once.filter((tune) => tuneNearlyMatches(tune, search, styleOf))
     const ranks = new Map(list.map((tune) => [tune, matchRank(tune, search, styleOf)]))
     return list.sort((a, b) => ranks.get(a)! - ranks.get(b)! || a.chart.title.localeCompare(b.chart.title))
   }, [tunes, search, from])

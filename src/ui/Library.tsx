@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
 import { useT, type TranslationKey } from '../i18n'
 import type { TrashedTune } from '../library/db'
 import type { PracticeLog } from '../library/practiceLog'
@@ -17,7 +17,7 @@ import { ForumResults } from './ForumResults'
 import { RecentSearches } from './RecentSearches'
 import { PracticeList } from './PracticeList'
 import { Setlists, type SetlistsProps } from './Setlists'
-import { TuneMenu, type TuneActions } from './TuneMenu'
+import { Dots, TuneMenu, type TuneActions } from './TuneMenu'
 import { TrashList } from './TrashList'
 import { MenuToggle } from './MenuToggle'
 import type { LibraryMenuState } from './useLibraryMenu'
@@ -104,16 +104,27 @@ interface TuneListProps {
   wide: boolean
   sort: TuneSort
   setlistsOf: ReadonlyMap<string, string> | null // the setlists a found tune is in
+  known: ReadonlySet<string>
+  chosen: ReadonlySet<string> | null // while tunes are being selected
   onSelect: (id: string) => void
+  onChoose: (id: string, to: boolean) => void // selects a tune or lets it go; with `to`, all up to it
+  onChooseAll: () => void
   onMenu: (tune: Tune, at: { x: number; y: number }) => void
 }
 
 const JUMPS = ['Home', 'End', 'PageUp', 'PageDown']
 
-// The arrow keys walk the list; Enter opens the tune under the focus
-function moveFocus(e: KeyboardEvent<HTMLElement>) {
+const idOf = (row: Element | null | undefined) => row?.closest<HTMLElement>('[data-tune]')?.dataset.tune
+
+// The arrow keys walk the list, with Shift they select on the way; Enter opens the tune under the focus
+function moveFocus(e: KeyboardEvent<HTMLElement>, onChoose: TuneListProps['onChoose'], onChooseAll: () => void) {
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'a') {
+    e.preventDefault()
+    onChooseAll()
+    return
+  }
   if (JUMPS.includes(e.key) && !e.altKey && !e.ctrlKey && !e.metaKey) {
-    const rows = [...e.currentTarget.querySelectorAll<HTMLElement>(':scope > li > button')]
+    const rows = [...e.currentTarget.querySelectorAll<HTMLElement>(':scope > li > .tune')]
     const at = rows.indexOf(e.target as HTMLElement)
     const page = Math.max(1, Math.floor((e.currentTarget.parentElement?.clientHeight ?? 0) / (rows[0]?.offsetHeight || 1)) - 1)
     const to = e.key === 'Home' ? 0 : e.key === 'End' ? rows.length - 1 : Math.max(0, Math.min(rows.length - 1, at + (e.key === 'PageDown' ? page : -page)))
@@ -129,14 +140,21 @@ function moveFocus(e: KeyboardEvent<HTMLElement>) {
   const button = next?.querySelector<HTMLElement>('button') ?? (e.key === 'ArrowUp' ? document.querySelector<HTMLElement>('.list-search input') : null)
   if (!button) return
   e.preventDefault()
+  const id = idOf(next)
+  if (e.shiftKey && id) onChoose(id, true)
   button.focus()
 }
 
 // While the band plays the app draws every frame; hundreds of rows must not be drawn with it
-const TuneList = memo(function TuneList({ tunes, selectedId, progression, styleNameOf, wide, sort, setlistsOf, onSelect, onMenu }: TuneListProps) {
+const TuneList = memo(function TuneList({ tunes, selectedId, progression, styleNameOf, wide, sort, setlistsOf, known, chosen, onSelect, onChoose, onChooseAll, onMenu }: TuneListProps) {
   const t = useT()
+  const click = (e: MouseEvent, id: string) => {
+    if (wide && e.shiftKey) onChoose(id, true)
+    else if (wide && (e.ctrlKey || e.metaKey)) onChoose(id, false)
+    else onSelect(id)
+  }
   return (
-    <ul className="library-list" onKeyDown={wide ? moveFocus : undefined}>
+    <ul className="library-list" onKeyDown={wide ? (e) => moveFocus(e, onChoose, onChooseAll) : undefined}>
       {tunes.map((tune) => {
         const styleName = styleNameOf(tune)
         const foundAt = progression ? findProgression(tune.chart, progression) : -1
@@ -144,14 +162,20 @@ const TuneList = memo(function TuneList({ tunes, selectedId, progression, styleN
         const lists = setlistsOf?.get(tune.id)
         const inLists = lists && <span className="tune-in-setlist">{lists}</span>
         const keyText = `${keyName(tune.chart.key, tune.chart.minor)}${tune.chart.minor ? '−' : ''}`
+        const knownMark = known.has(tune.id) && (
+          <svg className="tune-own" viewBox="0 0 24 24" role="img" aria-label={t('library.known')}>
+            <path d="m5 12.500 4.500 4.500L19 7" />
+          </svg>
+        )
         return (
-          <li key={tune.id}>
+          <li key={tune.id} data-tune={tune.id}>
             <button
               className="tune"
               aria-current={tune.id === selectedId ? 'true' : undefined}
+              aria-pressed={chosen ? chosen.has(tune.id) : undefined}
               draggable={wide}
-              onDragStart={(e) => e.dataTransfer.setData(TUNE_DRAG, tune.id)}
-              onClick={() => onSelect(tune.id)}
+              onDragStart={(e) => e.dataTransfer.setData(TUNE_DRAG, chosen?.has(tune.id) ? [...chosen].join('\n') : tune.id)}
+              onClick={(e) => click(e, tune.id)}
               onContextMenu={(e) => {
                 e.preventDefault()
                 // The menu key has no pointer to open at
@@ -167,6 +191,7 @@ const TuneList = memo(function TuneList({ tunes, selectedId, progression, styleN
                         <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20c.7-4 3.7-6 7.5-6s6.8 2 7.5 6" />
                       </svg>
                     )}
+                    {knownMark}
                     {tune.chart.title}
                   </span>
                   <span className="tune-meta">{foundAt >= 0 ? t('library.foundAtBar', { n: foundAt + 1 }) : (tune.chart.composer ?? '')}</span>
@@ -178,7 +203,10 @@ const TuneList = memo(function TuneList({ tunes, selectedId, progression, styleN
               ) : (
                 <span className="phone-tune-row">
                   <span className="phone-tune-main">
-                    <span className="tune-title">{tune.chart.title}</span>
+                    <span className="tune-title">
+                      {knownMark}
+                      {tune.chart.title}
+                    </span>
                     <span className="tune-meta">
                       {tune.chart.composer ? `${tune.chart.composer} · ` : ''}
                       {styleName}
@@ -192,6 +220,20 @@ const TuneList = memo(function TuneList({ tunes, selectedId, progression, styleN
                   </span>
                 </span>
               )}
+            </button>
+            {/* The menu key does the same from the row itself, so this is no stop of its own on a wide screen */}
+            <button
+              type="button"
+              className="tune-more"
+              tabIndex={wide ? -1 : undefined}
+              aria-label={t('tuneMenu.aria')}
+              title={t('tuneMenu.aria')}
+              onClick={(e) => {
+                const box = e.currentTarget.getBoundingClientRect()
+                onMenu(tune, { x: box.left, y: box.bottom })
+              }}
+            >
+              <Dots />
             </button>
           </li>
         )
@@ -266,8 +308,38 @@ export function Library({
 
   const groups = useMemo(() => groupViews(tunes), [tunes])
   const listed = [...groups.start, ...groups.playlists, ...groups.collections]
-  const [menu, setMenu] = useState<{ tune: Tune; at: { x: number; y: number } } | null>(null)
-  const openMenu = useCallback((tune: Tune, at: { x: number; y: number }) => setMenu({ tune, at }), [setMenu])
+  const [menu, setMenu] = useState<{ picked: Tune[]; at: { x: number; y: number }; toSetlist?: boolean } | null>(null)
+  const [chosenIds, setChosenIds] = useState<string[]>([])
+  const [byTap, setByTap] = useState(false) // begun from a menu: every click selects, as there is no Ctrl key on a phone
+  const anchorRef = useRef<string | null>(null)
+  const chosen = useMemo(() => {
+    const here = new Set(tunes.map((tune) => tune.id))
+    const ids = chosenIds.filter((id) => here.has(id))
+    return ids.length ? new Set(ids) : null
+  }, [chosenIds, tunes])
+  const chosenTunes = () => tunes.filter((tune) => chosen?.has(tune.id))
+  const chooseNone = () => {
+    setChosenIds([])
+    setByTap(false)
+    anchorRef.current = null
+  }
+  const choosing = chosen !== null
+  useEffect(() => {
+    if (!choosing) return
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key !== 'Escape' || (e.target as Element | null)?.closest?.('input, textarea, select')) return
+      setChosenIds([])
+      setByTap(false)
+      anchorRef.current = null
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [choosing])
+  const openMenu = useCallback(
+    (tune: Tune, at: { x: number; y: number }) => setMenu({ picked: chosen?.has(tune.id) ? tunes.filter((item) => chosen.has(item.id)) : [tune], at }),
+    [chosen, tunes, setMenu],
+  )
+  const knownSet = useMemo(() => new Set(tuneActions.known), [tuneActions.known])
   const searching = Boolean(query.trim())
   const current = picked === ALL || picked === TRASH || (SMART_VIEWS as readonly string[]).includes(picked) || listed.includes(picked) ? picked : ALL
   const openedSetlist = tab === 'setlists' && !searching ? setlists.setlists.find((s) => s.id === setlists.openSetlistId) : undefined
@@ -276,6 +348,7 @@ export function Library({
   const inTrash = current === TRASH && pane === 'tunes' && !searching
 
   const openView = (next: string) => {
+    chooseNone()
     setPicked(next)
     setConfirming(false)
     menuState.putAway()
@@ -302,7 +375,7 @@ export function Library({
 
   const progression = useMemo(() => parseProgression(query), [query])
   const matches = useMemo(() => {
-    const here = tunesIn(current === TRASH ? ALL : current, tunes, favorites, recents)
+    const here = tunesIn(current === TRASH ? ALL : current, tunes, favorites, recents, tuneActions.known)
     let filtered = here.filter(
       (tune) => tuneMatchesQuery(tune, query, styleNameOf, progression !== null) || (progression && findProgression(tune.chart, progression) >= 0),
     )
@@ -314,7 +387,7 @@ export function Library({
     if (sort !== 'title' || !query.trim()) return sorted
     const ranks = new Map(sorted.map((tune) => [tune, matchRank(tune, query, styleNameOf)]))
     return sorted.sort((a, b) => ranks.get(a)! - ranks.get(b)!)
-  }, [tunes, query, progression, current, favorites, recents, sort, reversed, styleNameOf])
+  }, [tunes, query, progression, current, favorites, recents, tuneActions.known, sort, reversed, styleNameOf])
 
   // What was looked for, and what the list is sorted by, is shown however narrow it is
   const first: TuneSort[] = [sort, ...(progression ? (['composer'] as const) : []), ...(setlistsOf?.size ? (['style'] as const) : [])]
@@ -370,10 +443,35 @@ export function Library({
   useEffect(() => {
     queryRef.current = query
   }, [query])
-  const selectTune = useCallback((id: string) => {
-    addSearch(queryRef.current)
-    onSelectRef.current(id)
-  }, [])
+  const choose = useCallback(
+    (id: string, to: boolean) => {
+      const order = shown.map((tune) => tune.id)
+      const from = order.indexOf(anchorRef.current ?? selectedId)
+      if (to) {
+        const end = order.indexOf(id)
+        if (from < 0) anchorRef.current = id
+        else anchorRef.current = order[from]
+        const start = from < 0 ? end : from
+        setChosenIds(order.slice(Math.min(start, end), Math.max(start, end) + 1))
+        return
+      }
+      anchorRef.current = id
+      setChosenIds((ids) => (ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id]))
+    },
+    [shown, selectedId],
+  )
+  const chooseAll = useCallback(() => setChosenIds(matches.map((tune) => tune.id)), [matches])
+  const tapping = byTap && chosen !== null
+  const selectTune = useCallback(
+    (id: string) => {
+      if (tapping) return choose(id, false)
+      setChosenIds([])
+      anchorRef.current = null
+      addSearch(queryRef.current)
+      onSelectRef.current(id)
+    },
+    [tapping, choose],
+  )
 
   const canRemove = groups.playlists.includes(current)
 
@@ -498,6 +596,9 @@ export function Library({
           groups={groups}
           counted={!loading}
           favoriteCount={favorites.length}
+          knownCount={tuneActions.known.length}
+          onFavorite={tuneActions.onFavorite}
+          onKnown={tuneActions.onKnown}
           trashCount={trash.length}
           view={pane === 'tunes' ? current : null}
           practiceOpen={pane === 'practice'}
@@ -521,7 +622,7 @@ export function Library({
             setlists.onOpenSetlist(created.id)
             openTab('setlists')
           }}
-          onAddToSetlist={setlists.onAddTune}
+          onAddToSetlist={setlists.onAddTunes}
           onMoveSetlist={setlists.onMoveSetlist}
           onHome={() => {
             menuState.putAway()
@@ -530,7 +631,9 @@ export function Library({
         />
       )}
 
-      <div ref={paneRef} hidden={!listOpen} style={{ '--columns': columnGrid(columns, widths) } as CSSProperties} data-columns={columns.join(' ')} className={wide ? 'library-pane' : 'library-pane library-pane-phone'}>
+      <div
+        ref={paneRef}
+        hidden={!listOpen} style={{ '--columns': columnGrid(columns, widths) } as CSSProperties} data-columns={columns.join(' ')} className={wide ? 'library-pane' : 'library-pane library-pane-phone'}>
       {wide && (
         <div className="library-head">
           <MenuToggle className="library-menu-toggle" open={menuOpen} onToggle={menuState.toggle} />
@@ -679,10 +782,27 @@ export function Library({
             wide={wide}
             sort={sort}
             setlistsOf={setlistsOf}
+            known={knownSet}
+            chosen={chosen}
+            onChoose={choose}
+            onChooseAll={chooseAll}
             onSelect={selectTune}
             onMenu={openMenu}
           />
-          {menu && <TuneMenu key={menu.tune.id} {...tuneActions} {...menu} tunes={tunes} onOpen={selectTune} onClose={() => setMenu(null)} />}
+          {menu && (
+            <TuneMenu
+              key={`${menu.picked[0].id}${menu.toSetlist ? ' to' : ''}`}
+              {...tuneActions}
+              {...menu}
+              tunes={tunes}
+              onOpen={selectTune}
+              onSelect={(id) => {
+                setByTap(true)
+                if (!chosen?.has(id)) choose(id, false)
+              }}
+              onClose={() => setMenu(null)}
+            />
+          )}
           {matches.length > limit && (
             <button type="button" className="library-show-more" onClick={() => setMore({ view, pages: pages + 1 })}>
               {t('library.more', { count: matches.length - limit })}
@@ -711,6 +831,38 @@ export function Library({
             </p>
           )}
           {searching && !progression && matches.length < FEW && <ForumResults query={query.trim()} onCharts={onForumCharts} />}
+        </div>
+      )}
+      {chosen && pane === 'tunes' && !inTrash && (
+        <div className="library-chosen" role="toolbar" aria-label={t('library.chosenAria')}>
+          <span role="status">{t('library.chosen', { count: chosen.size })}</span>
+          <button
+            type="button"
+            className="button"
+            onClick={(e) => {
+              const box = e.currentTarget.getBoundingClientRect()
+              setMenu({ picked: chosenTunes(), at: { x: box.left, y: box.top }, toSetlist: true })
+            }}
+          >
+            {t('tuneMenu.addToSetlist')}
+          </button>
+          <button
+            type="button"
+            className="library-any"
+            aria-label={t('tuneMenu.chosenAria')}
+            title={t('tuneMenu.chosenAria')}
+            onClick={(e) => {
+              const box = e.currentTarget.getBoundingClientRect()
+              setMenu({ picked: chosenTunes(), at: { x: box.left, y: box.top } })
+            }}
+          >
+            <Dots />
+          </button>
+          <button type="button" className="library-any" aria-label={t('library.chooseNone')} title={t('library.chooseNone')} onClick={chooseNone}>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
+          </button>
         </div>
       )}
 

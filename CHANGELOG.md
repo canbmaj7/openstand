@@ -3,6 +3,22 @@
 All notable changes to OpenStand, for the people who play with it. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions are numbered after [Semantic Versioning](https://semver.org): the middle number goes up when something new is added, the last one for repairs alone.
 Numbers in brackets are pull requests or issues on GitHub. In other languages: [Türkçe](CHANGELOG.tr.md).
 
+## 0.8.0 — 2026-12-29
+
+### Added
+- Every tune has a menu, behind the three dots at its row and above its chart, with everything that can be done with it.
+- Tunes I know: mark the tunes you have learned, and they have a list of their own in the library and a tick beside their names. The list is in the backup too.
+- Select several tunes with Ctrl or Shift and a click, with Shift and the arrow keys, or on a phone from a tune's menu. Then add them to a setlist, mark them or delete them together, or drag them onto a setlist, Favorites or Tunes I know.
+- Duplicate makes a copy of a tune among your own, with the tempo, key and style you play it with.
+- <kbd>B</kbd> puts the open tune among the favorites, or takes it out.
+
+### Changed
+- A tune that is in the library twice with the same chords, whatever its key, is shown once in All tunes and in searches. Versions with other chords stay, and setlists keep every tune they had.
+
+### Fixed
+- Minor keys have one minus sign in setlists, not two.
+- Two Stevie Wonder tunes had a dot for a style.
+
 ## 0.7.0 — 2026-12-28
 
 ### Added

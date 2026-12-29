@@ -26,7 +26,7 @@ export function FindDialog({ tunes, onSearch, onClose }: { tunes: Tune[]; onSear
   const [text, setText] = useState('')
   const asked = useDeferredValue(text)
   const pattern = useMemo(() => parseProgression(asked), [asked])
-  const count = useMemo(() => (pattern ? tunes.filter((tune) => findProgression(tune.chart, pattern) >= 0).length : 0), [pattern, tunes])
+  const count = useMemo(() => (pattern ? tunes.filter((tune) => !tune.twin && findProgression(tune.chart, pattern) >= 0).length : 0), [pattern, tunes])
   const ready = parseProgression(text) !== null
   const unread = ready ? undefined : asked.split(/[\s,|→]+/).filter(Boolean).find((token) => !toChartSymbol(token) && !parseProgression(`I ${token}`))
 

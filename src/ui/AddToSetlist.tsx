@@ -5,11 +5,11 @@ import type { Tune } from '../music/songs'
 import { Popover } from './Popover'
 
 interface AddToSetlistProps {
-  tuneId: string
+  tuneIds: string[]
   tunes: Tune[]
   setlists: Setlist[]
-  onAdd: (setlistId: string, tuneId: string) => void
-  onCreateAndAdd: (name: string, tuneId: string) => void
+  onAdd: (setlistId: string, tuneIds: string[]) => void
+  onCreateAndAdd: (name: string, tuneIds: string[]) => void
 }
 
 interface AddToSetlistPanelProps extends AddToSetlistProps {
@@ -17,7 +17,7 @@ interface AddToSetlistPanelProps extends AddToSetlistProps {
 }
 
 export function AddToSetlistPanel({
-  tuneId,
+  tuneIds,
   tunes,
   setlists,
   onAdd,
@@ -27,20 +27,20 @@ export function AddToSetlistPanel({
   const t = useT()
   const [creating, setCreating] = useState(false)
   const [name, setName] = useState('')
-  const tuneIds = useMemo(() => new Set(tunes.map((t) => t.id)), [tunes])
+  const known = useMemo(() => new Set(tunes.map((t) => t.id)), [tunes])
 
   return (
     <div className="share-panel">
       {setlists.map((setlist) => {
-        const has = setlist.tuneIds.includes(tuneId)
-        const count = setlist.tuneIds.filter((id) => tuneIds.has(id)).length
+        const has = tuneIds.every((id) => setlist.tuneIds.includes(id))
+        const count = setlist.tuneIds.filter((id) => known.has(id)).length
         return (
           <button
             key={setlist.id}
             type="button"
             className="share-option"
             onClick={() => {
-              onAdd(setlist.id, tuneId)
+              onAdd(setlist.id, tuneIds)
               onClose()
             }}
           >
@@ -60,7 +60,7 @@ export function AddToSetlistPanel({
           onSubmit={(e) => {
             e.preventDefault()
             if (!name.trim()) return
-            onCreateAndAdd(name, tuneId)
+            onCreateAndAdd(name, tuneIds)
             setName('')
             setCreating(false)
             onClose()
@@ -106,7 +106,7 @@ export function AddToSetlistPanel({
   )
 }
 
-export function AddToSetlist({ tuneId, tunes, setlists, onAdd, onCreateAndAdd }: AddToSetlistProps) {
+export function AddToSetlist({ tuneIds, tunes, setlists, onAdd, onCreateAndAdd }: AddToSetlistProps) {
   const t = useT()
   const [resetTick, setResetTick] = useState(0)
 
@@ -129,7 +129,7 @@ export function AddToSetlist({ tuneId, tunes, setlists, onAdd, onCreateAndAdd }:
       {(close) => (
         <AddToSetlistPanel
           key={resetTick}
-          tuneId={tuneId}
+          tuneIds={tuneIds}
           tunes={tunes}
           setlists={setlists}
           onAdd={onAdd}

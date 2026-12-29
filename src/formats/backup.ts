@@ -27,6 +27,7 @@ export interface Backup {
   setlists: Setlist[]
   styles: LabStyle[]
   favorites?: string[] // tune ids
+  known?: string[]
   practiceLog?: PracticeLog
   notes?: TuneNotes
 }
@@ -57,7 +58,7 @@ export function makeBackup(
   setlists: readonly Setlist[],
   styles: readonly LabStyle[],
   exportedAt = new Date().toISOString(),
-  extras: Pick<Backup, 'favorites' | 'practiceLog' | 'notes'> = {},
+  extras: Pick<Backup, 'favorites' | 'known' | 'practiceLog' | 'notes'> = {},
 ): string {
   const backup: Backup = {
     format: 'openstand-backup',
@@ -157,6 +158,7 @@ export function parseBackup(text: string): ParsedBackup {
     styles,
     // Missing from older backups
     ...(data.favorites !== undefined ? { favorites: parseFavorites(JSON.stringify(data.favorites)) } : {}),
+    ...(data.known !== undefined ? { known: parseFavorites(JSON.stringify(data.known)) } : {}),
     ...(data.practiceLog !== undefined ? { practiceLog: parsePracticeLog(JSON.stringify(data.practiceLog)) } : {}),
     ...(data.notes !== undefined ? { notes: parseTuneNotes(JSON.stringify(data.notes)) } : {}),
     invalidTunes,

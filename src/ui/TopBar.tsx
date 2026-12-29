@@ -17,8 +17,9 @@ interface TopBarProps {
   tuneId: string
   tunes: Tune[]
   setlists: Setlist[]
-  onAddToSetlist: (setlistId: string, tuneId: string) => void
-  onCreateAndAddToSetlist: (name: string, tuneId: string) => void
+  onAddToSetlist: (setlistId: string, tuneIds: string[]) => void
+  onCreateAndAddToSetlist: (name: string, tuneIds: string[]) => void
+  tuneMenu: ReactNode
   shareMenu: (close: () => void) => ReactNode
   menuState: LibraryMenuState
   listOpen: boolean
@@ -65,6 +66,7 @@ export function TopBar({
   setlists,
   onAddToSetlist,
   onCreateAndAddToSetlist,
+  tuneMenu,
   shareMenu,
   menuState,
   listOpen,
@@ -116,10 +118,11 @@ export function TopBar({
       <button type="button" className="topbar-button" onClick={onEdit} title={t('topbar.editTitle')}>
         {t('topbar.edit')}
       </button>
-      <AddToSetlist tuneId={tuneId} tunes={tunes} setlists={setlists} onAdd={onAddToSetlist} onCreateAndAdd={onCreateAndAddToSetlist} />
+      <AddToSetlist tuneIds={[tuneId]} tunes={tunes} setlists={setlists} onAdd={onAddToSetlist} onCreateAndAdd={onCreateAndAddToSetlist} />
       <Popover id="share" className="share" label={t('share.button')}>
         {shareMenu}
       </Popover>
+      {tuneMenu}
 
       <button type="button" className="topbar-button topbar-icon topbar-fullscreen" aria-label={t('topbar.fullscreen')} title={t('topbar.fullscreenTitle', { key: keyLabel('fullscreen', t) })} onClick={onEnterFullscreen}>
         <svg viewBox="0 0 24 24" aria-hidden="true">

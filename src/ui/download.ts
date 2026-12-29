@@ -1,6 +1,6 @@
 // Browser file download helpers for MIDI, WAV, MP3, ChordPro, MusicXML, and .openstand.json exports.
 
-import { loadFavorites } from '../library/favorites'
+import { loadFavorites, loadKnown } from '../library/favorites'
 import { loadPracticeLog } from '../library/practiceLog'
 import { loadTuneNotes } from '../library/tuneNotes'
 import { masterGainFor } from '../audio/constants'
@@ -164,5 +164,5 @@ export function downloadIrealFile(charts: Chart[], playlist: string): void {
 export function downloadBackup(tunes: readonly Tune[], setlists: readonly Setlist[], styles: readonly LabStyle[]): void {
   const date = new Date().toISOString().slice(0, 10)
   saveLastBackup()
-  downloadBlob(makeBackup(tunes, setlists, styles, undefined, { favorites: loadFavorites(), practiceLog: loadPracticeLog(), notes: loadTuneNotes() }), `openstand-backup-${date}.json`, 'application/json;charset=utf-8')
+  downloadBlob(makeBackup(tunes, setlists, styles, undefined, { favorites: loadFavorites(), known: loadKnown(), practiceLog: loadPracticeLog(), notes: loadTuneNotes() }), `openstand-backup-${date}.json`, 'application/json;charset=utf-8')
 }
