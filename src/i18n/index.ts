@@ -21,6 +21,8 @@ export const LANGUAGES = [
   { code: 'nl', name: 'Nederlands', load: () => import('./nl').then((m) => m.nl) },
   { code: 'nb', name: 'Norsk bokmål', load: () => import('./nb').then((m) => m.nb) },
   { code: 'pl', name: 'Polski', load: () => import('./pl').then((m) => m.pl) },
+  { code: 'ro', name: 'Română', load: () => import('./ro').then((m) => m.ro) },
+  { code: 'fi', name: 'Suomi', load: () => import('./fi').then((m) => m.fi) },
   { code: 'sv', name: 'Svenska', load: () => import('./sv').then((m) => m.sv) },
   { code: 'vi', name: 'Tiếng Việt', load: () => import('./vi').then((m) => m.vi) },
   { code: 'tr', name: 'Türkçe', load: () => import('./tr').then((m) => m.tr) },
