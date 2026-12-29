@@ -750,7 +750,7 @@ export const fil: Record<keyof typeof en, string> = {
   'chords.resizeAria': 'Baguhin ang laki ng window ng chord',
   'practice.trade.2': 'Tigdalawa',
   'practice.trade.chorus': 'Buong ikot',
-  'practice.silent': 'Mga tahimik na bar',
+  'practice.silent': 'Tahimik na bar',
   'practice.silent.1': '1 sa 4 na bar',
   'practice.silent.2': '2 sa 4 na bar',
   'practice.silent.4': '4 sa 8 bar',
