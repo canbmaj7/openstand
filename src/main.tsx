@@ -10,6 +10,8 @@ import { startAppUpdates } from './appUpdates'
 import { startErrorReports } from './errorReports'
 import { isOfficial } from './home/address'
 import { atOldHome, forward, isMovingIn } from './home/move'
+import { DEFAULT_LANG, hasChosenLang, loadLang, loadStrings, setLang } from './i18n'
+import { browserLang } from './library/firstVisit'
 import { ErrorBoundary } from './ui/ErrorBoundary'
 import { HomeBanner } from './ui/HomeBanner'
 import { startInstallPrompt } from './ui/installPrompt'
@@ -41,6 +43,14 @@ function openApp() {
   )
 }
 
-if (isMovingIn()) root.render(<MovingIn />)
-else if (atOldHome()) void forward().then((left) => left || openApp())
-else openApp()
+// In the player's language from the first picture on. A first visit has none yet: that of the browser is made ready.
+async function prepareLanguage() {
+  if (hasChosenLang()) await setLang(loadLang())
+  else await loadStrings(browserLang(navigator.languages) ?? DEFAULT_LANG).catch(() => {})
+}
+
+void prepareLanguage().then(() => {
+  if (isMovingIn()) root.render(<MovingIn />)
+  else if (atOldHome()) void forward().then((left) => left || openApp())
+  else openApp()
+})

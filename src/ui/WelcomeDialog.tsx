@@ -36,14 +36,14 @@ export function WelcomeDialog({ lang, onLang, theme, onTheme, onStart, onClose }
     <Modal title={t('welcome.title')} className="welcome-dialog" onClose={onClose}>
       <div className="welcome-pair">
         <div>
-          {choices(
-            'welcome-language',
-            t('display.language'),
-            LANGUAGES.map((l) => l.code),
-            lang,
-            onLang,
-            (code) => LANGUAGES.find((l) => l.code === code)!.name,
-          )}
+          <h3 id="welcome-language">{t('display.language')}</h3>
+          <select className="settings-select welcome-select" aria-labelledby="welcome-language" value={lang} onChange={(e) => onLang(e.target.value as Lang)}>
+            {LANGUAGES.map((l) => (
+              <option key={l.code} value={l.code} lang={l.code}>
+                {l.name}
+              </option>
+            ))}
+          </select>
         </div>
         <div>{choices('welcome-theme', t('settings.theme'), THEME_MODES, theme, onTheme, (mode) => t(`settings.theme.${mode}`))}</div>
       </div>

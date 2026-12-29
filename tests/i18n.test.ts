@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { DEFAULT_LANG, isLang, LANG_KEY, LANGUAGES, loadLang, saveLang, setLang, t } from '../src/i18n'
 import { en } from '../src/i18n/en'
+import { browserLang } from '../src/library/firstVisit'
 
 function placeholders(text: string): string[] {
   return [...new Set([...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]))].sort()
@@ -51,25 +52,36 @@ function memoryStorage(initial: Record<string, string> = {}) {
 }
 
 describe('i18n dictionaries', () => {
-  test('English is the default and first; every language has a unique code and its own name', () => {
+  test('English is the default and first; every language has a unique code and its own name', async () => {
     expect(DEFAULT_LANG).toBe('en')
     expect(LANGUAGES[0].code).toBe('en')
-    expect(LANGUAGES[0].strings).toBe(en)
+    expect(await LANGUAGES[0].load()).toBe(en)
     expect(new Set(LANGUAGES.map((l) => l.code)).size).toBe(LANGUAGES.length)
     expect(LANGUAGES.map((l) => l.name)).toContain('Türkçe')
     expect(isLang('tr')).toBe(true)
-    expect(isLang('fr')).toBe(false)
+    expect(isLang('xx')).toBe(false)
   })
 
   for (const lang of LANGUAGES.slice(1)) {
-    test(`${lang.name} has exactly the keys of English, none empty, same placeholders`, () => {
-      expect(Object.keys(lang.strings).sort()).toEqual(Object.keys(en).sort())
+    test(`${lang.name} has exactly the keys of English, none empty, same placeholders`, async () => {
+      const strings = await lang.load()
+      expect(Object.keys(strings).sort()).toEqual(Object.keys(en).sort())
       for (const key of Object.keys(en) as (keyof typeof en)[]) {
-        expect(placeholders(lang.strings[key]), `placeholder mismatch for key "${key}"`).toEqual(placeholders(en[key]))
-        expect(lang.strings[key].trim().length, `empty translation for key "${key}"`).toBeGreaterThan(0)
+        expect(placeholders(strings[key]), `placeholder mismatch for key "${key}"`).toEqual(placeholders(en[key]))
+        expect(strings[key].trim().length, `empty translation for key "${key}"`).toBeGreaterThan(0)
       }
     })
   }
+})
+
+test('the language of the browser is the first one the app speaks', () => {
+  expect(browserLang(['tr-TR', 'en'])).toBe('tr')
+  expect(browserLang(['xx', 'de-AT', 'en'])).toBe('de')
+  expect(browserLang(['zh-HK'])).toBe('zh-TW')
+  expect(browserLang(['zh-Hant-TW'])).toBe('zh-TW')
+  expect(browserLang(['zh'])).toBe('zh-CN')
+  expect(browserLang(['zh-SG'])).toBe('zh-CN')
+  expect(browserLang(['xx'])).toBeNull()
 })
 
 describe('loadLang and store', () => {
@@ -88,7 +100,7 @@ describe('loadLang and store', () => {
   })
 
   test('an unknown stored value falls back to English', () => {
-    expect(withEnv(memoryStorage({ [LANG_KEY]: 'fr' }), 'tr-TR', loadLang)).toBe('en')
+    expect(withEnv(memoryStorage({ [LANG_KEY]: 'xx' }), 'tr-TR', loadLang)).toBe('en')
     expect(withEnv(memoryStorage({ [LANG_KEY]: '' }), 'tr-TR', loadLang)).toBe('en')
   })
 
@@ -105,7 +117,7 @@ describe('loadLang and store', () => {
     expect(() => withEnv(throwingStorage, 'en', () => saveLang('tr'))).not.toThrow()
   })
 
-  test('setLang updates translated strings and documentElement.lang', () => {
+  test('setLang updates translated strings and documentElement.lang', async () => {
     const originalDocument = globalThis.document
     const mockDoc = { documentElement: { lang: 'en' } }
     Object.defineProperty(globalThis, 'document', {
@@ -114,12 +126,12 @@ describe('loadLang and store', () => {
       configurable: true,
     })
     try {
-      setLang('tr')
+      await setLang('tr')
       expect(mockDoc.documentElement.lang).toBe('tr')
       expect(t('transport.play')).toBe('Çal')
       expect(t('import.added.other', { count: 3, playlists: 'Listem' })).toBe('Listem listesine 3 parça eklendi.')
 
-      setLang('en')
+      await setLang('en')
       expect(mockDoc.documentElement.lang).toBe('en')
       expect(t('transport.play')).toBe('Play')
       expect(t('import.added.other', { count: 3, playlists: 'My List' })).toBe('Added 3 tunes to My List.')

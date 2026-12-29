@@ -1,6 +1,6 @@
 // A new player is asked a few things once: what they play, and how the app should look and speak.
 
-import { isLang, type Lang } from '../i18n'
+import { LANGUAGES, type Lang } from '../i18n'
 import { loadPlayer } from '../music/player'
 import { loadPracticeLog } from './practiceLog'
 import { loadRecents } from './recents'
@@ -28,5 +28,12 @@ export function saveWelcomed(): void {
 
 /** The first language of the browser that the app speaks. */
 export function browserLang(languages: readonly string[]): Lang | null {
-  return languages.map((l) => l.toLowerCase().split('-')[0]).find(isLang) ?? null
+  for (const asked of languages) {
+    const [name, ...rest] = asked.toLowerCase().split('-')
+    // Chinese is written in two ways: Taiwan, Hong Kong and Macau have the traditional one
+    const code = name === 'zh' ? (rest.some((part) => ['hant', 'tw', 'hk', 'mo'].includes(part)) && !rest.includes('hans') ? 'zh-TW' : 'zh-CN') : name
+    const found = LANGUAGES.find((l) => l.code === code)
+    if (found) return found.code
+  }
+  return null
 }

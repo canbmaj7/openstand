@@ -14,7 +14,7 @@ test('opens in English and switches language in the settings, remembered across 
   await openSettings(page, 'Library and language')
   const menu = page.getByRole('dialog').getByRole('combobox', { name: 'Language' })
   await expect(menu).toHaveValue('en')
-  await expect(menu.locator('option')).toHaveText(['English', 'Türkçe'])
+  await expect(menu.locator('option')).toHaveCount(15)
   await menu.selectOption('tr')
   await page.keyboard.press('Escape')
 
@@ -34,5 +34,21 @@ test('opens in English and switches language in the settings, remembered across 
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible()
 
+  expect(errors).toEqual([])
+})
+
+test('every language opens the app, no wider than a phone', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(String(e)))
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  const codes = ['id', 'de', 'es', 'fr', 'it', 'nl', 'pl', 'ru', 'hi', 'ja', 'ko', 'zh-CN', 'zh-TW']
+  for (const code of codes) {
+    await page.evaluate((lang) => localStorage.setItem('openstand:lang', lang), code)
+    await page.reload()
+    await expect(page.locator('html')).toHaveAttribute('lang', code)
+    await expect(page.locator('.phone-topbar')).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), code).toBeLessThanOrEqual(0)
+  }
   expect(errors).toEqual([])
 })

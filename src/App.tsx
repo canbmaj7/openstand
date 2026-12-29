@@ -660,7 +660,7 @@ export default function App() {
 
   useEffect(() => {
     saveLang(lang)
-    setLang(lang)
+    void setLang(lang)
   }, [lang])
 
   useEffect(() => {

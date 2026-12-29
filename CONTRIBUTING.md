@@ -18,7 +18,7 @@ Thanks for wanting to help. OpenStand is a practice band that anyone can open in
 
 **Pick an issue.** Issues labelled [`good first issue`](https://github.com/canbmaj7/openstand/labels/good%20first%20issue) are small and self-contained, and say which files to look at. [`help wanted`](https://github.com/canbmaj7/openstand/labels/help%20wanted) issues are bigger. Leave a comment before you start so two people don't do the same work.
 
-**Translate the interface.** OpenStand is in English and Turkish so far. See [Adding a language](#adding-a-language).
+**Translate the interface.** OpenStand speaks fifteen languages. Most were translated by machine and wait for a musician who speaks them: a correction of one line is as welcome as a new language. See [Adding a language](#adding-a-language).
 
 **Report a bug.** Use the [bug report form](https://github.com/canbmaj7/openstand/issues/new?template=bug.yml). A share link to the tune (the **Share** button) and your browser and device help a lot.
 
@@ -76,7 +76,7 @@ When you open the pull request, a short recording or a share link of a tune that
 The interface text lives in [`src/i18n/`](src/i18n): `en.ts` holds every English string by key, and each other language is a file with the same keys.
 
 1. Copy `src/i18n/tr.ts` to a file named after the language code, for example `de.ts`, and translate the strings. Keep the `{placeholders}` as they are.
-2. Add the language to `LANGUAGES` in `src/i18n/index.ts`, with its name written in that language (`Deutsch`, not `German`). The language menu lists it from there.
+2. Add the language to `LANGUAGES` in `src/i18n/index.ts`, with its name written in that language (`Deutsch`, not `German`) and the line that loads the file. The language menu lists it from there.
 3. Run `npm test`: it checks that the new file has every key, none empty, with the same placeholders as English.
 
 Leave chord symbols, style names and the names of apps and file formats untranslated. English stays the default; nobody gets another language unless they pick it. Open the app in the new language at phone width too: the top bar is tight, and long labels may need a shorter wording.
