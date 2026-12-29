@@ -10,7 +10,7 @@ Numbers in brackets are pull requests or issues on GitHub. In other languages: [
 - Tunes I know: mark the tunes you have learned, and they have a list of their own in the library and a tick beside their names. The list is in the backup too.
 - Select several tunes with Ctrl or Shift and a click, with Shift and the arrow keys, or on a phone from a tune's menu. Then add them to a setlist, mark them or delete them together, or drag them onto a setlist, Favorites or Tunes I know.
 - Duplicate makes a copy of a tune among your own, with the tempo, key and style you play it with.
-- Thirteen more languages: Indonesian, German, Spanish, French, Italian, Dutch, Polish, Russian, Hindi, Japanese, Korean, and Chinese in simplified and traditional characters. They were translated by machine; corrections are welcome through Feedback.
+- 15 more languages: Indonesian, German, Spanish, French, Italian, Dutch, Polish, Swedish, Russian, Ukrainian, Hindi, Japanese, Korean, Simplified Chinese and Traditional Chinese. They were translated by machine; corrections are welcome through Feedback.
 - <kbd>B</kbd> puts the open tune among the favorites, or takes it out.
 
 ### Changed

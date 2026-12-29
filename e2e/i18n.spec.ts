@@ -1,3 +1,4 @@
+import { LANGUAGES } from '../src/i18n'
 import { expect, openSettings, test } from './fixtures'
 
 // A Turkish browser still opens in English; the language menu in the settings switches it
@@ -14,7 +15,7 @@ test('opens in English and switches language in the settings, remembered across 
   await openSettings(page, 'Library and language')
   const menu = page.getByRole('dialog').getByRole('combobox', { name: 'Language' })
   await expect(menu).toHaveValue('en')
-  await expect(menu.locator('option')).toHaveCount(15)
+  await expect(menu.locator('option')).toHaveCount(LANGUAGES.length)
   await menu.selectOption('tr')
   await page.keyboard.press('Escape')
 
@@ -42,8 +43,8 @@ test('every language opens the app, no wider than a phone', async ({ page }) => 
   page.on('pageerror', (e) => errors.push(String(e)))
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
-  const codes = ['id', 'de', 'es', 'fr', 'it', 'nl', 'pl', 'ru', 'hi', 'ja', 'ko', 'zh-CN', 'zh-TW']
-  for (const code of codes) {
+  test.setTimeout(20_000 + LANGUAGES.length * 3_000)
+  for (const { code } of LANGUAGES) {
     await page.evaluate((lang) => localStorage.setItem('openstand:lang', lang), code)
     await page.reload()
     await expect(page.locator('html')).toHaveAttribute('lang', code)
