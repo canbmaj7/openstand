@@ -2,6 +2,11 @@
 
 OpenStand'daki bütün önemli değişiklikler, onunla çalanlar için yazılmış hâliyle. İngilizcesi: [CHANGELOG.md](CHANGELOG.md). Sürümler ve maddelerin sırası iki dosyada aynıdır.
 
+## 0.9.1 — 2026-12-29
+
+### Değişen
+- OpenStand artık [openstand.dev](https://openstand.dev) adresinde. Eski adreste tek düğme parçalarını, setlistlerini, kayıtlarını ve ayarlarını yeni adrese taşır. Eski bağlantılar çalışmaya devam eder.
+
 ## 0.9.0 — 2026-12-29
 
 ### Yeni
