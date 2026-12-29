@@ -4,7 +4,7 @@
 
 ## Use
 
-- [App](https://openstand-eta.vercel.app/): the app itself. Charts can be shared as links; the chart is stored in the link's `#` fragment.
+- [App](https://openstand.dev/): the app itself. Charts can be shared as links; the chart is stored in the link's `#` fragment.
 - [What's new](https://github.com/canbmaj7/openstand/blob/main/CHANGELOG.md): changes by release.
 
 ## Docs

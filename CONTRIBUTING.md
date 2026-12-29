@@ -51,7 +51,7 @@ All four run on every pull request.
 
 A style describes what the bass, the piano (or guitar) and the drums play. The engine does the rest: it follows the chart, transposes, picks voicings that move smoothly, and fits the patterns to chords of different lengths.
 
-**The easy way: the style lab.** Open [OpenStand](https://openstand-eta.vercel.app), press **Style lab**, pick the closest style to start from, and change the drums, the bass line and the chord rhythm on a grid while the band plays. Add a **Variation B** so the drummer doesn't repeat one bar forever, and a **Fill** for the last bar of the form. **Share link** sends the groove to a friend or a band mate: the link opens it in their style lab. When it sounds right, press **Send to OpenStand**: the style is copied as a file and GitHub opens a page where you paste it and propose it. No setup, no code. We'll take it from there (registering the style, fine-tuning the parts the grid doesn't cover, such as the count-in, the ending and patterns for shorter chords).
+**The easy way: the style lab.** Open [OpenStand](https://openstand.dev), press **Style lab**, pick the closest style to start from, and change the drums, the bass line and the chord rhythm on a grid while the band plays. Add a **Variation B** so the drummer doesn't repeat one bar forever, and a **Fill** for the last bar of the form. **Share link** sends the groove to a friend or a band mate: the link opens it in their style lab. When it sounds right, press **Send to OpenStand**: the style is copied as a file and GitHub opens a page where you paste it and propose it. No setup, no code. We'll take it from there (registering the style, fine-tuning the parts the grid doesn't cover, such as the count-in, the ending and patterns for shorter chords).
 
 **The full way: editing a style file.** Everything the lab can't do — several alternative grooves, fills, patterns for chords of two beats, the count-in and the ending — is in the style files:
 
@@ -115,7 +115,7 @@ The same process applies to everyone, maintainers included.
 5. **Who approves what:**
    - New features and anything you can see or hear (layout, styles, sound) are approved by the project owner after trying the preview.
    - Bug fixes, tests, documentation and internal changes can be merged by a maintainer once the checks pass.
-6. **Merging to `main` deploys** to <https://openstand-eta.vercel.app>.
+6. **Merging to `main` deploys** to <https://openstand.dev>.
 7. **Dependencies** are kept up to date by Dependabot: a pull request every Monday with minor and patch updates, one per major version, and security fixes as soon as they are published. They go through the same checks.
 8. **Every change a player notices gets a version.** Add it on top of [CHANGELOG.md](CHANGELOG.md) and [CHANGELOG.tr.md](CHANGELOG.tr.md), in the same order in both, and put the same number in `package.json` (`npm version --no-git-tag-version 0.8.0`): the middle number for something new, the last one for repairs alone. A new language is one more file, `CHANGELOG.<language>.md`; versions it doesn't have are shown in English.
 

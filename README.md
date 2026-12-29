@@ -1,6 +1,6 @@
 # OpenStand
 
-[![Open OpenStand](https://img.shields.io/badge/open-openstand--eta.vercel.app-1f1d1a)](https://openstand-eta.vercel.app)
+[![Open OpenStand](https://img.shields.io/badge/open-openstand.dev-1f1d1a)](https://openstand.dev)
 [![CI](https://github.com/canbmaj7/openstand/actions/workflows/ci.yml/badge.svg)](https://github.com/canbmaj7/openstand/actions/workflows/ci.yml)
 [![License: AGPL v3+](https://img.shields.io/badge/license-AGPL--3.0--or--later-1f1d1a)](LICENSE)
 
@@ -10,7 +10,7 @@
 
 No install, no account, no subscription. Just open the page and play.
 
-**[Open OpenStand](https://openstand-eta.vercel.app)**
+**[Open OpenStand](https://openstand.dev)**
 
 ![OpenStand playing a jazz blues: the current bar is highlighted, and changing the key re-spells every chord](docs/images/demo.gif)
 
