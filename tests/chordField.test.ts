@@ -3,7 +3,7 @@ import { changeLength, chordAt, toggleSmall, type FieldEdit } from '../src/music
 
 const four = [4, 4] as const
 // "|" marks the cursor
-const at = (marked: string) => [marked.replace('|', ''), marked.indexOf('|')] as const
+const at = (marked: string) => [marked.replaceAll('|', ''), marked.indexOf('|')] as const
 const show = (text: string, edit: FieldEdit | null) => {
   if (!edit) return null
   const next = text.slice(0, edit.from) + edit.text + text.slice(edit.to)

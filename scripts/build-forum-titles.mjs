@@ -17,7 +17,8 @@ if (!file) throw new Error('Say which file to write')
 const SIGNS = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' }
 const plain = (html) =>
   html
-    .replace(/<[^>]*>/g, '')
+    .split(/<[^>]*>?/) // the text between the tags
+    .join('')
     .replace(/&(?:#x([\da-f]+)|#(\d+)|(\w+));/gi, (all, hex, dec, name) => (hex ? String.fromCodePoint(parseInt(hex, 16)) : dec ? String.fromCodePoint(+dec) : (SIGNS[name] ?? all)))
     .replace(/\s+/g, ' ')
     .trim()
