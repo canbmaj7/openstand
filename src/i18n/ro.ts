@@ -117,7 +117,7 @@ export const ro: Record<keyof typeof en, string> = {
   'transport.faster': 'Mai repede',
   'transport.tapTempoAria': 'Bate tempoul, {bpm} BPM',
   'transport.tapTempoTitle': 'Bate în ritm ca să fixezi tempoul ({key})',
-  'transport.choruses': 'Chorusuri',
+  'transport.choruses': 'Chorus',
   'transport.fewerChoruses': 'Mai puține chorusuri',
   'transport.moreChoruses': 'Mai multe chorusuri',
   'transport.resetTune': 'Înapoi la tempoul, tonalitatea și repetările piesei',

@@ -1042,7 +1042,7 @@ export const fi: Record<keyof typeof en, string> = {
   'styleLab.hint.drumsB': 'Bändi vaihtelee grooveja A ja B soittaessaan. Napsautus: lyönti, aksentti, hiljaa, pois.',
   'styleLab.hint.fill': 'Soi jokaisen kierron viimeisessä tahdissa. Napsautus: lyönti, aksentti, hiljaa, pois.',
   'styleLab.hint.drumsA': 'Napsautus: lyönti, aksentti, hiljaa, pois. Kakkospainike tai Joskus: soi vain toisinaan.',
-  'styleLab.hint.bass': 'Yksi tahti nelitahtista sointua. Sävelet ovat soinnun säveliä, joten linja seuraa harmoniaa.',
+  'styleLab.hint.bass': 'Yksi tahti sointua, neljä iskua. Sävelet ovat soinnun säveliä, joten linja seuraa harmoniaa.',
   'styleLab.hint.chords': 'Milloin piano tai kitara soittaa tahdin mittaisella soinnulla. Lyönti kestää seuraavaan asti.',
   'styleLab.drumPartAria': 'Rumpuosuus',
   'styleLab.grooveA': 'Groove A',
