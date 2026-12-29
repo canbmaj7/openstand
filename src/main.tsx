@@ -14,6 +14,7 @@ import { DEFAULT_LANG, hasChosenLang, loadLang, loadStrings, setLang } from './i
 import { browserLang } from './library/firstVisit'
 import { ErrorBoundary } from './ui/ErrorBoundary'
 import { HomeBanner } from './ui/HomeBanner'
+import { InstallBanner } from './ui/InstallBanner'
 import { startInstallPrompt } from './ui/installPrompt'
 import { MovingIn } from './ui/MovingIn'
 import { applyTheme, loadAccent, loadTheme } from './ui/themeSetting'
@@ -35,6 +36,7 @@ function openApp() {
       </ErrorBoundary>
       <HomeBanner />
       <UpdateBanner />
+      <InstallBanner />
       <WaitingFile />
       {/* Visitor counts for the official site only: no cookies, and the address is cut before ? and #,
           so shared charts are never sent. Copies hosted elsewhere load nothing. */}

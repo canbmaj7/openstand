@@ -134,3 +134,8 @@ export function lastWeek(log: PracticeLog, now: number): PracticeTotals & { tune
   }
   return out
 }
+
+/** Someone who came back: the band has played on two different days. */
+export function cameBack(log: PracticeLog): boolean {
+  return new Set(Object.values(log).flatMap((entry) => Object.keys(entry.days))).size >= 2
+}

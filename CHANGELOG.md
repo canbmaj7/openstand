@@ -7,6 +7,7 @@ Numbers in brackets are pull requests or issues on GitHub. In other languages: [
 
 ### Added
 - 33 more languages: Indonesian, Malay, Catalan, Czech, Danish, German, Spanish, Filipino, French, Croatian, Italian, Hungarian, Dutch, Norwegian, Polish, Romanian, Slovak, Slovenian, Finnish, Swedish, Vietnamese, Greek, Bulgarian, Russian, Serbian, Ukrainian, Hindi, Bengali, Thai, Japanese, Korean, Simplified Chinese and Traditional Chinese. They were translated by machine; corrections are welcome through Feedback.
+- Come back to OpenStand on a phone or tablet, and it says once how to put it on the home screen. After that it is found in the settings, as before.
 
 ## 0.9.2 — 2026-12-29
 

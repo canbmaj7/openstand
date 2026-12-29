@@ -6,6 +6,7 @@ OpenStand'daki bütün önemli değişiklikler, onunla çalanlar için yazılmı
 
 ### Yeni
 - 33 yeni dil: Endonezce, Malayca, Katalanca, Çekçe, Danca, Almanca, İspanyolca, Filipince, Fransızca, Hırvatça, İtalyanca, Macarca, Felemenkçe, Norveççe, Lehçe, Rumence, Slovakça, Slovence, Fince, İsveççe, Vietnamca, Yunanca, Bulgarca, Rusça, Sırpça, Ukraynaca, Hintçe, Bengalce, Tayca, Japonca, Korece, basitleştirilmiş Çince ve geleneksel Çince. Makine çevirisidir; yanlış görürsen Geri bildirim'den yazabilirsin.
+- Telefonda ya da tablette OpenStand'e yeniden geldiğinde, ana ekrana nasıl ekleneceğini bir kez söyler. Sonrasında eskisi gibi ayarlarda durur.
 
 ## 0.9.2 — 2026-12-29
 
