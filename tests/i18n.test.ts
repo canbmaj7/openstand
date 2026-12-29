@@ -82,6 +82,8 @@ test('the language of the browser is the first one the app speaks', () => {
   expect(browserLang(['zh'])).toBe('zh-CN')
   expect(browserLang(['zh-SG'])).toBe('zh-CN')
   expect(browserLang(['tl-PH'])).toBe('fil')
+  expect(browserLang(['pt-BR', 'en'])).toBe('pt-BR')
+  expect(browserLang(['pt-PT'])).toBe('pt-BR')
   expect(browserLang(['no'])).toBe('nb')
   expect(browserLang(['nn-NO', 'en'])).toBe('nb')
   expect(browserLang(['xx'])).toBeNull()

@@ -31,8 +31,9 @@ export function browserLang(languages: readonly string[]): Lang | null {
   for (const asked of languages) {
     const [name, ...rest] = asked.toLowerCase().split('-')
     // Chinese is written in two ways: Taiwan, Hong Kong and Macau have the traditional one
-    // Norwegian comes as no, nb or nn; the app has Bokmål. Tagalog (tl) is Filipino
-    const code = name === 'no' || name === 'nn' ? 'nb' : name === 'tl' ? 'fil' : name === 'zh' ? (rest.some((part) => ['hant', 'tw', 'hk', 'mo'].includes(part)) && !rest.includes('hans') ? 'zh-TW' : 'zh-CN') : name
+    // Norwegian comes as no, nb or nn; the app has Bokmål. Tagalog (tl) is Filipino.
+    // Portuguese is here as it is spoken in Brazil
+    const code = name === 'no' || name === 'nn' ? 'nb' : name === 'tl' ? 'fil' : name === 'pt' ? 'pt-BR' : name === 'zh' ? (rest.some((part) => ['hant', 'tw', 'hk', 'mo'].includes(part)) && !rest.includes('hans') ? 'zh-TW' : 'zh-CN') : name
     const found = LANGUAGES.find((l) => l.code === code)
     if (found) return found.code
   }
