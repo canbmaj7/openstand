@@ -117,7 +117,8 @@ The same process applies to everyone, maintainers included.
    - Bug fixes, tests, documentation and internal changes can be merged by a maintainer once the checks pass.
 6. **Merging to `main` deploys** to <https://openstand-eta.vercel.app>.
 7. **Dependencies** are kept up to date by Dependabot: a pull request every Monday with minor and patch updates, one per major version, and security fixes as soon as they are published. They go through the same checks.
-8. **Every change a player notices gets a version.** Add it on top of [CHANGELOG.md](CHANGELOG.md) and [CHANGELOG.tr.md](CHANGELOG.tr.md), in the same order in both, and put the same number in `package.json` (`npm version --no-git-tag-version 0.8.0`): the middle number for something new, the last one for repairs alone. A new language is one more file, `CHANGELOG.<language>.md`; versions it doesn't have are shown in English.
+8. **Every change a player notices gets a version.** Add it on top of [CHANGELOG.md](CHANGELOG.md) and [CHANGELOG.tr.md](CHANGELOG.tr.md), in the same order in both, and put the same number in `package.json` (`npm version --no-git-tag-version 0.8.0`): the middle number for something new, the last one for repairs alone, the first one for a change that breaks saved tunes or links ([semantic versioning](https://semver.org)). Several features go out together in one version; a repair that can't wait goes out on its own. The date is the day it goes live. A new language is one more file, `CHANGELOG.<language>.md`; versions it doesn't have are shown in English.
+9. **Every version gets a tag and a release.** Once the site shows the new number, the commit on `main` is tagged `v0.8.0` and a GitHub release with the same name says what is new: `gh release create v0.8.0 --target <commit> --title "OpenStand 0.8.0" --notes-file <file>`.
 
 ## Sending a pull request
 

@@ -3,6 +3,11 @@
 All notable changes to OpenStand, for the people who play with it. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions are numbered after [Semantic Versioning](https://semver.org): the middle number goes up when something new is added, the last one for repairs alone.
 Numbers in brackets are pull requests or issues on GitHub. In other languages: [Türkçe](CHANGELOG.tr.md).
 
+## 0.9.0 — 2026-12-29
+
+### Added
+- 33 more languages: Indonesian, Malay, Catalan, Czech, Danish, German, Spanish, Filipino, French, Croatian, Italian, Hungarian, Dutch, Norwegian, Polish, Romanian, Slovak, Slovenian, Finnish, Swedish, Vietnamese, Greek, Bulgarian, Russian, Serbian, Ukrainian, Hindi, Bengali, Thai, Japanese, Korean, Simplified Chinese and Traditional Chinese. They were translated by machine; corrections are welcome through Feedback.
+
 ## 0.8.0 — 2026-12-29
 
 ### Added
@@ -10,7 +15,6 @@ Numbers in brackets are pull requests or issues on GitHub. In other languages: [
 - Tunes I know: mark the tunes you have learned, and they have a list of their own in the library and a tick beside their names. The list is in the backup too.
 - Select several tunes with Ctrl or Shift and a click, with Shift and the arrow keys, or on a phone from a tune's menu. Then add them to a setlist, mark them or delete them together, or drag them onto a setlist, Favorites or Tunes I know.
 - Duplicate makes a copy of a tune among your own, with the tempo, key and style you play it with.
-- 33 more languages: Indonesian, Malay, Catalan, Czech, Danish, German, Spanish, Filipino, French, Croatian, Italian, Hungarian, Dutch, Norwegian, Polish, Romanian, Slovak, Slovenian, Finnish, Swedish, Vietnamese, Greek, Bulgarian, Russian, Serbian, Ukrainian, Hindi, Bengali, Thai, Japanese, Korean, Simplified Chinese and Traditional Chinese. They were translated by machine; corrections are welcome through Feedback.
 - <kbd>B</kbd> puts the open tune among the favorites, or takes it out.
 
 ### Changed
