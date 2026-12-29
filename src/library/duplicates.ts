@@ -5,7 +5,7 @@ import type { Tune } from '../music/songs'
 
 export type Known = 'same' | 'version' // the same chart, or another chart of a tune with this name
 
-const nameOf = (title: string) => title.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+export const nameOf = (title: string) => title.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
 // Only the music: the space above a row and the name of the style are not a different chart
 const musicOf = (chart: Chart) => JSON.stringify([chart.key, chart.bars], (key, value: unknown) => (key === 'gap' ? undefined : value))
 

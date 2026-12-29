@@ -47,6 +47,15 @@ describe('the tune library', () => {
     }
   }, 60_000)
 
+  test('a tune with the same chords twice is shown once, and stays in its own list', () => {
+    const ipanema = library.filter((t) => t.chart.title === 'Girl From Ipanema, The')
+    expect(ipanema.map((t) => [t.playlist, t.twin ?? false])).toEqual([['Jazz standards', false], ['Brazilian', true]])
+    // The same name with other chords is another tune
+    expect(library.filter((t) => t.chart.title === 'Oblivion').map((t) => t.twin)).toEqual([undefined, undefined])
+    expect(library.filter((t) => t.twin).length).toBeGreaterThan(50)
+    expect(library.some((t) => t.chart.sourceStyle === '.')).toBe(false)
+  })
+
   test('a tune the user imported replaces the one in the library', () => {
     const [first, second] = library
     const mine = [{ ...first, id: 'mine', source: 'import' as const, playlist: 'Jazz 1460' }]
