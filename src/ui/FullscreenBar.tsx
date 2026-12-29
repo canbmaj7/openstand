@@ -13,6 +13,7 @@ interface FullscreenBarProps {
   position: string
   setlistStatus?: string | null
   notice?: string | null
+  noticeIsNews?: boolean
   bpm: number
   onTapTempo: () => void
   onExitFullscreen: () => void
@@ -28,6 +29,7 @@ export function FullscreenBar({
   position,
   setlistStatus,
   notice,
+  noticeIsNews,
   bpm,
   onTapTempo,
   onExitFullscreen,
@@ -45,7 +47,7 @@ export function FullscreenBar({
           {readiness.kind === 'error' ? (
             <span className="readout-error">{readiness.message}</span>
           ) : notice ? (
-            <span className="readout-error">{notice}</span>
+            <span className={noticeIsNews ? undefined : 'readout-error'}>{notice}</span>
           ) : (
             readiness.kind === 'ready' && (
               <>

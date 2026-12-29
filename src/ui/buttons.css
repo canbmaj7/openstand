@@ -73,12 +73,12 @@
 }
 
 /* On a phone the edge is drawn smaller than what a finger can hit */
-:is(.phone-topbar-btn, .phone-sheet-close, .phone-tools, .phone-action, .phone-lib-import, .phone-lib-new) {
+:is(.phone-topbar-btn, .phone-sheet-close, .phone-sheet-play, .phone-tools, .phone-action, .phone-lib-import, .phone-lib-new) {
   position: relative;
   isolation: isolate;
 }
 
-:is(.phone-topbar-btn, .phone-sheet-close, .phone-tools, .phone-action, .phone-lib-import, .phone-lib-new)::before {
+:is(.phone-topbar-btn, .phone-sheet-close, .phone-sheet-play, .phone-tools, .phone-action, .phone-lib-import, .phone-lib-new)::before {
   content: '';
   position: absolute;
   inset: 5px;
@@ -91,11 +91,11 @@
   inset: 5px 0;
 }
 
-:is(.phone-topbar-btn, .phone-sheet-close, .phone-tools, .phone-action, .phone-lib-import, .phone-lib-new):hover:not(:disabled) {
+:is(.phone-topbar-btn, .phone-sheet-close, .phone-sheet-play, .phone-tools, .phone-action, .phone-lib-import, .phone-lib-new):hover:not(:disabled) {
   background: transparent;
 }
 
-:is(.phone-topbar-btn, .phone-sheet-close, .phone-tools, .phone-action, .phone-lib-import, .phone-lib-new):hover:not(:disabled)::before,
+:is(.phone-topbar-btn, .phone-sheet-close, .phone-sheet-play, .phone-tools, .phone-action, .phone-lib-import, .phone-lib-new):hover:not(:disabled)::before,
 .phone-lib-new::before {
   background: var(--raised);
 }

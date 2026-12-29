@@ -6,12 +6,20 @@ OpenStand'daki bütün önemli değişiklikler, onunla çalanlar için yazılmı
 
 ### Yeni
 - Uygulama çevrimdışıyken bunu söylüyor; telefon ya da ağ siteyi engellediği için inmiş hâliyle çalışırken de.
+- Mikser ve çalışma ayarları açıkken de çalıp duraklatabilir, değiştirdiğini anında duyabilirsin.
 
 ### Değişen
+- Telefonda ve dik tutulan tablette, yer bırakan parça üçte bire kadar daha büyük yazılıyor.
+- Telefonda setlistte önce parçalar görünüyor. Ad değiştirme, sıralama ve paylaşma gibi iki parça arasında gerekmeyenler üç noktanın arkasında.
+- Yan tutulan telefonda notanın daha çoğu görünüyor, en çok da grup çalarken. Dik tutulan tablette bütün düğmeler tek satırda.
 - Telefonda parça, mikser, çalışma ve akorlar, çal düğmesinin yanındaki tek düğmeyle en son bıraktığın yerden açılıyor; dört düğmenin yeri notaya kaldı.
 - Telefonda düğmeler, notanın üstündeki ve altındaki çubuklar ve notanın kendisi daha az yer kaplıyor: Autumn Leaves'in 24 ölçüsü bir bakışta görünüyor. Düğmeler küçük görünür ama basması eskisi kadar kolay.
 
 ### Düzelen
+- Küçük telefonlarda parçayı kaydeden düğme kesiliyor, yeni parçanın alanları seçileni göstermiyor, tam ekranda da ölçü yazısı temponun üstüne biniyordu.
+- İlk girişte uygulamayı başlatan düğme, ekran ne kadar küçük olursa olsun görünüyor.
+- "Bağlantı kopyalandı" gibi mesajlar artık kırmızı yazılmıyor.
+- iPhone'un bir alana dokununca sayfayı büyütmemesi gerekiyor; küçük düğmelere ve anahtarlara telefonda ve tablette basmak da kolaylaştı.
 - Telefonda tempo, tur ve tonun − ve + düğmeleri aynı hizada, artık birbirine değmiyor.
 - Telefonun üstündeki başlık ekranın tam ortasında.
 

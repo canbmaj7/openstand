@@ -6,13 +6,13 @@ const barNumber = async (page: Page) =>
   Number((await page.locator('.readout').textContent())?.match(/Bar\s(\d+)/)?.[1] ?? 0)
 
 async function play(page: Page) {
-  await page.getByRole('button', { name: 'Play' }).click()
+  await page.getByRole('button', { name: 'Play', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Stop' })).toBeVisible()
 }
 
 async function stop(page: Page) {
   await page.getByRole('button', { name: 'Stop' }).click()
-  await expect(page.getByRole('button', { name: 'Play' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible()
 }
 
 test.beforeEach(async ({ page }) => {
@@ -34,7 +34,7 @@ test('active measure stays in viewport via autoscroll during playback', async ({
   )
 
   // Increase tempo to advance through bars quickly
-  await page.getByRole('button', { name: /^Style:/ }).click()
+  await page.getByRole('button', { name: 'Playback controls' }).click()
   const faster = page.getByRole('button', { name: 'Faster' })
   for (let i = 0; i < 20; i++) {
     await faster.click()
@@ -135,7 +135,7 @@ test('user manual scroll suspends autoscroll for 4 seconds', async ({ page }) =>
     /ii–V–I Workout/,
   )
 
-  await page.getByRole('button', { name: /^Style:/ }).click()
+  await page.getByRole('button', { name: 'Playback controls' }).click()
   const faster = page.getByRole('button', { name: 'Faster' })
   for (let i = 0; i < 20; i++) {
     await faster.click()

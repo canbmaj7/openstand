@@ -224,6 +224,25 @@ button.stepper-value.phone-stat-val {
   }
 }
 
+/* A tablet has all of it on one line */
+@media (min-width: 700px) and (min-height: 501px) {
+  .phone-play:not(.phone-play-lab) .phone-play-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 2px 20px;
+    max-width: 860px;
+  }
+
+  .phone-play:not(.phone-play-lab) .panel-progress-wrap {
+    grid-column: 1 / -1;
+  }
+
+  .phone-actions {
+    max-width: 440px;
+  }
+}
+
 /* 4-tab bottom navigation */
 .phone-nav {
   display: grid;
@@ -318,6 +337,10 @@ button.stepper-value.phone-stat-val {
     padding: 0 6px env(safe-area-inset-bottom, 0px);
   }
 
+  .phone-nav-playing {
+    display: none;
+  }
+
   .phone-nav-btn {
     flex-direction: row;
     justify-content: center;
@@ -334,8 +357,40 @@ button.stepper-value.phone-stat-val {
     --sheet-meta-size: 14px;
     --sheet-title-underline: 5px;
     --sheet-head-gap: 32px;
-    --row-gap: 24px;
-    --bar-min-h: 58px;
+    --row-gap: 18px;
+    --bar-min-h: 54px;
     padding: 8px 22px 20px;
+  }
+}
+
+/* Full screen: what the readout says never runs into the tempo */
+.fullscreen-bar .fullscreen-readout {
+  min-width: 0;
+  overflow: hidden;
+}
+
+@media (pointer: coarse), (max-width: 600px) {
+  .app .fullscreen-bar .transport-exit-fullscreen {
+    justify-content: center;
+    min-width: 44px;
+    height: 44px;
+  }
+
+  .fullscreen-bar .panel-stop,
+  .fullscreen-bar .panel-play {
+    height: 44px;
+  }
+}
+
+@media (max-width: 370px) {
+  .transport-exit-label {
+    display: none;
+  }
+}
+
+/* An iPhone zooms the page into a field with smaller letters than these */
+@media (pointer: coarse) and (max-width: 959px) {
+  :root :is(input:not([type='checkbox'], [type='radio'], [type='range']), textarea, .select, .prow-select, .phone-menu-select, .setlist-sort, .tune-picker-from select) {
+    font-size: 16px;
   }
 }

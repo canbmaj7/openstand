@@ -70,7 +70,7 @@ export function PhonePlayArea(props: PhonePlayAreaProps) {
             {readiness.kind === 'error' ? (
               <span className="readout-error">{readiness.message}</span>
             ) : props.notice ? (
-              <span className="readout-error">{props.notice}</span>
+              <span className={props.noticeIsNews ? undefined : 'readout-error'}>{props.notice}</span>
             ) : (
               (readiness.kind === 'ready' || props.picking) && (
                 <>
@@ -107,14 +107,14 @@ export function PhonePlayArea(props: PhonePlayAreaProps) {
               <div className="control control-tempo phone-stat">
                 <button
                   type="button"
-                  className="stepper-value phone-stat-val"
+                  className="phone-stat-btn"
                   aria-label={t('phone.openTempo', { bpm })}
                   aria-expanded={activeSheet === 'tune'}
                   onClick={() => props.onOpenSheet('tune')}
                 >
-                  {bpm}
+                  <span className="phone-stat-val">{bpm}</span>
+                  <span className="label phone-stat-label">{t('transport.tempo')}</span>
                 </button>
-                <span className="label phone-stat-label">{t('transport.tempo')}</span>
               </div>
 
               <div className="control phone-stat">

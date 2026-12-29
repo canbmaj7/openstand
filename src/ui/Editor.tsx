@@ -127,6 +127,7 @@ export function Editor({
   const [more, setMore] = useState(() => load(MORE_KEY) === 'open')
   const [textErrors, setTextErrors] = useState<TextError[]>([])
   const touch = useMedia('(pointer: coarse)')
+  const narrow = useMedia('(max-width: 600px)')
   const [keypadKept, setKeypadKept] = useState(() => load(KEYPAD_KEY))
   const keypad = keypadKept !== 'closed'
   const [leaving, setLeaving] = useState(false)
@@ -281,8 +282,8 @@ export function Editor({
         <button type="button" className="button" disabled={!canPlay} onClick={onListen} title={t('editor.listenTitle')}>
           {playing ? t('transport.stop') : t('editor.listen')}
         </button>
-        <button type="button" className="button button-primary" disabled={blocked} onClick={onSave}>
-          {saveLabel}
+        <button type="button" className="button button-primary" disabled={blocked} onClick={onSave} aria-label={saveLabel}>
+          {narrow ? t('common.save') : saveLabel}
         </button>
       </header>
 

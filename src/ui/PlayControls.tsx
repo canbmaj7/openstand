@@ -44,7 +44,7 @@ export function PlayProgress(props: PlayPanelProps) {
         {readiness.kind === 'error' ? (
           <span className="readout-error">{readiness.message}</span>
         ) : props.notice ? (
-          <span className="readout-error">{props.notice}</span>
+          <span className={props.noticeIsNews ? undefined : 'readout-error'}>{props.notice}</span>
         ) : (
           (readiness.kind === 'ready' || props.picking) && (
             <>

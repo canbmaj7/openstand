@@ -58,7 +58,8 @@
   font-weight: 600;
 }
 
-.phone-sheet-close {
+.phone-sheet-close,
+.phone-sheet-play {
   flex: none;
   width: 44px;
   height: 44px;
@@ -125,11 +126,12 @@
 }
 
 .phone-sheet .prow {
-  min-height: 36px;
+  font-size: 14px;
+  min-height: 40px;
 }
 
 .phone-sheet .prow-select {
-  min-height: 34px;
+  min-height: 36px;
 }
 
 .phone-sheet .panel-text-btn {
@@ -143,4 +145,79 @@
   max-height: none;
   overflow: visible;
   padding: 0;
+}
+
+/* A list to choose from has its arrow here too */
+.phone-sheet :is(.prow-select, .panel-style-select) {
+  padding-right: 22px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5' fill='none' stroke='%237a7366' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-position: right 5px center;
+  background-size: 12px;
+  background-repeat: no-repeat;
+  field-sizing: content;
+}
+
+.phone-sheet-play:disabled {
+  opacity: 0.4;
+}
+
+/* Drawn small, hit easily */
+.phone-sheet .panel-switch {
+  position: relative;
+}
+
+.phone-sheet .panel-switch::after {
+  content: '';
+  position: absolute;
+  inset: -12px -8px;
+}
+
+.phone-sheet input[type='range'].panel-slider {
+  height: 32px;
+}
+
+.phone-sheet .panel-bpm-slider {
+  flex: none;
+  margin-block: -6px;
+}
+
+.phone-sheet :is(.chords-view-btn, .chip) {
+  min-height: 34px;
+}
+
+@media (max-width: 370px) {
+  .phone-sheet-head {
+    gap: 0;
+    padding-left: 12px;
+  }
+
+  .phone-sheet-tabs {
+    gap: 9px;
+  }
+}
+
+@media (max-width: 350px) {
+  .phone-sheet-tab {
+    font-size: 12.5px;
+  }
+
+  .phone-sheet-tabs {
+    gap: 6px;
+  }
+
+  .phone-sheet-body {
+    padding-inline: 10px;
+  }
+
+  .phone-sheet .panel-stats {
+    gap: 4px;
+  }
+
+  .phone-sheet .stat-step {
+    min-width: 28px;
+  }
+
+  .phone-sheet .stat-row {
+    gap: 0;
+  }
 }

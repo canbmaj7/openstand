@@ -343,7 +343,12 @@ export default function App() {
       return 0
     }
   })
-  const [notice, setNotice] = useState<string | null>(null)
+  const [notice, setNoticeText] = useState<string | null>(null)
+  const [noticeIsNews, setNoticeIsNews] = useState(false) // something done, not something wrong
+  const setNotice = useCallback((text: string | null, news = false) => {
+    setNoticeText(text)
+    setNoticeIsNews(news)
+  }, [])
   const outputLevel = useCallback(() => playerRef.current?.level() ?? { peak: -100, rms: -100 }, [])
   const [practice, setPractice] = useState<PracticeSettings>(() => ({
     ...NO_PRACTICE,
@@ -457,8 +462,12 @@ export default function App() {
   })
   const sheetMusic = useSheetMusic(tune.id)
   const takes = useTakes({ player: () => playerRef.current, playing, tuneId: tune.id, title: chart.title, bpm })
+  // On a phone or an upright tablet a tune that leaves room is drawn larger, and a long one scrolls
+  const fittingNarrow = !wide && !fullscreen && !draft && !(sheetMusic.sheet && sheetMusic.shown && !picking)
   const fitScale = useFitScale({
-    active: fullscreen,
+    active: fullscreen || fittingNarrow,
+    max: fullscreen ? undefined : 1.3,
+    anyWidth: !fullscreen,
     stageRef,
     sheetRef,
     deps: [chart, viewTranspose, chartScale, chordNames, chordFont, showLyrics, showMelody, style.name, lang],
@@ -1247,7 +1256,7 @@ export default function App() {
       history.replaceState(history.state, '', window.location.pathname)
       return added
     },
-    [addSharedSetlist, setLibraryTab],
+    [addSharedSetlist, setLibraryTab, setNotice],
   )
   const goHome = () => {
     const leave = () => {
@@ -1332,7 +1341,7 @@ export default function App() {
     return () => {
       cancelled = true
     }
-  }, [openSession, openSharedSetlist])
+  }, [openSession, openSharedSetlist, setNotice])
 
   // The tune library comes after the first sounds: together they would only slow each other down
   // On a wide screen the list is in view, so it doesn't wait
@@ -1391,7 +1400,7 @@ export default function App() {
     }
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
-  }, [clearSetlist, openSession, openSharedSetlist, showTune])
+  }, [clearSetlist, openSession, openSharedSetlist, showTune, setNotice])
 
   const importText = useCallback(
     async (text: string, filename?: string, wanted?: (list: number, tune: number) => boolean): Promise<ImportResult> => {
@@ -1450,7 +1459,7 @@ export default function App() {
         playlists: [...new Set(lists.filter((l) => l.charts.length).map((l) => l.name))],
       }
     },
-    [clearSetlist, reloadPracticeLog, reloadSetlists, showTune],
+    [clearSetlist, reloadPracticeLog, reloadSetlists, showTune, setNotice],
   )
 
   // One chart opens at once; from a thread with several, the player chooses
@@ -1495,7 +1504,7 @@ export default function App() {
     }
     window.addEventListener('paste', onPaste)
     return () => window.removeEventListener('paste', onPaste)
-  }, [importText])
+  }, [importText, setNotice])
 
   const copy = async (text: () => Promise<string> | string, set: (s: 'idle' | 'copied' | 'failed') => void) => {
     try {
@@ -1667,7 +1676,7 @@ export default function App() {
     stop()
     if (keep) keepRef.current()
     else dropDraft(draftId)
-    if (keep && unsaved) setNotice(t('editor.draftKept'))
+    if (keep && unsaved) setNotice(t('editor.draftKept'), true)
     setDrafts(loadDrafts())
     editor.close()
     if (homeAfter) setHome(true)
@@ -1731,7 +1740,7 @@ export default function App() {
     setTunes((all) => [...all, added])
     clearSetlist()
     showTune(added)
-    setNotice(t('tuneMenu.duplicated', { title: added.chart.title }))
+    setNotice(t('tuneMenu.duplicated', { title: added.chart.title }), true)
   }
 
   // Into the trash, where it can be brought back from
@@ -1744,7 +1753,7 @@ export default function App() {
   const deleteFromList = async (picked: Tune[]) => {
     const ids = picked.map((item) => item.id)
     await trashTunes(ids)
-    setNotice(picked.length === 1 ? t('tuneMenu.deleted', { title: picked[0].chart.title }) : t('tuneMenu.deletedMany', { count: picked.length }))
+    setNotice(picked.length === 1 ? t('tuneMenu.deleted', { title: picked[0].chart.title }) : t('tuneMenu.deletedMany', { count: picked.length }), true)
     if (!ids.includes(tune.id)) return
     clearSetlist()
     showTune(OPENING_TUNE)
@@ -2050,6 +2059,7 @@ export default function App() {
     turn: position?.silent ? 'silent' : position?.solo ? 'solo' : position?.drumSolo ? 'drums' : undefined,
     setlistStatus: setlistStatusText,
     notice,
+    noticeIsNews,
     styleId,
     extraStyles: extraStylesList,
     onStyle: (id) => {
@@ -2157,7 +2167,7 @@ export default function App() {
     onCreateAndAddToSetlist: createSetlistWith,
     onEdit: (picked) => startEditing(picked),
     onDuplicate: (picked) => void duplicateTune(picked),
-    onCopyLink: ({ chart: picked }) => void copy(() => shareUrl(picked), (state) => state !== 'idle' && setNotice(t(state === 'failed' ? 'share.copyFailed' : 'tuneMenu.linkCopied'))),
+    onCopyLink: ({ chart: picked }) => void copy(() => shareUrl(picked), (state) => state !== 'idle' && setNotice(t(state === 'failed' ? 'share.copyFailed' : 'tuneMenu.linkCopied'), state !== 'failed')),
     reportLink: (picked) => (isLibraryTune(picked.id) ? reportUrl(picked.chart, null) : undefined),
     onDelete: (picked) => void deleteFromList(picked),
   }
@@ -2538,6 +2548,7 @@ export default function App() {
           position={readout}
           setlistStatus={setlistStatusText}
           notice={notice}
+          noticeIsNews={noticeIsNews}
           bpm={bpm}
           onTapTempo={tapTempo}
           onExitFullscreen={exitFullscreen}

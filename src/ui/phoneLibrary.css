@@ -269,3 +269,30 @@
   background: var(--raised);
   color: var(--ink);
 }
+
+/* The header of the library on one line, and the tunes below it */
+@media (max-height: 500px) and (max-width: 959px) {
+  .phone-lib-header {
+    flex-flow: row wrap;
+    align-items: center;
+    gap: 0 12px;
+  }
+
+  .phone-lib-brand,
+  .phone-lib-search {
+    flex: 1 1 0;
+    min-width: 260px;
+  }
+
+  .phone-lib-search {
+    height: 38px;
+  }
+
+  .phone-lib-tabs {
+    flex: 1 0 100%;
+  }
+
+  .phone-lib-tab {
+    min-height: 36px;
+  }
+}

@@ -1505,3 +1505,32 @@ label:focus-within > .recent-searches {
 .recent-searches .recent-search:is(:hover, :focus-visible) {
   background: var(--raised);
 }
+
+/* A tablet on its side has the desktop's layout, and fingers for a mouse */
+@media (pointer: coarse) and (min-width: 960px) {
+  :is(.play-panel, .play-bar) .stat-step {
+    width: 32px;
+  }
+
+  .play-panel .hstrip-mute {
+    width: 34px;
+    height: 24px;
+  }
+
+  .play-panel :is(.prow, .prow-volume) {
+    min-height: 36px;
+  }
+
+  .play-panel .prow-select {
+    height: 32px;
+  }
+
+  :root .library .tune {
+    min-height: 40px;
+  }
+
+  .library .tune-more {
+    min-width: 36px;
+    min-height: 36px;
+  }
+}

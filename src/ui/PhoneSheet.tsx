@@ -63,6 +63,17 @@ export function PhoneSheet({ tab, onSelectTab, onClose, playProps, chordsPanel }
               </button>
             ))}
           </div>
+          <button
+            type="button"
+            className="phone-sheet-play"
+            disabled={playProps.readiness.kind !== 'ready'}
+            aria-label={t(playProps.playing ? 'transport.pause' : playProps.paused ? 'transport.resume' : 'transport.play')}
+            onClick={playProps.playing ? playProps.onPause : playProps.onToggle}
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d={playProps.playing ? 'M6 5h4.2v14H6zM13.8 5H18v14h-4.2z' : 'M7 4.5v15l13-7.5z'} />
+            </svg>
+          </button>
           <button type="button" className="phone-sheet-close" aria-label={t('common.close')} onClick={onClose}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
               <path d="M6 6l12 12M18 6 6 18" />

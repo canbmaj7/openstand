@@ -180,3 +180,40 @@
 .history-dialog .practice-log {
   padding: 0;
 }
+
+/* The way on is always in sight, also where the questions scroll */
+.welcome-dialog .modal-row {
+  position: sticky;
+  bottom: -20px;
+  margin: 0 -20px -20px;
+  padding: 10px 20px;
+  border-top: 1px solid var(--line);
+  background: inherit;
+}
+
+.welcome-dialog .modal-body {
+  background: inherit;
+}
+
+@media (pointer: coarse) {
+  .modal-choices .chip {
+    min-height: 36px;
+  }
+
+  .welcome-dialog .button-primary {
+    justify-content: center;
+    min-width: 88px;
+    text-align: center;
+    min-height: 44px;
+  }
+}
+
+@media (max-height: 500px) {
+  .modal {
+    max-height: calc(100dvh - 12px);
+  }
+
+  .welcome-dialog .modal-row {
+    padding-block: 4px;
+  }
+}

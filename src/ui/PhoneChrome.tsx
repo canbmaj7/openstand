@@ -72,6 +72,7 @@ export function PhoneChrome({
       <OfflineNote className="phone-offline" />
       {!labOpen && (
         <PhoneNav
+          playing={!libraryOpen && playProps.playing}
           libraryOpen={libraryOpen}
           libraryTab={libraryTab}
           settingsOpen={settingsOpen}

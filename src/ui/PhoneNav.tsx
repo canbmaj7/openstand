@@ -2,6 +2,7 @@ import { useT } from '../i18n'
 import type { LibraryTab } from './Library'
 
 interface PhoneNavProps {
+  playing: boolean // gives its room to the chart on a phone on its side
   libraryOpen: boolean
   libraryTab: LibraryTab
   settingsOpen: boolean
@@ -12,6 +13,7 @@ interface PhoneNavProps {
 }
 
 export function PhoneNav({
+  playing,
   libraryOpen,
   libraryTab,
   settingsOpen,
@@ -30,7 +32,7 @@ export function PhoneNav({
         : 'library'
 
   return (
-    <nav className="phone-nav" aria-label={t('phone.navAria')}>
+    <nav className={playing ? 'phone-nav phone-nav-playing' : 'phone-nav'} aria-label={t('phone.navAria')}>
       <button
         type="button"
         className={active === 'library' ? 'phone-nav-btn phone-nav-active' : 'phone-nav-btn'}
