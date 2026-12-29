@@ -12,6 +12,7 @@ type Strings = Record<TranslationKey, string>
 export const LANGUAGES = [
   { code: 'en', name: 'English', load: () => Promise.resolve(en) },
   { code: 'id', name: 'Bahasa Indonesia', load: () => import('./id').then((m) => m.id) },
+  { code: 'cs', name: 'Čeština', load: () => import('./cs').then((m) => m.cs) },
   { code: 'de', name: 'Deutsch', load: () => import('./de').then((m) => m.de) },
   { code: 'es', name: 'Español', load: () => import('./es').then((m) => m.es) },
   { code: 'fr', name: 'Français', load: () => import('./fr').then((m) => m.fr) },
@@ -19,6 +20,7 @@ export const LANGUAGES = [
   { code: 'nl', name: 'Nederlands', load: () => import('./nl').then((m) => m.nl) },
   { code: 'pl', name: 'Polski', load: () => import('./pl').then((m) => m.pl) },
   { code: 'sv', name: 'Svenska', load: () => import('./sv').then((m) => m.sv) },
+  { code: 'vi', name: 'Tiếng Việt', load: () => import('./vi').then((m) => m.vi) },
   { code: 'tr', name: 'Türkçe', load: () => import('./tr').then((m) => m.tr) },
   { code: 'ru', name: 'Русский', load: () => import('./ru').then((m) => m.ru) },
   { code: 'uk', name: 'Українська', load: () => import('./uk').then((m) => m.uk) },
