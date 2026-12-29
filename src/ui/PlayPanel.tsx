@@ -43,6 +43,7 @@ export interface PlayPanelProps {
   turn?: 'solo' | 'drums' | 'silent' // the band has dropped out for the player or the drummer
   setlistStatus?: string | null
   notice?: string | null
+  noticeIsNews?: boolean // something done, not something wrong
   styleId: string
   extraStyles?: { id: string; name: string }[]
   onStyle: (id: string) => void

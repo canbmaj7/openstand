@@ -508,3 +508,28 @@
     margin-top: 0;
   }
 }
+
+/* A phone: the style and the tempo on one line, the key and the time on the next */
+@media (max-width: 600px) {
+  .editor-tune .editor-third {
+    grid-column: span 4;
+  }
+
+  .editor-tune > .field:not(.editor-half, .editor-third, .editor-move-chords) {
+    grid-column: span 2;
+  }
+
+  .editor-tune .select {
+    padding: 0 22px 0 9px;
+    background-position: right 6px center;
+  }
+
+  .editor-tune > :nth-child(4),
+  .editor-tune > :nth-child(5) {
+    order: 1;
+  }
+
+  .editor-tune > :nth-child(n + 7) {
+    order: 2;
+  }
+}

@@ -340,6 +340,8 @@ export const en = {
   'topbar.list': 'Tune list',
   'status.aria': 'Status',
   'status.write': 'Feedback',
+  'status.offline': 'Offline',
+  'status.offlineHint': 'What is downloaded still works.',
   'status.shortcutsTitle': 'Keyboard shortcuts (?)',
   'start.aria': 'Start',
   'start.byChords': 'Find by chords',

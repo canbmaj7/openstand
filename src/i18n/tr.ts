@@ -342,6 +342,8 @@ export const tr: Record<keyof typeof en, string> = {
   'topbar.list': 'Parça listesi',
   'status.aria': 'Durum',
   'status.write': 'Geri bildirim',
+  'status.offline': 'Çevrimdışı',
+  'status.offlineHint': 'İnmiş olan her şey çalışır.',
   'status.shortcutsTitle': 'Klavye kısayolları (?)',
   'start.aria': 'Başlangıç',
   'start.byChords': 'Akorlarla bul',

@@ -60,10 +60,10 @@ export function maxFitForWidth(width: number, max = MAX_FIT_SCALE): number {
   return Math.min(max, Math.max(1, width / FIT_REFERENCE_WIDTH))
 }
 
-function computeFitForElements(stage: HTMLElement, sheet: HTMLElement, maxScale = MAX_FIT_SCALE): number {
+function computeFitForElements(stage: HTMLElement, sheet: HTMLElement, maxScale = MAX_FIT_SCALE, anyWidth = false): number {
   const available = measureStageAvailable(stage)
   if (available.w <= 0 || available.h <= 0) return 1
-  const max = maxFitForWidth(available.w, maxScale)
+  const max = anyWidth ? maxScale : maxFitForWidth(available.w, maxScale)
   if (max <= 1) {
     sheet.style.setProperty('--fit-scale', '1')
     return 1
@@ -99,13 +99,14 @@ export interface UseFitScaleOptions {
   sheetRef: RefObject<HTMLElement | null>
   deps: readonly unknown[]
   max?: number
+  anyWidth?: boolean // up to `max` on a narrow screen too
 }
 
 /**
  * Measure the chart's natural size against the stage's available area in full-screen mode
  * and compute a fit multiplier (>= 1) so short charts fill the screen without overflowing.
  */
-export function useFitScale({ active, stageRef, sheetRef, deps, max = MAX_FIT_SCALE }: UseFitScaleOptions): number {
+export function useFitScale({ active, stageRef, sheetRef, deps, max = MAX_FIT_SCALE, anyWidth = false }: UseFitScaleOptions): number {
   const [scale, setScale] = useState(1)
   const appliedRef = useRef(1)
   const stateRef = useRef(1)
@@ -134,7 +135,7 @@ export function useFitScale({ active, stageRef, sheetRef, deps, max = MAX_FIT_SC
       if (!currentStage || !currentSheet) return
 
       const prev = appliedRef.current
-      const next = computeFitForElements(currentStage, currentSheet, max)
+      const next = computeFitForElements(currentStage, currentSheet, max, anyWidth)
       currentSheet.style.setProperty('--fit-scale', String(next))
       appliedRef.current = next
 
@@ -191,7 +192,7 @@ export function useFitScale({ active, stageRef, sheetRef, deps, max = MAX_FIT_SC
       suppressSheetRef.current = false
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- caller passes explicit layout-affecting deps
-  }, [active, max, stageRef, sheetRef, ...deps])
+  }, [active, max, anyWidth, stageRef, sheetRef, ...deps])
 
   return active ? scale : 1
 }

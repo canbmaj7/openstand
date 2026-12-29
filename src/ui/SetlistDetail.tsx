@@ -9,6 +9,7 @@ import { setlistText, type Setlist, type SetlistSort } from '../music/setlist'
 import type { Tune } from '../music/songs'
 import { getStyle } from '../styles'
 import { TunePicker } from './TunePicker'
+import { useWideLayout } from './useWideLayout'
 
 type LinkKind = 'openstand' | 'ireal' | 'text'
 const COPY_LABELS = { openstand: 'setlist.copyLink', ireal: 'share.copyIreal', text: 'setlist.copyText' } as const
@@ -45,6 +46,9 @@ export interface SetlistDetailProps {
 export function SetlistDetail(props: SetlistDetailProps) {
   const t = useT()
   const { setlist, items, selectedId, activeSetlistId, playThrough, shuffle, repeat, styleOverrides, styleNames } = props
+  const wide = useWideLayout()
+  const [more, setMore] = useState(false) // on a phone, what is not needed between two songs is behind a button
+  const all = wide || more
   const [adding, setAdding] = useState(false)
   const [renaming, setRenaming] = useState(false)
   const [renameText, setRenameText] = useState('')
@@ -84,6 +88,13 @@ export function SetlistDetail(props: SetlistDetailProps) {
     copyTimerRef.current = window.setTimeout(() => setLink(null), 2200)
   }
 
+  const title = (
+    <div className="setlist-title-row">
+      <h2 className="setlist-title">{setlist.name}</h2>
+      <span className="setlist-progress">{activePos >= 0 ? `${activePos + 1}/${items.length}` : `${items.length}`}</span>
+    </div>
+  )
+
   return (
     <>
       <div className="setlist-detail-head">
@@ -92,7 +103,13 @@ export function SetlistDetail(props: SetlistDetailProps) {
             {t('setlist.back')}
           </button>
         )}
-        <span className="library-actions">
+        {!wide && !renaming && title}
+        {!wide && (
+          <button type="button" className="library-import setlist-more" aria-expanded={more} aria-label={t('editor.more')} onClick={() => setMore(!more)}>
+            •••
+          </button>
+        )}
+        {all && <span className="library-actions">
           <button
             type="button"
             className="library-import"
@@ -114,7 +131,7 @@ export function SetlistDetail(props: SetlistDetailProps) {
           >
             {t('common.delete')}
           </button>
-        </span>
+        </span>}
       </div>
 
       {confirmDelete && (
@@ -167,17 +184,14 @@ export function SetlistDetail(props: SetlistDetailProps) {
           </div>
         </form>
       ) : (
-        <div className="setlist-title-row">
-          <h2 className="setlist-title">{setlist.name}</h2>
-          <span className="setlist-progress">{activePos >= 0 ? `${activePos + 1}/${items.length}` : `${items.length}`}</span>
-        </div>
+        wide && title
       )}
 
       <div className="setlist-actions">
         <button type="button" className="chip" aria-pressed={playThrough} onClick={props.onTogglePlayThrough}>
           {t('setlist.playThrough')}
         </button>
-        <button
+        {(all || playThrough) && <button
           type="button"
           className="chip"
           aria-pressed={shuffle}
@@ -186,8 +200,8 @@ export function SetlistDetail(props: SetlistDetailProps) {
           onClick={props.onToggleShuffle}
         >
           {t('setlist.shuffle')}
-        </button>
-        <button
+        </button>}
+        {(all || playThrough) && <button
           type="button"
           className="chip"
           aria-pressed={repeat}
@@ -196,20 +210,20 @@ export function SetlistDetail(props: SetlistDetailProps) {
           onClick={props.onToggleRepeat}
         >
           {t('setlist.repeat')}
-        </button>
-        <button
+        </button>}
+        {all && <button
           type="button"
           className="chip"
           disabled={setlist.tuneIds.includes(selectedId)}
           onClick={() => props.onAddTune(setlist.id, selectedId)}
         >
           {t('setlist.addThisTune')}
-        </button>
+        </button>}
         <button type="button" className="chip" onClick={() => setAdding(true)}>
           {t('setlist.addTunes')}
         </button>
       </div>
-      <div className="setlist-share">
+      {all && <div className="setlist-share">
         {canSend() && (
           <button
             type="button"
@@ -252,7 +266,7 @@ export function SetlistDetail(props: SetlistDetailProps) {
             </option>
           ))}
         </select>
-      </div>
+      </div>}
 
       {adding && (
         <TunePicker name={setlist.name} tunes={props.tunes} taken={setlist.tuneIds} others={props.others} onAdd={(ids) => props.onAddTunes(setlist.id, ids)} onClose={() => setAdding(false)} />
@@ -346,7 +360,7 @@ export function SetlistDetail(props: SetlistDetailProps) {
                 </button>
                 <button
                   type="button"
-                  className="setlist-move"
+                  className="setlist-move setlist-remove"
                   aria-label={t('setlist.removeTuneAria')}
                   onClick={() => {
                     setRemoved({ title: item.tune.chart.title, id: item.tune.id, index: item.rawIndex })

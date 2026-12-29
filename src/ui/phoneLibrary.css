@@ -26,10 +26,10 @@
 
 .phone-lib-header {
   flex: none;
-  padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 0;
+  padding: calc(4px + env(safe-area-inset-top, 0px)) 16px 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 4px;
 }
 
 .phone-lib-brand {
@@ -41,7 +41,7 @@
 .phone-lib-title {
   flex: 1;
   margin: 0;
-  font-size: 22px;
+  font-size: 19px;
   font-weight: 600;
 }
 
@@ -65,9 +65,9 @@
   padding: 0;
   border: 0;
   border-radius: 6px;
-  background: var(--raised);
+  background: transparent;
   color: var(--ink);
-  font-size: 22px;
+  font-size: 20px;
   line-height: 1;
   display: inline-flex;
   align-items: center;
@@ -132,10 +132,9 @@
 
 .phone-lib-filters {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
-  padding: 4px 8px 8px;
+  gap: 8px;
+  padding: 0 8px 4px;
   border-bottom: 1px solid var(--line);
   margin-bottom: 4px;
 }
@@ -144,7 +143,23 @@
   margin-bottom: 0;
 }
 
+.phone-lib-filters > * {
+  min-width: 0;
+}
+
+/* The order keeps its width, and the name of the list gives way */
+.phone-lib-filters > .library-filter:not(:first-child:last-child):first-child {
+  flex: none;
+}
+
+@media (max-width: 600px) {
+  .phone-lib-filters .label {
+    display: none;
+  }
+}
+
 .phone-lib-filters .select {
+  min-width: 0;
   border: 0;
   background-color: transparent;
   min-height: 36px;
@@ -253,4 +268,31 @@
 .phone-now-stop {
   background: var(--raised);
   color: var(--ink);
+}
+
+/* The header of the library on one line, and the tunes below it */
+@media (max-height: 500px) and (max-width: 959px) {
+  .phone-lib-header {
+    flex-flow: row wrap;
+    align-items: center;
+    gap: 0 12px;
+  }
+
+  .phone-lib-brand,
+  .phone-lib-search {
+    flex: 1 1 0;
+    min-width: 260px;
+  }
+
+  .phone-lib-search {
+    height: 38px;
+  }
+
+  .phone-lib-tabs {
+    flex: 1 0 100%;
+  }
+
+  .phone-lib-tab {
+    min-height: 36px;
+  }
 }

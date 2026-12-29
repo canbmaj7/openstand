@@ -86,7 +86,7 @@ export function PhoneTopBar({
   }, [open])
 
   return (
-    <header className="topbar phone-topbar">
+    <header className={editing ? 'topbar phone-topbar phone-topbar-editing' : 'topbar phone-topbar'}>
       <button
         type="button"
         className="phone-topbar-btn"
