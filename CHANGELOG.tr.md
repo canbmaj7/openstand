@@ -2,6 +2,11 @@
 
 OpenStand'daki bütün önemli değişiklikler, onunla çalanlar için yazılmış hâliyle. İngilizcesi: [CHANGELOG.md](CHANGELOG.md). Sürümler ve maddelerin sırası iki dosyada aynıdır.
 
+## 0.9.2 — 2026-12-29
+
+### Düzelen
+- iPhone'da en alttaki çubuğun altında boş bir şerit kalmıyor, çal düğmesinin satırı da çubuğun çizgisine yapışmıyor.
+
 ## 0.9.1 — 2026-12-29
 
 ### Değişen
