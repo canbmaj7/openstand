@@ -23,7 +23,8 @@ test('six decibels up and down again is where it started', () => {
 })
 
 test('a bass that plays patterns stays low, however long it plays', () => {
-  const { slots } = buildTimeline(chart, 0, 6, { countIn: 'off' })
+  // Many choruses: the notes are drawn by chance, and the mean of a few now and then strays over the line
+  const { slots } = buildTimeline(chart, 0, 30, { countIn: 'off' })
   for (const style of STYLES) {
     if (style.bass.mode !== 'pattern') continue
     const roots = generateBass(slots, style.bass, style.swing, style.bass, style.family).filter((e) => slots.some((s) => Math.abs(s.start * 480 - e.tick) < 40))
