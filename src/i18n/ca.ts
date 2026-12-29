@@ -334,7 +334,7 @@ export const ca: Record<keyof typeof en, string> = {
   'status.aria': 'Estat',
   'status.write': 'Opinió',
   'status.offline': 'Sense connexió',
-  'status.offlineHint': 'El que ja s’ha baixat continua funcionant.',
+  'status.offlineHint': 'El que s’ha baixat funciona.',
   'status.shortcutsTitle': 'Dreceres de teclat (?)',
   'start.aria': 'Inici',
   'start.byChords': 'Cerca per acords',

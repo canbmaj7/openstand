@@ -13,6 +13,12 @@
   white-space: nowrap;
 }
 
+.status-version,
+.status-item,
+.status-bar .topbar-language {
+  flex: none;
+}
+
 .status-version {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
@@ -74,8 +80,12 @@
 }
 
 /* The site can't be reached, and the app runs from what it has downloaded */
+/* In a narrow window the note is cut, not the buttons after it */
 .status-offline:not(:empty) {
+  min-width: 0;
+  overflow: hidden;
   padding-left: 14px;
+  text-overflow: ellipsis;
 }
 
 .offline-note {

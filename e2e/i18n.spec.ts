@@ -53,3 +53,19 @@ test('every language opens the app, no wider than a phone', async ({ page }) => 
   }
   expect(errors).toEqual([])
 })
+
+test('offline in a narrow window, the bar at the bottom keeps all of its buttons in every language', async ({ page, context }) => {
+  await page.setViewportSize({ width: 960, height: 700 })
+  await page.goto('/')
+  test.setTimeout(20_000 + LANGUAGES.length * 3_000)
+  for (const { code } of LANGUAGES) {
+    await page.evaluate((lang) => localStorage.setItem('openstand:lang', lang), code)
+    await page.reload()
+    await expect(page.locator('html')).toHaveAttribute('lang', code)
+    await context.setOffline(true)
+    await expect(page.locator('.status-offline .offline-word')).toBeVisible()
+    const github = await page.locator('.status-github').boundingBox()
+    expect(github!.x + github!.width, code).toBeLessThanOrEqual(960)
+    await context.setOffline(false)
+  }
+})
