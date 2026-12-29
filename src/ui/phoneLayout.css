@@ -20,7 +20,7 @@
 .phone-play {
   height: auto;
   display: block;
-  padding: 6px 16px 4px;
+  padding: 6px 16px calc(5px + min(7px, env(safe-area-inset-bottom, 0px)));
   border-top: 0;
   background: var(--bg);
   font-variant-numeric: tabular-nums;
@@ -249,7 +249,8 @@ button.stepper-value.phone-stat-val {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   border-top: 1px solid var(--line);
   background: var(--surface);
-  padding: 1px 6px calc(2px + env(safe-area-inset-bottom, 0px));
+  /* The home indicator takes the lowest 13px of an iPhone's 34: the names may stand in the rest */
+  padding: 1px 6px calc(2px + max(0px, env(safe-area-inset-bottom, 0px) - 18px));
 }
 
 .phone-nav-btn {
@@ -334,7 +335,7 @@ button.stepper-value.phone-stat-val {
   }
 
   .phone-nav {
-    padding: 0 6px env(safe-area-inset-bottom, 0px);
+    padding: 0 6px max(0px, env(safe-area-inset-bottom, 0px) - 12px);
   }
 
   .phone-nav-playing {

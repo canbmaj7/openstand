@@ -3,6 +3,11 @@
 All notable changes to OpenStand, for the people who play with it. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions are numbered after [Semantic Versioning](https://semver.org): the middle number goes up when something new is added, the last one for repairs alone.
 Numbers in brackets are pull requests or issues on GitHub. In other languages: [Türkçe](CHANGELOG.tr.md).
 
+## 0.9.2 — 2026-12-29
+
+### Fixed
+- On an iPhone the bar at the bottom no longer has an empty strip under it, and the row with play stands clear of its line.
+
 ## 0.9.1 — 2026-12-29
 
 ### Changed
