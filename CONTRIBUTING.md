@@ -18,7 +18,7 @@ Thanks for wanting to help. OpenStand is a practice band that anyone can open in
 
 **Pick an issue.** Issues labelled [`good first issue`](https://github.com/canbmaj7/openstand/labels/good%20first%20issue) are small and self-contained, and say which files to look at. [`help wanted`](https://github.com/canbmaj7/openstand/labels/help%20wanted) issues are bigger. Leave a comment before you start so two people don't do the same work.
 
-**Translate the interface.** OpenStand speaks 31 languages. Most were translated by machine and wait for a musician who speaks them: a correction of one line is as welcome as a new language. See [Adding a language](#adding-a-language).
+**Translate the interface.** OpenStand speaks 32 languages. Most were translated by machine and wait for a musician who speaks them: a correction of one line is as welcome as a new language. See [Adding a language](#adding-a-language).
 
 **Report a bug.** Use the [bug report form](https://github.com/canbmaj7/openstand/issues/new?template=bug.yml). A share link to the tune (the **Share** button) and your browser and device help a lot.
 

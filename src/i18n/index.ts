@@ -27,6 +27,7 @@ export const LANGUAGES = [
   { code: 'pl', name: 'Polski', load: () => import('./pl').then((m) => m.pl) },
   { code: 'ro', name: 'Română', load: () => import('./ro').then((m) => m.ro) },
   { code: 'sk', name: 'Slovenčina', load: () => import('./sk').then((m) => m.sk) },
+  { code: 'sl', name: 'Slovenščina', load: () => import('./sl').then((m) => m.sl) },
   { code: 'fi', name: 'Suomi', load: () => import('./fi').then((m) => m.fi) },
   { code: 'sv', name: 'Svenska', load: () => import('./sv').then((m) => m.sv) },
   { code: 'vi', name: 'Tiếng Việt', load: () => import('./vi').then((m) => m.vi) },
