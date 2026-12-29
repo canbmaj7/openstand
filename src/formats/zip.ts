@@ -60,7 +60,7 @@ export async function mxlToXml(bytes: Uint8Array): Promise<string> {
   let path: string | undefined
   if (container) {
     const xml = decoder.decode(await readZipEntry(bytes, container))
-    path = /<rootfile[^>]*full-path\s*=\s*"([^"]+)"/.exec(xml)?.[1]
+    path = /<rootfile[^<>]*full-path\s*=\s*"([^"]+)"/.exec(xml)?.[1]
   }
   const score =
     entries.find((e) => e.name === path) ?? entries.find((e) => !e.name.startsWith('META-INF/') && /\.(musicxml|xml)$/i.test(e.name))
