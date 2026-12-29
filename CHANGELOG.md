@@ -8,6 +8,11 @@ Numbers in brackets are pull requests or issues on GitHub. In other languages: [
 ### Added
 - 33 more languages: Indonesian, Malay, Catalan, Czech, Danish, German, Spanish, Filipino, French, Croatian, Italian, Hungarian, Dutch, Norwegian, Polish, Romanian, Slovak, Slovenian, Finnish, Swedish, Vietnamese, Greek, Bulgarian, Russian, Serbian, Ukrainian, Hindi, Bengali, Thai, Japanese, Korean, Simplified Chinese and Traditional Chinese. They were translated by machine; corrections are welcome through Feedback.
 
+## 0.9.2 — 2026-12-29
+
+### Fixed
+- On an iPhone the bar at the bottom no longer has an empty strip under it, and the row with play stands clear of its line.
+
 ## 0.9.1 — 2026-12-29
 
 ### Changed

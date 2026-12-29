@@ -7,6 +7,11 @@ OpenStand'daki bütün önemli değişiklikler, onunla çalanlar için yazılmı
 ### Yeni
 - 33 yeni dil: Endonezce, Malayca, Katalanca, Çekçe, Danca, Almanca, İspanyolca, Filipince, Fransızca, Hırvatça, İtalyanca, Macarca, Felemenkçe, Norveççe, Lehçe, Rumence, Slovakça, Slovence, Fince, İsveççe, Vietnamca, Yunanca, Bulgarca, Rusça, Sırpça, Ukraynaca, Hintçe, Bengalce, Tayca, Japonca, Korece, basitleştirilmiş Çince ve geleneksel Çince. Makine çevirisidir; yanlış görürsen Geri bildirim'den yazabilirsin.
 
+## 0.9.2 — 2026-12-29
+
+### Düzelen
+- iPhone'da en alttaki çubuğun altında boş bir şerit kalmıyor, çal düğmesinin satırı da çubuğun çizgisine yapışmıyor.
+
 ## 0.9.1 — 2026-12-29
 
 ### Değişen
