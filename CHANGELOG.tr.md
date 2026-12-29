@@ -8,6 +8,7 @@ OpenStand'daki bütün önemli değişiklikler, onunla çalanlar için yazılmı
 - Uygulama çevrimdışıyken bunu söylüyor; telefon ya da ağ siteyi engellediği için inmiş hâliyle çalışırken de.
 
 ### Değişen
+- Telefonda parça, mikser, çalışma ve akorlar, çal düğmesinin yanındaki tek düğmeyle en son bıraktığın yerden açılıyor; dört düğmenin yeri notaya kaldı.
 - Telefonda düğmeler, notanın üstündeki ve altındaki çubuklar ve notanın kendisi daha az yer kaplıyor: Autumn Leaves'in 24 ölçüsü bir bakışta görünüyor. Düğmeler küçük görünür ama basması eskisi kadar kolay.
 
 ### Düzelen

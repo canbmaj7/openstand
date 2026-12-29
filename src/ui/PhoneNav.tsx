@@ -74,7 +74,9 @@ export function PhoneNav({
         onClick={onOpenSettings}
       >
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4" />
+          <circle cx="12" cy="12" r="2.6" />
+          <circle cx="12" cy="12" r="6.8" />
+          <path strokeWidth="2.6" d="M12 3v1.6M12 19.4V21M3 12h1.6M19.4 12H21M5.6 5.6l1.2 1.2M17.2 17.2l1.2 1.2M18.4 5.6l-1.2 1.2M6.8 17.2l-1.2 1.2" />
         </svg>
         <span>{t('topbar.settings')}</span>
       </button>

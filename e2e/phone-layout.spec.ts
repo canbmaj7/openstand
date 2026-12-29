@@ -64,7 +64,9 @@ for (const viewport of [
     await page.keyboard.press('Escape')
 
     // Tune sheet: Style + Bar length + Tempo/Choruses/Key steppers
-    await page.getByRole('button', { name: /^Style:/ }).click()
+    const phone = viewport.width <= 600 // one button for all four sheets; a tablet has a button for each
+    const tools = page.getByRole('button', { name: 'Playback controls' })
+    await (phone ? tools : page.getByRole('button', { name: /^Style:/ })).click()
     const sheet = page.getByRole('dialog', { name: 'Playback controls' })
     await expect(sheet).toBeVisible()
     await expect(sheet.getByLabel('Style')).toBeVisible()
@@ -110,7 +112,12 @@ for (const viewport of [
     await expect(sheet).toBeHidden()
 
     // Active Practice summary shown on Stand
-    await expect(page.getByRole('button', { name: /Practice/ })).toContainText('12 keys')
+    await expect(phone ? page.locator('.phone-readout-keys') : page.getByRole('button', { name: /Practice/ })).toContainText('12 keys')
+    if (phone) {
+      await tools.click() // opens where it was left
+      await expect(sheet.getByRole('tab', { name: 'Chords' })).toHaveAttribute('aria-selected', 'true')
+      await sheet.getByRole('button', { name: 'Close' }).click()
+    }
 
     // Navigate Stand -> Library via Back to library button
     await page.getByRole('button', { name: 'Back to library' }).click()
@@ -168,7 +175,7 @@ for (const width of [320, 360, 393]) {
     const title = (await page.locator('.phone-topbar-title').boundingBox())!
     expect(Math.abs(title.x + title.width / 2 - width / 2)).toBeLessThanOrEqual(1)
 
-    await page.getByRole('button', { name: /^Style:/ }).click()
+    await page.getByRole('button', { name: 'Playback controls' }).click()
     const sheet = page.getByRole('dialog', { name: 'Playback controls' })
     await sheet.getByLabel('Key', { exact: true }).selectOption('1') // the widest name
     const boxes = await sheet.locator('.panel-stats .stat-step').evaluateAll((all) => all.map((b) => b.getBoundingClientRect().toJSON() as DOMRect))

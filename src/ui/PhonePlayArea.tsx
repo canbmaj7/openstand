@@ -11,6 +11,7 @@ interface PhonePlayAreaProps extends PlayPanelProps {
   labOpen: boolean
   activeSheet: PhoneSheetTab | null
   chordsFollowing: boolean
+  lastSheet: PhoneSheetTab // the one the single button opens
   onOpenSheet: (tab: PhoneSheetTab) => void
 }
 
@@ -49,10 +50,10 @@ export function PhonePlayArea(props: PhonePlayAreaProps) {
     mixer.reverb !== DEFAULT_REVERB ||
     practice.subs !== 'off'
 
-  const practiceText =
-    practice.randomKeys || practice.keyStep !== 0
-      ? `${t('practice.button')} · ${t('phone.practiceKeys', { count: 12 })}`
-      : t('practice.button')
+  const tuneActive = props.hasTuneSettings || props.barLength !== 'normal'
+  const keysText = practice.randomKeys || practice.keyStep !== 0 ? t('phone.practiceKeys', { count: 12 }) : null
+  const practiceText = keysText ? `${t('practice.button')} · ${keysText}` : t('practice.button')
+  const anyActive = tuneActive || mixerActive || practiceActive || !chordsFollowing
 
   return (
     <section
@@ -83,7 +84,10 @@ export function PhonePlayArea(props: PhonePlayAreaProps) {
                       <span>{t('transport.barProgress', { bar: props.barNum })}</span>
                     </div>
                   ) : (
-                    <span>{props.position}</span>
+                    <div className="panel-readout-split">
+                      <span>{props.position}</span>
+                      {!labOpen && keysText && <span className="phone-readout-keys">{keysText}</span>}
+                    </div>
                   )}
                   {props.setlistStatus && <span className="readout-setlist">{props.setlistStatus}</span>}
                   {props.onLastChorus && (
@@ -144,13 +148,27 @@ export function PhonePlayArea(props: PhonePlayAreaProps) {
           )}
 
           <PlayPair readiness={readiness} playing={playing} paused={props.paused} onToggle={props.onToggle} onStop={props.onStop} onPause={props.onPause} phone />
+
+          {!labOpen && (
+            <button
+              type="button"
+              className={anyActive ? 'phone-tools phone-tools-on' : 'phone-tools'}
+              aria-label={t('phone.sheet.aria')}
+              aria-expanded={activeSheet !== null}
+              onClick={() => props.onOpenSheet(props.lastSheet)}
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4" />
+              </svg>
+            </button>
+          )}
         </div>
 
         {!labOpen && (
           <div className="phone-actions">
             <button
               type="button"
-              className={props.hasTuneSettings || props.barLength !== 'normal' ? 'phone-action phone-action-on' : 'phone-action'}
+              className={tuneActive ? 'phone-action phone-action-on' : 'phone-action'}
               aria-label={`${t('transport.style')}: ${styleName}`}
               aria-expanded={activeSheet === 'tune'}
               onClick={() => props.onOpenSheet('tune')}

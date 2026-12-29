@@ -9,6 +9,7 @@ Numbers in brackets are pull requests or issues on GitHub. In other languages: [
 - The app says when it is offline, also when a phone or a network blocks the site and the app is running from what it has downloaded.
 
 ### Changed
+- On a phone one button beside play opens the tune, the mixer, practice and chords, where you last left them, and the chart has the room their four buttons took.
 - On a phone the buttons, the bars above and below the chart, and the chart itself take less room: the 24 bars of Autumn Leaves are seen at once. Buttons look smaller, but are as easy to hit as before.
 
 ### Fixed
