@@ -18,7 +18,7 @@ Thanks for wanting to help. OpenStand is a practice band that anyone can open in
 
 **Pick an issue.** Issues labelled [`good first issue`](https://github.com/canbmaj7/openstand/labels/good%20first%20issue) are small and self-contained, and say which files to look at. [`help wanted`](https://github.com/canbmaj7/openstand/labels/help%20wanted) issues are bigger. Leave a comment before you start so two people don't do the same work.
 
-**Translate the interface.** OpenStand speaks 35 languages. Most were translated by machine and wait for a musician who speaks them: a correction of one line is as welcome as a new language. See [Adding a language](#adding-a-language).
+**Translate the interface.** OpenStand speaks 36 languages. Most were translated by machine and wait for a musician who speaks them: a correction of one line is as welcome as a new language. See [Adding a language](#adding-a-language).
 
 **Report a bug.** Use the [bug report form](https://github.com/canbmaj7/openstand/issues/new?template=bug.yml). A share link to the tune (the **Share** button) and your browser and device help a lot.
 
@@ -79,7 +79,7 @@ The interface text lives in [`src/i18n/`](src/i18n): `en.ts` holds every English
 2. Add the language to `LANGUAGES` in `src/i18n/index.ts`, with its name written in that language (`Deutsch`, not `German`) and the line that loads the file. The language menu lists it from there.
 3. Run `npm test`: it checks that the new file has every key, none empty, with the same placeholders as English.
 
-To correct a language that is here already, no tools are needed: open its file on GitHub, for example [`de.ts`](src/i18n/de.ts), press the pencil, change the texts between the quotes and propose the change. For a single line, use "Suggest a better wording" in the app's settings. Every language can be improved, English and Turkish too.
+To correct a language that is here already, no tools are needed: open its file on GitHub, for example [`de.ts`](src/i18n/de.ts), press the pencil, change the texts between the quotes and propose the change. For a single line, use "Suggest a better wording" in the app's settings. Every language can be improved, those too that people have worked on.
 
 A language is listed as a machine translation until someone who speaks it has read all of it. Then give it `byPeople: true` in `LANGUAGES`, and say so in the pull request.
 
