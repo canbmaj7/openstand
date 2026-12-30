@@ -18,7 +18,7 @@ Thanks for wanting to help. OpenStand is a practice band that anyone can open in
 
 **Pick an issue.** Issues labelled [`good first issue`](https://github.com/canbmaj7/openstand/labels/good%20first%20issue) are small and self-contained, and say which files to look at. [`help wanted`](https://github.com/canbmaj7/openstand/labels/help%20wanted) issues are bigger. Leave a comment before you start so two people don't do the same work.
 
-**Translate the interface.** OpenStand is in English and Turkish so far. See [Adding a language](#adding-a-language).
+**Translate the interface.** OpenStand speaks 36 languages. Most were translated by machine and wait for a musician who speaks them: a correction of one line is as welcome as a new language. See [Adding a language](#adding-a-language).
 
 **Report a bug.** Use the [bug report form](https://github.com/canbmaj7/openstand/issues/new?template=bug.yml). A share link to the tune (the **Share** button) and your browser and device help a lot.
 
@@ -76,8 +76,12 @@ When you open the pull request, a short recording or a share link of a tune that
 The interface text lives in [`src/i18n/`](src/i18n): `en.ts` holds every English string by key, and each other language is a file with the same keys.
 
 1. Copy `src/i18n/tr.ts` to a file named after the language code, for example `de.ts`, and translate the strings. Keep the `{placeholders}` as they are.
-2. Add the language to `LANGUAGES` in `src/i18n/index.ts`, with its name written in that language (`Deutsch`, not `German`). The language menu lists it from there.
+2. Add the language to `LANGUAGES` in `src/i18n/index.ts`, with its name written in that language (`Deutsch`, not `German`) and the line that loads the file. The language menu lists it from there.
 3. Run `npm test`: it checks that the new file has every key, none empty, with the same placeholders as English.
+
+To correct a language that is here already, no tools are needed: open its file on GitHub, for example [`de.ts`](src/i18n/de.ts), press the pencil, change the texts between the quotes and propose the change. For a single line, use "Suggest a better wording" in the app's settings. Every language can be improved, those too that people have worked on.
+
+A language is listed as a machine translation until someone who speaks it has read all of it. Then give it `byPeople: true` in `LANGUAGES`, and say so in the pull request.
 
 Leave chord symbols, style names and the names of apps and file formats untranslated. English stays the default; nobody gets another language unless they pick it. Open the app in the new language at phone width too: the top bar is tight, and long labels may need a shorter wording.
 
@@ -117,7 +121,8 @@ The same process applies to everyone, maintainers included.
    - Bug fixes, tests, documentation and internal changes can be merged by a maintainer once the checks pass.
 6. **Merging to `main` deploys** to <https://openstand.dev>.
 7. **Dependencies** are kept up to date by Dependabot: a pull request every Monday with minor and patch updates, one per major version, and security fixes as soon as they are published. They go through the same checks.
-8. **Every change a player notices gets a version.** Add it on top of [CHANGELOG.md](CHANGELOG.md) and [CHANGELOG.tr.md](CHANGELOG.tr.md), in the same order in both, and put the same number in `package.json` (`npm version --no-git-tag-version 0.8.0`): the middle number for something new, the last one for repairs alone. A new language is one more file, `CHANGELOG.<language>.md`; versions it doesn't have are shown in English.
+8. **Every change a player notices gets a version.** Add it on top of [CHANGELOG.md](CHANGELOG.md) and [CHANGELOG.tr.md](CHANGELOG.tr.md), in the same order in both, and put the same number in `package.json` (`npm version --no-git-tag-version 0.8.0`): the middle number for something new, the last one for repairs alone, the first one for a change that breaks saved tunes or links ([semantic versioning](https://semver.org)). Several features go out together in one version; a repair that can't wait goes out on its own. The date is the day it goes live. A new language is one more file, `CHANGELOG.<language>.md`; versions it doesn't have are shown in English.
+9. **Every version gets a tag and a release.** Once the site shows the new number, the commit on `main` is tagged `v0.8.0` and a GitHub release with the same name says what is new: `gh release create v0.8.0 --target <commit> --title "OpenStand 0.8.0" --notes-file <file>`.
 
 ## Sending a pull request
 

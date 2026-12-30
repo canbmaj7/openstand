@@ -92,6 +92,9 @@ export const tr: Record<keyof typeof en, string> = {
   'display.lyrics.show': 'Göster',
   'display.lyrics.hide': 'Gizle',
   'display.language': 'Dil',
+  'language.people': 'İnsan eliyle',
+  'language.machine': 'Makine çevirisi',
+  'language.improve': 'Daha iyi bir çeviri öner',
 
   'transport.playbackAria': 'Çalma kontrolleri',
   'transport.play': 'Çal',

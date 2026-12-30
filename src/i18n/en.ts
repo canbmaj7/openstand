@@ -90,6 +90,9 @@ export const en = {
   'display.lyrics.show': 'Show',
   'display.lyrics.hide': 'Hide',
   'display.language': 'Language',
+  'language.people': 'By people',
+  'language.machine': 'Machine translation',
+  'language.improve': 'Suggest a better wording',
 
   'transport.playbackAria': 'Playback',
   'transport.play': 'Play',

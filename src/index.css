@@ -2688,6 +2688,22 @@ input.fader::-moz-range-thumb {
   color: inherit;
 }
 
+.install-banner {
+  width: max-content;
+}
+
+.install-banner strong {
+  display: block;
+}
+
+.install-banner .update-banner-later {
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0;
+  font-size: 22px;
+  font-weight: 400;
+}
+
 
 .library-show-more {
   width: 100%;

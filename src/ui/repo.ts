@@ -1,4 +1,4 @@
-import type { Lang, TranslateFn } from '../i18n'
+import { LANGUAGES, type Lang, type TranslateFn } from '../i18n'
 
 export const REPO = 'https://github.com/canbmaj7/openstand'
 export const changelogUrl = (lang: Lang) => `${REPO}/blob/main/CHANGELOG${lang === 'tr' ? '.tr' : ''}.md`
@@ -40,5 +40,16 @@ export function feedbackUrl(t: TranslateFn, tuneTitle: string | null): string {
   ].filter(Boolean)
   url.searchParams.set('title', t('feedback.title'))
   url.searchParams.set('body', `${t('feedback.doing')}\n\n\n${t('feedback.happened')}\n\n\n---\n${about.join(' | ')}\n`)
+  return url.href
+}
+
+/** A new issue for a better wording. English goes along, as whoever answers may not speak the language. */
+export function translationUrl(lang: Lang): string {
+  const url = new URL(`${REPO}/issues/new`)
+  url.searchParams.set('title', `Translation: ${LANGUAGES.find((l) => l.code === lang)!.name}`)
+  url.searchParams.set(
+    'body',
+    `Text in the app now:\n\n\nBetter:\n\n\n---\nOpenStand ${__APP_VERSION__} | ${lang}\nTo change many texts at once, edit the file: ${REPO}/edit/main/src/i18n/${lang}.ts\n`,
+  )
   return url.href
 }

@@ -135,6 +135,10 @@
   margin-top: 1px;
 }
 
+.settings-row-hint a {
+  color: var(--ink);
+}
+
 .settings-seg {
   display: flex;
   border: 1px solid var(--off);

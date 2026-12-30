@@ -27,6 +27,16 @@ export function subscribeInstall(listener: () => void): () => void {
 
 export type InstallWay = 'prompt' | 'safari' | 'safariMore' | 'iosBrowser' | 'androidMenu' | 'inApp' | 'none'
 
+/** What to tell the player for each way. */
+export const INSTALL_HINT = {
+  prompt: 'settings.installHint',
+  safari: 'settings.installIos',
+  safariMore: 'settings.installIosMore',
+  iosBrowser: 'settings.installIosBrowser',
+  androidMenu: 'settings.installAndroid',
+  inApp: 'settings.installInApp',
+} as const satisfies Record<Exclude<InstallWay, 'none'>, string>
+
 const IN_APP = /FBAN|FBAV|FB_IAB|Instagram|Line\/|Twitter|Snapchat|TikTok|musical_ly|Bytedance|LinkedInApp|Pinterest|WhatsApp|GSA\/|; wv\)/
 
 /** Where the browser with this user agent keeps "Add to Home Screen"; a page can only open that itself when the browser offers it. */

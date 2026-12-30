@@ -2,6 +2,14 @@
 
 OpenStand'daki bütün önemli değişiklikler, onunla çalanlar için yazılmış hâliyle. İngilizcesi: [CHANGELOG.md](CHANGELOG.md). Sürümler ve maddelerin sırası iki dosyada aynıdır.
 
+## 0.11.0 — 2026-12-30
+
+### Yeni
+- Brezilya Portekizcesi. Çeviren: Samuel Santana, Brezilyalı müzik öğretmeni ve müzisyen. (#283, #294)
+- 33 yeni dil: Endonezce, Malayca, Katalanca, Çekçe, Danca, Almanca, İspanyolca, Filipince, Fransızca, Hırvatça, İtalyanca, Macarca, Felemenkçe, Norveççe, Lehçe, Rumence, Slovakça, Slovence, Fince, İsveççe, Vietnamca, Yunanca, Bulgarca, Rusça, Sırpça, Ukraynaca, Hintçe, Bengalce, Tayca, Japonca, Korece, basitleştirilmiş Çince ve geleneksel Çince. Makine çevirisidir.
+- Dil menüsü hangi dillerin insan eliyle, hangilerinin makineyle çevrildiğini söylüyor. Ayarlarda, her dil için daha iyi bir çeviri önerme bağlantısı var.
+- Telefonda ya da tablette OpenStand'e yeniden geldiğinde, ana ekrana nasıl ekleneceğini bir kez söyler. Sonrasında eskisi gibi ayarlarda durur.
+
 ## 0.10.0 — 2026-12-30
 
 ### Değişen

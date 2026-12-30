@@ -3,6 +3,14 @@
 All notable changes to OpenStand, for the people who play with it. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions are numbered after [Semantic Versioning](https://semver.org): the middle number goes up when something new is added, the last one for repairs alone.
 Numbers in brackets are pull requests or issues on GitHub. In other languages: [Türkçe](CHANGELOG.tr.md).
 
+## 0.11.0 — 2026-12-30
+
+### Added
+- Brazilian Portuguese, translated by Samuel Santana, a music teacher and musician from Brazil. (#283, #294)
+- 33 more languages: Indonesian, Malay, Catalan, Czech, Danish, German, Spanish, Filipino, French, Croatian, Italian, Hungarian, Dutch, Norwegian, Polish, Romanian, Slovak, Slovenian, Finnish, Swedish, Vietnamese, Greek, Bulgarian, Russian, Serbian, Ukrainian, Hindi, Bengali, Thai, Japanese, Korean, Simplified Chinese and Traditional Chinese. They were translated by machine.
+- The language menu tells which languages people have worked on and which are machine translations. The settings have a link to suggest a better wording, in any language.
+- Come back to OpenStand on a phone or tablet, and it says once how to put it on the home screen. After that it is found in the settings, as before.
+
 ## 0.10.0 — 2026-12-30
 
 ### Changed
