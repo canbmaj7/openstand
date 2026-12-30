@@ -3,7 +3,7 @@ import { useT, type Lang, type TranslationKey } from '../i18n'
 import { firstChanges, loadChangelog, type Release } from './changelog'
 import { Modal } from './Modal'
 import { writtenDay } from './release'
-import { changelogUrl, REPO } from './repo'
+import { changelogUrl, REPO, SPONSOR } from './repo'
 
 const FIRST = 6
 const KINDS: Record<string, TranslationKey> = { Added: 'whatsNew.added', Changed: 'whatsNew.changed', Fixed: 'whatsNew.fixed' }
@@ -77,6 +77,9 @@ export function WhatsNewDialog({ lang, onClose }: { lang: Lang; onClose: () => v
       {releases === 'failed' ? <p className="modal-text">{t('whatsNew.failed')}</p> : releases?.map((release) => <ReleaseNotes key={release.version} release={release} lang={lang} />)}
       <a className="library-link" href={changelogUrl(lang)} target="_blank" rel="noreferrer">
         {t('whatsNew.onGitHub')}
+      </a>
+      <a className="library-link news-support" href={SPONSOR} target="_blank" rel="noreferrer">
+        {t('settings.support')}
       </a>
     </Modal>
   )

@@ -1,6 +1,7 @@
 import { LANGUAGES, type Lang, type TranslateFn } from '../i18n'
 
 export const REPO = 'https://github.com/canbmaj7/openstand'
+export const SPONSOR = 'https://github.com/sponsors/canbmaj7'
 export const changelogUrl = (lang: Lang) => `${REPO}/blob/main/CHANGELOG${lang === 'tr' ? '.tr' : ''}.md`
 
 /** The browser and system in a few words, as a player would name them. */

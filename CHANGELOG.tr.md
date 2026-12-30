@@ -2,6 +2,11 @@
 
 OpenStand'daki bütün önemli değişiklikler, onunla çalanlar için yazılmış hâliyle. İngilizcesi: [CHANGELOG.md](CHANGELOG.md). Sürümler ve maddelerin sırası iki dosyada aynıdır.
 
+## 0.12.0 — 2026-12-30
+
+### Eklenen
+- Ekranın altına, ayarlara, telefon menüsüne ve Yenilikler penceresine OpenStand’i GitHub Sponsors üzerinden desteklemek için bir bağlantı eklendi. İsteğe bağlı; her şey ücretsiz kalıyor.
+
 ## 0.11.1 — 2026-12-30
 
 ### Düzelen

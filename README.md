@@ -3,6 +3,7 @@
 [![Open OpenStand](https://img.shields.io/badge/open-openstand.dev-1f1d1a)](https://openstand.dev)
 [![CI](https://github.com/canbmaj7/openstand/actions/workflows/ci.yml/badge.svg)](https://github.com/canbmaj7/openstand/actions/workflows/ci.yml)
 [![License: AGPL v3+](https://img.shields.io/badge/license-AGPL--3.0--or--later-1f1d1a)](LICENSE)
+[![Sponsor](https://img.shields.io/badge/sponsor-GitHub%20Sponsors-bf3989?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/canbmaj7)
 
 **An open-source band that lives in your browser.** Pick a tune, set the key and tempo, and practice over a rhythm section — bass, piano and drums — generated live from a chord chart.
 
@@ -229,6 +230,10 @@ Copies of OpenStand that others run from this code send us nothing; on your own 
 iReal Pro is a trademark of its owner. OpenStand is not affiliated with it; it reads the share links users already have so they can practice with their own charts.
 
 The chord charts in `public/library/` name songs that belong to their writers and are not covered by the license below. If you hold the rights to one and want it out, [open an issue](https://github.com/canbmaj7/openstand/issues) and it will be removed.
+
+## Support
+
+OpenStand is free for everyone. If you would like to help keep it going, you can [sponsor it on GitHub](https://github.com/sponsors/canbmaj7). It is entirely optional.
 
 ## License
 
