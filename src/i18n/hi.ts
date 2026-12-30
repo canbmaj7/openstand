@@ -1154,6 +1154,7 @@ export const hi: Record<keyof typeof en, string> = {
   'settings.support': 'OpenStand का साथ दें',
   'settings.supportHint': 'GitHub पर वैकल्पिक सहयोग; सब कुछ मुफ़्त रहेगा',
   'settings.supportButton': 'सहयोग करें',
+  'support.banner': 'OpenStand मुफ़्त रहेगा। चाहें तो इसका साथ दे सकते हैं।',
   'settings.group.library': 'लाइब्रेरी और भाषा',
   'settings.theme': 'थीम',
   'settings.themeHint': 'सिस्टम के अनुसार या ख़ुद चुनें',

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { addPractice, dayKey, daysAgo, lastWeek, parsePracticeLog } from '../src/library/practiceLog'
+import { addPractice, dayKey, daysAgo, lastWeek, parsePracticeLog, daysPlayed } from '../src/library/practiceLog'
 
 const at = (day: number, hour = 20) => new Date(2026, 11, day, hour).getTime()
 const stretch = { seconds: 60, choruses: 2, bpm: 140, key: 5 }
@@ -40,4 +40,14 @@ describe('practice log', () => {
     expect(parsePracticeLog(JSON.stringify({ ...good, b: { seconds: 'x' }, c: null }))).toEqual(good)
     for (const raw of [null, '', '[]', '3', 'null', '{oops']) expect(parsePracticeLog(raw)).toEqual({})
   })
+})
+
+test('the days played are counted across tunes', () => {
+  const at = (day: number) => new Date(2026, 11, day, 12).getTime()
+  const stretch = { seconds: 60, choruses: 1, bpm: 120, key: 0 }
+  let log = addPractice({}, 'a', stretch, at(20))
+  log = addPractice(log, 'b', stretch, at(20))
+  log = addPractice(log, 'b', stretch, at(21))
+  expect(daysPlayed(log)).toBe(2)
+  expect(daysPlayed(addPractice(log, 'a', stretch, at(22)))).toBe(3)
 })

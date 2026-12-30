@@ -1154,6 +1154,7 @@ export const fi: Record<keyof typeof en, string> = {
   'settings.support': 'Tue OpenStandia',
   'settings.supportHint': 'Vapaaehtoinen tuki GitHubissa; kaikki pysyy maksuttomana',
   'settings.supportButton': 'Tue',
+  'support.banner': 'OpenStand pysyy maksuttomana. Voit halutessasi tukea sitä.',
   'settings.group.library': 'Kirjasto ja kieli',
   'settings.theme': 'Teema',
   'settings.themeHint': 'Järjestelmän mukaan tai oma valinta',

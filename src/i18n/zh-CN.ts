@@ -1154,6 +1154,7 @@ export const zhCN: Record<keyof typeof en, string> = {
   'settings.support': '支持 OpenStand',
   'settings.supportHint': '在 GitHub 上自愿赞助；所有功能依然免费',
   'settings.supportButton': '赞助',
+  'support.banner': 'OpenStand 依然免费。如果愿意，可以支持它。',
   'settings.group.library': '曲库和语言',
   'settings.theme': '主题',
   'settings.themeHint': '跟随系统或自行选择',

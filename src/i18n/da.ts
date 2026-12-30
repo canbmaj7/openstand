@@ -1154,6 +1154,7 @@ export const da: Record<keyof typeof en, string> = {
   'settings.support': 'Støt OpenStand',
   'settings.supportHint': 'Frivillig støtte via GitHub; alt forbliver gratis',
   'settings.supportButton': 'Støt',
+  'support.banner': 'OpenStand forbliver gratis. Vil du, kan du støtte det.',
   'settings.group.library': 'Bibliotek og sprog',
   'settings.theme': 'Tema',
   'settings.themeHint': 'Følg systemet, eller vælg selv',

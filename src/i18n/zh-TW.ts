@@ -1154,6 +1154,7 @@ export const zhTW: Record<keyof typeof en, string> = {
   'settings.support': '支持 OpenStand',
   'settings.supportHint': '在 GitHub 上自願贊助；所有功能依然免費',
   'settings.supportButton': '贊助',
+  'support.banner': 'OpenStand 依然免費。如果願意，可以支持它。',
   'settings.group.library': '曲庫和語言',
   'settings.theme': '主題',
   'settings.themeHint': '跟隨系統或自行選擇',

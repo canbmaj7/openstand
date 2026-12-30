@@ -6,7 +6,7 @@ Numbers in brackets are pull requests or issues on GitHub. In other languages: [
 ## 0.12.0 — 2026-12-30
 
 ### Added
-- A link to support OpenStand through GitHub Sponsors, at the bottom of the screen, in the settings, in the phone menu and under What’s new. It is optional; everything stays free.
+- A link to support OpenStand through GitHub Sponsors, at the bottom of the screen, in the settings, in the phone menu and under What’s new. After a few days of playing, a small strip mentions it once, never while the band plays. It is optional; everything stays free.
 
 ## 0.11.1 — 2026-12-30
 

@@ -1154,6 +1154,7 @@ export const pl: Record<keyof typeof en, string> = {
   'settings.support': 'Wesprzyj OpenStand',
   'settings.supportHint': 'Dobrowolne wsparcie przez GitHub; wszystko pozostaje darmowe',
   'settings.supportButton': 'Wesprzyj',
+  'support.banner': 'OpenStand pozostaje darmowy. Jeśli chcesz, możesz go wesprzeć.',
   'settings.group.library': 'Biblioteka i język',
   'settings.theme': 'Motyw',
   'settings.themeHint': 'Jak w systemie albo według wyboru',

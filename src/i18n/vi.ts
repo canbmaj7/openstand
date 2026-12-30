@@ -1154,6 +1154,7 @@ export const vi: Record<keyof typeof en, string> = {
   'settings.support': 'Ủng hộ OpenStand',
   'settings.supportHint': 'Tài trợ tự nguyện trên GitHub; mọi thứ vẫn miễn phí',
   'settings.supportButton': 'Ủng hộ',
+  'support.banner': 'OpenStand vẫn miễn phí. Nếu muốn, bạn có thể ủng hộ.',
   'settings.group.library': 'Thư viện và ngôn ngữ',
   'settings.theme': 'Giao diện màu',
   'settings.themeHint': 'Theo hệ thống hoặc tự chọn',

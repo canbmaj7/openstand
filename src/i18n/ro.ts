@@ -1154,6 +1154,7 @@ export const ro: Record<keyof typeof en, string> = {
   'settings.support': 'Susține OpenStand',
   'settings.supportHint': 'Sponsorizare opțională pe GitHub; totul rămâne gratuit',
   'settings.supportButton': 'Susține',
+  'support.banner': 'OpenStand rămâne gratuit. Dacă vrei, îl poți susține.',
   'settings.group.library': 'Bibliotecă și limbă',
   'settings.theme': 'Temă',
   'settings.themeHint': 'Ca sistemul sau alege tu',

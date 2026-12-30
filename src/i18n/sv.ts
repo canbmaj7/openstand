@@ -1154,6 +1154,7 @@ export const sv: Record<keyof typeof en, string> = {
   'settings.support': 'Stöd OpenStand',
   'settings.supportHint': 'Frivillig sponsring via GitHub; allt förblir gratis',
   'settings.supportButton': 'Sponsra',
+  'support.banner': 'OpenStand förblir gratis. Vill du kan du stödja det.',
   'settings.group.library': 'Bibliotek och språk',
   'settings.theme': 'Tema',
   'settings.themeHint': 'Följ systemet eller välj själv',

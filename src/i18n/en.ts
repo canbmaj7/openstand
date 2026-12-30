@@ -1175,6 +1175,7 @@ export const en = {
   'settings.support': 'Support OpenStand',
   'settings.supportHint': 'Optional sponsorship on GitHub; everything stays free',
   'settings.supportButton': 'Sponsor',
+  'support.banner': 'OpenStand stays free. If you like, you can support it.',
   'settings.group.library': 'Library and language',
   'settings.theme': 'Theme',
   'settings.themeHint': 'Follow system setting or choose manually',

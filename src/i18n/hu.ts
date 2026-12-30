@@ -1154,6 +1154,7 @@ export const hu: Record<keyof typeof en, string> = {
   'settings.support': 'Támogasd az OpenStandet',
   'settings.supportHint': 'Önkéntes támogatás a GitHubon; minden ingyenes marad',
   'settings.supportButton': 'Támogatás',
+  'support.banner': 'Az OpenStand ingyenes marad. Ha szeretnéd, támogathatod.',
   'settings.group.library': 'Könyvtár és nyelv',
   'settings.theme': 'Téma',
   'settings.themeHint': 'A rendszer szerint, vagy válassz te',

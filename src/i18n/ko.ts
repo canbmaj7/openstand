@@ -1154,6 +1154,7 @@ export const ko: Record<keyof typeof en, string> = {
   'settings.support': 'OpenStand 후원하기',
   'settings.supportHint': 'GitHub에서 원하는 분만 후원합니다. 모든 기능은 계속 무료입니다',
   'settings.supportButton': '후원',
+  'support.banner': 'OpenStand는 계속 무료입니다. 원하시면 후원할 수 있습니다.',
   'settings.group.library': '보관함과 언어',
   'settings.theme': '테마',
   'settings.themeHint': '시스템을 따르거나 직접 고르기',

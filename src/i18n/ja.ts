@@ -1154,6 +1154,7 @@ export const ja: Record<keyof typeof en, string> = {
   'settings.support': 'OpenStandを支援する',
   'settings.supportHint': 'GitHubでの任意のスポンサー。すべて無料のままです',
   'settings.supportButton': '支援する',
+  'support.banner': 'OpenStandはこれからも無料です。よければ支援できます。',
   'settings.group.library': 'ライブラリと言語',
   'settings.theme': 'テーマ',
   'settings.themeHint': 'システムに合わせるか、自分で選ぶ',

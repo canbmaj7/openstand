@@ -1154,6 +1154,7 @@ export const fil: Record<keyof typeof en, string> = {
   'settings.support': 'Suportahan ang OpenStand',
   'settings.supportHint': 'Opsyonal na pag-sponsor sa GitHub; mananatiling libre ang lahat',
   'settings.supportButton': 'Mag-sponsor',
+  'support.banner': 'Mananatiling libre ang OpenStand. Kung gusto mo, maaari mo itong suportahan.',
   'settings.group.library': 'Library at wika',
   'settings.theme': 'Tema',
   'settings.themeHint': 'Sundan ang system o ikaw ang pumili',

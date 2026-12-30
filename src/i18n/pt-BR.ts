@@ -1155,6 +1155,7 @@ export const ptBR: Record<keyof typeof en, string> = {
   'settings.support': 'Apoie o OpenStand',
   'settings.supportHint': 'Apoio opcional pelo GitHub; tudo continua grátis',
   'settings.supportButton': 'Apoiar',
+  'support.banner': 'O OpenStand continua grátis. Se quiser, você pode apoiar.',
   'settings.group.library': 'Biblioteca e idioma',
   'settings.theme': 'Tema',
   'settings.themeHint': 'Seguir o sistema ou escolher manualmente',

@@ -1154,6 +1154,7 @@ export const bn: Record<keyof typeof en, string> = {
   'settings.support': 'OpenStand-কে সমর্থন করুন',
   'settings.supportHint': 'GitHub-এ ঐচ্ছিক স্পনসরশিপ; সবকিছু বিনামূল্যেই থাকবে',
   'settings.supportButton': 'স্পনসর',
+  'support.banner': 'OpenStand বিনামূল্যেই থাকবে। চাইলে সমর্থন করতে পারেন।',
   'settings.group.library': 'লাইব্রেরি ও ভাষা',
   'settings.theme': 'থিম',
   'settings.themeHint': 'সিস্টেম অনুযায়ী বা নিজে বাছুন',

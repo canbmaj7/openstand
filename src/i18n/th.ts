@@ -1154,6 +1154,7 @@ export const th: Record<keyof typeof en, string> = {
   'settings.support': 'สนับสนุน OpenStand',
   'settings.supportHint': 'สนับสนุนผ่าน GitHub ตามสมัครใจ ทุกอย่างยังใช้ฟรี',
   'settings.supportButton': 'สนับสนุน',
+  'support.banner': 'OpenStand ยังคงใช้ฟรี หากต้องการ คุณสนับสนุนได้',
   'settings.group.library': 'คลังเพลงและภาษา',
   'settings.theme': 'ธีม',
   'settings.themeHint': 'ตามระบบหรือเลือกเอง',

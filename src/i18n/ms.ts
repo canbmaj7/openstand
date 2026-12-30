@@ -1154,6 +1154,7 @@ export const ms: Record<keyof typeof en, string> = {
   'settings.support': 'Sokong OpenStand',
   'settings.supportHint': 'Tajaan pilihan di GitHub; semuanya kekal percuma',
   'settings.supportButton': 'Taja',
+  'support.banner': 'OpenStand kekal percuma. Jika mahu, anda boleh menyokongnya.',
   'settings.group.library': 'Pustaka dan bahasa',
   'settings.theme': 'Tema',
   'settings.themeHint': 'Ikut sistem atau pilih sendiri',

@@ -1154,6 +1154,7 @@ export const sk: Record<keyof typeof en, string> = {
   'settings.support': 'Podporte OpenStand',
   'settings.supportHint': 'Dobrovoľná podpora cez GitHub; všetko zostáva zadarmo',
   'settings.supportButton': 'Podporiť',
+  'support.banner': 'OpenStand zostáva zadarmo. Ak chcete, môžete ho podporiť.',
   'settings.group.library': 'Knižnica a jazyk',
   'settings.theme': 'Motív',
   'settings.themeHint': 'Podľa systému alebo vlastná voľba',

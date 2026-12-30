@@ -1154,6 +1154,7 @@ export const id: Record<keyof typeof en, string> = {
   'settings.support': 'Dukung OpenStand',
   'settings.supportHint': 'Sponsor sukarela di GitHub; semuanya tetap gratis',
   'settings.supportButton': 'Sponsori',
+  'support.banner': 'OpenStand tetap gratis. Jika mau, Anda bisa mendukungnya.',
   'settings.group.library': 'Pustaka dan bahasa',
   'settings.theme': 'Tema',
   'settings.themeHint': 'Ikuti sistem atau pilih sendiri',
