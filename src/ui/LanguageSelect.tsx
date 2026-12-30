@@ -1,4 +1,5 @@
-import { LANGUAGES, useT, type Lang } from '../i18n'
+import { useT, type Lang } from '../i18n'
+import { LanguageOptions } from './LanguageOptions'
 
 interface LanguageSelectProps {
   lang: Lang
@@ -17,11 +18,7 @@ export function LanguageSelect({ lang, onLang, variant = 'topbar' }: LanguageSel
       value={lang}
       onChange={(e) => onLang(e.target.value as Lang)}
     >
-      {LANGUAGES.map((l) => (
-        <option key={l.code} value={l.code} lang={l.code}>
-          {l.name}
-        </option>
-      ))}
+      <LanguageOptions />
     </select>
   )
   if (variant === 'menu') return select

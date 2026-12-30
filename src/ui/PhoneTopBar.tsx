@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { LANGUAGES, useT, type Lang } from '../i18n'
+import { useT, type Lang } from '../i18n'
+import { LanguageOptions } from './LanguageOptions'
 import type { Setlist } from '../music/setlist'
 import type { Tune } from '../music/songs'
 import { FavoriteButton } from './FavoriteButton'
@@ -192,11 +193,7 @@ export function PhoneTopBar({
                     value={lang}
                     onChange={(e) => onLang(e.target.value as Lang)}
                   >
-                    {LANGUAGES.map((l) => (
-                      <option key={l.code} value={l.code} lang={l.code}>
-                        {l.name}
-                      </option>
-                    ))}
+                    <LanguageOptions />
                   </select>
                 </label>
               </div>

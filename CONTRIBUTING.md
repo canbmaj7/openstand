@@ -79,6 +79,10 @@ The interface text lives in [`src/i18n/`](src/i18n): `en.ts` holds every English
 2. Add the language to `LANGUAGES` in `src/i18n/index.ts`, with its name written in that language (`Deutsch`, not `German`) and the line that loads the file. The language menu lists it from there.
 3. Run `npm test`: it checks that the new file has every key, none empty, with the same placeholders as English.
 
+To correct a language that is here already, no tools are needed: open its file on GitHub, for example [`de.ts`](src/i18n/de.ts), press the pencil, change the texts between the quotes and propose the change. For a single line, use "Suggest a better wording" in the app's settings. Every language can be improved, English and Turkish too.
+
+A language is listed as a machine translation until someone who speaks it has read all of it. Then give it `byPeople: true` in `LANGUAGES`, and say so in the pull request.
+
 Leave chord symbols, style names and the names of apps and file formats untranslated. English stays the default; nobody gets another language unless they pick it. Open the app in the new language at phone width too: the top bar is tight, and long labels may need a shorter wording.
 
 ## Working on the code

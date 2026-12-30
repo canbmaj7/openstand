@@ -7,10 +7,11 @@ type Strings = Record<TranslationKey, string>
 /**
  * The interface languages, in the order the language menu lists them. English is the default, the source
  * text, and always here; the others are downloaded when they are used. To add a language: copy tr.ts to
- * <code>.ts, translate it, and add it here.
+ * <code>.ts, translate it, and add it here. `byPeople` is for a language whose every text was written or read
+ * by someone who speaks it; the others are listed as machine translations.
  */
 export const LANGUAGES = [
-  { code: 'en', name: 'English', load: () => Promise.resolve(en) },
+  { code: 'en', name: 'English', byPeople: true, load: () => Promise.resolve(en) },
   { code: 'id', name: 'Bahasa Indonesia', load: () => import('./id').then((m) => m.id) },
   { code: 'ms', name: 'Bahasa Melayu', load: () => import('./ms').then((m) => m.ms) },
   { code: 'ca', name: 'Català', load: () => import('./ca').then((m) => m.ca) },
@@ -32,7 +33,7 @@ export const LANGUAGES = [
   { code: 'fi', name: 'Suomi', load: () => import('./fi').then((m) => m.fi) },
   { code: 'sv', name: 'Svenska', load: () => import('./sv').then((m) => m.sv) },
   { code: 'vi', name: 'Tiếng Việt', load: () => import('./vi').then((m) => m.vi) },
-  { code: 'tr', name: 'Türkçe', load: () => import('./tr').then((m) => m.tr) },
+  { code: 'tr', name: 'Türkçe', byPeople: true, load: () => import('./tr').then((m) => m.tr) },
   { code: 'el', name: 'Ελληνικά', load: () => import('./el').then((m) => m.el) },
   { code: 'bg', name: 'Български', load: () => import('./bg').then((m) => m.bg) },
   { code: 'ru', name: 'Русский', load: () => import('./ru').then((m) => m.ru) },
@@ -45,10 +46,11 @@ export const LANGUAGES = [
   { code: 'ko', name: '한국어', load: () => import('./ko').then((m) => m.ko) },
   { code: 'zh-CN', name: '简体中文', load: () => import('./zh-CN').then((m) => m.zhCN) },
   { code: 'zh-TW', name: '繁體中文', load: () => import('./zh-TW').then((m) => m.zhTW) },
-] as const satisfies readonly { code: string; name: string; load: () => Promise<Strings> }[]
+] as const satisfies readonly { code: string; name: string; byPeople?: true; load: () => Promise<Strings> }[]
 
 export type Lang = (typeof LANGUAGES)[number]['code']
 export const DEFAULT_LANG: Lang = 'en'
+export const isByPeople = (lang: Lang): boolean => LANGUAGES.some((l) => l.code === lang && 'byPeople' in l)
 export type TranslationVars = Record<string, string | number>
 export type TranslateFn = (key: TranslationKey, vars?: TranslationVars) => string
 

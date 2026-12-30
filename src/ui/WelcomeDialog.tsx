@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { LANGUAGES, useT, type Lang } from '../i18n'
+import { useT, type Lang } from '../i18n'
+import { LanguageOptions } from './LanguageOptions'
 import { BACKINGS, PLAYERS, type Backing, type PlayerInstrument } from '../music/player'
 import { Modal } from './Modal'
 import { THEME_MODES, type ThemeMode } from './themeSetting'
@@ -38,11 +39,7 @@ export function WelcomeDialog({ lang, onLang, theme, onTheme, onStart, onClose }
         <div>
           <h3 id="welcome-language">{t('display.language')}</h3>
           <select className="settings-select welcome-select" aria-labelledby="welcome-language" value={lang} onChange={(e) => onLang(e.target.value as Lang)}>
-            {LANGUAGES.map((l) => (
-              <option key={l.code} value={l.code} lang={l.code}>
-                {l.name}
-              </option>
-            ))}
+            <LanguageOptions />
           </select>
         </div>
         <div>{choices('welcome-theme', t('settings.theme'), THEME_MODES, theme, onTheme, (mode) => t(`settings.theme.${mode}`))}</div>

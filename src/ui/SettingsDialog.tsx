@@ -3,7 +3,8 @@ import type { ClickBeats, ClickSound } from '../engine/click'
 import { SettingsPedalSection } from './SettingsPedalSection'
 import type { MidiPedal } from './useMidiPedal'
 import type { CountInMode } from '../engine/timeline'
-import { LANGUAGES, useT, type Lang } from '../i18n'
+import { isByPeople, useT, type Lang } from '../i18n'
+import { LanguageOptions } from './LanguageOptions'
 import { keyName } from '../music/chords'
 import type { ChordFont } from '../music/chordText'
 import type { ChordNames } from '../music/degrees'
@@ -24,7 +25,7 @@ import { SettingsSoundsSection } from './SettingsSoundsSection'
 import { midiSupported } from './midiPedal'
 import { Modal } from './Modal'
 import type { AccentColor, ThemeMode } from './themeSetting'
-import { REPO } from './repo'
+import { REPO, translationUrl } from './repo'
 import { writtenDay } from './release'
 import './settings.css'
 
@@ -315,19 +316,20 @@ export function SettingsDialog(props: SettingsDialogProps) {
       <section className="settings-section" data-section="library">
         <h3 className="settings-group-title">{t('settings.group.library')}</h3>
           <InstallRow />
-          <label className="settings-row">
+          <div className="settings-row">
             <div className="settings-row-text">
               <div className="settings-row-label">{t('display.language')}</div>
-              <div className="settings-row-hint">{t('settings.languageHint')}</div>
+              <div className="settings-row-hint">
+                {t(isByPeople(props.lang) ? 'settings.languageHint' : 'language.machine')} ·{' '}
+                <a href={translationUrl(props.lang)} target="_blank" rel="noreferrer">
+                  {t('language.improve')}
+                </a>
+              </div>
             </div>
             <select className="settings-select" aria-label={t('display.language')} value={props.lang} onChange={(e) => props.onLang(e.target.value as Lang)}>
-              {LANGUAGES.map((l) => (
-                <option key={l.code} value={l.code} lang={l.code}>
-                  {l.name}
-                </option>
-              ))}
+              <LanguageOptions />
             </select>
-          </label>
+          </div>
 
           <div className="settings-row">
             <div className="settings-row-text">

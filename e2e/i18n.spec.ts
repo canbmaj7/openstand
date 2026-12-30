@@ -16,6 +16,9 @@ test('opens in English and switches language in the settings, remembered across 
   const menu = page.getByRole('dialog').getByRole('combobox', { name: 'Language' })
   await expect(menu).toHaveValue('en')
   await expect(menu.locator('option')).toHaveCount(LANGUAGES.length)
+  await expect(menu.locator('optgroup[label="By people"] option')).toHaveText(['English', 'Türkçe'])
+  await expect(menu.locator('optgroup[label="Machine translation"] option')).toHaveCount(LANGUAGES.length - 2)
+  await expect(page.getByRole('link', { name: 'Suggest a better wording' })).toHaveAttribute('href', /issues\/new\?title=Translation%3A\+English/)
   await menu.selectOption('tr')
   await page.keyboard.press('Escape')
 
