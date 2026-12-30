@@ -1,6 +1,7 @@
 import { useCallback, useSyncExternalStore } from 'react'
 import { en } from './en'
 import { tr } from './tr'
+import { ptBR } from './pt-BR'
 
 export type TranslationKey = keyof typeof en
 
@@ -11,6 +12,7 @@ export type TranslationKey = keyof typeof en
 export const LANGUAGES = [
   { code: 'en', name: 'English', strings: en },
   { code: 'tr', name: 'Türkçe', strings: tr },
+  { code: 'pt-BR', name: 'Português (Brasil)', strings: ptBR },
 ] as const satisfies readonly { code: string; name: string; strings: Record<TranslationKey, string> }[]
 
 export type Lang = (typeof LANGUAGES)[number]['code']
