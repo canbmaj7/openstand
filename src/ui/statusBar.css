@@ -75,6 +75,7 @@
   stroke-width: 1.2;
 }
 
+.status-bar .topbar-language-name,
 .status-bar .topbar-language select {
   font-size: 12px;
 }

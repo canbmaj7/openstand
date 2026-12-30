@@ -358,6 +358,9 @@ export class Player {
           seq.eventHandler.removeEvent('songChange', 'player-load')
           resolve()
         })
+        // Çalarken yüklenen şarkı konuma atlanana dek baştan (sayımdan) duyulur
+        // A song loaded while playing is heard from its count-in until the jump is made
+        seq.pause()
         seq.loadNewSongList([{ binary: midi.slice().buffer, fileName }])
       })
     })

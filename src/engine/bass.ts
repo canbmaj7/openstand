@@ -6,6 +6,9 @@ import { patternFor } from './meter'
 import type { Slot } from './timeline'
 
 const CHANNEL = 0
+// Yazılan bas için tavan: en yüksek kökün bir oktav üstü de sığsın
+// The ceiling for a written bass: room for the octave above the highest root
+const DRAWN_HIGH = 57
 const DEFAULT_RANGE: [number, number] = [28, 55] // E1 – G3
 
 // Register limits and nearest-note helpers
@@ -154,6 +157,7 @@ function renderPattern(
   events: NoteEvent[],
   family: StyleFamily,
   roots: { last: number },
+  drawn = false,
 ): number {
   const root = reg.nearest(slot.chord.bass, reg.floor(roots.last))
   roots.last = root
@@ -161,7 +165,7 @@ function renderPattern(
     let n = resolveTone(reg, note, root, slot.chord, next)
     // From the upper octave the hand comes down to the nearer fifth, not to the one under the root
     const closer = n + Math.sign(prev - n) * 12
-    if (i && Math.abs(n - prev) > 12 && reg.contains(closer)) n = closer
+    if (!drawn && i && Math.abs(n - prev) > 12 && reg.contains(closer)) n = closer
     events.push(
       humanize(
         {
@@ -208,14 +212,16 @@ export function generateBass(
       return
     }
     const activePart = slot.compound ? compound : slot.chorus === 0 && firstChorus ? firstChorus : part
-    const activeReg = activePart.range ? new Register(activePart.range) : reg
+    const drawn = activePart.mode === 'pattern' && !!activePart.asDrawn
+    const [low, high] = activePart.range ?? DEFAULT_RANGE
+    const activeReg = drawn ? new Register([low, Math.max(high, DRAWN_HIGH)]) : activePart.range ? new Register(activePart.range) : reg
     if (activePart.mode === 'walking') {
       prev = walkSlot(slot, next, prev, activeReg, events, swing, touch)
       return
     }
     // Without an exact match (e.g. 3 beats in a 4/4 style) the longest pattern is rearranged
     const pattern = patternFor(activePart.patterns, slot.beats, !!slot.compound, { at: 0, dur: 0.9, tone: 'R' })
-    prev = renderPattern(slot, next, prev, activeReg, pattern, slot.compound ? 0.5 : swing, events, family, roots)
+    prev = renderPattern(slot, next, prev, activeReg, pattern, slot.compound ? 0.5 : swing, events, family, roots, drawn)
   })
 
   return events

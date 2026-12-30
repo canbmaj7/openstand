@@ -1,4 +1,4 @@
-import { useT, type Lang } from '../i18n'
+import { LANGUAGES, useT, type Lang } from '../i18n'
 import { LanguageOptions } from './LanguageOptions'
 
 interface LanguageSelectProps {
@@ -28,6 +28,10 @@ export function LanguageSelect({ lang, onLang, variant = 'topbar' }: LanguageSel
         <circle cx="8" cy="8" r="6.5" />
         <path d="M1.5 8h13M8 1.5c-2 2-2.8 4.2-2.8 6.5S6 12.5 8 14.5M8 1.5c2 2 2.8 4.2 2.8 6.5S10 12.5 8 14.5" />
       </svg>
+      {/* Genişlik seçili dilin adı kadar; liste görünmez olarak üstünde / As wide as the chosen name, with the list unseen over it */}
+      <span className="topbar-language-name" aria-hidden="true">
+        {LANGUAGES.find((l) => l.code === lang)?.name}
+      </span>
       {select}
     </label>
   )
