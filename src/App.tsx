@@ -71,6 +71,7 @@ import { PANEL_WIDTH, USUAL_PANEL_WIDTH } from './ui/sideWidth'
 import { ShortcutsDialog } from './ui/ShortcutsDialog'
 import { WelcomeDialog } from './ui/WelcomeDialog'
 import { WhatsNewDialog } from './ui/WhatsNewDialog'
+import { SupportBanner } from './ui/SupportBanner'
 import { StatusBar } from './ui/StatusBar'
 import { TopBar } from './ui/TopBar'
 import { loadChordsPinned } from './ui/chordsPin'
@@ -2585,6 +2586,8 @@ export default function App() {
           onSettings={() => setSettingsOpen(true)}
         />
       )}
+
+      <SupportBanner busy={playing || editing || lab !== null || welcome} />
 
       {fileOver && <div className="file-drop">{t('import.drop')}</div>}
       <ImportDialog

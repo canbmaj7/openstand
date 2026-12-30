@@ -25,7 +25,7 @@ import { SettingsSoundsSection } from './SettingsSoundsSection'
 import { midiSupported } from './midiPedal'
 import { Modal } from './Modal'
 import type { AccentColor, ThemeMode } from './themeSetting'
-import { REPO, translationUrl } from './repo'
+import { REPO, SPONSOR, translationUrl } from './repo'
 import { writtenDay } from './release'
 import './settings.css'
 
@@ -404,6 +404,16 @@ export function SettingsDialog(props: SettingsDialogProps) {
             </div>
             <a className="settings-action" href={REPO} target="_blank" rel="noopener">
               GitHub
+            </a>
+          </div>
+
+          <div className="settings-row">
+            <div className="settings-row-text">
+              <div className="settings-row-label">{t('settings.support')}</div>
+              <div className="settings-row-hint">{t('settings.supportHint')}</div>
+            </div>
+            <a className="settings-action" href={SPONSOR} target="_blank" rel="noopener">
+              {t('settings.supportButton')}
             </a>
           </div>
 

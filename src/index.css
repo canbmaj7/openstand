@@ -2705,6 +2705,16 @@ input.fader::-moz-range-thumb {
   color: inherit;
 }
 
+.update-banner-action {
+  flex: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--on-ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
 .install-banner {
   width: max-content;
 }

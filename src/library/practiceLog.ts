@@ -135,7 +135,12 @@ export function lastWeek(log: PracticeLog, now: number): PracticeTotals & { tune
   return out
 }
 
+/** On how many different days the band has played, as far as the log remembers. */
+export function daysPlayed(log: PracticeLog): number {
+  return new Set(Object.values(log).flatMap((entry) => Object.keys(entry.days))).size
+}
+
 /** Someone who came back: the band has played on two different days. */
 export function cameBack(log: PracticeLog): boolean {
-  return new Set(Object.values(log).flatMap((entry) => Object.keys(entry.days))).size >= 2
+  return daysPlayed(log) >= 2
 }

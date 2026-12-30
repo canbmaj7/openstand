@@ -4,7 +4,7 @@ import { LanguageOptions } from './LanguageOptions'
 import type { Setlist } from '../music/setlist'
 import type { Tune } from '../music/songs'
 import { FavoriteButton } from './FavoriteButton'
-import { feedbackUrl } from './repo'
+import { feedbackUrl, SPONSOR } from './repo'
 import { AddToSetlistPanel } from './AddToSetlist'
 
 interface PhoneTopBarProps {
@@ -184,6 +184,9 @@ export function PhoneTopBar({
                   onClick={close}
                 >
                   <span>GitHub</span>
+                </a>
+                <a className="phone-menu-item" href={SPONSOR} target="_blank" rel="noreferrer" onClick={close}>
+                  <span>{t('settings.support')}</span>
                 </a>
                 <label className="phone-menu-item phone-menu-lang">
                   <span>{t('display.language')}</span>
