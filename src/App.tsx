@@ -6,7 +6,10 @@ import { DEFAULT_REVERB, loadReverb, REVERB_KEY } from './audio/reverb'
 import { DEFAULT_A4, loadTuning, saveTuning } from './audio/tuning'
 import { atTempo } from './engine/byTempo'
 import { arrange, BASE_BPM, CHANNELS, type Part } from './engine/arrange'
-import { auditionMidi } from './engine/audition'
+import type { DrumName } from './styles/drums'
+import { isCompound } from './engine/meter'
+import { groupsFor } from './music/meter'
+import { auditionMidi, hitMidi } from './engine/audition'
 import { warmUpMidi } from './engine/warmup'
 import { fetchSounds, openingFiles, throughLostConnections } from './audio/soundBank'
 import { canEndThisChorus, chorusKeyOffset, shouldUseSubstitution, type BarLength, type Timeline } from './engine/timeline'
@@ -20,10 +23,10 @@ import { loadLang, saveLang, setLang, t as say, useT, type Lang, type Translatio
 import { reportError } from './errorReports'
 import { chartFromHash, isShareHash, labFromHash, sessionFromHash, setlistFromHash, shareUrl, styleShareUrl } from './formats/share'
 import { makeSession, type Session } from './formats/session'
-import { addTunes, emptyTrash, keepVersion, loadTrash, loadTunes, removePlaylist, removeTunes, restoreBackup, restoreTrash, saveTune, type TrashedTune } from './library/db'
+import { addSharedTunes, addTunes, emptyTrash, keepVersion, loadTrash, loadTunes, removePlaylist, removeTunes, restoreBackup, restoreTrash, saveTune, type TrashedTune } from './library/db'
 import { onOtherTab } from './library/otherTabs'
 import { addRecent, loadRecents, RECENTS_KEY } from './library/recents'
-import { loadMyStyles, MY_STYLES_KEY, myStyleId, removeMyStyle, saveMyStyle } from './library/myStyles'
+import { freeName, loadMyStyles, MY_STYLES_KEY, myStyleId, newStyleId, sameStyle, storeMyStyles, withMyStyle, withoutMyStyle } from './library/myStyles'
 import { TUNE_SETTINGS_KEY, BPM_RANGE, clampBpm, DEFAULT_CHORUSES, MAX_CHORUSES, type TuneSettings } from './library/tuneSettings'
 import { transposeChord, type Chord, keyName, spellingKey } from './music/chords'
 import { sectionLabel } from './music/sections'
@@ -46,10 +49,11 @@ import { recallStartTunes, rememberStartTunes, startTunes } from './library/star
 import { isLibraryTune, loadTuneLibrary, recallLibraryTune, rememberLibraryTune, withoutImported } from './library/tuneLibrary'
 
 const BUILTIN_TUNES: Tune[] = EXERCISES
+const withTunes = (all: Tune[], more: Tune[]) => [...all, ...more.filter((tune) => !all.some((t) => t.id === tune.id))]
 import { playsBossaGuitar } from './engine/bossaGuitar'
 import { inTwo } from './styles/inTwo'
 import { getStyle, STYLES, type StyleDefinition } from './styles'
-import { labFromStyle, styleFromLab, styleSource, labId, STEPS_PER_BEAT, type LabStyle } from './styles/lab'
+import { labId, soloFromLab, styleFromLab, styleSource, type LabStyle } from './styles/lab'
 import { DEFAULT_SOUNDS, loadSounds, saveSounds, withSounds, type SoundChoice, type SoundPart } from './styles/sounds'
 import { Chart } from './ui/Chart'
 import { loadShowMelody, saveShowMelody } from './ui/melodySetting'
@@ -125,6 +129,7 @@ import { TuneMenuButton, type TuneActions } from './ui/TuneMenu'
 import { reportUrl } from './ui/reportChord'
 import type { PrintItem } from './ui/PrintPages'
 import { StyleLab } from './ui/StyleLab'
+import { useStyleLab, type LabWorld } from './ui/useStyleLab'
 import { switchMode } from './music/mode'
 import { useTuneSettings } from './ui/useTuneSettings'
 import { DEFAULT_CHART_SCALE, loadChartScale, saveChartScale, stepScale, type ChartScale } from './ui/chartScale'
@@ -176,7 +181,6 @@ function opensAnotherTune(): boolean {
 const MASTER_KEY = 'openstand:master-volume'
 const LATENCY_KEY = 'openstand:latency-offset'
 const INSTRUMENT_KEY = 'openstand:instrument'
-const LAB_STYLE = 'lab' // style id used while the lab is open
 
 const isKnownStyle = (id: string | undefined, mine: LabStyle[]): id is string =>
   Boolean(id && (STYLES.some((style) => style.id === id) || mine.some((style) => myStyleId(style) === id)))
@@ -241,6 +245,7 @@ export default function App() {
     update: updateSavedTune,
     reset: resetSavedTune,
     clearStyle: clearSavedStyle,
+    restoreStyle: restoreSavedStyle,
     flush: flushSavedTunes,
     adopt: adoptSavedTunes,
   } = useTuneSettings()
@@ -251,17 +256,12 @@ export default function App() {
     isKnownStyle(initialSaved?.style, myStyles) ? initialSaved.style : initialTune.chart.style,
   )
   const styleRef = useRef(styleId)
-  const [lab, setLabState] = useState<LabStyle | null>(null)
-  const labRef = useRef<LabStyle | null>(null)
-  const [labBaseline, setLabBaseline] = useState<LabStyle | null>(null)
-  const labReturnStyleRef = useRef<string | null>(null)
-  const labCloseActionRef = useRef<(() => void) | null>(null)
-  const [labClosePrompt, setLabClosePrompt] = useState(false)
-  const [labStartStyleId, setLabStartStyleId] = useState(OPENING_TUNE.chart.style)
-  const [labUndo, setLabUndo] = useState<{ lab: LabStyle; startStyleId: string } | null>(null)
+  const labWorldRef = useRef<LabWorld>({ styles: () => [], onStyles: () => {}, onChoose: () => {}, onSound: () => {}, onNotKept: () => {} })
+  const styleLab = useStyleLab(labWorldRef)
+  const { lab, close: closeStyleLab } = styleLab
   const [labCopy, setLabCopy] = useState<'idle' | 'copied' | 'failed'>('idle')
   const [labShare, setLabShare] = useState<'idle' | 'copied' | 'failed'>('idle')
-  const openSharedStyleRef = useRef<(lab: LabStyle) => void>(() => {})
+  const [sharedLab, setSharedLab] = useState<LabStyle | null>(null) // from a link, for once its tune is on the stand
   const setMyStyles = (next: LabStyle[]) => {
     myStylesRef.current = next
     setMyStylesState(next)
@@ -345,9 +345,11 @@ export default function App() {
   })
   const [notice, setNoticeText] = useState<string | null>(null)
   const [noticeIsNews, setNoticeIsNews] = useState(false) // something done, not something wrong
+  const [deletedStyle, setDeletedStyle] = useState<{ style: LabStyle; tunes: string[] } | null>(null) // for as long as the notice about it is there
   const setNotice = useCallback((text: string | null, news = false) => {
     setNoticeText(text)
     setNoticeIsNews(news)
+    setDeletedStyle(null)
   }, [])
   const outputLevel = useCallback(() => playerRef.current?.level() ?? { peak: -100, rms: -100 }, [])
   const [practice, setPractice] = useState<PracticeSettings>(() => ({
@@ -417,9 +419,9 @@ export default function App() {
     () =>
       Object.fromEntries([
         ...STYLES.map((item) => [item.id, item.name]),
-        ...myStyles.map((item) => [myStyleId(item), item.name]),
+        ...myStyles.map((item) => [myStyleId(item), item.name.trim() || t('styleLab.defaultName')]),
       ]),
-    [myStyles],
+    [myStyles, t],
   )
   useKeepAwake(playing)
 
@@ -429,16 +431,19 @@ export default function App() {
     () => (!draft && mode !== 'original' ? switchMode(baseChart, mode) : baseChart),
     [baseChart, draft, mode],
   )
-  // The lab's style is rebuilt from the grid each time it is needed
-  // Saved styles are chosen as "my:<id>"
-  const styleFor = (id: string, current: LabStyle | null, mine: LabStyle[]): StyleDefinition => {
-    if (id === LAB_STYLE && current) return { ...styleFromLab(current), id }
+  // Saved styles are chosen as "my:<id>" and rebuilt from their grid each time
+  const styleFor = (id: string, mine: LabStyle[]): StyleDefinition => {
     const saved = id.startsWith('my:') ? mine.find((m) => myStyleId(m) === id) : undefined
     return saved ? { ...styleFromLab(saved), id } : getStyle(id)
   }
-  const resolveStyle = (id: string) => withSounds(styleFor(id, labRef.current, myStylesRef.current), soundsRef.current)
-  const resolvePlayStyle = (id: string, ratio: number | undefined) => (id === LAB_STYLE ? resolveStyle(id) : withSwing(resolveStyle(id), ratio))
-  const style = withSounds(draftChart ? getStyle(draftChart.style) : styleFor(styleId, lab, myStyles), sounds)
+  const resolveStyle = (id: string) => withSounds(styleFor(id, myStylesRef.current), soundsRef.current)
+  const resolvePlayStyle = (id: string, ratio: number | undefined) => {
+    const session = styleLab.sessionRef.current
+    const solo = styleLab.soloRef.current
+    if (session && solo && (id === session.id || id === session.from)) return withSounds({ ...soloFromLab(session.now, solo.part, solo.layer), id }, soundsRef.current)
+    return withSwing(resolveStyle(id), ratio)
+  }
+  const style = withSounds(draftChart ? getStyle(draftChart.style) : styleFor(styleId, myStyles), sounds)
   const keyPc = (chart.key + transpose + 12) % 12
 
   // During practice the chorus decides the key on the stand and the tempo
@@ -710,7 +715,7 @@ export default function App() {
     if (readiness.kind === 'ready') playerRef.current?.want(warmUpMidi(style))
     // The style itself is made anew with every render
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [readiness.kind, styleId, draftStyle, lab, myStyles, sounds])
+  }, [readiness.kind, styleId, draftStyle, myStyles, sounds])
 
   // Play was pressed too early: the band starts by itself once the sounds are in
   useEffect(() => {
@@ -817,6 +822,20 @@ export default function App() {
     setPausedAt(at)
   }
 
+  // One drum by itself, while the band is still
+  const hearHit = async (drum: DrumName, velocity: number) => {
+    const player = playerRef.current
+    if (!player || playing || queued || pausedAt !== null || readiness.kind !== 'ready') return
+    const seqId = ++auditionSeqRef.current
+    previewingRef.current = true
+    player.setRate(1)
+    try {
+      await player.play(hitMidi(drum, velocity, resolveStyle(styleId).drums.kit))
+    } catch {
+      if (auditionSeqRef.current === seqId) previewingRef.current = false
+    }
+  }
+
   const audition = async (chord: Chord, scale?: number[], notes?: number[]) => {
     const player = playerRef.current
     if (!player || playing || readiness.kind !== 'ready') return
@@ -855,7 +874,7 @@ export default function App() {
     setSwing(next.swing)
     setBarLength(next.barLength)
     const settingsPatch: Partial<TuneSettings> = {}
-    if (patch.styleId && patch.styleId !== LAB_STYLE) settingsPatch.style = patch.styleId
+    if (patch.styleId) settingsPatch.style = patch.styleId
     if (patch.transpose !== undefined) settingsPatch.transpose = patch.transpose
     if (patch.choruses !== undefined) settingsPatch.choruses = patch.choruses
     if ('swing' in patch) settingsPatch.swing = patch.swing
@@ -1101,7 +1120,8 @@ export default function App() {
     setSongId(next.id)
     setHome(false)
     const saved = tuneSettingsRef.current[next.id]
-    setStyleId(labRef.current ? LAB_STYLE : isKnownStyle(saved?.style, myStylesRef.current) ? saved.style : next.chart.style)
+    closeStyleLab()
+    setStyleId(isKnownStyle(saved?.style, myStylesRef.current) ? saved.style : next.chart.style)
     setTranspose(saved?.transpose ?? 0)
     setMode('original')
     const nextBpm = saved?.bpm ?? next.chart.bpm
@@ -1126,7 +1146,7 @@ export default function App() {
     }
     rememberLibraryTune(next)
     setRecents((ids) => addRecent(ids, next.id))
-  }, [flushSavedTunes, tuneSettingsRef])
+  }, [closeStyleLab, flushSavedTunes, tuneSettingsRef])
 
   // A practice link: the tune with the tempo, key, loop and the rest its sender set
   const openSession = useCallback(
@@ -1163,15 +1183,15 @@ export default function App() {
     const settings = tuneSettings[tune.id]
     if (settings) setBeforeReset({ tuneId: tune.id, settings, styleId, transpose, bpm, choruses, swing, barLength })
     resetSavedTune(tune.id)
-    if (labRef.current) labReturnStyleRef.current = tune.chart.style
-    arrangeTune({ styleId: labRef.current ? LAB_STYLE : tune.chart.style, transpose: 0, bpm: tune.chart.bpm, choruses: DEFAULT_CHORUSES, swing: undefined, barLength: 'normal' })
+    styleLab.close()
+    arrangeTune({ styleId: tune.chart.style, transpose: 0, bpm: tune.chart.bpm, choruses: DEFAULT_CHORUSES, swing: undefined, barLength: 'normal' })
   }
 
   const undoReset = () => {
     if (!beforeReset) return
     updateSavedTune(tune.id, beforeReset.settings, { style: tune.chart.style, bpm: tune.chart.bpm })
-    if (labRef.current && beforeReset.settings.style) labReturnStyleRef.current = beforeReset.settings.style
-    arrangeTune({ ...beforeReset, styleId: labRef.current ? LAB_STYLE : beforeReset.styleId })
+    styleLab.close()
+    arrangeTune(beforeReset)
     setBeforeReset(null)
   }
 
@@ -1250,7 +1270,7 @@ export default function App() {
     async (hash: string): Promise<Tune[]> => {
       const shared = await setlistFromHash(hash)
       if (!shared) return []
-      const added = await addTunes(shared.charts, 'link', 'Shared with me', setNotice)
+      const added = await addSharedTunes(shared.charts, BUILTIN_TUNES, setNotice)
       await addSharedSetlist(shared.name, added.map((t) => t.id))
       setLibraryTab('setlists')
       history.replaceState(history.state, '', window.location.pathname)
@@ -1259,12 +1279,9 @@ export default function App() {
     [addSharedSetlist, setLibraryTab, setNotice],
   )
   const goHome = () => {
-    const leave = () => {
-      if (playing || queued) stop()
-      setHome(true)
-    }
-    if (labRef.current) requestCloseLab(leave)
-    else leave()
+    styleLab.close()
+    if (playing || queued) stop()
+    setHome(true)
   }
   const selectSong = (id: string) => {
     const next = tunes.find((t) => t.id === id)
@@ -1311,18 +1328,17 @@ export default function App() {
       let all = [...BUILTIN_TUNES, ...saved]
       const shared = await chartFromHash(window.location.hash)
       const sharedStyle = await labFromHash(window.location.hash)
-      if (sharedStyle) openSharedStyleRef.current(sharedStyle)
       const setlistTunes = shared ? [] : await openSharedSetlist(window.location.hash)
       let open: Tune | undefined
       let session: Session | null = null
       if (shared) {
-        const [added] = await addTunes([shared], 'link', 'Shared with me', setNotice)
-        all = [...all.filter((t) => t.id !== added.id), added]
+        const [added] = await addSharedTunes([shared], BUILTIN_TUNES, setNotice)
+        all = withTunes(all, [added])
         open = added
         session = await sessionFromHash(window.location.hash, shared)
         history.replaceState(history.state, '', window.location.pathname)
       } else if (setlistTunes.length) {
-        all = [...all.filter((t) => !setlistTunes.some((s) => s.id === t.id)), ...setlistTunes]
+        all = withTunes(all, setlistTunes)
         open = setlistTunes[0]
       } else {
         try {
@@ -1335,6 +1351,10 @@ export default function App() {
       setTunes(all)
       if (isShareHash(window.location.hash)) sayUnreadableRef.current()
       if (open) openSession(open, session)
+      if (sharedStyle) {
+        setSharedLab(sharedStyle)
+        history.replaceState(history.state, '', window.location.pathname)
+      }
       if (stays) setHome(true) // the tune played last waits behind the start page
       setOwnRead(true)
     })()
@@ -1381,21 +1401,26 @@ export default function App() {
       // A style link may carry a tune too; read both before the fragment is cleared
       const sharedStyle = await labFromHash(window.location.hash)
       const shared = await chartFromHash(window.location.hash)
-      if (sharedStyle) openSharedStyleRef.current(sharedStyle)
       if (!shared) {
-        const added = await openSharedSetlist(window.location.hash)
-        if (!added.length) {
-          if (!sharedStyle && isShareHash(window.location.hash)) sayUnreadableRef.current()
+        if (sharedStyle) {
+          setSharedLab(sharedStyle)
+          history.replaceState(history.state, '', window.location.pathname)
           return
         }
-        setTunes((all) => [...all.filter((t) => !added.some((s) => s.id === t.id)), ...added])
+        const added = await openSharedSetlist(window.location.hash)
+        if (!added.length) {
+          if (isShareHash(window.location.hash)) sayUnreadableRef.current()
+          return
+        }
+        setTunes((all) => withTunes(all, added))
         showTune(added[0])
         return
       }
-      const [added] = await addTunes([shared], 'link', 'Shared with me', setNotice)
-      setTunes((all) => [...all.filter((t) => t.id !== added.id), added])
+      const [added] = await addSharedTunes([shared], BUILTIN_TUNES, setNotice)
+      setTunes((all) => withTunes(all, [added]))
       clearSetlist()
       openSession(added, await sessionFromHash(window.location.hash, shared))
+      if (sharedStyle) setSharedLab(sharedStyle)
       history.replaceState(history.state, '', window.location.pathname)
     }
     window.addEventListener('hashchange', onHash)
@@ -1518,89 +1543,83 @@ export default function App() {
 
   // ---- Style lab ----
 
-  const labTimer = useRef(0)
-  const rearrangeRef = useRef(() => {})
-  useEffect(() => {
-    rearrangeRef.current = () => changeArrangement({})
+  useLayoutEffect(() => {
+    labWorldRef.current = {
+      styles: () => myStylesRef.current,
+      onStyles: setMyStyles,
+      // The feel on the grid is the one that is heard, not one the tune was given before
+      onChoose: (id) => changeArrangement({ styleId: id, ...(swing !== undefined ? { swing: undefined } : {}) }),
+      onSound: () => changeArrangement(swing !== undefined && styleLab.feelChanged ? { swing: undefined } : {}),
+      onNotKept: () => setNotice(t('styleLab.notKept')),
+    }
   })
-
-  const setLab = (next: LabStyle) => {
-    labRef.current = next
-    setLabState(next)
-    // While playing, the change is heard from the same spot; quick clicks are gathered into one update
-    window.clearTimeout(labTimer.current)
-    labTimer.current = window.setTimeout(() => rearrangeRef.current(), 120)
-  }
 
   const openLab = () => {
     if (!atStart) setHomeAfter(false)
     setLibraryOpen(false)
-    const saved = myStylesRef.current.find((item) => myStyleId(item) === styleId)
-    const starting = saved ?? labFromStyle(getStyle(styleId))
-    setLabBaseline(starting)
-    labReturnStyleRef.current = styleId
-    setLabClosePrompt(false)
-    setLabStartStyleId(styleId)
-    setLab(starting)
-    setStyleId(LAB_STYLE)
+    styleLab.open(styleId)
   }
 
-  const labDirty = !!lab && !!labBaseline && JSON.stringify(lab) !== JSON.stringify(labBaseline)
-
-  function closeLab(afterClose?: () => void) {
-    const current = labRef.current
-    if (!current) return
-    labCloseActionRef.current = null
-    window.clearTimeout(labTimer.current)
-    labRef.current = null
-    setLabBaseline(null)
-    const returnStyle = labReturnStyleRef.current ?? current.base
-    labReturnStyleRef.current = null
-    setLabState(null)
-    setLabClosePrompt(false)
-    setLabUndo(null)
-    changeArrangement({ styleId: returnStyle })
-    if (afterClose) afterClose()
-    else if (homeAfter) setHome(true)
+  const closeLab = () => {
+    styleLab.close()
+    if (homeAfter) setHome(true)
   }
 
-  const requestCloseLab = (afterClose?: () => void) => {
-    if (!labRef.current) return afterClose?.()
-    if (!labDirty) return closeLab(afterClose)
-    labCloseActionRef.current = afterClose ?? null
-    setLabClosePrompt(true)
+  // Every change is kept as it is made, so another style on the stand is simply the next one to work on
+  const chooseStyle = (id: string) => {
+    changeArrangement({ styleId: id })
+    if (lab) styleLab.open(id)
   }
 
-  const saveLab = () => {
-    const current = labRef.current
-    if (!current) return
-    setMyStyles(saveMyStyle(myStylesRef.current, current))
-    setLabBaseline(current)
-    labReturnStyleRef.current = myStyleId(current)
-    setLabStartStyleId(myStyleId(current))
+  const deleteLabStyle = () => {
+    const id = styleLab.session?.id
+    const style = myStylesRef.current.find((s) => myStyleId(s) === id)
+    if (!id || !style) return
+    styleLab.close()
+    const left = withoutMyStyle(myStylesRef.current, id)
+    const had = clearSavedStyle(id)
+    changeArrangement({ styleId: tune.chart.style })
+    setMyStyles(left)
+    storeMyStyles(left)
+    setNotice(t('styleLab.deleted', { name: style.name || t('styleLab.defaultName') }), true)
+    setDeletedStyle({ style, tunes: had })
   }
 
-  // A style link: the style is saved to My styles and opened in the lab
+  // The style is back, and so it is in the tunes that were played in it
+  const undoDeleteStyle = () => {
+    if (!deletedStyle) return
+    const { style, tunes: had } = deletedStyle
+    const id = myStyleId(style)
+    setNotice(null)
+    const list = withMyStyle(myStylesRef.current, style)
+    setMyStyles(list)
+    restoreSavedStyle(id, had)
+    if (tuneSettingsRef.current[tune.id]?.style === id) chooseStyle(id)
+    if (!storeMyStyles(list)) setNotice(t('styleLab.notKept'))
+  }
+  const onNoticeUndo = deletedStyle ? undoDeleteStyle : undefined
+
+  // A style from a link joins My styles beside the player's own, whatever its name, and opens in the lab
   useEffect(() => {
-    openSharedStyleRef.current = (shared: LabStyle) => {
-      setMyStyles(saveMyStyle(myStylesRef.current, shared))
-      setLabBaseline(shared)
-      labReturnStyleRef.current = myStyleId(shared)
-      setLabStartStyleId(myStyleId(shared))
-      setLabUndo(null)
-      setLab(shared)
-      setStyleId(LAB_STYLE)
-      history.replaceState(history.state, '', window.location.pathname)
+    if (!sharedLab) return
+    const known = sameStyle(myStylesRef.current, sharedLab)
+    const id = known ? myStyleId(known) : newStyleId()
+    if (!known) {
+      const list = withMyStyle(myStylesRef.current, { ...sharedLab, id, name: freeName(sharedLab.name, myStylesRef.current) })
+      setMyStyles(list)
+      if (!storeMyStyles(list)) setNotice(t('styleLab.notKept'))
     }
-  })
+    changeArrangement({ styleId: id })
+    styleLab.open(id)
+    // Once for each link
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sharedLab])
 
-  const labStep = (() => {
-    if (!lab || !position || position.countIn || position.ending) return null
-    const groovebar = position.barNumber - (lab.fills ? 1 : 0)
-    if (groovebar < 0) return null
-    const beatInPlayed = position.playedBeatInBar ?? position.beatInBar
-    return Math.floor(((groovebar % lab.bars) * lab.beats + beatInPlayed) * STEPS_PER_BEAT)
-  })()
+  // Where the band is, for the grid
+  const labBeat =
+    playing && position && !position.countIn && !position.ending
+      ? { bar: position.barNumber, barInChorus: position.barInChorus ?? 0, beat: position.playedBeatInBar ?? position.beatInBar }
+      : null
 
   // Copies the style as a file and opens GitHub's new-file page in the style folder.
   // The clipboard is written before the new tab takes the focus.
@@ -1619,6 +1638,7 @@ export default function App() {
   // ---- Editing ----
 
   const startEditing = (from: Tune | null, initial: Tune['chart'] = { ...emptyChart(), title: '' }, saved?: SavedDraft) => {
+    styleLab.close()
     const start = () => {
       setDrafts(loadDrafts())
       setDraftId(saved?.id ?? crypto.randomUUID())
@@ -1632,8 +1652,7 @@ export default function App() {
       setLibraryOpen(false)
       editor.open(saved?.chart ?? (from ? from.chart : initial), from)
     }
-    if (labRef.current) requestCloseLab(start)
-    else start()
+    start()
   }
 
   // The tune as it is being written, once through from the selected bar
@@ -1692,7 +1711,7 @@ export default function App() {
         const open = [...document.querySelectorAll<HTMLDialogElement>('dialog[open]')].at(-1)
         open?.close()
       } else if (layer === 'editor') leaveEditor(true)
-      else if (layer === 'lab') requestCloseLab()
+      else if (layer === 'lab') closeLab()
       else goHome()
     }
   })
@@ -1878,8 +1897,7 @@ export default function App() {
     : null
 
   const extraStylesList = [
-    ...(lab ? [{ id: LAB_STYLE, name: t('styleLab.activeSuffix', { name: lab.name.trim() || t('styleLab.defaultName') }) }] : []),
-    ...myStyles.map((m) => ({ id: myStyleId(m), name: m.name })),
+    ...myStyles.map((m) => ({ id: myStyleId(m), name: m.name.trim() || t('styleLab.defaultName') })),
   ]
 
   const resetMixer = () => {
@@ -1988,7 +2006,7 @@ export default function App() {
     <ShareMenu
       baseChart={baseChart}
       chart={chart}
-      style={swing === undefined || styleId === LAB_STYLE ? style : withSwing(style, swing)}
+      style={swing === undefined ? style : withSwing(style, swing)}
       transpose={transpose}
       choruses={choruses}
       practice={practice}
@@ -2060,13 +2078,14 @@ export default function App() {
     setlistStatus: setlistStatusText,
     notice,
     noticeIsNews,
+    onNoticeUndo,
     styleId,
     extraStyles: extraStylesList,
     onStyle: (id) => {
       const nextBpm = resolveStyle(id).tempo.default
       bpmRef.current = nextBpm
       setBpm(nextBpm)
-      changeArrangement({ styleId: id })
+      chooseStyle(id)
     },
     keyPc,
     minor: chart.minor,
@@ -2142,7 +2161,7 @@ export default function App() {
     recorder: takes,
     sound: { sounds, onSound: chooseSound },
     labOpen: !!lab,
-    onLab: () => (lab ? requestCloseLab() : openLab()),
+    onLab: () => (lab ? closeLab() : openLab()),
     click: muted.click ? 'off' : clickBeats,
     onClick: (mode) => {
       setMuted((all) => ({ ...all, click: mode === 'off' }))
@@ -2186,7 +2205,7 @@ export default function App() {
           subtitle={chart.composer || style.name}
           editing={editing}
           labOpen={!!lab}
-          onToggleLab={() => (lab ? requestCloseLab() : openLab())}
+          onToggleLab={() => (lab ? closeLab() : openLab())}
           onEdit={() => startEditing(tune)}
           favorite={favorites.includes(tune.id)}
           onToggleFavorite={() => markFavorite([tune.id], !favorites.includes(tune.id))}
@@ -2198,7 +2217,10 @@ export default function App() {
           setlists={setlists.setlists}
           onAddToSetlist={setlists.addAll}
           onCreateAndAddToSetlist={createSetlistWith}
-          onBackToLibrary={() => setLibraryOpen(true)}
+          onBackToLibrary={() => {
+            styleLab.close()
+            setLibraryOpen(true)
+          }}
           onEnterFullscreen={enterFullscreen}
           onOpenSettings={() => setSettingsOpen(true)}
           onWhatsNew={() => setAsked('news')}
@@ -2478,63 +2500,30 @@ export default function App() {
         />
       ) : (
       <>
-      {lab && (
+      {lab && styleLab.session && (
         <StyleLab
+          key={styleLab.session.id}
           lab={lab}
-          startFromId={labStartStyleId}
-          dirty={labDirty}
-          confirmClose={labClosePrompt}
-          onChange={(next) => {
-            setLab(next)
-            setLabUndo(null)
-          }}
-          onStartFrom={(id) => {
-            setLabUndo({ lab, startStyleId: labStartStyleId })
-            setLabStartStyleId(id)
-            const saved = myStyles.find((m) => myStyleId(m) === id)
-            setLab(saved ?? labFromStyle(getStyle(id)))
-          }}
-          myStyles={myStyles.map((m) => ({ id: myStyleId(m), name: m.name }))}
-          isSaved={myStyles.some((m) => myStyleId(m) === myStyleId(lab))}
+          fromName={getStyle(lab.base).name}
+          kept={styleLab.kept}
+          changed={styleLab.changed}
+          canUndo={styleLab.session.past.length > 0}
+          canRedo={styleLab.session.future.length > 0}
+          onChange={styleLab.change}
+          onUndo={styleLab.undo}
+          onRedo={styleLab.redo}
+          onReset={styleLab.reset}
+          onDuplicate={styleLab.duplicate}
+          onDelete={deleteLabStyle}
+          onSolo={styleLab.solo}
+          onHit={(drum, vel) => void hearHit(drum, vel)}
+          at={labBeat}
+          otherMeter={isCompound(chart.time) || groupsFor(chart.time, chart.groups) ? chart.time.join('/') : null}
           onShare={() => void copy(() => styleShareUrl(lab, baseChart), setLabShare)}
           shareState={labShare}
-          onDelete={() => {
-            const id = myStyleId(lab)
-            setMyStyles(removeMyStyle(myStyles, id))
-            clearSavedStyle(id)
-            setLabBaseline(lab)
-            if (labReturnStyleRef.current === id) labReturnStyleRef.current = tune.chart.style
-            if (labStartStyleId === id) setLabStartStyleId(lab.base)
-            if (styleId === id) changeArrangement({ styleId: LAB_STYLE })
-          }}
-          canUndo={labUndo !== null}
-          onUndo={() => {
-            if (labUndo) {
-              setLab(labUndo.lab)
-              setLabStartStyleId(labUndo.startStyleId)
-            }
-            setLabUndo(null)
-          }}
-          step={playing ? labStep : null}
-          onCopy={() => void copy(() => styleSource(styleFromLab(lab), getStyle(lab.base).name), setLabCopy)}
-          copyState={labCopy}
           onSend={sendLab}
-          onClose={() => requestCloseLab()}
-          onSaveAndClose={() => {
-            saveLab()
-            const afterClose = labCloseActionRef.current
-            labCloseActionRef.current = null
-            closeLab(afterClose ?? undefined)
-          }}
-          onDiscardClose={() => {
-            const afterClose = labCloseActionRef.current
-            labCloseActionRef.current = null
-            closeLab(afterClose ?? undefined)
-          }}
-          onKeepEditing={() => {
-            labCloseActionRef.current = null
-            setLabClosePrompt(false)
-          }}
+          sent={labCopy}
+          onClose={closeLab}
         />
       )}
       {fullscreen && (
@@ -2549,6 +2538,7 @@ export default function App() {
           setlistStatus={setlistStatusText}
           notice={notice}
           noticeIsNews={noticeIsNews}
+          onNoticeUndo={onNoticeUndo}
           bpm={bpm}
           onTapTempo={tapTempo}
           onExitFullscreen={exitFullscreen}
@@ -2577,6 +2567,7 @@ export default function App() {
             setLibraryOpen(true)
           }}
           onOpenSettings={() => setSettingsOpen(true)}
+          onStyleLab={openLab}
         />
       )}
       </>
@@ -2585,6 +2576,7 @@ export default function App() {
       {wide && !fullscreen && !editing && (
         <StatusBar
           notice={atStart ? notice : null}
+          onNoticeUndo={atStart ? onNoticeUndo : undefined}
           lang={lang}
           onLang={setLangState}
           tuneTitle={atStart ? null : chart.title}
@@ -2689,7 +2681,7 @@ export default function App() {
           minor={chart.minor}
           swing={swing}
           styleSwing={atTempo(style, bpm).swing}
-          swingDisabled={styleId === LAB_STYLE}
+          swingDisabled={!!lab}
           onSwing={(nextSwing) => changeArrangement({ swing: nextSwing })}
           countIn={practice.countIn}
           onCountIn={(countIn) => changePractice({ ...practice, countIn })}
