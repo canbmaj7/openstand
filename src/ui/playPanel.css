@@ -1428,6 +1428,21 @@ button.stepper-value.stat-value:hover {
   box-shadow: inset 0 -0.45em 0 color-mix(in srgb, var(--accent) 45%, transparent);
 }
 
+.notice-with-undo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.notice-with-undo .panel-text-btn {
+  flex: none;
+  min-height: 32px;
+  padding: 4px 10px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
 .readout-last {
   margin-top: 4px;
   color: var(--ink);

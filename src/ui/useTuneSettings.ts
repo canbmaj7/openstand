@@ -3,7 +3,9 @@ import {
   clearStyleFromTuneSettings,
   clearTuneSettings,
   loadTuneSettings,
+  restoreStyleInTuneSettings,
   saveTuneSettings,
+  tunesInStyle,
   updateTuneSettings,
   type TuneDefaults,
   type TuneSettings,
@@ -80,11 +82,18 @@ export function useTuneSettings() {
     [commit],
   )
 
+  /** Takes a style from every tune that has it, and tells which those were. */
   const clearStyle = useCallback(
-    (styleId: string) => {
-      const next = clearStyleFromTuneSettings(tuneSettingsRef.current, styleId)
-      if (next !== tuneSettingsRef.current) commit(next, 0)
+    (styleId: string): string[] => {
+      const had = tunesInStyle(tuneSettingsRef.current, styleId)
+      if (had.length) commit(clearStyleFromTuneSettings(tuneSettingsRef.current, styleId), 0)
+      return had
     },
+    [commit],
+  )
+
+  const restoreStyle = useCallback(
+    (styleId: string, tuneIds: readonly string[]) => commit(restoreStyleInTuneSettings(tuneSettingsRef.current, styleId, tuneIds), 0),
     [commit],
   )
 
@@ -114,6 +123,7 @@ export function useTuneSettings() {
     update,
     reset,
     clearStyle,
+    restoreStyle,
     flush,
     adopt,
   }

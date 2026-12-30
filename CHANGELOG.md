@@ -14,12 +14,15 @@ Numbers in brackets are pull requests or issues on GitHub. In other languages: [
 - In the style lab everything can be undone and redone, one step at a time or all together.
 - The style lab opens with the grid, the beats numbered above it. How loud a hit is shows in its height, and the rest is behind More. On a phone the squares are as large as a finger, two beats at a time.
 - Hear only the drums, the bass or the chords while you work on them. When the band is still, a drum sounds as you add it.
+- A style you delete can be brought back with Undo, to every tune that was played in it, so deleting no longer asks first.
+- The bass in the style lab speaks plainly: it walks by itself, or plays your own line.
 - A slow blues and a 12/8 rock have a grid of triplets in the style lab.
 
 ### Fixed
 - What you draw in the style lab is what is played, from the first chorus on. The parts you leave alone keep all their variety.
 - Two styles with the same name no longer replace each other, nor do names in Cyrillic, Japanese and other scripts. A style from a link stands beside yours.
 - Closing the style lab on another tune no longer changes that tune's style.
+- A link to a tune you have already, exactly as it is, opens yours and adds no second one.
 - The style lab says when a tune's meter has patterns of its own, as 6/8 does, and when the browser cannot keep a style.
 
 ## 0.9.2 — 2026-12-29

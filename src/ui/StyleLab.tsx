@@ -506,12 +506,8 @@ export function StyleLab(props: StyleLabProps) {
 function LabMenu(props: StyleLabProps) {
   const t = useT()
   const [open, setOpen] = useState(false)
-  const [sure, setSure] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
-  const close = () => {
-    setOpen(false)
-    setSure(false)
-  }
+  const close = () => setOpen(false)
   useEffect(() => {
     if (!open) return
     const onPointer = (e: PointerEvent) => {
@@ -563,8 +559,8 @@ function LabMenu(props: StyleLabProps) {
           >
             {t('styleLab.undoAll')}
           </button>
-          <button className="lab-menu-danger" disabled={!props.kept} onClick={() => (sure ? props.onDelete() : setSure(true))}>
-            {t(sure ? 'styleLab.deleteConfirm' : 'common.delete')}
+          <button className="lab-menu-danger" disabled={!props.kept} onClick={props.onDelete}>
+            {t('common.delete')}
           </button>
           <hr />
           <button onClick={props.onSend} title={t('styleLab.sendTitle')}>

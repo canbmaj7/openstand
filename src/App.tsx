@@ -23,7 +23,7 @@ import { loadLang, saveLang, setLang, t as say, useT, type Lang, type Translatio
 import { reportError } from './errorReports'
 import { chartFromHash, isShareHash, labFromHash, sessionFromHash, setlistFromHash, shareUrl, styleShareUrl } from './formats/share'
 import { makeSession, type Session } from './formats/session'
-import { addTunes, emptyTrash, keepVersion, loadTrash, loadTunes, removePlaylist, removeTunes, restoreBackup, restoreTrash, saveTune, type TrashedTune } from './library/db'
+import { addSharedTunes, addTunes, emptyTrash, keepVersion, loadTrash, loadTunes, removePlaylist, removeTunes, restoreBackup, restoreTrash, saveTune, type TrashedTune } from './library/db'
 import { onOtherTab } from './library/otherTabs'
 import { addRecent, loadRecents, RECENTS_KEY } from './library/recents'
 import { freeName, loadMyStyles, MY_STYLES_KEY, myStyleId, newStyleId, sameStyle, storeMyStyles, withMyStyle, withoutMyStyle } from './library/myStyles'
@@ -49,6 +49,7 @@ import { recallStartTunes, rememberStartTunes, startTunes } from './library/star
 import { isLibraryTune, loadTuneLibrary, recallLibraryTune, rememberLibraryTune, withoutImported } from './library/tuneLibrary'
 
 const BUILTIN_TUNES: Tune[] = EXERCISES
+const withTunes = (all: Tune[], more: Tune[]) => [...all, ...more.filter((tune) => !all.some((t) => t.id === tune.id))]
 import { playsBossaGuitar } from './engine/bossaGuitar'
 import { inTwo } from './styles/inTwo'
 import { getStyle, STYLES, type StyleDefinition } from './styles'
@@ -244,6 +245,7 @@ export default function App() {
     update: updateSavedTune,
     reset: resetSavedTune,
     clearStyle: clearSavedStyle,
+    restoreStyle: restoreSavedStyle,
     flush: flushSavedTunes,
     adopt: adoptSavedTunes,
   } = useTuneSettings()
@@ -343,9 +345,11 @@ export default function App() {
   })
   const [notice, setNoticeText] = useState<string | null>(null)
   const [noticeIsNews, setNoticeIsNews] = useState(false) // something done, not something wrong
+  const [deletedStyle, setDeletedStyle] = useState<{ style: LabStyle; tunes: string[] } | null>(null) // for as long as the notice about it is there
   const setNotice = useCallback((text: string | null, news = false) => {
     setNoticeText(text)
     setNoticeIsNews(news)
+    setDeletedStyle(null)
   }, [])
   const outputLevel = useCallback(() => playerRef.current?.level() ?? { peak: -100, rms: -100 }, [])
   const [practice, setPractice] = useState<PracticeSettings>(() => ({
@@ -1266,7 +1270,7 @@ export default function App() {
     async (hash: string): Promise<Tune[]> => {
       const shared = await setlistFromHash(hash)
       if (!shared) return []
-      const added = await addTunes(shared.charts, 'link', 'Shared with me', setNotice)
+      const added = await addSharedTunes(shared.charts, BUILTIN_TUNES, setNotice)
       await addSharedSetlist(shared.name, added.map((t) => t.id))
       setLibraryTab('setlists')
       history.replaceState(history.state, '', window.location.pathname)
@@ -1328,13 +1332,13 @@ export default function App() {
       let open: Tune | undefined
       let session: Session | null = null
       if (shared) {
-        const [added] = await addTunes([shared], 'link', 'Shared with me', setNotice)
-        all = [...all.filter((t) => t.id !== added.id), added]
+        const [added] = await addSharedTunes([shared], BUILTIN_TUNES, setNotice)
+        all = withTunes(all, [added])
         open = added
         session = await sessionFromHash(window.location.hash, shared)
         history.replaceState(history.state, '', window.location.pathname)
       } else if (setlistTunes.length) {
-        all = [...all.filter((t) => !setlistTunes.some((s) => s.id === t.id)), ...setlistTunes]
+        all = withTunes(all, setlistTunes)
         open = setlistTunes[0]
       } else {
         try {
@@ -1408,12 +1412,12 @@ export default function App() {
           if (isShareHash(window.location.hash)) sayUnreadableRef.current()
           return
         }
-        setTunes((all) => [...all.filter((t) => !added.some((s) => s.id === t.id)), ...added])
+        setTunes((all) => withTunes(all, added))
         showTune(added[0])
         return
       }
-      const [added] = await addTunes([shared], 'link', 'Shared with me', setNotice)
-      setTunes((all) => [...all.filter((t) => t.id !== added.id), added])
+      const [added] = await addSharedTunes([shared], BUILTIN_TUNES, setNotice)
+      setTunes((all) => withTunes(all, [added]))
       clearSetlist()
       openSession(added, await sessionFromHash(window.location.hash, shared))
       if (sharedStyle) setSharedLab(sharedStyle)
@@ -1569,14 +1573,31 @@ export default function App() {
 
   const deleteLabStyle = () => {
     const id = styleLab.session?.id
-    if (!id) return
+    const style = myStylesRef.current.find((s) => myStyleId(s) === id)
+    if (!id || !style) return
     styleLab.close()
     const left = withoutMyStyle(myStylesRef.current, id)
+    const had = clearSavedStyle(id)
     changeArrangement({ styleId: tune.chart.style })
     setMyStyles(left)
     storeMyStyles(left)
-    clearSavedStyle(id)
+    setNotice(t('styleLab.deleted', { name: style.name || t('styleLab.defaultName') }), true)
+    setDeletedStyle({ style, tunes: had })
   }
+
+  // The style is back, and so it is in the tunes that were played in it
+  const undoDeleteStyle = () => {
+    if (!deletedStyle) return
+    const { style, tunes: had } = deletedStyle
+    const id = myStyleId(style)
+    setNotice(null)
+    const list = withMyStyle(myStylesRef.current, style)
+    setMyStyles(list)
+    restoreSavedStyle(id, had)
+    if (tuneSettingsRef.current[tune.id]?.style === id) chooseStyle(id)
+    if (!storeMyStyles(list)) setNotice(t('styleLab.notKept'))
+  }
+  const onNoticeUndo = deletedStyle ? undoDeleteStyle : undefined
 
   // A style from a link joins My styles beside the player's own, whatever its name, and opens in the lab
   useEffect(() => {
@@ -2057,6 +2078,7 @@ export default function App() {
     setlistStatus: setlistStatusText,
     notice,
     noticeIsNews,
+    onNoticeUndo,
     styleId,
     extraStyles: extraStylesList,
     onStyle: (id) => {
@@ -2516,6 +2538,7 @@ export default function App() {
           setlistStatus={setlistStatusText}
           notice={notice}
           noticeIsNews={noticeIsNews}
+          onNoticeUndo={onNoticeUndo}
           bpm={bpm}
           onTapTempo={tapTempo}
           onExitFullscreen={exitFullscreen}
@@ -2553,6 +2576,7 @@ export default function App() {
       {wide && !fullscreen && !editing && (
         <StatusBar
           notice={atStart ? notice : null}
+          onNoticeUndo={atStart ? onNoticeUndo : undefined}
           lang={lang}
           onLang={setLangState}
           tuneTitle={atStart ? null : chart.title}

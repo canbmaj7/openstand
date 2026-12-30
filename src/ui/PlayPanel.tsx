@@ -44,6 +44,7 @@ export interface PlayPanelProps {
   setlistStatus?: string | null
   notice?: string | null
   noticeIsNews?: boolean // something done, not something wrong
+  onNoticeUndo?: () => void
   styleId: string
   extraStyles?: { id: string; name: string }[]
   onStyle: (id: string) => void
