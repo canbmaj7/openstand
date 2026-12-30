@@ -1,4 +1,5 @@
 import { DEFAULT_REVERB } from '../audio/reverb'
+import { Notice } from './Notice'
 import { PlayPair } from './PlayPair'
 import type { Part } from '../engine/arrange'
 import { useT } from '../i18n'
@@ -70,7 +71,7 @@ export function PhonePlayArea(props: PhonePlayAreaProps) {
             {readiness.kind === 'error' ? (
               <span className="readout-error">{readiness.message}</span>
             ) : props.notice ? (
-              <span className={props.noticeIsNews ? undefined : 'readout-error'}>{props.notice}</span>
+              <Notice {...props} />
             ) : (
               (readiness.kind === 'ready' || props.picking) && (
                 <>

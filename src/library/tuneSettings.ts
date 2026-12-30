@@ -123,6 +123,16 @@ export function clearTuneSettings(all: Record<string, TuneSettings>, tuneId: str
   return next
 }
 
+/** The tunes that are played in this style. */
+export const tunesInStyle = (all: Record<string, TuneSettings>, styleId: string): string[] => Object.keys(all).filter((id) => all[id].style === styleId)
+
+/** Gives a style back to the tunes that had it, except those that have been given another meanwhile. */
+export function restoreStyleInTuneSettings(all: Record<string, TuneSettings>, styleId: string, tuneIds: readonly string[]): Record<string, TuneSettings> {
+  const next = { ...all }
+  for (const id of tuneIds) if (!next[id]?.style) next[id] = { ...next[id], style: styleId }
+  return next
+}
+
 export function clearStyleFromTuneSettings(all: Record<string, TuneSettings>, styleId: string): Record<string, TuneSettings> {
   let changed = false
   const next: Record<string, TuneSettings> = {}

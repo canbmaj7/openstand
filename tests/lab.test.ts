@@ -5,8 +5,22 @@ import { buildTimeline } from '../src/engine/timeline'
 import { arrange } from '../src/engine/arrange'
 import { chartFromMeasures } from '../src/music/chart'
 import { getStyle, STYLES } from '../src/styles'
-import { copyLayer, labFromStyle, labId, normalizeLab, setBars, styleFromLab, styleSource } from '../src/styles/lab'
+import { changedParts, copyLayer, labFromStyle, labId, normalizeLab, setBars, soloFromLab, stepsPerBeat, styleFromLab, styleSource, type LabStyle } from '../src/styles/lab'
 import type { StyleDefinition } from '../src/styles/types'
+
+// A change to each part that leaves what was drawn where it was
+const touched = (lab: LabStyle): LabStyle => ({
+  ...lab,
+  drums: { ...lab.drums, cowbell: [{ vel: 90 }, ...Array.from({ length: lab.bars * lab.beats * stepsPerBeat(lab) - 1 }, () => null)] },
+  bass: { walking: false, steps: lab.bass.steps.map((t, i) => (i === 1 ? 'R' : t)) },
+  comp: lab.comp.map((on, i) => (i === 1 ? !on : on)),
+})
+const notesOf = (midi: Uint8Array, channel: number) => {
+  // Note-ons, read loosely: status byte, note, velocity above none
+  const out: number[] = []
+  for (let i = 0; i < midi.length - 2; i++) if (midi[i] === (0x90 | channel) && midi[i + 1] < 128 && midi[i + 2] > 0 && midi[i + 2] < 128) out.push(midi[i + 1])
+  return out
+}
 
 const tune = chartFromMeasures({ title: 'Lab', style: 'medium-swing', key: 0, bpm: 120 }, [['D-7'], ['G7'], ['C^7'], ['C^7']])
 
@@ -46,7 +60,7 @@ describe('style lab', () => {
 
   test('the generated file reads back as the same style', () => {
     for (const style of STYLES) {
-      const made = styleFromLab(labFromStyle(style))
+      const made = JSON.parse(JSON.stringify(styleFromLab(touched(labFromStyle(style))))) as StyleDefinition
       const source = styleSource(made, style.name)
       expect(source).toContain(`export const `)
       expect(evalSource(source), style.id).toEqual(made)
@@ -71,11 +85,11 @@ describe('style lab', () => {
     for (const style of STYLES) {
       const { middle, last } = style.drums.grooves
       const lab = labFromStyle(style)
-      const made = styleFromLab(lab)
+      const made = styleFromLab(touched(lab))
       if (lab.drumsB) expect(made.drums.grooves.middle, style.id).toHaveLength(2)
       else expect(made.drums.grooves.middle, style.id).toHaveLength(1)
       if (lab.fill) {
-        // Positions snap to sixteenths, so a triplet fill moves slightly; every hit is kept
+        // Positions snap to the grid, so a hit may move slightly; every one is kept
         const hits = (h: { hits: unknown[][] }) => h.hits.map((x) => `${x[1]}:${x[2]}`).sort()
         expect(hits(made.drums.grooves.last![0]), style.id).toEqual(hits(last![0]))
       }
@@ -103,10 +117,93 @@ describe('style lab', () => {
     expect(midi.length).toBeGreaterThan(100)
   })
 
-  test('without a bass pattern the bass walks', () => {
+  test('a part with nothing on its grid rests', () => {
     const lab = labFromStyle(getStyle('bossa-nova'))
-    const silent = { ...lab, bass: { walking: false, steps: lab.bass.steps.map(() => null) }, bassB: null }
-    expect(styleFromLab(silent).bass.mode).toBe('walking')
+    const silent = { ...lab, bass: { walking: false, steps: lab.bass.steps.map(() => null) }, bassB: null, comp: lab.comp.map(() => false), compB: null }
+    const loud = arrange(tune, styleFromLab(lab), 0, 2).band.length
+    const { band } = arrange(tune, styleFromLab(silent), 0, 2)
+    expect(loud).toBeGreaterThan(30)
+    // Only the last chord, held by both
+    expect(new Set(band.map((e) => Math.round(e.tick / 200))).size).toBe(1)
+  })
+
+  test('a style nobody changed plays as the one it was opened on', () => {
+    for (const style of STYLES) {
+      const lab = labFromStyle(style)
+      expect(changedParts(lab), style.id).toEqual({ drums: false, bass: false, chords: false, feel: false })
+      expect({ ...styleFromLab(lab), id: style.id, name: style.name }, style.id).toEqual(style)
+    }
+  })
+
+  test('only the part that was changed plays the grid', () => {
+    const swing = getStyle('medium-swing')
+    const lab = labFromStyle(swing)
+    const drums = styleFromLab({ ...lab, drums: { ...lab.drums, kick: touched(lab).drums.cowbell } })
+    expect(drums.drums.asDrawn).toBe(true)
+    expect(drums.comp).toEqual(swing.comp)
+    expect(drums.bass).toEqual(swing.bass)
+    const chords = styleFromLab({ ...lab, comp: touched(lab).comp })
+    expect(chords.drums).toEqual(swing.drums)
+    expect(chords.comp.phrases).toBeUndefined()
+  })
+
+  test('the drums are played as drawn from the first chorus on', () => {
+    const lab = labFromStyle(getStyle('medium-swing'))
+    const row = (at: number[]) => Array.from({ length: 16 }, (_, i) => (at.includes(i) ? { vel: 100 } : null))
+    const drawn: LabStyle = { ...lab, drums: { ride: row([0, 4, 8, 12]), clap: row([4]) }, drumsB: null, fill: null, fills: false, ownFills: false }
+    for (const bpm of [90, 140]) {
+      const { midi } = arrange({ ...tune, bpm }, styleFromLab(drawn), 0, 3, {}, bpm, { countInApart: true })
+      const notes = notesOf(midi, 9)
+      expect(notes.filter((n) => n === 51).length, `${bpm}`).toBeGreaterThanOrEqual(4 * 4 * 3)
+      expect(notes.filter((n) => n === 42 || n === 46), `${bpm}`).toEqual([])
+    }
+  })
+
+  test('a chord grid is heard in the styles that have figures of their own', () => {
+    for (const id of ['afro-cuban', 'bossa-nova', 'medium-swing']) {
+      const lab = labFromStyle(getStyle(id))
+      const style = styleFromLab({ ...lab, comp: lab.comp.map((_, i) => i === 8), compB: null })
+      const { band, timeline } = arrange(tune, style, 0, 2)
+      const start = timeline.countIn
+      const beats = band.filter((e) => e.channel === 1).map((e) => (e.tick / PPQ - start) % 4)
+      // On three of every bar, and the chord that ends the tune
+      expect(beats.filter((b) => Math.abs(b - 2) > 0.1).length, id).toBeLessThanOrEqual(7)
+      expect(beats.filter((b) => Math.abs(b - 2) <= 0.1).length, id).toBeGreaterThanOrEqual(8 * 3)
+    }
+  })
+
+  test('two chords in a bar share its rhythm', () => {
+    const two = chartFromMeasures({ title: 'Two', style: 'medium-swing', key: 0, bpm: 120 }, [['D-7', 'G7'], ['C^7']])
+    const lab = labFromStyle(getStyle('funk'))
+    const { band, timeline } = arrange(two, styleFromLab({ ...lab, swing: 0.5, comp: lab.comp.map((_, i) => i === 0 || i === 12), compB: null }), 0, 1)
+    const first = band.filter((e) => e.channel === 1).map((e) => e.tick / PPQ - timeline.countIn).filter((b) => b < 3.9)
+    expect([...new Set(first.map((b) => Math.round(b)))].sort()).toEqual([0, 3])
+  })
+
+  test('a style in triplets has a grid of triplets', () => {
+    const blues = getStyle('slow-blues')
+    const lab = labFromStyle(blues)
+    expect(lab.grid).toBe(3)
+    expect(lab.comp).toHaveLength(12)
+    const back = styleFromLab(touched(lab)).drums.grooves.middle[0].hits.filter((h) => h[1] !== 'cowbell')
+    const at = (hits: StyleDefinition['drums']['grooves']['middle'][0]['hits']) => hits.map((h) => `${h[0].toFixed(1)}:${h[1]}`).sort()
+    expect(at(back)).toEqual(at(blues.drums.grooves.middle[0].hits))
+    expect(STYLES.filter((s) => labFromStyle(s).grid).map((s) => s.id).sort()).toEqual(['rock-12-8', 'slow-blues'])
+  })
+
+  test('one part can be heard alone, and a fill after a bar of the groove', () => {
+    const lab = labFromStyle(getStyle('bossa-nova'))
+    const channels = (part: 'drums' | 'bass' | 'chords', layer: 'A' | 'B' | 'fill' = 'A') => {
+      const { midi, band } = arrange(tune, soloFromLab(lab, part, layer), 0, 2, {}, 120, { countInApart: true })
+      const sounding = band.filter((e) => e.tick < 8 * 4 * PPQ)
+      return { drums: notesOf(midi, 9).length > 20, bass: sounding.some((e) => e.channel === 0), chords: sounding.some((e) => e.channel === 1) }
+    }
+    expect(channels('drums')).toEqual({ drums: true, bass: false, chords: false })
+    expect(channels('bass')).toMatchObject({ drums: false, bass: true, chords: false })
+    expect(channels('chords')).toMatchObject({ drums: false, bass: false, chords: true })
+    const fill = soloFromLab({ ...lab, fill: { tomLow: [{ vel: 90 }, ...Array.from({ length: 15 }, () => null)] } }, 'drums', 'fill')
+    expect(fill.drums.grooves.middle[0].bars).toBe(2)
+    expect(fill.drums.grooves.middle[0].hits).toContainEqual([4, 'tomLow', 90])
   })
 
   test('a style from a link is checked and repaired', () => {

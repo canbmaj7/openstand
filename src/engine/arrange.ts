@@ -200,7 +200,7 @@ export function arrange(
     })
     .sort((a, b) => a.tick - b.tick)
   const levelOf = (bar: Bar | undefined) => (practice.build ? chorusLevel(bar?.chorus ?? 0, choruses, practice.build === 'endless') : 1)
-  const fills = hasDrummer
+  const fills = hasDrummer && !style.noFills
     ? planFills(chart, timeline.bars, {
         family: style.family,
         swing,
@@ -214,7 +214,7 @@ export function arrange(
   const solos = new Map<Bar, DrumHit[]>()
   for (const turn of drumTurnsOf(timeline.bars)) drumSolo(turn, swing).forEach((hits, i) => solos.set(turn[i], hits))
   // After the solos the drummer brings the tune back with a cymbal
-  const outHead = style.family === 'jazz' && swing > 0.55 && choruses > 2 && !practice.loop ? timeline.bars.find((b) => b.isFirst && b.measure >= 0 && b.chorus === choruses - 1) : undefined
+  const outHead = !style.noFills && style.family === 'jazz' && swing > 0.55 && choruses > 2 && !practice.loop ? timeline.bars.find((b) => b.isFirst && b.measure >= 0 && b.chorus === choruses - 1) : undefined
   const sections = new Set(chart.bars.flatMap((bar, i) => (bar.section ? [i] : [])))
   const drums = feels
     .flatMap((f, i) =>

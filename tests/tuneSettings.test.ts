@@ -8,8 +8,10 @@ import {
   loadTuneSettings,
   MAX_CHORUSES,
   parseTuneSettings,
+  restoreStyleInTuneSettings,
   saveTuneSettings,
   TUNE_SETTINGS_KEY,
+  tunesInStyle,
   updateTuneSettings,
 } from '../src/library/tuneSettings'
 
@@ -155,6 +157,15 @@ describe('tuneSettings', () => {
     expect(clearTuneSettings(afterStyle, 'a')).toEqual({
       c: { style: 'bossa-nova', transpose: -2 },
     })
+  })
+
+  test('a style goes back to the tunes that had it, unless they have another by now', () => {
+    const before = { a: { style: 'my:one', bpm: 150 }, b: { style: 'my:one' }, c: { style: 'my:one' }, d: { bpm: 90 } }
+    const had = tunesInStyle(before, 'my:one')
+    expect(had).toEqual(['a', 'b', 'c'])
+    const without = clearStyleFromTuneSettings(before, 'my:one')
+    expect(restoreStyleInTuneSettings(without, 'my:one', had)).toEqual(before)
+    expect(restoreStyleInTuneSettings({ ...without, b: { style: 'samba' } }, 'my:one', had)).toEqual({ ...before, b: { style: 'samba' } })
   })
 
   test('loadTuneSettings migrates openstand:tune-styles once without deleting it', () => {

@@ -8,6 +8,8 @@ setup('put the example tunes in the browser', async ({ page }) => {
   await page.route('**/library/tunes.txt*', (route) => route.fulfill({ body: '' }))
   await page.goto('/')
   await expect(page.locator('.sheet-title')).toHaveText('Autumn Leaves')
+  // The title is there a moment before the storage is
+  await expect.poll(() => page.evaluate(async () => (await indexedDB.databases()).length)).toBeGreaterThan(0)
   await page.evaluate(async (tunes) => {
     localStorage.clear()
     localStorage.setItem('openstand:last-tune', tunes[0].id)

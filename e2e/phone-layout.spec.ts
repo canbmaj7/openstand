@@ -69,7 +69,7 @@ for (const viewport of [
     await (phone ? tools : page.getByRole('button', { name: /^Style:/ })).click()
     const sheet = page.getByRole('dialog', { name: 'Playback controls' })
     await expect(sheet).toBeVisible()
-    await expect(sheet.getByLabel('Style')).toBeVisible()
+    await expect(sheet.getByRole('combobox', { name: 'Style' })).toBeVisible()
     await expect(sheet.getByRole('group', { name: 'Bar length' })).toBeVisible()
     await sheet.getByRole('group', { name: 'Bar length' }).getByRole('button', { name: 'Double' }).click()
     await expect(sheet.getByRole('group', { name: 'Bar length' }).getByRole('button', { name: 'Double' })).toHaveAttribute(

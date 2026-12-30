@@ -1,0 +1,396 @@
+/* The style lab: a panel above the band's controls (StyleLab.tsx, LabGrid.tsx) */
+
+.lab {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: max-content;
+  gap: 10px;
+  max-height: 56dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 20px 14px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.lab:focus {
+  outline: none;
+}
+
+.lab-head,
+.lab-tabs,
+.lab-options,
+.lab-parts,
+.lab-length,
+.lab-pages,
+.lab-foot,
+.lab-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+/* The name, undo and Done stay in reach however far the grid is scrolled */
+.lab-head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  flex-wrap: nowrap;
+  margin: 0 -20px;
+  padding: 10px 20px 8px;
+  background: var(--surface);
+}
+
+.lab-title {
+  flex: none;
+  margin: 0 6px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.lab-name {
+  flex: 0 1 300px;
+  min-width: 0;
+}
+
+.lab-head .icon-button,
+.lab-done {
+  flex: none;
+  height: 34px;
+}
+
+.lab-head .icon-button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+}
+
+.lab-head .icon-button:disabled {
+  opacity: 0.4;
+}
+
+.lab-parts .chip[aria-selected='true'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.lab-parts {
+  margin-right: 8px;
+}
+
+.lab-hint {
+  max-width: 120ch;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.lab-hint strong {
+  color: var(--ink);
+}
+
+.lab-hint strong::before {
+  content: '✓ ';
+}
+
+.lab-more {
+  gap: 8px 14px;
+  padding: 8px 0;
+  border-block: 1px solid var(--line);
+}
+
+.lab-swing {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+}
+
+.lab-swing input {
+  width: 110px;
+  accent-color: var(--ink);
+}
+
+.lab-swing output {
+  min-width: 82px;
+  font: 500 12px/1 var(--mono);
+  color: var(--ink-2);
+}
+
+.lab-menu-wrap {
+  position: relative;
+  flex: none;
+}
+
+.lab-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 5;
+  display: grid;
+  min-width: 220px;
+  padding: 4px;
+  border: 1px solid var(--off);
+  border-radius: 6px;
+  background: var(--card);
+}
+
+.lab-menu button {
+  min-height: 34px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--ink);
+  font-size: 13.5px;
+  text-align: left;
+}
+
+.lab-menu button:hover:not(:disabled) {
+  background: var(--raised);
+}
+
+.lab-menu button:disabled {
+  opacity: 0.45;
+}
+
+.lab-menu .lab-menu-danger:not(:disabled) {
+  color: var(--danger);
+}
+
+.lab-menu hr {
+  width: 100%;
+  margin: 4px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.lab-grid-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.lab-pages .chip[data-now] {
+  box-shadow: 0 0 0 2px var(--highlighter);
+}
+
+.lab-grid {
+  width: max-content;
+  border-collapse: collapse;
+}
+
+.lab-grid th {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: 116px;
+  padding: 0 10px 0 0;
+  background: var(--surface);
+  font-size: 12.5px;
+  font-weight: 500;
+  text-align: left;
+  color: var(--ink-2);
+}
+
+.lab-grid thead td {
+  height: 18px;
+  font: 600 12px/1 var(--mono);
+  color: var(--ink-2);
+}
+
+.lab-grid thead .lab-now {
+  color: var(--ink);
+  background: var(--highlighter);
+}
+
+.lab-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lab-row-remove {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  background: none;
+  color: var(--muted);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lab-row-remove {
+    opacity: 0;
+  }
+
+  .lab-grid tr:hover .lab-row-remove,
+  .lab-row-remove:focus-visible {
+    opacity: 1;
+  }
+}
+
+.lab-cell {
+  padding: 2px 0;
+}
+
+.lab-beat {
+  padding-left: 6px;
+}
+
+.lab-bar {
+  border-left: 2px solid var(--off);
+}
+
+/* How loud a hit is shows in its height as well as its shade */
+.lab-hit {
+  --hit: transparent;
+  --high: 0%;
+  display: block;
+  box-sizing: border-box;
+  width: calc(var(--lab-cell, 24px) - 2px);
+  height: 26px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--ink) 38%, var(--card));
+  border-radius: 4px;
+  background: linear-gradient(to top, var(--hit) var(--high), var(--card) var(--high));
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.lab-beat .lab-hit {
+  border-color: color-mix(in srgb, var(--ink) 65%, var(--card));
+}
+
+.lab-hit:hover {
+  border-color: var(--ink);
+}
+
+.lab-hit[data-level='soft'] {
+  --hit: color-mix(in srgb, var(--ink) 55%, var(--card));
+  --high: 34%;
+}
+
+.lab-hit[data-level='normal'] {
+  --hit: color-mix(in srgb, var(--ink) 72%, var(--card));
+  --high: 68%;
+}
+
+.lab-hit[data-level='accent'] {
+  --hit: var(--ink);
+  --high: 100%;
+  border-color: var(--ink);
+}
+
+/* Hits that play only sometimes are drawn hatched */
+.lab-hit[data-maybe] {
+  background:
+    repeating-linear-gradient(135deg, transparent 0 3px, var(--card) 3px 6px),
+    linear-gradient(to top, var(--hit) var(--high), var(--card) var(--high));
+}
+
+.lab-now .lab-hit {
+  box-shadow: 0 0 0 2px var(--highlighter);
+}
+
+.lab-legend {
+  gap: 4px 12px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.lab-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.lab-legend .lab-hit {
+  width: 14px;
+  height: 16px;
+  cursor: default;
+}
+
+@media (pointer: coarse) {
+  .lab .chip,
+  .lab .select,
+  .lab-head .icon-button,
+  .lab-menu button {
+    min-height: 40px;
+  }
+
+  .lab-head .icon-button {
+    width: 40px;
+  }
+
+  .lab-hit {
+    height: 38px;
+  }
+
+  .lab-row-remove {
+    width: 28px;
+    height: 34px;
+  }
+
+  .lab-legend .lab-hit {
+    height: 16px;
+  }
+}
+
+@media (max-width: 959px) {
+  .lab {
+    max-height: 60dvh;
+    gap: 8px;
+    padding: 0 12px 12px;
+  }
+
+  .lab-head {
+    gap: 6px;
+    margin: 0 -12px;
+    padding: 8px 12px 6px;
+  }
+
+  .lab-title {
+    display: none;
+  }
+
+  .lab-name {
+    flex: 1 1 100px;
+  }
+
+  .lab-head .editor-spacer {
+    display: none;
+  }
+}
+
+@media (max-width: 559px) {
+  .lab .chip {
+    min-height: 36px;
+    padding: 0 9px;
+  }
+
+  .lab-parts {
+    margin-right: 0;
+  }
+
+  .lab-grid th {
+    min-width: 0;
+    width: 92px;
+    max-width: 92px;
+    padding-right: 6px;
+    font-size: 11.5px;
+    line-height: 1.15;
+  }
+
+  .lab-row-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}

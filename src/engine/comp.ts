@@ -118,6 +118,18 @@ function strum(voicing: number[], duration: number, spread: number, up: boolean)
   return strings.map((note, i) => ({ note, delay: i * step, duration: duration - i * step, accent: up ? -3 * i : 0 }))
 }
 
+// The bar of a rhythm drawn in the style lab, and whether a chord lies within it
+function drawnBar({ rhythms }: CompPart): { beats: number; options: CompHit[][] } | undefined {
+  for (const beats of [4, 3] as const) {
+    const options = rhythms[String(beats) as '3' | '4']
+    if (options?.length) return { beats, options }
+  }
+}
+function fitsDrawn(part: CompPart, slot: Slot): boolean {
+  const bar = drawnBar(part)
+  return !!bar && slot.start - (slot.barStart ?? slot.start) + slot.beats <= bar.beats + 1e-6
+}
+
 // Fewer hits: a strummed guitar keeps its beats and leaves out the strokes between them, a piano says
 // each chord once and seldom more
 function thinOut(hits: CompHit[], slot: Slot, strummed: boolean): CompHit[] {
@@ -178,6 +190,7 @@ export function generateComp(
   let prev: number[] = []
   let lead: number | undefined // the top of a montuno
   let activeTwoBar: CompHit[] | null = null
+  let drawn: { bar: number; hits: CompHit[] } | undefined // the rhythm of the bar, for its later chords
   const still = !longChords && !guide && !amount && playsBossaGuitar(part)
   const main = still ? steadyPart(part) : part
   const grips = still ? steadyGrips(slots) : undefined
@@ -230,6 +243,14 @@ export function generateComp(
       hits = activeTwoBar
         .filter(([at]) => at >= offset && at < offset + 4)
         .map(([at, dur, vel]): CompHit => [at - offset, dur, vel])
+    } else if (activePart.asDrawn && !slot.compound && fitsDrawn(activePart, slot)) {
+      activeTwoBar = null
+      const bar = slot.barStart ?? slot.start
+      if (drawn?.bar !== bar) drawn = { bar, hits: pick(drawnBar(activePart)!.options) }
+      const from = slot.start - bar
+      hits = drawn.hits
+        .filter(([at]) => at >= from - 1e-6 && at < from + slot.beats - 1e-6)
+        .map(([at, dur, vel]): CompHit => [at - from, Math.min(dur, slot.beats - (at - from)), vel])
     } else {
       activeTwoBar = null
       const timed = (rhythm: CompHit[][] | undefined) => rhythm?.map((hits) => hits.map(([at, dur, vel]) => ({ at, dur, vel })))

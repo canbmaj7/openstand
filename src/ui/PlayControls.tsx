@@ -1,6 +1,7 @@
 import { useT } from '../i18n'
 import { keyName } from '../music/chords'
 import type { PlayPanelProps } from './PlayPanel'
+import { Notice } from './Notice'
 import { PlayPair } from './PlayPair'
 import type { Takes } from './useTakes'
 import { keyLabel } from './ownKeys'
@@ -44,7 +45,7 @@ export function PlayProgress(props: PlayPanelProps) {
         {readiness.kind === 'error' ? (
           <span className="readout-error">{readiness.message}</span>
         ) : props.notice ? (
-          <span className={props.noticeIsNews ? undefined : 'readout-error'}>{props.notice}</span>
+          <Notice {...props} />
         ) : (
           (readiness.kind === 'ready' || props.picking) && (
             <>

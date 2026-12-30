@@ -1,5 +1,6 @@
 // The tune library, stored in the browser (IndexedDB). Nothing leaves the device.
 
+import { sameCharts } from './duplicates'
 import { loadFavorites, loadKnown, saveFavorites, saveKnown } from './favorites'
 import { loadPracticeLog, mergePracticeLog, savePracticeLog } from './practiceLog'
 import { loadTuneNotes, mergeTuneNotes, saveTuneNotes } from './tuneNotes'
@@ -99,6 +100,15 @@ export async function addTunes(
     onError?.(STORAGE_ERROR)
   }
   return tunes
+}
+
+/** The tunes of a link. One the player has already, exactly as it is, is that one and stays where it is. */
+export async function addSharedTunes(charts: Chart[], others: Tune[], onError?: (message: string) => void): Promise<Tune[]> {
+  const here = sameCharts(charts, [...others, ...(await loadTunes())])
+  const missing = charts.filter((_, i) => !here[i])
+  const added = missing.length ? await addTunes(missing, 'link', 'Shared with me', onError) : []
+  let next = 0
+  return here.map((tune) => tune ?? added[next++])
 }
 
 async function moveToTrash(find: () => Promise<Tune[]>): Promise<void> {

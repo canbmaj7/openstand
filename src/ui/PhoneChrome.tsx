@@ -22,6 +22,7 @@ interface PhoneChromeProps {
   onSelectStand: () => void
   onSelectSetlists: () => void
   onOpenSettings: () => void
+  onStyleLab: () => void
 }
 
 export function PhoneChrome({
@@ -39,6 +40,7 @@ export function PhoneChrome({
   onSelectStand,
   onSelectSetlists,
   onOpenSettings,
+  onStyleLab,
 }: PhoneChromeProps) {
   const activeSheet: PhoneSheetTab | null = chordsOpen ? 'chords' : phoneSheet
   const [lastSheet, setLastSheet] = useState<PhoneSheetTab>('tune')
@@ -89,6 +91,10 @@ export function PhoneChrome({
           onClose={closeSheet}
           playProps={playProps}
           chordsPanel={<ChordHelperPanel {...chordPanelProps} />}
+          onStyleLab={() => {
+            closeSheet()
+            onStyleLab()
+          }}
         />
       )}
     </>
