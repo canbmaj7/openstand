@@ -50,6 +50,7 @@ export interface CompPart {
   phrases?: { '3'?: CompPhrase[]; '4'?: CompPhrase[] } // by bar length; rhythms fill in where phrases don't fit
   steady?: CompPhrase // the one figure a guitar keeps to all the way, over a thumb on one and three
   anticipation?: number // probability of hitting the chord an eighth early
+  asDrawn?: true // made in the style lab: each chord plays its own beats of the bar's rhythm, nothing added
   pedal?: boolean // sustain pedal held through each chord (legato piano)
 }
 
@@ -71,6 +72,7 @@ export interface DrumPart {
     last?: Groove[] // last bar of the form (fill)
   }
   ending: DrumHit[]
+  asDrawn?: true // made in the style lab: the grooves are played as they stand from the first chorus on
 }
 
 /** Decibels a part plays above or below its written touch. */
@@ -90,6 +92,7 @@ export interface StyleDefinition {
   comp: CompPart
   second?: CompPart // another harmony instrument behind the first
   drums: DrumPart
+  noFills?: true // the drummer adds no fills of their own
   balance?: StyleBalance
   // The band's other feel. 'sections': on the first and last chorus it plays every section but A (Latin on A,
   // swing on the bridge); 'choruses': there it rests. Either way the choruses in between are all its own.

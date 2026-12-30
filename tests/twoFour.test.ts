@@ -206,7 +206,12 @@ describe('Swing Two/Four', () => {
     const lab = labFromStyle(style)
     const fromLab = styleFromLab(lab)
 
-    expect(fromLab.firstChorus).toBeUndefined()
+    // Untouched it stays what it is; with drums of the player's own it has one feel, still in two at first
+    expect(fromLab.firstChorus).toEqual(style.firstChorus)
+    const own = styleFromLab({ ...lab, drums: { ...lab.drums, clap: [{ vel: 90 }] } })
+    expect(own.contrast).toBeUndefined()
+    expect(own.firstChorus).toEqual({ bass: style.firstChorus?.bass, ...(style.firstChorus?.comp ? { comp: style.firstChorus.comp } : {}) })
+    expect(arrange(chart, own, 0, 2).midi.length).toBeGreaterThan(200)
     expect(arrange(chart, fromLab, 0, 2).midi.length).toBeGreaterThan(200)
 
     const guitar = withSounds(style, { bass: 33, comp: 26, drums: 40 })

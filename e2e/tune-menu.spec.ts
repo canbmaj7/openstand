@@ -54,6 +54,24 @@ test('a tune is marked as known and duplicated from the menu above its chart, an
   await expect(page.locator('.library-list .tune')).toHaveCount(0)
 })
 
+test('a link to a tune of one’s own opens that tune, not a second one', async ({ page }) => {
+  await page.goto('/')
+  await page.locator('.topbar').getByRole('button', { name: 'Tune actions' }).click()
+  await page.getByRole('menuitem', { name: 'Duplicate' }).click()
+  await page.locator('.menu-item', { hasText: 'My tunes' }).click()
+  await expect(page.locator('.library-list .tune')).toHaveCount(1)
+  await page.getByRole('button', { name: 'Share' }).click()
+  await page.getByRole('button', { name: /Copy OpenStand link/ }).click()
+  await expect(page.getByText('Link copied')).toBeVisible()
+  const link = await page.evaluate(() => navigator.clipboard.readText())
+  await page.keyboard.press('Escape')
+  await page.evaluate((hash) => (window.location.hash = hash), new URL(link).hash)
+  await expect.poll(() => page.evaluate(() => window.location.hash)).toBe('')
+  await expect(page.locator('.library-list .tune')).toHaveCount(1)
+  await expect(page.locator('.library-list .tune')).toHaveAttribute('aria-current', 'true')
+  await expect(page.locator('.menu-item', { hasText: 'Shared with me' })).toHaveCount(0)
+})
+
 test('several tunes are selected with the mouse and the keyboard, and go to a setlist together', async ({ page }) => {
   await page.goto('/')
   const rows = page.locator('.library-list .tune')

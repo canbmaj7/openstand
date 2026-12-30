@@ -44,6 +44,7 @@ export interface PlayPanelProps {
   setlistStatus?: string | null
   notice?: string | null
   noticeIsNews?: boolean // something done, not something wrong
+  onNoticeUndo?: () => void
   styleId: string
   extraStyles?: { id: string; name: string }[]
   onStyle: (id: string) => void
@@ -186,8 +187,8 @@ export function PlayPanel(props: PlayPanelProps & { desk: DeskProps }) {
             <select className="prow-select panel-style-select" aria-labelledby="panel-style" value={props.styleId} onChange={(e) => props.onStyle(e.target.value)}>
               <StyleOptions extra={props.extraStyles} />
             </select>
-            <button type="button" className="panel-lab" aria-label={t('topbar.styleLab')} title={t('topbar.styleLabTitle')} aria-pressed={desk.labOpen} onClick={desk.onLab}>
-              {t('panel.lab')}
+            <button type="button" className="panel-lab" aria-label={`${t('topbar.edit')}: ${t('topbar.styleLab')}`} title={t('topbar.styleLabTitle')} aria-pressed={desk.labOpen} onClick={desk.onLab}>
+              {t('topbar.edit')}
             </button>
           </span>
         </div>

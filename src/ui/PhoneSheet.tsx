@@ -18,12 +18,13 @@ interface PhoneSheetProps {
   onClose: () => void
   playProps: PlayPanelProps
   chordsPanel: ReactNode
+  onStyleLab: () => void
 }
 
 const pctStyle = (value: number, max: number): CSSProperties =>
   ({ '--slider-pct': `${Math.max(0, Math.min(100, (value / max) * 100))}%` }) as CSSProperties
 
-export function PhoneSheet({ tab, onSelectTab, onClose, playProps, chordsPanel }: PhoneSheetProps) {
+export function PhoneSheet({ tab, onSelectTab, onClose, playProps, chordsPanel, onStyleLab }: PhoneSheetProps) {
   const t = useT()
   const { bpm, bpmRange, choruses, maxChoruses, chart, practice, mixer } = playProps
   const clampBpm = (v: number) => Math.max(bpmRange[0], Math.min(bpmRange[1], v))
@@ -180,6 +181,9 @@ export function PhoneSheet({ tab, onSelectTab, onClose, playProps, chordsPanel }
                   </select>
                   <span className="label stat-label">{t('transport.style')}</span>
                 </label>
+                <button type="button" className="chip panel-style-edit" aria-label={`${t('topbar.edit')}: ${t('topbar.styleLab')}`} onClick={onStyleLab}>
+                  {t('topbar.edit')}
+                </button>
                 <ResetTune hasTuneSettings={playProps.hasTuneSettings} onResetTune={playProps.onResetTune} onUndoReset={playProps.onUndoReset} />
               </div>
 

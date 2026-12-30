@@ -1,9 +1,10 @@
 import { useT } from '../i18n'
+import { Notice, type NoticeProps } from './Notice'
 import { PlayPair } from './PlayPair'
 import type { Readiness } from './playbackTypes'
 import { keyLabel } from './ownKeys'
 
-interface FullscreenBarProps {
+interface FullscreenBarProps extends NoticeProps {
   readiness: Readiness
   playing: boolean
   paused: boolean
@@ -12,8 +13,6 @@ interface FullscreenBarProps {
   onPause: () => void
   position: string
   setlistStatus?: string | null
-  notice?: string | null
-  noticeIsNews?: boolean
   bpm: number
   onTapTempo: () => void
   onExitFullscreen: () => void
@@ -30,6 +29,7 @@ export function FullscreenBar({
   setlistStatus,
   notice,
   noticeIsNews,
+  onNoticeUndo,
   bpm,
   onTapTempo,
   onExitFullscreen,
@@ -47,7 +47,7 @@ export function FullscreenBar({
           {readiness.kind === 'error' ? (
             <span className="readout-error">{readiness.message}</span>
           ) : notice ? (
-            <span className={noticeIsNews ? undefined : 'readout-error'}>{notice}</span>
+            <Notice notice={notice} noticeIsNews={noticeIsNews} onNoticeUndo={onNoticeUndo} />
           ) : (
             readiness.kind === 'ready' && (
               <>

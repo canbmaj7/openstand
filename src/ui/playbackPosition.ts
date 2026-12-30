@@ -10,6 +10,7 @@ export interface Position {
   ending: boolean
   barBeats: number
   barNumber: number // bars played since the start, -1 during the count-in
+  barInChorus?: number // bars played since the chorus began
   playedBeatInBar?: number
   playedBarBeats?: number
   sub?: boolean
@@ -90,6 +91,7 @@ export function positionAt(timeline: Timeline, beat: number): Position | null {
     ending: bar.measure === -1,
     barBeats: span ? span.beats : bar.beats,
     barNumber,
+    barInChorus: Math.max(0, barNumber - timeline.bars.findLastIndex((b, i) => i <= barNumber && b.isFirst)),
     ...(span ? { playedBeatInBar: beat - bar.start, playedBarBeats: bar.beats } : {}),
     sub: Boolean(activeSlot?.sub),
     ...(bar.solo ? { solo: true } : {}),

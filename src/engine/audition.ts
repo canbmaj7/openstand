@@ -1,5 +1,6 @@
 import { closeVoicingTones, colourTones, type Chord } from '../music/chords'
 import { CHANNELS, PART_REVERB } from './arrange'
+import { DRUM_NOTES, type DrumName } from '../styles/drums'
 import { PPQ, type NoteEvent } from './events'
 import { writeMidi } from './midiWriter'
 
@@ -67,4 +68,10 @@ export function auditionMidi(chord: Chord, options: AuditionOptions): Uint8Array
       events,
     },
   ])
+}
+
+/** One hit on a drum. */
+export function hitMidi(drum: DrumName, velocity: number, kit: number): Uint8Array {
+  const events: NoteEvent[] = [{ tick: 0, channel: CHANNELS.drums, note: DRUM_NOTES[drum], velocity, duration: PPQ }]
+  return writeMidi(DEFAULT_BPM, [{ name: 'Drums', channel: CHANNELS.drums, program: kit, pan: 64, reverb: PART_REVERB.drums, events }])
 }

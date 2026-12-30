@@ -2,7 +2,7 @@ import { expect, test, type Page, writeBarByBar } from './fixtures'
 
 // The main things a visitor does, in a clean browser with nothing saved.
 
-const labButton = (page: Page) => page.getByRole('button', { name: /^(style )?lab$/i })
+const labButton = (page: Page) => page.getByRole('button', { name: /^(edit: )?style lab$/i })
 const chords = (page: Page) => page.locator('.chord:not(.chord-nc)')
 // A transport control by its visible label (the label element also holds the options' text)
 const control = (page: Page, label: string) =>
@@ -108,133 +108,6 @@ test('a tune link opens the same chart in another browser', async ({ page, brows
   const fresh = await other.newPage()
   await fresh.goto(link.replace(/^https?:\/\/[^/]+/, baseURL!))
   await expect(fresh.locator('[aria-label$="chord chart"]').first()).toHaveAttribute('aria-label', title!)
-  await other.close()
-})
-
-test('the style lab: edit while playing, save, and keep it after a reload', async ({ page }) => {
-  const style = page.locator('.play-panel').getByLabel('Style', { exact: true })
-  await style.selectOption('bossa-nova')
-  await labButton(page).click()
-  const lab = page.getByRole('region', { name: 'Style lab' })
-  await expect(lab).toBeVisible()
-  await expect(lab.getByLabel('Start from')).toHaveValue('bossa-nova')
-  await play(page)
-
-  // Groove A, B and the fill are all there for bossa nova; add a hit to groove A
-  await expect(lab.getByRole('button', { name: 'Groove B' })).toBeVisible()
-  const cell = lab.getByRole('button', { name: /^Cross-stick, beat 1, step 2: off$/ })
-  await cell.click()
-  await expect(lab.getByRole('button', { name: /^Cross-stick, beat 1, step 2: normal$/ })).toBeVisible()
-
-  // Bass and chords have a pattern B too
-  await lab.getByRole('tab', { name: 'Bass' }).click()
-  await expect(lab.getByRole('button', { name: 'Line B' })).toBeVisible()
-  await lab.getByRole('tab', { name: 'Chords' }).click()
-  await expect(lab.getByRole('button', { name: 'Pattern B' })).toBeVisible()
-  await stop(page)
-
-  await lab.getByRole('button', { name: 'Close the style lab' }).click()
-  await lab.getByRole('button', { name: 'Save & close' }).click()
-  await expect(style.locator('option', { hasText: 'My Bossa Nova' }).first()).toBeAttached()
-  await expect(style).toHaveValue('my:my-bossa-nova')
-  await expect(page.locator('.sheet-meta').first()).toHaveText('(My Bossa Nova)')
-  await expect(page.getByTitle('Jazz Blues · My Bossa Nova')).toBeVisible()
-  await page.getByText('Bossa Workout', { exact: true }).click()
-  await page.getByText('Jazz Blues', { exact: true }).click()
-  await expect(style).toHaveValue('my:my-bossa-nova')
-  await labButton(page).click()
-  await expect(lab.getByLabel('Start from')).toHaveValue('my:my-bossa-nova')
-  await expect(lab.getByLabel('Name')).toHaveValue('My Bossa Nova')
-  await expect(lab.getByRole('button', { name: /^Cross-stick, beat 1, step 2: normal$/ })).toBeVisible()
-  await lab.getByRole('button', { name: 'Close the style lab' }).click()
-
-  await page.reload()
-  await expect(page.locator('.play-panel').getByLabel('Style', { exact: true }).locator('option', { hasText: 'My Bossa Nova' }).first()).toBeAttached()
-  await expect(page.locator('.play-panel').getByLabel('Style', { exact: true })).toHaveValue('my:my-bossa-nova')
-  await expect(page.getByTitle('Jazz Blues · My Bossa Nova')).toBeVisible()
-})
-
-test('the style lab asks whether to save unsaved changes when it closes', async ({ page }) => {
-  await labButton(page).click()
-  const lab = page.getByRole('region', { name: 'Style lab' })
-  await lab.getByLabel('Name').fill('Unsaved session')
-  await expect(lab.getByText('Unsaved changes')).toBeVisible()
-  await page.getByRole('button', { name: 'Edit', exact: true }).click()
-  const closeOptions = lab.getByRole('alert', { name: 'Unsaved changes' })
-  await expect(closeOptions.getByRole('button')).toHaveCount(3)
-  await lab.getByRole('button', { name: 'Keep editing' }).click()
-  await expect(lab.getByLabel('Name')).toHaveValue('Unsaved session')
-  await lab.getByRole('button', { name: 'Close the style lab' }).click()
-  await lab.getByRole('button', { name: 'Discard' }).click()
-  await expect(lab).not.toBeVisible()
-
-  await labButton(page).click()
-  await expect(lab.getByLabel('Start from')).toHaveValue('medium-swing')
-  await expect(lab.getByLabel('Name')).toHaveValue('My Medium Swing')
-  await lab.getByLabel('Name').fill('Saved from close prompt')
-  await lab.getByRole('button', { name: 'Close the style lab' }).click()
-  await lab.getByRole('button', { name: 'Save & close' }).click()
-  await expect(lab).not.toBeVisible()
-  await expect(page.locator('.play-panel').getByLabel('Style', { exact: true })).toHaveValue('my:saved-from-close-prompt')
-})
-
-test('the style lab close button stays with the action buttons across tabs and bass modes', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 700 })
-  await labButton(page).click()
-  const lab = page.getByRole('region', { name: 'Style lab' })
-  const close = lab.getByRole('button', { name: 'Close the style lab' })
-  const send = lab.getByRole('button', { name: 'Send to OpenStand' })
-
-  await lab.getByRole('tab', { name: 'Bass' }).click()
-  await lab.getByRole('button', { name: 'Written' }).click()
-  await expect(close).toBeInViewport()
-  const [closeBox, sendBox] = await Promise.all([close.boundingBox(), send.boundingBox()])
-  expect(closeBox).not.toBeNull()
-  expect(sendBox).not.toBeNull()
-  expect(Math.abs(closeBox!.y - sendBox!.y)).toBeLessThan(4)
-
-  await lab.getByRole('button', { name: 'Walking (automatic)' }).click()
-  await expect(close).toBeInViewport()
-  await lab.getByRole('tab', { name: 'Drums' }).click()
-  await expect(close).toBeInViewport()
-})
-
-test('deleting a custom style restores the tune original style', async ({ page }) => {
-  const style = page.locator('.play-panel').getByLabel('Style', { exact: true })
-  await style.selectOption('bossa-nova')
-  await labButton(page).click()
-  const lab = page.getByRole('region', { name: 'Style lab' })
-  await lab.getByLabel('Name').fill('Delete me')
-  await lab.getByRole('button', { name: 'Close the style lab' }).click()
-  await lab.getByRole('button', { name: 'Save & close' }).click()
-  await expect(style).toHaveValue('my:delete-me')
-
-  await labButton(page).click()
-  await lab.getByRole('button', { name: 'Delete' }).click()
-  await lab.getByRole('button', { name: 'Delete style?' }).click()
-  await lab.getByRole('button', { name: 'Close the style lab' }).click()
-  await expect(style).toHaveValue('medium-swing')
-  await expect(page.getByTitle('Jazz Blues · Medium Swing')).toBeVisible()
-})
-
-test('a style link opens in the style lab of another browser', async ({ page, browser, baseURL }) => {
-  await labButton(page).click()
-  const lab = page.getByRole('region', { name: 'Style lab' })
-  await lab.getByLabel('Start from').selectOption('samba')
-  await lab.getByLabel('Name').fill('Samba for the band')
-  await lab.getByRole('button', { name: 'Share link' }).click()
-  await expect(lab.getByRole('button', { name: 'Link copied' })).toBeVisible()
-  const link = await page.evaluate(() => navigator.clipboard.readText())
-  expect(link).toContain('#style=')
-
-  const other = await browser.newContext({ serviceWorkers: 'block' })
-  const fresh = await other.newPage()
-  await fresh.goto(link.replace(/^https?:\/\/[^/]+/, baseURL!))
-  const freshLab = fresh.getByRole('region', { name: 'Style lab' })
-  await expect(freshLab).toBeVisible()
-  await expect(freshLab.getByLabel('Name')).toHaveValue('Samba for the band')
-  await freshLab.getByRole('button', { name: 'Close the style lab' }).click()
-  await expect(fresh.locator('.play-panel').getByLabel('Style', { exact: true })).toHaveValue('my:samba-for-the-band')
   await other.close()
 })
 

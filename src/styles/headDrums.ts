@@ -37,6 +37,7 @@ function onHiHat(hits: DrumHit[], beats: number): DrumHit[] {
 /** The first chorus of a swing drummer on the ride; nothing for the others. */
 export function headDrums(style: StyleDefinition, bpm = 120): DrumPart | undefined {
   const { grooves } = style.drums
+  if (style.drums.asDrawn) return undefined
   const swings = style.family === 'jazz' && style.swing > 0.55
   if (!swings || !grooves.middle.every((g) => g.hits.some(([, drum]) => drum === 'ride'))) return undefined
   if (bpm < SLOW && style.drums.kit === JAZZ_KIT && !style.contrast && grooves.middle.every((g) => (g.beats ?? 4) === 4)) {

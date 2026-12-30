@@ -91,7 +91,7 @@ test('practice ramp and key cycle do not overwrite saved tempo or key, and lab s
   await page.getByRole('button', { name: 'Stop' }).click()
 
   // Open style lab (sets styleId to 'lab') -> must not save 'lab'
-  await page.getByRole('button', { name: /^(style )?lab$/i }).click()
+  await page.getByRole('button', { name: /^(edit: )?style lab$/i }).click()
   await expect(page.getByRole('region', { name: 'Style lab' })).toBeVisible()
 
   await page.reload()
