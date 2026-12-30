@@ -249,7 +249,14 @@ function drawnBass(lab: LabStyle, { program, range }: BassPart, lines = [lab.bas
     const durs = lengths(onsets, barSteps(lab), 2, perBeat)
     return [onsets.map((i, j) => ({ at: round(i / perBeat), dur: round(durs[j]), tone: steps[i]! }))]
   })
-  return { mode: 'pattern', program, range, patterns: { [beatsKey(lab)]: patterns.some((p) => p.length) ? patterns.filter((p) => p.length) : [[]] } }
+  return { mode: 'pattern', program, range, asDrawn: true, patterns: { [beatsKey(lab)]: patterns.some((p) => p.length) ? patterns.filter((p) => p.length) : [[]] } }
+}
+
+// Izgara bir stilin ilk iki bas kalıbını gösterir; ötekiler yazılmadan duyulmasın
+// The grid shows a style's first two bass patterns; the others must not be heard unwritten
+function onGrid(part: BassPart, key: '3' | '4'): BassPart {
+  if (part.mode !== 'pattern' || !part.patterns[key]) return part
+  return { ...part, patterns: { ...part.patterns, [key]: part.patterns[key].slice(0, 2) } }
 }
 
 function drawnComp(lab: LabStyle, base: CompPart, bars = [lab.comp, lab.compB]): CompPart {
@@ -282,7 +289,7 @@ export function styleFromLab(lab: LabStyle): StyleDefinition {
     ...style,
     swing: lab.swing,
     ...(changed.feel ? { swingChosen: true as const } : {}),
-    bass: changed.bass ? drawnBass(lab, base.bass) : base.bass,
+    bass: changed.bass ? drawnBass(lab, base.bass) : onGrid(base.bass, beatsKey(lab)),
     comp: changed.chords ? drawnComp(lab, base.comp) : base.comp,
     drums: changed.drums ? drawnDrums(lab, base.drums) : base.drums,
     ...(Object.keys(first).length ? { firstChorus: first } : {}),

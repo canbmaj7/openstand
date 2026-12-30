@@ -359,17 +359,31 @@ button:disabled {
   pointer-events: none;
 }
 
-.topbar-language select {
-  height: 100%;
+.topbar-language-name {
   padding: 0 10px 0 30px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.topbar-language select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  padding: 0;
   border: 0;
   border-radius: 6px;
   background: none;
-  color: inherit;
+  color: transparent;
   font: inherit;
   font-size: 13px;
   cursor: pointer;
   appearance: none;
+}
+
+.topbar-language option,
+.topbar-language optgroup {
+  color: var(--ink);
+  background: var(--paper);
 }
 
 .chord-display-language {
@@ -736,8 +750,14 @@ button:disabled {
   gap: 5px;
 }
 
-.mark-head > .bar-number {
+.mark-head > .bar-number,
+.mark-head > .mark-sign {
   position: static;
+}
+
+/* Beside a section's box the sign is drawn a size up, or it is lost next to it */
+.mark-head > .mark-sign {
+  font-size: calc(var(--mark-sign-size) * var(--sheet-scale) * 1.4);
 }
 
 .mark-section {
@@ -2154,15 +2174,12 @@ input.fader::-moz-range-thumb {
 
 @media (max-width: 1340px) {
   /* Only the globe; the open menu still lists every language by name */
-  .topbar-language select {
+  .topbar-language {
     width: 32px;
-    padding: 0 0 0 30px;
-    color: transparent;
   }
 
-  .topbar-language option {
-    color: var(--ink);
-    background: var(--paper);
+  .topbar-language-name {
+    display: none;
   }
 }
 

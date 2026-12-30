@@ -2,6 +2,14 @@
 
 OpenStand'daki bütün önemli değişiklikler, onunla çalanlar için yazılmış hâliyle. İngilizcesi: [CHANGELOG.md](CHANGELOG.md). Sürümler ve maddelerin sırası iki dosyada aynıdır.
 
+## 0.11.1 — 2026-12-30
+
+### Düzelen
+- Aynı ölçüde bölüm adı ile segno ya da coda birlikte olduğunda işaret artık adın altında kalmıyor. (#295)
+- Grup çalarken stili, davul desenini ya da başka bir ayarı değiştirince sayım çubukları artık duyulmuyor.
+- Stil atölyesinde bas ızgarada ne görünüyorsa onu çalıyor: stil senin olunca üçüncü bir kalıp araya girmiyor, üst oktav da aşağıdan çalınmıyor.
+- Alttaki dil menüsü artık seçili dilin adı kadar geniş.
+
 ## 0.11.0 — 2026-12-30
 
 ### Yeni

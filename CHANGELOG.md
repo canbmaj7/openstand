@@ -3,6 +3,14 @@
 All notable changes to OpenStand, for the people who play with it. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions are numbered after [Semantic Versioning](https://semver.org): the middle number goes up when something new is added, the last one for repairs alone.
 Numbers in brackets are pull requests or issues on GitHub. In other languages: [Türkçe](CHANGELOG.tr.md).
 
+## 0.11.1 — 2026-12-30
+
+### Fixed
+- A segno or coda no longer hides behind the section's name when both stand on the same bar. (#295)
+- Changing a style, a drum pattern or another setting while the band plays no longer lets the count-in sticks through.
+- In the style lab the bass plays what the grid shows: no third pattern turns up once a style is yours, and the upper octave is no longer played low.
+- The language menu at the bottom is only as wide as the name of the chosen language.
+
 ## 0.11.0 — 2026-12-30
 
 ### Added

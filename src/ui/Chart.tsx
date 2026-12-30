@@ -229,6 +229,14 @@ function Bar({
     .filter(Boolean)
     .join(' · ')
 
+  // Bölüm adı varsa işaret onun yanında durur, altında kalmaz
+  // Beside a section's name, the sign stands after it rather than under it
+  const markSign = (bar.segno || bar.coda) && (
+    <span className="mark-sign" aria-label={bar.segno ? t('chart.segnoAria') : t('chart.codaAria')}>
+      {bar.segno ? GLYPH.segno : GLYPH.coda}
+    </span>
+  )
+
   return (
     <div
       ref={barRef}
@@ -261,15 +269,12 @@ function Bar({
           <span className={sections === 'filled' ? 'mark-section mark-section-filled' : 'mark-section'}>
             {sectionLabel(bar.section, t)}
           </span>
+          {markSign}
           {placed.opensRow && !bar.ending && !bar.segno && !bar.coda && <span className="bar-number">{index + 1}</span>}
         </span>
       )}
       {bar.ending && <span className="mark-ending">{bar.ending}.</span>}
-      {(bar.segno || bar.coda) && (
-        <span className="mark-sign" aria-label={bar.segno ? t('chart.segnoAria') : t('chart.codaAria')}>
-          {bar.segno ? GLYPH.segno : GLYPH.coda}
-        </span>
-      )}
+      {!bar.section && markSign}
       {bar.repeatStart && (
         <span className="glyph-repeat glyph-repeat-left" aria-hidden="true">
           {GLYPH.repeatLeft}

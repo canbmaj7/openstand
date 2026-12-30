@@ -4,6 +4,7 @@ import { PPQ } from '../src/engine/events'
 import { buildTimeline } from '../src/engine/timeline'
 import { arrange } from '../src/engine/arrange'
 import { chartFromMeasures } from '../src/music/chart'
+import { parseChord } from '../src/music/chords'
 import { getStyle, STYLES } from '../src/styles'
 import { changedParts, copyLayer, labFromStyle, labId, normalizeLab, setBars, soloFromLab, stepsPerBeat, styleFromLab, styleSource, type LabStyle } from '../src/styles/lab'
 import type { StyleDefinition } from '../src/styles/types'
@@ -336,5 +337,24 @@ describe('style lab written bass (#154)', () => {
     const back = styleFromLab(labFromStyle(bossa))
     if (back.bass.mode !== 'pattern' || bossa.bass.mode !== 'pattern') throw new Error('pattern bass expected')
     expect(Object.keys(back.bass.patterns).sort()).toEqual(Object.keys(bossa.bass.patterns).sort())
+  })
+})
+
+describe('style lab bass is what the grid shows', () => {
+  test('once a style is changed, a third bass pattern of the base style is not heard', () => {
+    const lab = labFromStyle(getStyle('pop-rock'))
+    const style = styleFromLab({ ...lab, fills: !lab.fills })
+    expect(style.bass.mode === 'pattern' && style.bass.patterns['4']).toHaveLength(2)
+  })
+
+  test('a written upper octave is played above the root in every key', () => {
+    const lab = labFromStyle(getStyle('pop-rock'))
+    const steps = lab.bass.steps.map((_, i) => (i === 0 ? ('R' as const) : i === 4 ? ('8' as const) : null))
+    const style = styleFromLab({ ...lab, bass: { walking: false, steps }, bassB: null })
+    for (let root = 0; root < 12; root++) {
+      const slot = { chord: parseChord(['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'][root])!, start: 0, beats: 4, measure: 0, chorus: 0 }
+      const [low, high] = generateBass([slot], style.bass, style.swing)
+      expect(high.note - low.note, `root ${root}`).toBe(12)
+    }
   })
 })

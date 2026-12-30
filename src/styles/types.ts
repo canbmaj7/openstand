@@ -28,7 +28,8 @@ export type ByChordLength<T> = Partial<Record<'1' | '1.5' | '2' | '3' | '4', T[]
 
 export type BassPart =
   | { mode: 'walking'; program: number; range?: [number, number] }
-  | { mode: 'pattern'; program: number; range?: [number, number]; patterns: ByChordLength<BassNote[]> }
+  // asDrawn: stil atölyesinde yazıldı, sesler yazıldığı oktavda çalınır / written in the style lab: each tone keeps its octave
+  | { mode: 'pattern'; program: number; range?: [number, number]; patterns: ByChordLength<BassNote[]>; asDrawn?: true }
 
 // What a hand plays of a chord in a montuno: the lead note in octaves, or two notes between them
 export type Voice = 'outer' | 'inner'
