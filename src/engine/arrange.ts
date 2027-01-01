@@ -14,7 +14,7 @@ import { CLICK_CHANNEL, generateClicks, type ClickBeats, type ClickSound } from 
 import { generateComp, pedalChanges } from './comp'
 import { countInOnKey, DRUM_CHANNEL, generateCountIn, generateDrums } from './drums'
 import { drumSolo } from './drumSolo'
-import { chance, toTicks, type NoteEvent } from './events'
+import { PPQ, chance, toTicks, type NoteEvent } from './events'
 import { planFills } from './fills'
 import { timeAt } from '../music/edit'
 import { sectionName } from '../music/sections'
@@ -58,6 +58,7 @@ export interface ArrangeOptions {
   countInSound?: DrumName | 'key' // default: the cross-stick; 'key' plays the first note of the scale
   tempo?: number // the tempo it will be heard at; the band plays to it (default: the tune's own)
   countInApart?: boolean // the count-in on its own channel, so it is heard with the drums turned down
+  leadInTo?: (timeline: Timeline) => number // start at this beat: count in just before it, with the band still
 }
 
 function buildTempoChanges(timeline: Timeline, baseBpm: number, ramp?: RampOptions): TempoChange[] | undefined {
@@ -297,7 +298,15 @@ export function arrange(
       events: withBreaks(generateClicks(timeline, options.clickBeats, options.clickSound), silences),
     })
   }
-  if (countInApart && timeline.clicks.length) {
+  const leadIn = options.leadInTo?.(timeline)
+  if (leadIn !== undefined) {
+    // A note a little ahead of the beat belongs to it
+    const from = toTicks(leadIn - timeline.countIn)
+    const to = toTicks(leadIn) - PPQ / 10
+    for (const track of tracks) track.events = track.events.filter((e) => e.tick < from || e.tick >= to)
+  }
+  if ((countInApart || leadIn !== undefined) && timeline.clicks.length) {
+    const clicks = leadIn === undefined ? timeline.clicks : timeline.clicks.map((c) => ({ ...c, at: c.at + leadIn - timeline.countIn }))
     tracks.push({
       name: 'Count-in',
       channel: CHANNELS.count,
@@ -305,11 +314,11 @@ export function arrange(
       pan: 64,
       reverb: PART_REVERB.count,
       drums: !keyNote,
-      events: (keyNote ? countInOnKey(timeline.clicks, chart.key + transpose) : generateCountIn(timeline.clicks, options.countInSound as DrumName | undefined)).map((e) => ({ ...e, channel: CHANNELS.count })),
+      events: (keyNote ? countInOnKey(clicks, chart.key + transpose) : generateCountIn(clicks, options.countInSound as DrumName | undefined)).map((e) => ({ ...e, channel: CHANNELS.count })),
     })
   }
   const midi = writeMidi(bpm, tracks, buildTempoChanges(timeline, bpm, options.ramp), buildConductor(chart, timeline))
   const { bass: bassChannel, comp: compChannel } = CHANNELS
   const band = tracks.filter((t) => t.channel === bassChannel || t.channel === compChannel).flatMap((t) => t.events)
-  return { midi, timeline, band }
+  return { midi, timeline: leadIn === undefined ? timeline : { ...timeline, leadIn }, band }
 }

@@ -755,6 +755,7 @@ export default function App() {
     setNotice(null)
     setPausedAt(null)
     setLastRound(last)
+    const picked = startAt && !opts.practice.loop ? startAt.split(':').map(Number) : null
     const { midi, timeline, band } = arrange(
       chartToUse,
       resolvePlayStyle(opts.styleId, opts.swing),
@@ -762,7 +763,7 @@ export default function App() {
       last ?? roundsFor(chartToUse, opts.practice, opts.choruses),
       practiceOptions(opts.practice, substitutionSeedRef.current, opts.barLength),
       undefined,
-      { click: true, clickBeats: clickBeatsRef.current, clickSound: clickSoundRef.current, countInSound: countInSoundRef.current, countInApart: true, tempo: liveBpm },
+      { click: true, clickBeats: clickBeatsRef.current, clickSound: clickSoundRef.current, countInSound: countInSoundRef.current, countInApart: true, tempo: liveBpm, leadInTo: picked ? (made) => startBeatFor(made, picked[0], picked[1], chartToUse) : undefined },
     )
     arrangedBpmRef.current = liveBpm
     timelineRef.current = timeline
@@ -780,11 +781,9 @@ export default function App() {
     }
 
     let offsetSeconds = fromSeconds
-    if (startAt && !opts.practice.loop) {
-      const [barStr, chordStr] = startAt.split(':')
-      const startBeat = startBeatFor(timeline, Number(barStr), Number(chordStr), chartToUse)
-      // When starting from a selected chord, count-in is skipped and playback begins directly at the chord.
-      offsetSeconds = (startBeat * 60) / BASE_BPM
+    if (timeline.leadIn !== undefined) {
+      // A hair early, so the first click is not lost in the jump
+      offsetSeconds = Math.max(0, ((timeline.leadIn - timeline.countIn) * 60) / BASE_BPM - 0.005)
     }
 
     try {
@@ -817,7 +816,9 @@ export default function App() {
   }, [])
 
   const pause = () => {
-    const at = playerRef.current?.position ?? 0
+    // Paused during the count to a picked chord: go on from the chord, not from what is written before it
+    const leadIn = timelineRef.current?.leadIn
+    const at = Math.max(playerRef.current?.position ?? 0, leadIn === undefined ? 0 : (leadIn * 60) / BASE_BPM)
     setHeldAt(position)
     stop()
     setPausedAt(at)

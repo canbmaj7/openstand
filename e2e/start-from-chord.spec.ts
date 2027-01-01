@@ -15,7 +15,7 @@ test.beforeEach(async ({ page }) => {
   await expect(page.getByRole('img', { name: /chord chart$/ }).or(page.locator('[aria-label$="chord chart"]')).first()).toBeVisible()
 })
 
-test('clicking a chord starts playback from that chord skipping count-in', async ({ page }) => {
+test('clicking a chord starts playback from that chord after a count-in', async ({ page }) => {
   // Click a chord in measure 2 (Bar 3)
   const targetChord = page.locator('.bar[data-measure="2"] .chord').first()
   await targetChord.click()
@@ -30,8 +30,9 @@ test('clicking a chord starts playback from that chord skipping count-in', async
   // Visual indicator is hidden during playback
   await expect(targetChord).not.toHaveClass(/chord-start/)
 
-  // The first active measure shown must be the clicked chord's measure (Bar 3), count-in skipped
-  await expect(page.locator('.bar[data-measure="2"] .bar-highlight')).toBeVisible()
+  // The band counts in, then the first active measure is the clicked chord's (Bar 3)
+  await expect(page.locator('.readout')).toContainText('Count-in')
+  await expect(page.locator('.bar[data-measure="2"] .bar-highlight')).toBeVisible({ timeout: 15_000 })
   await expect(page.locator('.readout')).toContainText(/Bar\s3/)
 
   // Stop playback
