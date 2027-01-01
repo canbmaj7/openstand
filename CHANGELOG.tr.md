@@ -2,7 +2,7 @@
 
 OpenStand'daki bütün önemli değişiklikler, onunla çalanlar için yazılmış hâliyle. İngilizcesi: [CHANGELOG.md](CHANGELOG.md). Sürümler ve maddelerin sırası iki dosyada aynıdır.
 
-## Yayımlanmadı
+## 0.12.1 — 2027-01-01
 
 ### Düzeltilenler
 - Döngüye alınan bölüm artık tekrar işaretlerine ve sonlara (1., 2.) uyuyor. (#298)

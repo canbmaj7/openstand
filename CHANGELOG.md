@@ -3,7 +3,7 @@
 All notable changes to OpenStand, for the people who play with it. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions are numbered after [Semantic Versioning](https://semver.org): the middle number goes up when something new is added, the last one for repairs alone.
 Numbers in brackets are pull requests or issues on GitHub. In other languages: [Türkçe](CHANGELOG.tr.md).
 
-## Unreleased
+## 0.12.1 — 2027-01-01
 
 ### Fixed
 - A looped section now follows its repeats and endings. (#298)
