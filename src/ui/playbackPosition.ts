@@ -72,9 +72,12 @@ export function sameMoment(a: Position | null, b: Position | null): boolean {
 }
 
 export function positionAt(timeline: Timeline, beat: number): Position | null {
-  if (beat < timeline.countIn) {
+  // A start in the middle is counted in just before the beat it starts on
+  const early = timeline.leadIn !== undefined && beat < timeline.leadIn - 1e-6 ? timeline.leadIn - timeline.countIn : 0
+  const counted = Math.max(0, beat - early)
+  if (counted < timeline.countIn) {
     const barBeats = timeline.countIn
-    return { measure: -1, chorus: 0, beatInBar: beat, countIn: timeline.clicks.findLast((c) => c.at <= beat + 1e-6)?.count ?? 1, ending: false, barBeats, barNumber: -1 }
+    return { measure: -1, chorus: 0, beatInBar: counted, countIn: timeline.clicks.findLast((c) => c.at <= counted + 1e-6)?.count ?? 1, ending: false, barBeats, barNumber: -1 }
   }
   const barNumber = timeline.bars.findLastIndex((b) => b.start <= beat)
   const bar = timeline.bars[barNumber]

@@ -129,6 +129,7 @@ export interface Timeline {
   countIn: number // beats before the first bar
   clicks: Click[] // the count-in
   measures?: MeasureSpan[]
+  leadIn?: number // the beat a start in the middle counts in to: the count-in is heard just before it
 }
 
 export type SubMode = 'off' | 'alternate' | 'random'
@@ -188,15 +189,25 @@ export function shouldUseSubstitution(
 
 export { chorusKeyOffset, chorusTranspose }
 
-// Bars in the order they are played, or the looped range in written order
+// Bars in the order they are played. A loop keeps the repeats and endings inside it: it is the first
+// stretch of the tune that stays in the range, up to its last bar. A range the tune never plays through
+// like that (a coda, part of a repeat with both endings) is played as written.
 export function practiceOrder(chart: Chart, loop: PracticeOptions['loop'], place?: ChorusPlace): number[] {
   if (!loop) return playbackOrder(chart, place)
   const [from, to] = loop[0] <= loop[1] ? loop : [loop[1], loop[0]]
-  const order: number[] = []
+  const written: number[] = []
   for (let i = Math.max(0, from); i <= Math.min(to, chart.bars.length - 1); i++) {
-    if (!chart.bars[i].spacer) order.push(i)
+    if (!chart.bars[i].spacer) written.push(i)
   }
-  return order.length ? order : playbackOrder(chart)
+  if (!written.length) return playbackOrder(chart)
+  const whole = playbackOrder(chart)
+  const start = whole.indexOf(written[0])
+  if (start === -1) return written
+  let stop = start
+  while (stop < whole.length && whole[stop] >= from && whole[stop] <= to) stop++
+  const run = whole.slice(start, stop)
+  const end = run.lastIndexOf(written.at(-1)!)
+  return end === -1 ? written : run.slice(0, end + 1)
 }
 
 /** The tune ends on a written N.C. */
